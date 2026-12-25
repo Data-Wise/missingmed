@@ -123,6 +123,13 @@ affine path on older medfit builds requires an upgrade for typed
 covariance retention. An unattributed improper-null warning still
 requires matching diagnostic refits.
 
+\strong{Rows.} A term that carries the treatment or mediator must be defined in
+every row the constrained model keeps. For example, \code{log(M)} in \code{formula_y}
+is \code{NaN} for a negative imputed \code{M}: the full model would lose that row and
+the \code{b = 0} model would keep it, so the test stops with an error. Impute on
+the log scale or with \code{method = "pmm"}. A covariate term such as \code{log(C)}
+drops the same rows from both models and is allowed.
+
 At least two imputations are required. For a single complete dataset, use a
 complete-data MBCO test such as \code{\link[RMediation:mbco]{RMediation::mbco()}}.
 }
