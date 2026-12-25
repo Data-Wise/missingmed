@@ -23,6 +23,10 @@
 
 ## Bug fixes
 
+* `mbco_d4()` stops when a term it drops is undefined in some rows, such as
+  `log(M)` with a negative imputed `M`. The full model lost those rows and the
+  constrained model kept them, so the p-value was wrong in either direction.
+  `infer(type = "mbco")` was not affected (#142).
 * `pool()` clears medfit's record of how each model was fitted (`equations`, in medfit versions after 0.26.0) on the
   pooled object. The record described one fit (the first imputation, or the single IPW fit), and its row positions
   pointed into data that the pooled object does not hold. After IPW the pooled object therefore no longer says that the

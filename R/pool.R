@@ -139,8 +139,10 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   # the MDMediationFit. NULL is medfit's "not recorded". Older versions have no
   # such property.
   if (S7::prop_exists(pooled, "equations")) pooled@equations <- NULL
-  # @n_obs is deliberately NOT blanked: mice::complete() returns full-n frames,
-  # so it is identical across imputations and imputation 1's value is correct.
+  # @n_obs is deliberately NOT blanked. mice::complete() returns full-n frames,
+  # so it is normally identical across imputations. It can differ when a term is
+  # undefined for some imputed values (log(C) with C < 0): the value kept is then
+  # imputation 1's, and .pool_wald() uses it for the complete-data df.
   pooled@converged <- all(vapply(
     object@per_imputation, function(x) isTRUE(x@converged), logical(1)
   ))
