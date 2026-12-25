@@ -23,6 +23,10 @@
 
 ## Bug fixes
 
+* `pool()` clears medfit's record of how each model was fitted (`equations`, in medfit versions after 0.26.0) on the
+  pooled object. The record described one fit (the first imputation, or the single IPW fit), and its row positions
+  pointed into data that the pooled object does not hold. After IPW the pooled object therefore no longer says that the
+  fit was weighted; the `MDMediationFit` still does. The per-imputation fits keep their records. No pooled number changes.
 * With medfit 0.19.0 or later, a nonconverged SEM MBCO null now reports the
   dataset and the failed `a = 0` or `b = 0` model.
 
