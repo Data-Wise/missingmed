@@ -38,6 +38,14 @@
 * Preserve formula offsets when fitting MBCO constrained branches on R 4.1.
 
 * Keep the exported `tidy()` callable for missingmed results under S7 1.0.0.
+* `infer(type = "mbco")` stops when `run()` fitted a model that the test would
+  not refit (#143). It used to test the unweighted model after
+  `run(md, weights = w)`, an abbreviated `fit_args` name such as `wei`, or a
+  custom glm `method`, and
+  the stored families and formulas when `yreg`, `mreg`, `interaction` or `cvar`
+  in regmedint's `engine_args` overrode them. Settings that agree with the
+  specification still work. For `method = "mi"`, the `source` of an
+  `MDMediationFit` now records arguments given to `run(...)` in its `fit_args`.
 
 ## Internal
 
