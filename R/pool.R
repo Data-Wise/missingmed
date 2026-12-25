@@ -132,6 +132,11 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   pooled@data <- NULL
   pooled@sigma_m <- NULL
   pooled@sigma_y <- NULL
+  # medfit after 0.26.0 also records how each regression was fitted (weights,
+  # offset, rows, terms). That is one imputation's fit: its row positions point
+  # into the data removed above, and a poly() basis differs across imputations.
+  # NULL is medfit's "not recorded". Older versions have no such property.
+  if (S7::prop_exists(pooled, "equations")) pooled@equations <- NULL
   # @n_obs is deliberately NOT blanked: mice::complete() returns full-n frames,
   # so it is identical across imputations and imputation 1's value is correct.
   pooled@converged <- all(vapply(
