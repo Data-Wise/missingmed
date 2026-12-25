@@ -58,10 +58,10 @@ the interval is on that link scale, and a warning of class
 commute with Rubin's rules; see \code{\link[=per_imputation_list]{per_imputation_list()}}). The engine is
 \code{\link[=mbco_d4]{mbco_d4()}}; see there for \code{ariv}, the branch diagnostics and the cost.
 Every imputation is refit with an unweighted \code{\link[stats:glm]{stats::glm()}}, so \code{weights},
-\code{offset}, \code{subset} and \code{na.action} in \code{fit_args} are an error here; use
+\code{offset}, \code{subset}, \code{na.action} and \code{method} in \code{fit_args} are an error here; use
 \code{type = "mc"} for such fits. With \code{engine = "regmedint"}, so is a \code{yreg},
 \code{mreg}, \code{interaction} or \code{cvar} in \code{engine_args} that disagrees with the
-families and formulas given to \code{\link[=set_md_mediation]{set_md_mediation()}}.
+families (including the link) and formulas given to \code{\link[=set_md_mediation]{set_md_mediation()}}.
 At least two imputations are required. It also works for
 \code{engine = "lavaan"} fits (including a latent mediator), with medfit doing
 the refits: the tested paths are the structural regressions \code{mediator ~ treatment} and \code{outcome ~ mediator}. Only \code{estimator = "ML"} (the default)

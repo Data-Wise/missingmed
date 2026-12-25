@@ -29,11 +29,12 @@
   `infer(type = "mbco")` was not affected (#142).
 * `infer(type = "mbco")` stops when `run()` fitted a model that the test would
   not refit (#143). It used to test the unweighted model after
-  `run(md, weights = w)` or an abbreviated `fit_args` name such as `wei`, and
+  `run(md, weights = w)`, an abbreviated `fit_args` name such as `wei`, or a
+  custom glm `method`, and
   the stored families and formulas when `yreg`, `mreg`, `interaction` or `cvar`
   in regmedint's `engine_args` overrode them. Settings that agree with the
-  specification still work. The `source` of an `MDMediationFit` now records
-  arguments given to `run(...)` in its `fit_args`.
+  specification still work. For `method = "mi"`, the `source` of an
+  `MDMediationFit` now records arguments given to `run(...)` in its `fit_args`.
 * `pool()` clears medfit's record of how each model was fitted (`equations`, in medfit versions after 0.26.0) on the
   pooled object. The record described one fit (the first imputation, or the single IPW fit), and its row positions
   pointed into data that the pooled object does not hold. After IPW the pooled object therefore no longer says that the

@@ -81,7 +81,10 @@ S7::method(run, MDMediationData) <- function(object, ...) {
 
   # `source` records what was fitted, including arguments given to run(...):
   # infer(type = "mbco") reads them to refuse a model it would not refit (#143).
-  if (!identical(object@engine, "lavaan")) object@fit_args <- extra
+  # A NULL extra changes nothing, so it is not recorded.
+  if (!identical(object@engine, "lavaan")) {
+    object@fit_args <- extra[!vapply(extra, is.null, logical(1))]
+  }
 
   MDMediationFit(
     per_imputation = per_imp,

@@ -111,3 +111,51 @@ test_that("engine_args that agree with the specification give the same test", {
   xm <- run(sm_reg(list(interaction = TRUE), fy = Y ~ M:X + X + M + C))
   expect_no_error(infer(xm, type = "mbco"))
 })
+
+test_that("a regmedint fit without fit_args or engine_args is tested", {
+  skip_no_regmedint()
+  ref <- as.vector(infer(run(sm_md()), type = "mbco"))
+  bare <- run(sm_md(engine = "regmedint"))
+  expect_equal(as.vector(infer(bare, type = "mbco")), ref)
+  # fit_args without engine_args; m_star needs an X:M term.
+  xm <- Y ~ X * M + C
+  m_star <- run(sm_md(xm, engine = "regmedint", fit_args = list(m_star = 0)))
+  expect_equal(
+    as.vector(infer(m_star, type = "mbco")), as.vector(infer(run(sm_md(xm)), type = "mbco"))
+  )
+  sens <- sensitivity_mnar(sm_md(engine = "regmedint"), delta = 0, type = "mbco", seed = 1)
+  expect_true(S7::S7_inherits(sens, missingmed::MDSensitivityResult))
+})
+
+test_that("a yreg whose link differs from family_y's is refused", {
+  chk <- missingmed:::.check_mbco_engine_args
+  expect_error(chk(sm_reg(list(yreg = "logistic"), family_y = stats::binomial("probit"))),
+    "`yreg = \"logistic\"`.*family_y = binomial\\(\\)")
+  expect_error(chk(sm_reg(list(yreg = "linear"), family_y = stats::gaussian("log"))),
+    "`yreg = \"linear\"`")
+  expect_error(chk(sm_reg(list(yreg = "poisson"), family_y = stats::poisson("sqrt"))),
+    "`yreg = \"poisson\"`")
+  expect_true(chk(sm_reg(list(yreg = "poisson"), family_y = stats::poisson())))
+})
+
+test_that("the advice in the engine_args errors can be followed", {
+  skip_no_regmedint()
+  chk <- missingmed:::.check_mbco_engine_args
+  # medfit maps no family to "poisson", so yreg has to stay.
+  expect_error(chk(sm_reg(list(yreg = "poisson"))), "Keep it and set `family_y = poisson\\(\\)`")
+  fit <- suppressWarnings(run(sm_reg(list(yreg = "poisson"), family_y = stats::poisson())))
+  expect_no_error(infer(fit, type = "mbco"))
+  # X:M with a binomial outcome is refused by set_md_mediation(), so the way out
+  # is mbco_d4().
+  expect_error(
+    chk(sm_reg(list(interaction = TRUE), family_y = stats::binomial())), "mbco_d4\\(\\)"
+  )
+})
+
+test_that("NULL extras are not recorded, and a custom glm method is refused", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  fit <- run(sm_md(), weights = NULL)
+  expect_length(fit@source@fit_args, 0L)
+  expect_no_error(infer(fit, type = "mbco"))
+  expect_error(missingmed:::.check_mbco_fit_args(list(method = "x")), "`method`")
+})

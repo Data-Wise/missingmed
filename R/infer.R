@@ -19,10 +19,10 @@
 #'   commute with Rubin's rules; see [per_imputation_list()]). The engine is
 #'   [mbco_d4()]; see there for `ariv`, the branch diagnostics and the cost.
 #'   Every imputation is refit with an unweighted [stats::glm()], so `weights`,
-#'   `offset`, `subset` and `na.action` in `fit_args` are an error here; use
+#'   `offset`, `subset`, `na.action` and `method` in `fit_args` are an error here; use
 #'   `type = "mc"` for such fits. With `engine = "regmedint"`, so is a `yreg`,
 #'   `mreg`, `interaction` or `cvar` in `engine_args` that disagrees with the
-#'   families and formulas given to [set_md_mediation()].
+#'   families (including the link) and formulas given to [set_md_mediation()].
 #'   At least two imputations are required. It also works for
 #'   `engine = "lavaan"` fits (including a latent mediator), with medfit doing
 #'   the refits: the tested paths are the structural regressions `mediator ~
@@ -144,7 +144,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 # MBCO refits every imputation with bare stats::glm(), so a fit_args entry that
 # changes the likelihood would fit one model in run() and test another here.
 # Entries that only steer convergence (`control`, `start`) are harmless.
-.mbco_refused_args <- c("weights", "offset", "subset", "na.action")
+.mbco_refused_args <- c("weights", "offset", "subset", "na.action", "method")
 
 # R matches an abbreviated name (`wei`) to `weights` in the engine call, so
 # abbreviations are refused too. The other arguments are listed so that a prefix
@@ -169,7 +169,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 # and `c_cond` choose the reported effects, not the fitted models.
 .check_mbco_engine_args <- function(src) {
   # `engine` is always passed in full, so any other prefix means engine_args.
-  nms <- names(src@fit_args)
+  nms <- as.character(names(src@fit_args))
   ea <- src@fit_args[startsWith(rep("engine_args", length(nms)), nms) & nms != "engine"]
   ea <- if (length(ea)) ea[[1L]]
   if (!length(ea)) {
@@ -186,11 +186,17 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   xm <- c(paste0(src@treatment, ":", src@mediator), paste0(src@mediator, ":", src@treatment))
   has_xm <- any(xm %in% tl)
 
+  # regmedint's types use the canonical links only.
   types <- c(gaussian = "linear", binomial = "logistic", poisson = "poisson")
+  links <- c(gaussian = "identity", binomial = "logit", poisson = "log")
   for (nm in c("yreg", "mreg")) {
     fam <- if (nm == "yreg") "family_y" else "family_m"
     type <- ea[[nm]]
-    if (is.null(type) || identical(type, unname(types[S7::prop(src, fam)$family]))) next
+    stored <- S7::prop(src, fam)
+    if (is.null(type) || (identical(type, unname(types[stored$family])) &&
+      identical(stored$link, unname(links[stored$family])))) {
+      next
+    }
     setting <- paste0(nm, " = \"", type, "\"")
     if (!type %in% types) {
       refuse(setting, "Use type = \"mc\".")
@@ -200,10 +206,17 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
       paste0("With an interaction of treatment and mediator, use mbco_d4(",
         new_family, ") on the completed datasets.")
     } else {
-      paste0("Drop it and set `", new_family, "` in set_md_mediation().")
+      # medfit maps no family to "poisson", so that setting has to stay.
+      paste0(if (type == "poisson") "Keep it" else "Drop it", " and set `",
+        new_family, "` in set_md_mediation().")
     })
   }
   if (!is.null(ea$interaction) && !identical(ea$interaction, has_xm)) {
+    if (!has_xm && !identical(src@family_y$family, "gaussian")) {
+      # set_md_mediation() refuses X:M for this family.
+      refuse("interaction = TRUE", paste0("Use mbco_d4() on the completed ",
+        "datasets, with ", xm[1L], " in `formula_y`."))
+    }
     refuse(paste0("interaction = ", ea$interaction), paste0(
       "Drop it and ", if (has_xm) "remove " else "add ", xm[1L],
       if (has_xm) " from" else " to", " `formula_y`."
