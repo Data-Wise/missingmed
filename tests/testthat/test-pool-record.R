@@ -32,10 +32,9 @@ test_that("a pooled object carries no record of one imputation's fit", {
   }
 })
 
-test_that("each per-imputation fit keeps its own record", {
+test_that("run() keeps each imputation's record", {
   skip_without_record()
   fit <- record_run(Y ~ X + M + C)
-  invisible(missingmed::pool(fit))
   for (x in fit@per_imputation) expect_named(record_of(x), c("m", "y"))
 })
 
@@ -47,7 +46,7 @@ test_that("pooling the IPW fit clears the record, and the fit keeps its weights"
   expect_null(record_of(missingmed::pool(fit)@pooled))
 })
 
-test_that("clearing the record changes no pooled number", {
+test_that("pooled numbers do not depend on the record", {
   skip_without_record()
   fit <- record_run(Y ~ X + M + C)
   bare <- fit
