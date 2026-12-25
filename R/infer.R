@@ -20,7 +20,9 @@
 #'   [mbco_d4()]; see there for `ariv`, the branch diagnostics and the cost.
 #'   Every imputation is refit with an unweighted [stats::glm()], so `weights`,
 #'   `offset`, `subset` and `na.action` in `fit_args` are an error here; use
-#'   `type = "mc"` for such fits.
+#'   `type = "mc"` for such fits. With `engine = "regmedint"`, so is a `yreg`,
+#'   `mreg`, `interaction` or `cvar` in `engine_args` that disagrees with the
+#'   families and formulas given to [set_md_mediation()].
 #'   At least two imputations are required. It also works for
 #'   `engine = "lavaan"` fits (including a latent mediator), with medfit doing
 #'   the refits: the tested paths are the structural regressions `mediator ~
@@ -126,6 +128,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
       "IPW objects (weighted Monte-Carlo CI).", call. = FALSE)
   }
   if (!identical(object@engine, "lavaan")) .check_mbco_fit_args(src@fit_args)
+  if (identical(object@engine, "regmedint")) .check_mbco_engine_args(src)
   implist <- mice::complete(src@data, action = "all")
   if (identical(object@engine, "lavaan")) {
     return(.mm_d4_pool(implist, .mm_sem_provider(
@@ -143,14 +146,72 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 # Entries that only steer convergence (`control`, `start`) are harmless.
 .mbco_refused_args <- c("weights", "offset", "subset", "na.action")
 
+# R matches an abbreviated name (`wei`) to `weights` in the engine call, so
+# abbreviations are refused too. The other arguments are listed so that a prefix
+# they share (`s`) or own (`sta`) is not refused.
 .check_mbco_fit_args <- function(fit_args) {
-  bad <- intersect(names(fit_args), .mbco_refused_args)
+  nms <- names(fit_args)
+  hit <- pmatch(nms, c(.mbco_refused_args, "se_type", "start"), duplicates.ok = TRUE)
+  bad <- nms[hit %in% seq_along(.mbco_refused_args)]
   if (length(bad)) {
     stop("MBCO inference refits with an unweighted, unsubsetted glm(), so it ",
       "cannot honor ", paste0("`", bad, "`", collapse = ", "), " in ",
-      "`fit_args`. Use type = \"mc\", or drop the entry.",
+      "`fit_args` or `run(...)`. Use type = \"mc\", or drop the entry.",
       call. = FALSE
     )
+  }
+  invisible(TRUE)
+}
+
+# regmedint settings in `engine_args` can override the stored families and
+# formulas, which are all the MBCO refits read. Refuse a setting whose VALUE
+# disagrees with them; one that restates them is harmless (#143). `a0`, `a1`
+# and `c_cond` choose the reported effects, not the fitted models.
+.check_mbco_engine_args <- function(src) {
+  # `engine` is always passed in full, so any other prefix means engine_args.
+  nms <- names(src@fit_args)
+  ea <- src@fit_args[startsWith(rep("engine_args", length(nms)), nms) & nms != "engine"]
+  ea <- if (length(ea)) ea[[1L]]
+  if (!length(ea)) {
+    return(invisible(TRUE))
+  }
+  refuse <- function(setting, instead) {
+    stop("MBCO inference refits the families and formulas given to ",
+      "set_md_mediation(), so it cannot honor `", setting, "` in `engine_args`, ",
+      "which fits a different model. ", instead,
+      call. = FALSE
+    )
+  }
+  tl <- attr(stats::terms(.expand_dot(src@formula_y, src@original_data)), "term.labels")
+  xm <- c(paste0(src@treatment, ":", src@mediator), paste0(src@mediator, ":", src@treatment))
+  has_xm <- any(xm %in% tl)
+
+  types <- c(gaussian = "linear", binomial = "logistic", poisson = "poisson")
+  for (nm in c("yreg", "mreg")) {
+    fam <- if (nm == "yreg") "family_y" else "family_m"
+    type <- ea[[nm]]
+    if (is.null(type) || identical(type, unname(types[S7::prop(src, fam)$family]))) next
+    setting <- paste0(nm, " = \"", type, "\"")
+    if (!type %in% types) {
+      refuse(setting, "Use type = \"mc\".")
+    }
+    new_family <- paste0(fam, " = ", names(types)[types == type], "()")
+    refuse(setting, if (nm == "yreg" && has_xm && type != "linear") {
+      paste0("With an interaction of treatment and mediator, use mbco_d4(",
+        new_family, ") on the completed datasets.")
+    } else {
+      paste0("Drop it and set `", new_family, "` in set_md_mediation().")
+    })
+  }
+  if (!is.null(ea$interaction) && !identical(ea$interaction, has_xm)) {
+    refuse(paste0("interaction = ", ea$interaction), paste0(
+      "Drop it and ", if (has_xm) "remove " else "add ", xm[1L],
+      if (has_xm) " from" else " to", " `formula_y`."
+    ))
+  }
+  if ("cvar" %in% names(ea) &&
+    !setequal(ea$cvar, setdiff(tl, c(src@treatment, src@mediator, xm)))) {
+    refuse("cvar", "Drop it and list the covariates in both formulas.")
   }
   invisible(TRUE)
 }

@@ -79,6 +79,10 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   names(per_imp) <- names(implist)
   .md_refuse_nonconverged(per_imp, object@engine)
 
+  # `source` records what was fitted, including arguments given to run(...):
+  # infer(type = "mbco") reads them to refuse a model it would not refit (#143).
+  if (!identical(object@engine, "lavaan")) object@fit_args <- extra
+
   MDMediationFit(
     per_imputation = per_imp,
     m = length(per_imp),
