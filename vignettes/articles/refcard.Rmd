@@ -37,6 +37,8 @@ it is refused with a message from the catalog below.
 
 Notes:
 
+* `glm` with an `X:M` term and an offset in the mediator model needs medfit
+  0.27.0 or later; missingmed stops on older versions.
 * `regmedint` cannot fit an `offset()`, a model without an intercept, a
   transformed outcome or a noncanonical link; missingmed or medfit stops.
   It needs the regmedint package and `method = "mi"`. Its MBCO test refits

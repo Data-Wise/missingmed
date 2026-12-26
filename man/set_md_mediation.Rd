@@ -158,6 +158,9 @@ transformed outcome such as \code{log(Y)}, or a link other than the default.
 medfit older than 0.27.0 silently fitted another model for these, so
 missingmed stops (for the link, in \code{\link[=run]{run()}}); newer versions stop on
 their own;
+\item with \code{engine = "glm"} and medfit older than 0.27.0: an \code{offset()} in
+\code{formula_m} together with an \code{X:M} term, because those versions return a
+wrong direct effect. An \code{offset} in \code{fit_args} is refused by \code{\link[=run]{run()}};
 \item a \code{weight_formula} that is not \code{NULL}, a formula or a named list of
 formulas, or that uses a variable found neither in the data nor in its
 environment.

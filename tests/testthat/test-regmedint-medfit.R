@@ -122,7 +122,9 @@ test_that("run() refuses them for an object changed after set_md_mediation()", {
 
 test_that("the glm engine still fits what regmedint cannot", {
   old_medfit()
-  for (case in rg_bad) {
+  # The third case, X:M with an offset in formula_m, is refused for glm as well:
+  # see test-glm-offset-medfit.R.
+  for (case in rg_bad[-3]) {
     expect_no_error(do.call(rg_md, c(case$args, engine = "glm")))
   }
   fit <- run(rg_md(Y ~ X + M + C + offset(1.5 * O), engine = "glm"))

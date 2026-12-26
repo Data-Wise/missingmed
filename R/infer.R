@@ -5,7 +5,9 @@
 #'
 #' * `type = "mc"` — Monte-Carlo / distribution-of-the-product confidence
 #'   interval via [RMediation::ci_mediation_data()] applied to the **pooled**
-#'   named [medfit::MediationData]. When the outcome model has a
+#'   named [medfit::MediationData]. The draws are normal and do not use Rubin's
+#'   degrees of freedom, so the interval can be too narrow with few imputations
+#'   and many missing values. Use at least 20 imputations. When the outcome model has a
 #'   treatment-by-mediator interaction (`Y ~ X * M + ...`), the indirect effect
 #'   is \eqn{a (b + \theta_3 x)}, which depends on the treatment level \eqn{x};
 #'   set `treatment_level` to choose it. The interval then comes from
@@ -152,13 +154,17 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 # Entries that only steer convergence (`control`, `start`) are harmless.
 .mbco_refused_args <- c("weights", "offset", "subset", "na.action", "method")
 
-# R matches an abbreviated name (`wei`) to `weights` in the engine call, so
-# abbreviations are refused too. The other arguments are listed so that a prefix
-# they share (`s`) or own (`sta`) is not refused.
+# R matches an abbreviated name (`wei`) to `weights` in the engine call. This
+# gives the full name of each argument, or NA. `se_type` and `start` are listed
+# so that a prefix they share (`s`) or own (`sta`) is not taken for another.
+.full_glm_args <- function(nms) {
+  args <- c(.mbco_refused_args, "se_type", "start")
+  args[pmatch(nms, args, duplicates.ok = TRUE)]
+}
+
 .check_mbco_fit_args <- function(fit_args) {
   nms <- names(fit_args)
-  hit <- pmatch(nms, c(.mbco_refused_args, "se_type", "start"), duplicates.ok = TRUE)
-  bad <- nms[hit %in% seq_along(.mbco_refused_args)]
+  bad <- nms[.full_glm_args(nms) %in% .mbco_refused_args]
   if (length(bad)) {
     stop("MBCO inference refits with an unweighted, unsubsetted glm(), so it ",
       "cannot honor ", paste0("`", bad, "`", collapse = ", "), " in ",

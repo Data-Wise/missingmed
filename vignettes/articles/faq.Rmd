@@ -116,7 +116,8 @@ Yes. `pool(fit)@pooled` is a medfit object, so `medfit::nie()`, `medfit::pm()`,
 
 0.14.0 is the minimum. Use 0.27.0 or later with `engine = "regmedint"`, or with
 a treatment-by-mediator interaction and an `offset()` in the mediator model:
-older versions can give wrong results for some of these models. See
+older versions can give wrong results for some of these models, and missingmed
+stops for them. See
 [*Which medfit version you need*](medfit-integration.html#which-medfit-version-you-need).
 
 ### Why does `run()` or `sensitivity_mnar()` warn that passing arguments is deprecated?

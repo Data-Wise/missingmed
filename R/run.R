@@ -63,6 +63,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
     .md_extra_args(object, list(...))
   }
   .check_regmedint_medfit(object, extra)
+  .check_glm_offset_medfit(object, extra)
   per_imp <- vector("list", m)
   warns <- vector("list", m)
   # If a fit fails, the warnings of the fits before it are still raised.
@@ -204,7 +205,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
     formula_m = .expand_dot(object@formula_m, object@original_data)
   )
   tl <- attr(stats::terms(fs$formula_y), "term.labels")
-  has_xm <- any(c(paste0(x, ":", m), paste0(m, ":", x)) %in% tl)
+  has_xm <- .formula_has_xm(object)
   for (nm in names(fs)) {
     tt <- stats::terms(fs[[nm]])
     response <- fs[[nm]][[2L]]
@@ -255,6 +256,42 @@ S7::method(run, MDMediationData) <- function(object, ...) {
     refuse(paste0("`family_m` has the ", fm$link, " link"), "Use the identity link.")
   }
   invisible(TRUE)
+}
+
+# Does `formula_y` have the treatment-by-mediator term?
+.formula_has_xm <- function(object) {
+  fy <- .expand_dot(object@formula_y, object@original_data)
+  x <- object@treatment
+  m <- object@mediator
+  any(c(paste0(x, ":", m), paste0(m, ":", x)) %in% attr(stats::terms(fy), "term.labels"))
+}
+
+# With medfit < 0.27.0, the direct effect of a glm fit with an X:M term leaves
+# out an offset of the mediator model, and so do the total effect and the
+# proportion mediated, with no error or warning (Data-Wise/medfit#794). An
+# `offset` argument goes to both models, so it counts too; set_md_mediation()
+# checks the formula and run() both. The indirect effect is right, but the
+# pooled object carries all of them, so the fit is refused.
+.check_glm_offset_medfit <- function(object, fit_args = NULL) {
+  if (!identical(object@engine, "glm") || .medfit_version() >= "0.27.0") {
+    return(invisible(TRUE))
+  }
+  fm <- .expand_dot(object@formula_m, object@original_data)
+  given <- fit_args[!vapply(fit_args, is.null, logical(1))]
+  where <- if (length(attr(stats::terms(fm), "offset"))) {
+    "an offset() in `formula_m`"
+  } else if ("offset" %in% .full_glm_args(names(given))) {
+    "an `offset` argument"
+  }
+  if (is.null(where) || !.formula_has_xm(object)) {
+    return(invisible(TRUE))
+  }
+  stop("This model has a treatment-by-mediator interaction and ", where,
+    ". The direct effect, the total effect and the proportion mediated are ",
+    "wrong for it with medfit ", format(.medfit_version()),
+    ". Install medfit >= 0.27.0.",
+    call. = FALSE
+  )
 }
 
 # One lavaan::sem() call, kept apart so a test can replace it.

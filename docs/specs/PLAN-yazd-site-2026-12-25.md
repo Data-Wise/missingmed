@@ -2,13 +2,14 @@
 
 Status: approved by the owner on 2026-12-25, including publishing the missingmed
 mark. 0.11.3, which PR 1 waited for, was released on 2026-12-25. All three PRs are
-merged; decision 2 is not done.
+merged; decision 2 is not done. A review on 2026-12-26 found gaps, listed under
+"Review" below.
 
 The standard is `yazd-standard v1`, owned by rforge
 (`docs/guides/site-standard.md` in that repo). This plan adopts it. It does not
 restate its rules or copy its checks.
 
-## Where the repo stands
+## Where the repo stood before PR 1
 
 Audited at `a553aef` (the 0.11.3 release candidate) on a scratch copy.
 
@@ -51,7 +52,8 @@ Start after 0.11.3 is released. Each PR goes to `dev`. The public site changes
 only at the next push to `main`, because `pkgdown.yaml` deploys only from `main`
 or a release.
 
-`dev` lacks 49 commits from `main`. The files PR 1 edits are the same on both,
+When the plan was written, `dev` lacked 49 commits from `main` (merged back in
+PR #149). The files PR 1 edits are the same on both,
 so PR 1 does not depend on them. `README.md` and the workflow files differ, so merge `main` back into
 `dev` before PR 2.
 
@@ -90,8 +92,8 @@ change in decision 7 followed in PR #152, also in 0.11.4. The article was run wi
 testing corrected the tables below and added one case to the version table: a
 mediator-model offset with `X:M` (medfit #794).
 
-The site names medfit in most articles, but no page shows how to use the two
-packages together. medfit's README and articles never mention missingmed.
+Before this PR, the site named medfit in most articles, but no page showed how to
+use the two packages together, and medfit's site never mentioned missingmed.
 
 **New article: `vignettes/articles/medfit-integration.Rmd`, "Using missingmed
 with medfit"**, in the Guides group. Its sections:
@@ -133,6 +135,7 @@ Tested for this plan with medfit 0.21.3.9000 and 0.27.0, with identical output:
 | 0.14.0 | minimum |
 | 0.19.0 | keeps a null likelihood after a supported covariance failure |
 | **0.27.0** | **needed for correct `engine = "regmedint"` results** with an offset, no intercept, a transformed response or a noncanonical link; older versions silently fit another model |
+| **0.27.0** | **needed for `engine = "glm"`** with `X:M` and an offset in the mediator model; older versions give a wrong direct effect, total effect and proportion mediated (medfit #794) |
 
 The interval difference can change a conclusion. In the test example (three
 imputations), the 95% interval for the pooled a path was 0.08 to 0.82 from
@@ -182,7 +185,9 @@ edits 4 existing ones, and changes nothing readers see.
   add another check script.
 - Fill in the risk-tier and oracle-check files by hand.
 
-Done when `/rforge:harness:review --expect stats --fail-on warn` exits 0.
+Done when `/rforge:harness:review --expect stats --fail-on warn` exits 0. In a
+fresh clone or worktree it exits 1 until `/rforge:harness:setup --write` recreates
+the untracked `AGENTS.md`.
 
 ## Gates: one owner each
 
@@ -197,6 +202,7 @@ No new script, hook or workflow is needed.
 | Yazd identity | `/rforge:docs:check --standard` | by hand, for PRs that touch `_pkgdown.yml`, `pkgdown/`, `README.md` or `man/figures/`, and before a release | **new use of an existing tool** |
 | Badges | `/rforge:badges` | the same check already reports them | none |
 | Agent files | `/rforge:harness:review` | by hand, when those files change | after PR 3 |
+| The minimum medfit version (0.14.0) | the full test suite, run with it | by hand, before each release; CI tests only 0.27.0 | none |
 | Repeated or unneeded checks | `/devops-audit` | when the owner asks | none |
 
 The standard check stays out of `make ci` and GitHub Actions. It needs rforge,
@@ -246,14 +252,33 @@ The items below were added after that approval and are open unless marked done.
 7. **Which medfit version to test and recommend.** Decided 2026-12-25: CI and the
    README move from 0.20.0 to 0.27.0, and 0.14.0 stays the minimum. missingmed's
    full test suite passes on 0.27.0 (2,963 checks, none failed or skipped).
-8. **Guard the regmedint problem in code?** Done in PR #148: with medfit older
-   than 0.27.0, missingmed stops for the affected models.
+8. **Guard the medfit problems in code?** Done for `regmedint` in PR #148, and
+   for the `glm` offset case (medfit #794) after 0.11.4. With medfit older than
+   0.27.0, missingmed stops for the affected models.
 9. **A link back from medfit.** Done 2026-12-26: medfit's missing-data article
    links to missingmed (Data-Wise/medfit#813, merged into medfit's `dev`). The
    link is on medfit's development site and reaches its release site at medfit's
    next release.
 
+## Review, 2026-12-26
+
+- **Unguarded `glm` case.** Decision 8 covered only `regmedint`. With medfit
+  0.14.0 and 0.21.3.9000, a model with `X:M` and an offset in the mediator model
+  gave a direct effect of 0.254 where the true value was 1.0; 0.27.0 gave 0.972.
+  Fixed with decision 8.
+- **The Monte Carlo interval ignores Rubin's degrees of freedom**, as
+  `confint()` does. In a pilot (1,000 datasets, n = 100, half of the mediator
+  missing) the 95% interval covered the true value in 91.7% of datasets with 3
+  imputations, 93.7% with 5 and 94.2% with 20. The help and the article now say
+  so. A change of method is a separate issue.
+- **Minimum version.** The full suite passed on medfit 0.14.0: 2,656 passed, 0
+  failed, 39 skipped.
+- **Never tested:** Safari, Firefox, and a real task run through the agent
+  harness.
+
 ## Risks
+
+These were written before PR 1.
 
 - The theme changes every page. Only a few were viewed, so PR 1 needs a full
   build and a wider look.

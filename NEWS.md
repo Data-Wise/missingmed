@@ -1,3 +1,22 @@
+# missingmed (development version)
+
+## Bug fixes
+
+* `set_md_mediation()` and `run()` stop for `engine = "glm"` with a
+  treatment-by-mediator interaction and an offset in the mediator model when
+  medfit is older than 0.27.0, for both `method = "mi"` and `method = "ipw"`.
+  An `offset` in `fit_args` counts too. Those versions return a wrong direct
+  effect, total effect and proportion mediated, with no warning, so **earlier
+  results from such models can be wrong: refit them with medfit 0.27.0**
+  (Data-Wise/medfit#794). The indirect effect was not affected. A fit saved by
+  missingmed 0.11.4 or earlier is not checked again by `pool()` or `infer()`.
+
+## Documentation
+
+* `?infer` and *Using missingmed with medfit* say that the Monte Carlo interval
+  uses normal draws, not Rubin's degrees of freedom, and can be too narrow with
+  few imputations.
+
 # missingmed 0.11.4
 
 ## Bug fixes
