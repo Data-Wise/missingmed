@@ -44,6 +44,11 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   whose direct effect medfit before 0.27.0 gets wrong. See the
   [release checklist](PLAN-release-0.11.5.md).
 
+- [v0.12.0](https://github.com/Data-Wise/missingmed/releases/tag/v0.12.0)
+  released 2026-12-26 from `main` at `d377a66` ([PR #170](https://github.com/Data-Wise/missingmed/pull/170)).
+  The Monte Carlo interval draws the paths from t distributions with Rubin's degrees of freedom, and RMediation 1.12.0 is
+  required. See the [release checklist](PLAN-release-0.12.0.md).
+
 ## R-universe verification for v0.11.2
 
 [Data-Wise R-universe](https://data-wise.r-universe.dev/missingmed) published
@@ -238,7 +243,12 @@ matched the deployed HTML byte for byte.
 
 ## CRAN submission hold
 
-As of 2026-11-26, CRAN medfit 0.3.2 is below missingmed's declared minimum
+As of 2026-12-26, CRAN has medfit 0.21.3, above the minimum of 0.14.0, and
+RMediation 1.11.3, below the minimum of 1.12.0 that missingmed 0.12.0 declares.
+CRAN submission is on hold by the author's decision, and RMediation 1.12.0 must
+reach CRAN first.
+
+Earlier state: on 2026-11-26, CRAN medfit 0.3.2 was below missingmed's declared minimum
 of 0.14.0. CRAN RMediation 1.6.1 satisfies the declared minimum of 1.5.0.
 The earlier RMediation 1.7.1 threshold came from R-devel S7 compatibility
 work. Current hosted checks use RMediation 1.11.2. Compatibility on a
