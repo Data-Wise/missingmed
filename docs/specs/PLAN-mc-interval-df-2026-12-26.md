@@ -230,8 +230,9 @@ With complete data the worst rate is 5.6% for normal draws and 5.4% for t draws.
 - **Cost.** The *t-path* interval is wider: at the median effect by 11% at 5 imputations
   and 2% at 20; at n = 50 by 23% and 10%. It therefore finds real effects less often.
   With a = b = 0.39 and n = 50 it excludes zero in 9.5% of datasets instead of 16.9% at
-  5 imputations, and in 11.3% instead of 16.1% at 20. At n = 500 the loss is at most
-  about 10 points at 5 imputations and 2 at 20.
+  5 imputations, and in 11.3% instead of 16.1% at 20. The largest loss is at
+  n = 100: 32.0% instead of 45.3% at 5 imputations, and 43.1% instead of 48.6% at 20.
+  At n = 200 and above the loss is at most about 10 points at 5 imputations and 2 at 20.
 - **It is too cautious in small samples with a zero path.** At n = 50 its error rate goes
   down to 0.8%. The complete-data interval has 2.8% to 3.6% in the same cells, so
   part of this belongs to the product interval.
@@ -243,6 +244,26 @@ Hopper. In the anchor cells *normal* missed 5.55% and 5.21%, against 5.90% and 4
 the manuscript (0.6 and 1.9 standard errors apart). No replication failed, and the
 largest bias was 0.06 standard deviations, so no cell was set aside. The decision was
 recomputed with separate code and exact binomial bounds; it is the same.
+
+**Review after the run (2026-12-26).** The rules, the outcome and decision 1 are unchanged.
+
+- **One of the two failures at 20 imputations did not repeat.** For n = 50 with
+  a = b = 0.39 the table has *normal* at 5.8%. In 20,000 new replications with independent
+  random streams it is 5.3% (upper bound 5.9%), which would pass. An earlier 14,500 with
+  consecutive seeds gave 5.1%. The effect was picked because it was extreme, so a lower
+  rate on repeat is expected.
+- **At 5 imputations the same effect fails in every rerun, but the reruns disagree on the
+  size.** The table has 7.7%. Three new runs gave 6.6% (14,500 replications), 6.9%
+  (20,000) and 7.7% (20,000, a separate check). That is more spread than chance suggests,
+  and it is not explained.
+- **At 20 imputations the switch is a trade.** On average *normal* is closer to 5% (4.7%)
+  than *t-path* (4.0%), and *t-path* costs power at n = 50 and 100. Decision 1 was made
+  before the cost in small samples was known. The reasons to apply *t-path* at
+  every number still hold: one rule, agreement with `pool()`, and no jump at 20. The
+  help page should state the cost.
+- **The table is reproducible.** The same 10,000 seeds for that effect, run on a laptop
+  with another R version, give the same error rates for *normal* and *t-path*. Three more
+  cells (12, 13 and 15), with 5,000 replications each, agree within chance.
 
 **Notes on the run**
 

@@ -411,6 +411,9 @@ c(pooled_int_ref = p@int_ref,
   mean_of_int_ref = mean(vapply(fits, function(f) f@int_ref, numeric(1))))
 ```
 
+(This example and the later ones use five imputations to keep the page fast; use
+20 or more for a real analysis.)
+
 The last line shows the two candidates side by side. They differ, and only the
 first is consistent with the pooled \(\theta_3\).
 
