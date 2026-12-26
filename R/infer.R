@@ -23,6 +23,9 @@
 #'   `type = "mc"` for such fits. With `engine = "regmedint"`, so is a `yreg`,
 #'   `mreg`, `interaction` or `cvar` in `engine_args` that disagrees with the
 #'   families (including the link) and formulas given to [set_md_mediation()].
+#'   Models that regmedint cannot fit (an `offset()`, a removed intercept, a
+#'   transformed outcome or a non-default link) stop before this test, in
+#'   [set_md_mediation()] or [run()].
 #'   At least two imputations are required. It also works for
 #'   `engine = "lavaan"` fits (including a latent mediator), with medfit doing
 #'   the refits: the tested paths are the structural regressions `mediator ~
@@ -47,9 +50,11 @@
 #'   refused. Nonlinear/bounded constraints and singular variance nulls are
 #'   unsupported. Model columns must be numeric or two-level factors; the
 #'   treatment must be numeric. The `c()` and `label()` modifiers and multi-lhs
-#'   regressions are refused. Warning notices name the affected datasets;
-#'   unattributed improper null notices trigger separate diagnostic refits, which
-#'   must match both reported likelihood ratios before assigning branch labels.
+#'   regressions are refused. SEM refit notices name the affected datasets in
+#'   one warning that inherits their condition classes. A handler that muffles
+#'   one of those classes muffles the entire combined warning. Unattributed
+#'   improper null notices trigger separate diagnostic refits, which must match
+#'   both reported likelihood ratios before assigning branch labels.
 #'   Unresolved attribution stops inference rather than guessing warning order.
 #'
 #' @param object An [MDMediationFit] (supports both `"mc"` and `"mbco"`) or an
@@ -220,7 +225,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     if (!has_xm && !identical(src@family_y$family, "gaussian")) {
       # set_md_mediation() refuses X:M for this family.
       refuse("interaction = TRUE", paste0("Use mbco_d4() on the completed ",
-        "datasets, with ", xm[1L], " in `formula_y`."))
+        "datasets, with ", xm[1L], " in `formula_y` and the same `family_y`."))
     }
     refuse(paste0("interaction = ", ea$interaction), paste0(
       "Drop it and ", if (has_xm) "remove " else "add ", xm[1L],

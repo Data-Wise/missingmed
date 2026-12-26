@@ -1,5 +1,63 @@
 # missingmed (development version)
 
+## Bug fixes
+
+* `engine = "regmedint"` stops for a model with an `offset()`, a removed
+  intercept, a transformed outcome or a link other than the default when medfit
+  is older than 0.27.0. Those versions silently fitted another model, so
+  **earlier estimates from such models were wrong: refit them**
+  (Data-Wise/medfit#793). medfit 0.27.0 stops for them itself.
+
+# missingmed 0.11.3
+
+Some MBCO analyses that returned a p-value now stop with an error, because that
+p-value was wrong or belonged to another model.
+
+## Bug fixes
+
+* `mbco_d4()` stops when a term it drops is undefined in some rows, such as
+  `log(M)` with a negative imputed `M`. The full model lost those rows and the
+  constrained model kept them, so the p-value was wrong in either direction.
+  `infer(type = "mbco")` was not affected (#142).
+* `infer(type = "mbco")` stops when arguments given to `run()` or `fit_args`
+  made `run()` fit a model that the test would not refit (#143). It used to test
+  the unweighted model after `run(md, weights = w)` or an abbreviated `fit_args`
+  name such as `wei`, and it ignored a custom glm `method`. It also tested the
+  stored families and formulas when `yreg`, `mreg`, `interaction` or `cvar` in
+  regmedint's `engine_args` overrode them. Settings that agree with the
+  specification still work. For `method = "mi"`, the `source` of an
+  `MDMediationFit` now records arguments given to `run(...)` in its `fit_args`.
+  With `engine = "regmedint"`, medfit before 0.27.0 can also fit another model
+  by itself, for example for `binomial("probit")` or an `offset()`
+  (Data-Wise/medfit#793). missingmed does not detect that: update medfit.
+* `pool()` clears medfit's record of how each model was fitted (`equations`, in medfit versions after 0.26.0) on the
+  pooled object. The record described one fit (the first imputation, or the single IPW fit), and its row positions
+  pointed into data that the pooled object does not hold. After IPW the pooled object therefore no longer says that the
+  fit was weighted; the `MDMediationFit` still does. The per-imputation fits keep their records. No pooled number changes.
+* Both SEM MBCO APIs preserve medfit warning classes in the combined warning.
+  Improper solutions use the same dataset and branch format whether or not
+  medfit emitted a warning (#104, #109).
+
+# missingmed 0.11.2
+
+## Bug fixes
+
+- SEM MBCO errors now identify each failed null branch and its dataset (imputation
+  number or stacked data) in both public APIs and ARIV modes (#130, #133).
+
+# missingmed 0.11.1
+
+## Tests
+
+* The contrast-error test accepts R-devel's updated message and still checks
+  attribution to imputation 2 (#120).
+* SEM MBCO regression tests cover materially negative likelihood ratios from
+  consistent ledgers and pair typed covariance retention with ordinary
+  covariance failure at the stacked `a = 0` null. Both public APIs are
+  exercised in both ARIV modes (#127).
+
+# missingmed 0.11.0
+
 ## Breaking changes
 
 * missingmed now requires medfit 0.14.0 or later. SEM MBCO in
@@ -23,37 +81,14 @@
 
 ## Bug fixes
 
-* `engine = "regmedint"` stops for a model with an `offset()`, a removed
-  intercept, a transformed outcome or a link other than the default when medfit
-  is older than 0.27.0. Those versions silently fitted another model, so
-  **earlier estimates from such models were wrong: refit them**
-  (Data-Wise/medfit#793). medfit 0.27.0 stops for them itself.
-* `mbco_d4()` stops when a term it drops is undefined in some rows, such as
-  `log(M)` with a negative imputed `M`. The full model lost those rows and the
-  constrained model kept them, so the p-value was wrong in either direction.
-  `infer(type = "mbco")` was not affected (#142).
-* `pool()` clears medfit's record of how each model was fitted (`equations`, in medfit versions after 0.26.0) on the
-  pooled object. The record described one fit (the first imputation, or the single IPW fit), and its row positions
-  pointed into data that the pooled object does not hold. After IPW the pooled object therefore no longer says that the
-  fit was weighted; the `MDMediationFit` still does. The per-imputation fits keep their records. No pooled number changes.
-* With medfit 0.19.0 or later, a nonconverged SEM MBCO null now reports the
-  dataset and the failed `a = 0` or `b = 0` model.
-
 * S7 property access now works under the declared R 4.1 minimum.
 * Preserve formula offsets when fitting MBCO constrained branches on R 4.1.
-
 * Keep the exported `tidy()` callable for missingmed results under S7 1.0.0.
-* `infer(type = "mbco")` stops when `run()` fitted a model that the test would
-  not refit (#143). It used to test the unweighted model after
-  `run(md, weights = w)`, an abbreviated `fit_args` name such as `wei`, or a
-  custom glm `method`, and
-  the stored families and formulas when `yreg`, `mreg`, `interaction` or `cvar`
-  in regmedint's `engine_args` overrode them. Settings that agree with the
-  specification still work. For `method = "mi"`, the `source` of an
-  `MDMediationFit` now records arguments given to `run(...)` in its `fit_args`.
 
 ## Internal
 
+* Pin the release and development installs to RMediation 1.11.2 and use the
+  tagged medfit 0.20.0 build in CI and the install guides.
 * Tighten deterministic SEM mutation checks to require intended assertion
   failures with no execution errors; cover concealed survivor completion,
   convergence/discrepancy guards and empty-diagnostic/sample-match bypasses.
