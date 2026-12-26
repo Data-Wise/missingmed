@@ -1,12 +1,12 @@
-<!-- rforge-harness: kind=generated template=tools version=1 body-sha256=d09c653357aaef0b5aad2ac885210d8f4a8de84ce3a8826577c9e641e1e26112 -->
+<!-- rforge-harness: kind=generated template=tools version=1 body-sha256=32eff071f9bd51fbd54d7e868d12b91fbf31c6e02d3a9e151e8f27355380f00f -->
 # missingmed harness tools registry
 
 Agents and skills name a **role**; this table says which tool fills it. Update a row when its tool changes.
 
 | Role | Preferred tool | Alternative |
 |---|---|---|
-| Test runner | `Rscript -e 'devtools::test()'` | `testthat::test_file()` for one file |
-| Lint | `Rscript -e 'pkgload::load_all(quiet = TRUE); lintr::lint_package()'` | none |
+| Test runner | `Rscript -e 'devtools::test(stop_on_failure = TRUE)'` | `testthat::test_file()` for one file |
+| Lint | `LINTR_ERROR_ON_LINT=true Rscript -e 'pkgload::load_all(quiet = TRUE); print(lintr::lint_package())'` | none |
 | Package check | `make ci` | `devtools::check()` |
 | Documentation build | `devtools::document()` | none |
 | Spelling | `spelling::spell_check_package()` | none |

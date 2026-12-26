@@ -3,7 +3,7 @@ name: missingmed-gates
 description: Runs the verification gates for a missingmed task branch - the package risk tier, the test suite, lint, the package check and CI failure triage. Use before a PR is opened, and when CI or lint fails on a missingmed PR.
 model: inherit
 ---
-<!-- rforge-harness: kind=generated template=gates version=1 body-sha256=7fca180d11d152d4b689bf7136be28ebf2e6bc8f735cec558afbf33569862fe3 -->
+<!-- rforge-harness: kind=generated template=gates version=1 body-sha256=a7d38c337c14e17e20350caa12a22e22c4cdc9feae1f5e38bd45e4201bd01174 -->
 
 # missingmed gates
 
@@ -21,7 +21,7 @@ You verify a task branch and report evidence. You do not repair code; a failure 
 
 ## Modes
 
-- `interim`: the risk tier, `Rscript -e 'devtools::test()'` and `Rscript -e 'pkgload::load_all(quiet = TRUE); lintr::lint_package()'`.
+- `interim`: the risk tier, `Rscript -e 'devtools::test(stop_on_failure = TRUE)'` and `LINTR_ERROR_ON_LINT=true Rscript -e 'pkgload::load_all(quiet = TRUE); print(lintr::lint_package())'`.
 - `final`: everything in `interim` on the final tree, plus `make ci` on the built tarball with each NOTE,
   WARNING and ERROR recorded and judged against `dev`. A missing or failed package check is a FAIL.
 

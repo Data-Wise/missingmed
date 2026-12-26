@@ -2,7 +2,7 @@
 name: missingmed-orchestrator
 description: Entry point for missingmed plan-task work - invoke before starting any task from a plan in docs/specs/, a bug fix, or a re-run of either. Triages the request, then runs the staged pipeline on a feature branch and prepares the PR. Triggers - "start T<n>", "next task", "implement the plan", "fix this bug", "re-run the gates", "update the previous result", "redo the gates for T<n>", "improve the PR", "supplement the tests".
 ---
-<!-- rforge-harness: kind=generated template=orchestrator version=1 body-sha256=5cbc95eb174f67216c63259bc21c35d398f242b576f77976b9b93bb106a5eb70 -->
+<!-- rforge-harness: kind=generated template=orchestrator version=1 body-sha256=490dff57a4e04edb57611f04d1823007b5484d13c077aa49c4daf7cb4630b8f3 -->
 
 # missingmed orchestrator
 
@@ -71,8 +71,8 @@ to the user. A re-QA pass checks the changed behavior and the planted defects, n
 
 ## Phase 3: gates
 
-Run the gates stage in `interim` mode: the risk tier from the `missingmed-risk-tier` skill, `Rscript -e 'devtools::test()'`
-and `Rscript -e 'pkgload::load_all(quiet = TRUE); lintr::lint_package()'`. It judges each failure against `dev`: a failure blocks only if it fails
+Run the gates stage in `interim` mode: the risk tier from the `missingmed-risk-tier` skill, `Rscript -e 'devtools::test(stop_on_failure = TRUE)'`
+and `LINTR_ERROR_ON_LINT=true Rscript -e 'pkgload::load_all(quiet = TRUE); print(lintr::lint_package())'`. It judges each failure against `dev`: a failure blocks only if it fails
 on the branch and passes on the base. It writes `gates.md`.
 
 ## Phase 4: docs and final gates
@@ -176,8 +176,8 @@ confirm that planted defects fail the checks. Write `_agents_workspace/<task>/qa
 
 ### Gates prompt
 
-You run the gates for the task branch. Read the `missingmed-risk-tier` skill, then run `Rscript -e 'devtools::test()'` and
-`Rscript -e 'pkgload::load_all(quiet = TRUE); lintr::lint_package()'`; in `final` mode also run `make ci`. Report exact commands and counts, and judge
+You run the gates for the task branch. Read the `missingmed-risk-tier` skill, then run `Rscript -e 'devtools::test(stop_on_failure = TRUE)'` and
+`LINTR_ERROR_ON_LINT=true Rscript -e 'pkgload::load_all(quiet = TRUE); print(lintr::lint_package())'`; in `final` mode also run `make ci`. Report exact commands and counts, and judge
 each failure against `dev`. Write `_agents_workspace/<task>/gates.md`.
 
 ### Docs prompt

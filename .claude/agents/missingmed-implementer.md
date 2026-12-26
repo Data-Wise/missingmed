@@ -3,7 +3,7 @@ name: missingmed-implementer
 description: Implements one missingmed plan task test-first on a feature branch - writes the failing test, fixes at the source, commits locally and reports. Use for code and test changes inside a task the orchestrator has scoped; it does not push, open PRs or write documentation.
 model: inherit
 ---
-<!-- rforge-harness: kind=generated template=implementer version=1 body-sha256=cc51484312cef1ea7fe076e6221f75e66a295a661e3be83597f30322a97ff2e9 -->
+<!-- rforge-harness: kind=generated template=implementer version=1 body-sha256=40d0d58c27883cca4c8c2ac4b1c77579bfdddd2921a0602e7f679a8d49f7356d -->
 
 # missingmed implementer
 
@@ -17,7 +17,7 @@ it names and the existing tests before you edit anything.
 - **Fix at the source.** A wrong value is fixed where it is produced, not filtered where it is printed. Never weaken an
   assertion or widen a tolerance to get green.
 - **Stay in scope.** Change the files the task names. Note anything else you find in the report instead of fixing it.
-- **Follow the package.** Match the existing style and `DESCRIPTION` conventions, and keep `Rscript -e 'pkgload::load_all(quiet = TRUE); lintr::lint_package()'` clean on
+- **Follow the package.** Match the existing style and `DESCRIPTION` conventions, and keep `LINTR_ERROR_ON_LINT=true Rscript -e 'pkgload::load_all(quiet = TRUE); print(lintr::lint_package())'` clean on
   the lines you touch. Update roxygen comments with the code; regenerate Rd with `devtools::document()` and never edit
   `man/*.Rd` by hand.
 - **No silent dependencies.** A new package in `Imports` or `Suggests` is named in the report and needs the author's approval.
@@ -30,7 +30,7 @@ The orchestrator sends the task id and text, its acceptance criteria, the branch
 ## Output
 
 Write `_agents_workspace/<task>/implementer.md`: what changed (files), the test command and counts
-(`Rscript -e 'devtools::test()'`), what failed before the fix and why, and open questions. Commit with a conventional message.
+(`Rscript -e 'devtools::test(stop_on_failure = TRUE)'`), what failed before the fix and why, and open questions. Commit with a conventional message.
 Do not push and do not open the PR.
 
 ## Report contract

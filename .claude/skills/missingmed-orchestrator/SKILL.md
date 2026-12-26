@@ -2,7 +2,7 @@
 name: missingmed-orchestrator
 description: Entry point for missingmed plan-task work - invoke before starting any task from a plan in docs/specs/, a bug fix, or a re-run of either. Triages the request, then runs the staged pipeline on a feature branch and prepares the PR. Triggers - "start T<n>", "next task", "implement the plan", "fix this bug", "re-run the gates", "update the previous result", "redo the gates for T<n>", "improve the PR", "supplement the tests".
 ---
-<!-- rforge-harness: kind=generated template=orchestrator version=1 body-sha256=9dd0036df5dc7368325dd0906b7fe87b29b728957e179a6cd0d9b6bf92dd6a78 -->
+<!-- rforge-harness: kind=generated template=orchestrator version=1 body-sha256=a97a59bc5778dc8981573bf7549191bf0dea5ee4d6a7dfba5811666de4a1babe -->
 
 # missingmed orchestrator
 
@@ -72,8 +72,8 @@ to the user. A re-QA pass checks the changed behavior and the planted defects, n
 
 ## Phase 3: gates
 
-Run the gates stage in `interim` mode: the risk tier from the `missingmed-risk-tier` skill, `Rscript -e 'devtools::test()'`
-and `Rscript -e 'pkgload::load_all(quiet = TRUE); lintr::lint_package()'`. It judges each failure against `dev`: a failure blocks only if it fails
+Run the gates stage in `interim` mode: the risk tier from the `missingmed-risk-tier` skill, `Rscript -e 'devtools::test(stop_on_failure = TRUE)'`
+and `LINTR_ERROR_ON_LINT=true Rscript -e 'pkgload::load_all(quiet = TRUE); print(lintr::lint_package())'`. It judges each failure against `dev`: a failure blocks only if it fails
 on the branch and passes on the base. It writes `gates.md`.
 
 ## Phase 4: docs and final gates
