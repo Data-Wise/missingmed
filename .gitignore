@@ -4,7 +4,10 @@
 .Ruserdata
 *.Rproj
 .DS_Store
-.claude/
+# Local agent state stays out; the agent harness (skills, agents) is tracked.
+.claude/*
+!.claude/agents/
+!.claude/skills/
 missingmed.code-workspace
 ORCHESTRATE-*.md
 
@@ -18,3 +21,4 @@ tasks/
 
 # Codex regenerates this from CLAUDE.md on each run; CLAUDE.md is the source.
 AGENTS.md
+_agents_workspace/

@@ -74,6 +74,34 @@ test_that("se_type='sandwich' and 'model' give equal estimates but different vco
   expect_false(isTRUE(all.equal(sw@cov_total, mo@cov_total)))
 })
 
+test_that("IPW standard errors equal sandwich::vcovHC() and the glm model variance", {
+  skip_if_not_installed("sandwich")
+  d <- make_ipw_data()
+  d$Yb <- as.integer(d$Y > 0)
+  for (y in c("Y", "Yb")) {
+    fam <- if (y == "Y") stats::gaussian() else stats::binomial()
+    fy <- stats::reformulate(c("X", "M", "C"), y)
+    dat <- d[c("X", "C", "M", y)]
+    fit_se <- function(se_type) {
+      md <- set_md_mediation(dat, fy, M ~ X + C, treatment = "X", mediator = "M",
+        method = "ipw", family_y = fam, se_type = se_type)
+      tab <- pool(run(md))@tidy_table
+      list(w = .ipw_weights(md), se = tab$std_error[match(c("a", "b", "c_prime"), tab$term)])
+    }
+    # A binomial fit with non-integer weights warns; the estimates are not affected.
+    sw <- suppressWarnings(fit_se("sandwich"))
+    mo <- suppressWarnings(fit_se("model"))
+    cc <- !is.na(sw$w)
+    dcc <- dat[cc, ]
+    dcc$w <- sw$w[cc]
+    gm <- stats::glm(M ~ X + C, data = dcc, weights = w)
+    gy <- suppressWarnings(stats::glm(fy, data = dcc, weights = w, family = fam))
+    ref <- function(v) sqrt(c(v(gm)["X", "X"], v(gy)["M", "M"], v(gy)["X", "X"]))
+    expect_equal(sw$se, ref(function(g) sandwich::vcovHC(g, type = "HC3")), tolerance = 1e-8)
+    expect_equal(mo$se, ref(stats::vcov), tolerance = 1e-8)
+  }
+})
+
 test_that("per-variable weight_formula list is accepted", {
   d <- make_ipw_data()
   md <- set_md_mediation(d, Y ~ X + M + C, M ~ X + C,

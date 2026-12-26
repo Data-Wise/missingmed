@@ -26,10 +26,18 @@ Check counts and the review outcome are in the release PR. Hosted workflows do
 not run on PRs to `main`, so the local gate runs on the exact release commit
 and the hosted checks follow the merge.
 
-## Publication gates
+## Publication
 
-- Merge the release PR into `main` with a merge commit, then wait for the three
-  hosted workflows on that commit.
-- Tag it `v0.11.4`, publish the GitHub release, and verify Pages (including the
-  README link to the new article) and the R-universe build. The CRAN hold
-  remains.
+Completed 2026-12-26. GitHub and Pages were published on 2026-12-25.
+
+- [PR #154](https://github.com/Data-Wise/missingmed/pull/154) merged into `main`
+  at `da9d3a5`. R CMD check (2,898 passes, 12 skips, zero failures), lint and
+  pkgdown passed there.
+- `v0.11.4` tags `da9d3a5`. The attached `missingmed_0.11.4.tar.gz` has SHA-256
+  `d7fc99d5c0543d810649a75fa758364076de7087236d05e428ef098036cea122`.
+- Pages serves the 0.11.4 site, and the README link to the medfit article
+  returns 200.
+- R-universe published 0.11.4 from `da9d3a5` on 2026-12-26 at 05:00 UTC. All nine
+  targets reported OK in the
+  [build](https://github.com/r-universe/data-wise/actions/runs/51898978229). The
+  CRAN hold remains.
