@@ -231,11 +231,9 @@ matched the deployed HTML byte for byte.
 ## Completed follow-ups
 
 - T6 verified medfit 0.14.0 and synchronized NEWS, help, and vignettes.
-  Both the package dependency and the SEM provider runtime guard require
-  medfit 0.14.0. The separate typed covariance-retention path requires 0.19.0.
-  [DESCRIPTION](../DESCRIPTION#L16) · [SEM provider](../R/mbco_sem.R#L207-L209) ·
-  [Covariance-retention guard](../R/mbco_sem.R#L322-L326) ·
-  [Issue #106](https://github.com/Data-Wise/missingmed/issues/106)
+  Since 2026-12-26 the package requires medfit 0.19.0, and the runtime version
+  guards and the fallback for older versions are gone
+  ([issue #106](https://github.com/Data-Wise/missingmed/issues/106)).
 - T7 is closed with RMediation 1.6.1. PR #117 merged to `dev` at `ca4957f`, where R CMD check, lint, and pkgdown passed and Pages deployment was skipped.
 - The [ledger regression suite](../tests/testthat/test-mbco-sem-ledger.R) now covers material negative
   LRs in consistent v1 ledgers and paired failures at the stacked `a = 0` null. The replay inputs
@@ -243,7 +241,7 @@ matched the deployed HTML byte for byte.
 
 ## CRAN submission hold
 
-As of 2026-12-26, CRAN has medfit 0.21.3, above the minimum of 0.14.0, and
+As of 2026-12-26, CRAN has medfit 0.21.3, above the minimum of 0.19.0, and
 RMediation 1.11.3, below the minimum of 1.12.0 that missingmed 0.12.0 declares.
 CRAN submission is on hold by the author's decision, and RMediation 1.12.0 must
 reach CRAN first.

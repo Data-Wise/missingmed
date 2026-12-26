@@ -7,8 +7,6 @@ df_original <- missingmed:::.mm_d4_from_stats
 provider_original <- missingmed:::.mm_sem_provider
 fit_original <- missingmed:::.mm_sem_fit
 label_original <- missingmed:::.mm_sem_label_model
-attribution_original <- missingmed:::.mm_sem_attribute_nulls
-refit_original <- missingmed:::.mm_sem_refit_diagnostics
 mutate_body <- function(fun, old, new) {
   text <- paste(deparse(body(fun)), collapse = "\n")
   stopifnot(grepl(old, text, fixed = TRUE))
@@ -18,8 +16,7 @@ mutate_body <- function(fun, old, new) {
 run_test <- function() testthat::test_file(target, reporter = "silent")
 mutations <- c("li_df", "stack_divisor", "tie", "diagnostic_labels",
   "dimensions", "factor_limit", "improper_payload", "encoding", "syntax",
-  "null_identity", "null_lr_match", "full_fixed_x", "null_factors", "null_fixed_x",
-  "survivor_complete", "table_converged", "table_finite", "empty_improper", "null_nobs")
+  "survivor_complete", "table_converged", "table_finite")
 intended <- c(
   li_df = "independent K=20 answers distinguish Chan-Meng from historical Li df",
   stack_divisor = "encoding, own/fixed selection, ties and labeled diagnostics are independent",
@@ -30,16 +27,9 @@ intended <- c(
   improper_payload = "full improper diagnostics retain medfit's character payload and warn once",
   encoding = "stored fixture cross-check retains separate legacy and df provenance",
   syntax = "parser normalization cannot admit explicitly excluded syntax",
-  null_identity = "null attribution uses refit identity rather than warning count in both APIs",
-  null_lr_match = "unidentified null warnings require matching branch diagnostic refits",
-  full_fixed_x = "diagnostic state guards reject mismatches before public pooling",
-  null_factors = "diagnostic state guards reject mismatches before public pooling",
-  null_fixed_x = "diagnostic state guards reject mismatches before public pooling",
   survivor_complete = "public incomplete refits never become a successful survivor",
   table_converged = "public incomplete refits never become a successful survivor",
-  table_finite = "public incomplete refits never become a successful survivor",
-  empty_improper = "null attribution uses refit identity rather than warning count in both APIs",
-  null_nobs = "unidentified null warnings require matching branch diagnostic refits")
+  table_finite = "public incomplete refits never become a successful survivor")
 selected <- commandArgs(trailingOnly = TRUE)
 if (length(selected)) {
   stopifnot(all(selected %in% mutations))
@@ -60,14 +50,6 @@ for (mutation in mutations) {
       .package = "missingmed"),
     table_finite = testthat::with_mocked_bindings(run_test(),
       .mm_sem_provider = mutate_body(provider_original, "any(!is.finite(tab$f))", "FALSE"),
-      .package = "missingmed"),
-    empty_improper = testthat::with_mocked_bindings(run_test(),
-      .mm_sem_provider = mutate_body(provider_original,
-        "length(mb$improper)", "as.integer(!is.null(mb$improper))"),
-      .package = "missingmed"),
-    null_nobs = testthat::with_mocked_bindings(run_test(),
-      .mm_sem_attribute_nulls = mutate_body(attribution_original,
-        "!identical(as.numeric(null$n_obs), as.numeric(fit@n_obs))", "FALSE"),
       .package = "missingmed"),
     li_df = testthat::with_mocked_bindings(run_test(),
       .mm_d4_from_stats = function(d_k, d_S, k = 1) {
@@ -112,27 +94,7 @@ for (mutation in mutations) {
       }, .package = "missingmed"),
     syntax = testthat::with_mocked_bindings(run_test(),
       .mm_sem_label_model = mutate_body(label_original,
-        "invisible(lapply(as.list(expressions), check))", "NULL"), .package = "missingmed"),
-    null_identity = testthat::with_mocked_bindings(run_test(),
-      .mm_sem_attribute_nulls = function(...) {
-        mb <- attribution_original(...)
-        mb$improper <- "a"
-        mb
-      }, .package = "missingmed"),
-    full_fixed_x = testthat::with_mocked_bindings(run_test(),
-      .mm_sem_refit_diagnostics = mutate_body(refit_original,
-        "length(fit@internals$fixed_x)", "FALSE"), .package = "missingmed"),
-    null_factors = testthat::with_mocked_bindings(run_test(),
-      .mm_sem_refit_diagnostics = mutate_body(refit_original,
-        "!identical(null@internals$factors, fit@internals$factors)", "FALSE"),
-      .package = "missingmed"),
-    null_fixed_x = testthat::with_mocked_bindings(run_test(),
-      .mm_sem_refit_diagnostics = mutate_body(refit_original,
-        "!identical(null@internals$fixed_x, fit@internals$fixed_x)", "FALSE"),
-      .package = "missingmed"),
-    null_lr_match = testthat::with_mocked_bindings(run_test(),
-      .mm_sem_attribute_nulls = mutate_body(attribution_original,
-        "abs(lr - tab$diff_ll[i]) > 1e-07", "FALSE"), .package = "missingmed")
+        "invisible(lapply(as.list(expressions), check))", "NULL"), .package = "missingmed")
   )
   result <- as.data.frame(result)
   hit <- result$test == intended[[mutation]]

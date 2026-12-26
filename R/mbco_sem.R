@@ -204,9 +204,6 @@
 }
 
 .mm_sem_fit <- function(model, d) {
-  if (utils::packageVersion("medfit") < "0.14.0") {
-    stop("The SEM provider requires medfit >= 0.14.0.", call. = FALSE)
-  }
   observed <- lavaan::lavNames(lavaan::lavaanify(model), "ov")
   for (name in intersect(observed, names(d))) {
     x <- d[[name]]
@@ -222,24 +219,6 @@
   fit <- medfit::fit_sem(model, d, fixed_x = FALSE, meanstructure = NULL)
   if (!is.finite(fit@f)) stop("Non-finite full-fit discrepancy.", call. = FALSE)
   list(fit = fit, n_obs = fit@n_obs, improper = fit@diagnostics$improper)
-}
-
-# Exported-fit fallback permitted by spec section 3. It is diagnostic only:
-# mbco_sem remains the source of LR values and both discrepancies must match.
-.mm_sem_refit_diagnostics <- function(fit, label, d) {
-  if (length(fit@internals$fixed_x)) {
-    stop("Diagnostic refit requires the approved fixed_x = FALSE state.", call. = FALSE)
-  }
-  null <- medfit::fit_sem(paste(fit@model, paste(label, "== 0"), sep = "\n"),
-    d, information = fit@information,
-    n_starts = fit@internals$n_starts, control = fit@internals$control,
-    meanstructure = if (isTRUE(fit@internals$ram$has_mean)) TRUE else NULL,
-    fixed_x = FALSE)
-  if (!identical(null@internals$factors, fit@internals$factors) ||
-      !identical(null@internals$fixed_x, fit@internals$fixed_x)) {
-    stop("Diagnostic refit factor/fixed-x state does not match the full fit.", call. = FALSE)
-  }
-  list(f = null@f, n_obs = null@n_obs, improper = null@diagnostics$improper)
 }
 
 .mm_sem_medfit_mbco <- function(fit, a, b) medfit::mbco_sem(fit, a, b)
@@ -317,14 +296,6 @@
 }
 
 .mm_sem_mbco <- function(fit, a, b) {
-  # Older dependencies still support the guarded affine provider and its
-  # matched diagnostic refits. Typed retention requires both documented ledgers.
-  if (utils::packageVersion("medfit") < "0.19.0") {
-    return(withCallingHandlers(.mm_sem_medfit_mbco(fit, a, b),
-      medfit_sem_covariance_notice = function(w) {
-        stop("SEM covariance retention requires medfit >= 0.19.0.", call. = FALSE)
-      }))
-  }
   full <- fit@diagnostics[["ledger"]]
   .mm_sem_ledger_node(full, "fit", NA_character_, 0L)
   .mm_sem_covariance_notice(full)
@@ -422,34 +393,6 @@
     is.numeric(tab[["diff_ll"]]) && length(tab[["diff_ll"]]) == 2L
 }
 
-.mm_sem_attribute_nulls <- function(fit, a, b, mb, d) {
-  labels <- c(a, b)
-  tab <- mb$tests
-  if (!.mm_sem_lr_table_labels(tab, paste(labels, "== 0"))) {
-    stop("Unresolved null-warning attribution: incomplete branch table.", call. = FALSE)
-  }
-  improper <- vapply(seq_along(labels), function(i) {
-    null <- tryCatch(.mm_sem_refit_diagnostics(fit, labels[i], d), error = function(e) {
-      stop("The ", c("a", "b")[i], " = 0 diagnostic refit failed: ",
-        conditionMessage(e), call. = FALSE)
-    })
-    lr <- fit@n_obs * (null$f - fit@f)
-    if (!identical(as.numeric(null$n_obs), as.numeric(fit@n_obs)) ||
-        length(lr) != 1L || !is.finite(lr) ||
-        !is.finite(tab$diff_ll[i]) || abs(lr - tab$diff_ll[i]) > 1e-7) {
-      stop("Unresolved null-warning attribution: ", c("a", "b")[i],
-        " = 0 diagnostic refit does not match the reported LR/sample.", call. = FALSE)
-    }
-    isTRUE(null$improper) || (is.character(null$improper) && length(null$improper) > 0L)
-  }, NA)
-  if (!any(improper)) {
-    stop("Unresolved null-warning attribution: diagnostic refits did not reproduce it.",
-      call. = FALSE)
-  }
-  mb$improper <- c("a", "b")[improper]
-  mb
-}
-
 # Fourier-Motzkin elimination for A x >= rhs, with unrestricted coordinates.
 # A finite work cap refuses unresolved cases rather than assuming feasibility.
 .mm_sem_feasible <- function(mat, rhs, variance_columns) {
@@ -490,6 +433,12 @@
   vars <- unique(c(a, b, variances, unlist(lapply(cons, function(z) {
     c(all.vars(str2lang(z$lhs)), all.vars(str2lang(z$rhs)))
   }))))
+  # The constraints are the user's text: evaluate them only when affine, whatever
+  # the caller has already checked.
+  sides <- unlist(lapply(cons, function(z) list(str2lang(z$lhs), str2lang(z$rhs))), FALSE)
+  if (!all(vapply(sides, .mm_sem_affine, NA))) {
+    stop("Unresolved branch completeness: nonlinear constraints are unsupported.", call. = FALSE)
+  }
   zero <- as.list(stats::setNames(rep(0, length(vars)), vars))
   constants <- vapply(cons, function(z) {
     eval(str2lang(z$rhs), zero, baseenv()) - eval(str2lang(z$lhs), zero, baseenv())
@@ -616,15 +565,9 @@
     if (!identical(as.numeric(full$n_obs), as.numeric(nrow(d)))) {
       stop("The full model dropped observations.", call. = FALSE)
     }
-    before <- length(notices$messages)
     mb <- .mm_sem_mbco(full$fit, lab$a, lab$b)
-    null_notices <- notices$messages[seq_along(notices$messages) > before]
     notices$messages <- c(notices$messages, mb$covariance_notices)
     notices$conditions <- c(notices$conditions, mb$covariance_warnings)
-    if (any(grepl("^improper solution:", null_notices, ignore.case = TRUE)) &&
-        length(mb$improper) == 0L) {
-      mb <- .mm_sem_attribute_nulls(full$fit, lab$a, lab$b, mb, d)
-    }
     tab <- mb$tests
     expected <- paste(c(lab$a, lab$b), "== 0")
     if (!.mm_sem_valid_lr_table(tab, expected)) {
@@ -632,11 +575,9 @@
     }
     lr <- vapply(seq_len(2L), function(i) .mm_sem_lr(tab$diff_ll[i], expected[i]), 0.0)
     out <- c(full = 0, a = -lr[1L] / 2, b = -lr[2L] / 2, k_a = 1, k_b = 1)
-    # medfit diagnostics$improper is a character vector of diagnostic details,
-    # not a logical flag; keep support for the logical adapter test double.
-    improper <- isTRUE(full$improper) ||
-      (is.character(full$improper) && length(full$improper) > 0L)
-    attr(out, "improper") <- c(if (improper) "full" else character(), mb$improper)
+    # medfit's diagnostics$improper is a character vector of details, empty for
+    # a proper solution.
+    attr(out, "improper") <- c(if (length(full$improper)) "full", mb$improper)
     out
     }, warning = collect), error = function(e) {
       detail <- if (length(notices$messages)) {

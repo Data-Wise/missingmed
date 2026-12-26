@@ -283,6 +283,32 @@
   }
 }
 
+# Each null is nested in the full model, so its log-likelihood cannot be higher.
+# One that is means a failed fit, mismatched models or a (nearly) exact fit whose
+# likelihoods are rounding error, and pooling it would return a meaningless p
+# without a word (#101). Both nulls are checked, because the losing
+# one still sets the branch diagnostics. The tolerance is relative to the
+# likelihood: glm() stops at a relative change in deviance of 1e-8. The SEM
+# provider reports LRs directly and has its own absolute tolerance (.mm_sem_lr).
+.mm_check_nested <- function(fits, where) {
+  for (i in seq_along(fits)) {
+    ll <- unlist(fits[[i]][c("full", "a", "b")])
+    if (!all(is.finite(ll))) {
+      stop("A model has a non-finite log-likelihood in ", where[i], ".", call. = FALSE)
+    }
+    lr <- 2 * (ll[["full"]] - ll[c("a", "b")])
+    worse <- names(lr)[lr < -1e-7 * max(1, abs(2 * ll[["full"]]))]
+    if (length(worse)) {
+      stop("The ", worse[1L], " = 0 model has a higher likelihood than the full model in ",
+        where[i], " (likelihood ratio ", signif(lr[[worse[1L]]], 3), "), which is impossible for ",
+        "nested models. Either a fit went wrong, or the mediator or outcome is almost an exact ",
+        "function of the other variables, so that the likelihoods are only rounding error.",
+        call. = FALSE)
+    }
+  }
+  invisible(TRUE)
+}
+
 # D4-stacked MBCO across a list of imputed datasets.
 #
 # ariv = "own" pools each imputation's statistic on its OWN winning branch
@@ -350,6 +376,7 @@
   stacked <- do.call(rbind, implist)
   lls_S <- lls_of(stacked, "the stacked data")
   .mm_warn_sem(c(lls, list(lls_S)), c(paste("imputation", seq_len(K)), "the stacked data"))
+  .mm_check_nested(c(lls, list(lls_S)), c(paste("imputation", seq_len(K)), "the stacked data"))
   a_wins <- vapply(lls, function(l) l[["a"]] >= l[["b"]], logical(1))
   stacked_a <- lls_S[["a"]] >= lls_S[["b"]]
 
@@ -544,14 +571,12 @@
 #' likelihood is finite and the warning reaches you unchanged), but the
 #' chi-square-type reference may be poor for such near-separated data.
 #'
-#' With medfit >= 0.19.0, SEM MBCO validates the version-1 outcome ledgers
+#' SEM MBCO validates medfit's version-1 outcome ledgers
 #' for the full fit and both nulls before pooling. Missing, unknown,
 #' incomplete or mismatched evidence stops inference. A validated retained
 #' null likelihood can be pooled and the warning names the dataset and
-#' the affected null. An escaping fit error stops inference. The guarded
-#' affine path on older medfit builds requires an upgrade for typed
-#' covariance retention. An unattributed improper-null warning still
-#' requires matching diagnostic refits. Conditions collected during SEM refits
+#' the affected null. An escaping fit error stops inference. Conditions
+#' collected during SEM refits
 #' are reported in one warning that inherits their classes. A handler that
 #' muffles one of those classes muffles the entire combined warning.
 #'
@@ -586,7 +611,7 @@
 #'   structural rows, and its measurement model and any direct effects of its
 #'   indicators on the outcome stay free. Only `estimator = "ML"` (the default)
 #'   is supported, with no `group`, `ordered` or `sampling.weights`.
-#'   Refitting uses medfit >= 0.14.0, not lavaan's optimizer. The ignored
+#'   Refitting uses medfit, not lavaan's optimizer. The ignored
 #'   options and syntax restrictions are described in [infer()]. `fit_args`
 #'   must be a list: use `list()`, not `NULL`.
 #' @return An [MbcoMIResult]: the named numeric `c(D4, p, r4, nu, d_S)` with

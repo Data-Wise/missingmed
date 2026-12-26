@@ -1,6 +1,6 @@
 test_that("SEM provider validates both branches before pooling in either ARIV mode", {
   model <- "M ~ X; Y ~ M + X"
-  fit <- function(model, d) list(fit = NULL, n_obs = nrow(d), improper = FALSE)
+  fit <- function(model, d) list(fit = NULL, n_obs = nrow(d), improper = character())
   values <- c(4, 9)
   mbco <- function(fit, a, b) list(tests = data.frame(
     constraint = paste(c(a, b), "== 0"), f = c(1, 2),
@@ -38,7 +38,7 @@ test_that("unledgered union routes are refused before any fitting", {
 
 test_that("missing or failed refits cannot produce an accepted provider result", {
   local_mocked_bindings(.mm_sem_fit = function(model, d) {
-    list(fit = NULL, n_obs = nrow(d), improper = FALSE)
+    list(fit = NULL, n_obs = nrow(d), improper = character())
   }, .mm_sem_mbco = function(fit, a, b) list(tests = data.frame(
     constraint = paste(a, "== 0"), f = 1, diff_ll = 4, converged = TRUE)))
   provider <- missingmed:::.mm_sem_provider("M ~ X; Y ~ M + X", "X", "M", "Y")
@@ -46,7 +46,6 @@ test_that("missing or failed refits cannot produce an accepted provider result",
 })
 
 test_that("stored observed and latent data agree with the lavaan branch oracle", {
-  skip_if_not_installed("medfit", "0.14.0")
   cases <- list(
     list(d = setNames(iris[1:4], c("X", "M", "Y", "C")),
       model = "M ~ X + C; Y ~ M + X + C"),
@@ -96,7 +95,7 @@ test_that("stored observed and latent data agree with the lavaan branch oracle",
 test_that("stack violations and escaping refit failures name their dataset", {
   n <- 0L
   local_mocked_bindings(.mm_sem_fit = function(model, d) {
-    list(fit = NULL, n_obs = nrow(d), improper = FALSE)
+    list(fit = NULL, n_obs = nrow(d), improper = character())
   }, .mm_sem_mbco = function(fit, a, b) {
     n <<- n + 1L
     list(tests = data.frame(constraint = paste(c(a, b), "== 0"),
@@ -126,7 +125,7 @@ test_that("completeness cannot be inferred from survivor or failure messages", {
   state$error <- NULL
   state$drop <- 0L
   local_mocked_bindings(.mm_sem_fit = function(model, d) {
-    list(fit = NULL, n_obs = nrow(d) - state$drop, improper = FALSE)
+    list(fit = NULL, n_obs = nrow(d) - state$drop, improper = character())
   }, .mm_sem_mbco = function(fit, a, b) {
     if (!is.null(state$error)) stop(state$error)
     list(tests = state$tab)
@@ -178,7 +177,7 @@ test_that("generic products and aliases are rejected before dependency enumerati
 test_that("pooled warnings are emitted once with all dataset names", {
   local_mocked_bindings(.mm_sem_fit = function(model, d) {
     warning("first start was not accepted", call. = FALSE)
-    list(fit = NULL, n_obs = nrow(d), improper = FALSE)
+    list(fit = NULL, n_obs = nrow(d), improper = character())
   }, .mm_sem_mbco = function(fit, a, b) {
     warning("mixture of chi-squares", call. = FALSE)
     list(tests = data.frame(constraint = paste(c(a, b), "== 0"),
@@ -206,7 +205,6 @@ test_that("unsupported options and full-fit errors never silently fall through",
 })
 
 test_that("real affine equality nulls retain one dimension and match the oracle", {
-  skip_if_not_installed("medfit", "0.14.0")
   d <- setNames(iris[1:4], c("X", "M", "Y", "C"))
   for (con in c("a == b", "a == 2*b + 1")) {
     model <- paste("M ~ a*X + C; Y ~ b*M + X + C;", con)
@@ -230,14 +228,13 @@ test_that("real affine equality nulls retain one dimension and match the oracle"
 test_that("diagnostic notices survive a later refit failure", {
   local_mocked_bindings(.mm_sem_fit = function(model, d) {
     warning("starts disagree", call. = FALSE)
-    list(fit = NULL, n_obs = nrow(d), improper = FALSE)
+    list(fit = NULL, n_obs = nrow(d), improper = character())
   }, .mm_sem_mbco = function(...) stop("b = 0 covariance failure"))
   p <- missingmed:::.mm_sem_provider("M ~ X; Y ~ M", "X", "M", "Y")
   expect_error(p(iris), "b = 0 covariance failure.*Collected warnings: starts disagree")
 })
 
 test_that("shared regression and intercept labels remain one-dimensional", {
-  skip_if_not_installed("medfit", "0.14.0")
   d <- setNames(iris[1:4], c("X", "M", "Y", "C"))
   for (model in c("M ~ a*X + C; Y ~ b*M + a*X + C",
     "M ~ a*X + C; Y ~ b*M + X + C; Y ~ a*1")) {
