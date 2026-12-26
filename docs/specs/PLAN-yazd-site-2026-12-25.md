@@ -2,7 +2,7 @@
 
 Status: approved by the owner on 2026-12-25, including publishing the missingmed
 mark. 0.11.3, which PR 1 waited for, was released on 2026-12-25. All three PRs are
-merged; decisions 2, 6 and 9 are not done.
+merged; decisions 2 and 6 are not done.
 
 The standard is `yazd-standard v1`, owned by rforge
 (`docs/guides/site-standard.md` in that repo). This plan adopts it. It does not
@@ -248,8 +248,10 @@ The items below were added after that approval and are open unless marked done.
    full test suite passes on 0.27.0 (2,963 checks, none failed or skipped).
 8. **Guard the regmedint problem in code?** Done in PR #148: with medfit older
    than 0.27.0, missingmed stops for the affected models.
-9. **A link back from medfit.** medfit's missing-data page could point to
-   missingmed. That is a change in the medfit repo and needs separate permission.
+9. **A link back from medfit.** Done 2026-12-26: medfit's missing-data article
+   links to missingmed (Data-Wise/medfit#813, merged into medfit's `dev`). The
+   link is on medfit's development site and reaches its release site at medfit's
+   next release.
 
 ## Risks
 
