@@ -95,8 +95,9 @@ mc
 `type = "mc"` draws `a` and `b` from t distributions with the pooled estimates,
 covariance and `df` of the table above, and reports the percentile interval of
 `a * b` (via RMediation). `$CI` is the interval,
-`$Estimate` the point estimate, `$SE` the estimated standard deviation of the
-product draws, and `$MC.Error` the Monte Carlo error. Increasing `n.mc` reduces
+`$Estimate` the point estimate, `$SE` its standard error, and `$MC.Error` the
+Monte Carlo error. Those three come from normal draws, because a t distribution
+with 2 or fewer degrees of freedom has no variance. Increasing `n.mc` reduces
 simulation error.
 
 For the point estimates alone, `medfit::nie(res@pooled)` and

@@ -162,8 +162,8 @@ mc$CI
 ```
 
 The interval excludes zero and covers the true value 0.105. Note that
-`mc$Estimate` is the mean of the draws, which includes the covariance of `a`
-and `b`; it is not exactly the product of the pooled `a` and `b`.
+`mc$Estimate` is the mean of `a * b` over normal draws, which includes the
+covariance of `a` and `b`; it is not exactly the product of the pooled `a` and `b`.
 
 ## Step 5: test the indirect effect with D4-MBCO
 

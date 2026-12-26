@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Date** | 2026-12-26 (second version, after an adversarial review the same day) |
-| **Status** | APPROVED by the author on 2026-12-26, with the recommendations in section 9. Steps 1 to 7 are done; the results are in section 11. Step 8, the package change, is on branch `feature/mc-interval-t-draws`, not merged yet. |
+| **Status** | APPROVED by the author on 2026-12-26, with the recommendations in section 9. Steps 1 to 7 are done; the results are in section 11. Step 8, the package change, is merged into `dev` (PR #169, `90436b4`) and ships in 0.12.0. |
 | **Issue** | [#160](https://github.com/Data-Wise/missingmed/issues/160) |
 | **Decision it serves** | Whether `infer(type = "mc")` should switch from normal draws to t draws. |
 

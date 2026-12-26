@@ -1,4 +1,4 @@
-# missingmed (development version)
+# missingmed 0.12.0
 
 ## Changed results
 
@@ -11,9 +11,14 @@
   samples. `draws = "normal"` returns the earlier interval. The evidence and the
   limits are in `?infer` (#160).
 * RMediation 1.12.0 or later is now required, because the t draws need its `df`
-  argument. It is on GitHub and R-universe, not yet on CRAN.
+  argument. Install it from GitHub; it is not on CRAN yet.
 * `infer(type = "mc")` and `sensitivity_mnar()` warn when t draws come from 2 to 4
   imputations, where the interval can be very wide.
+
+## Documentation
+
+* The website renders the formulas in the articles, and the main examples
+  use 20 imputations.
 
 # missingmed 0.11.5
 

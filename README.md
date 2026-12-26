@@ -65,7 +65,7 @@ pak::pak(c(
 ```
 
 RMediation 1.12.0 or later is required. CRAN has 1.11.3, so install RMediation
-from GitHub or R-universe, as above.
+from GitHub, as above.
 
 For the GitHub development branch, replace `"missingmed"` with
 `"Data-Wise/missingmed@dev"`. On R 4.1, replace `"S7@1.0.0"` with
