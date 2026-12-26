@@ -10,8 +10,8 @@
   small samples.** Wider intervals also find real effects less often in small
   samples. `draws = "normal"` returns the earlier interval. The evidence and the
   limits are in `?infer` (#160).
-* The t draws need an RMediation version whose intervals take `df`; with an older
-  one, `infer()` stops and says so.
+* RMediation 1.12.0 or later is now required, because the t draws need its `df`
+  argument. It is on GitHub and R-universe, not yet on CRAN.
 * `infer(type = "mc")` and `sensitivity_mnar()` warn when t draws come from 2 to 4
   imputations, where the interval can be very wide.
 

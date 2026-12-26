@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Date** | 2026-12-26 (second version, after an adversarial review the same day) |
-| **Status** | APPROVED by the author on 2026-12-26, with the recommendations in section 9. Steps 1 to 7 are done; the results are in section 11. Step 8, the package change, has not started. |
+| **Status** | APPROVED by the author on 2026-12-26, with the recommendations in section 9. Steps 1 to 7 are done; the results are in section 11. Step 8, the package change, is on branch `feature/mc-interval-t-draws`, not merged yet. |
 | **Issue** | [#160](https://github.com/Data-Wise/missingmed/issues/160) |
 | **Decision it serves** | Whether `infer(type = "mc")` should switch from normal draws to t draws. |
 
@@ -195,6 +195,7 @@ until step 7.
    leaves those results unchanged but makes the interval jump at 20.
 2. **Is 6.5% the right limit?** Decided: yes, to match the manuscript.
 3. **Where do the new draws live?** Recommended: RMediation. Decide after step 7.
+   **Decided 2026-12-26: RMediation**, as the `df` argument, released in 1.12.0.
 
 ## 10. What the review changed
 
