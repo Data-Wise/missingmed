@@ -105,6 +105,20 @@ supported covariance failure requires medfit 0.19.0 or later. See
 for the allowed options and how to read the warning. Use `fit_args = list()`
 for defaults.
 
+### Can I use medfit functions on the result?
+
+Yes. `pool(fit)@pooled` is a medfit object, so `medfit::nie()`, `medfit::pm()`,
+`medfit::paths()` and others work on it. Take intervals from `pool()` and
+`infer()`, not from `confint()`, which ignores Rubin's degrees of freedom. See
+[*Using missingmed with medfit*](medfit-integration.html).
+
+### Which medfit version do I need?
+
+0.14.0 is the minimum. Use 0.27.0 or later with `engine = "regmedint"`, or with
+a treatment-by-mediator interaction and an `offset()` in the mediator model:
+older versions can give wrong results for some of these models. See
+[*Which medfit version you need*](medfit-integration.html#which-medfit-version-you-need).
+
 ### Why does `run()` or `sensitivity_mnar()` warn that passing arguments is deprecated?
 
 Since 0.7.0, fitting options belong in `set_md_mediation()`, where they are stored
