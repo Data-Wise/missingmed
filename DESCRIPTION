@@ -1,7 +1,7 @@
 Package: missingmed
 Type: Package
 Title: Mediation Analysis with Multiple Imputation for Missing Data
-Version: 0.11.5
+Version: 0.12.0
 Date: 2026-12-26
 Authors@R: person("Davood", "Tofighi",
         email = "dtofighi@gmail.com",
@@ -14,7 +14,7 @@ Depends:
 Imports:
     S7 (>= 0.2.0),
     medfit (>= 0.14.0),
-    RMediation (>= 1.5.0),
+    RMediation (>= 1.12.0),
     mice (>= 3.18.0),
     lavaan (>= 0.7-3),
     tibble (>= 3.0.0),
@@ -30,6 +30,8 @@ Suggests:
     rmarkdown,
     quarto,
     pkgdown
+Remotes:
+    RMediation=Data-Wise/rmediation@v1.12.0
 VignetteBuilder: knitr, rmarkdown
 Language: en-US
 Config/testthat/edition: 3

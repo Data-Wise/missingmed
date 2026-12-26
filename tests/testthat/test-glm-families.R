@@ -46,7 +46,7 @@ impose_mar <- function(d) {
 }
 
 mi_ci <- function(gen, family_m = stats::gaussian(), family_y = stats::gaussian(),
-                  n = 600, m = 4, seed = 7) {
+                  n = 600, m = 5, seed = 7) {
   set.seed(seed)
   imp <- mice::mice(impose_mar(gen(n)), m = m, printFlag = FALSE, seed = seed)
   md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,

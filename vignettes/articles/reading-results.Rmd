@@ -18,7 +18,7 @@ d <- data.frame(X = rbinom(n, 1, 0.5), C = rnorm(n))
 d$M <- 0.5 * d$X + 0.3 * d$C + rnorm(n)
 d$Y <- 0.3 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(n)
 d$M[runif(n) < plogis(-1 + 0.8 * d$C)] <- NA
-imp <- mice::mice(d, m = 10, method = "norm", printFlag = FALSE, seed = 1)
+imp <- mice::mice(d, m = 20, method = "norm", printFlag = FALSE, seed = 1)
 md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
   treatment = "X", mediator = "M",
   conf_int = TRUE, conf_level = 0.95
@@ -92,10 +92,12 @@ mc <- infer(res, type = "mc", n.mc = 20000)
 mc
 ```
 
-`type = "mc"` draws from the pooled distribution of `(a, b)` and reports the
-percentile interval of `a * b` (via RMediation). `$CI` is the interval,
-`$Estimate` the point estimate, `$SE` the estimated standard deviation of the
-product draws, and `$MC.Error` the Monte Carlo error. Increasing `n.mc` reduces
+`type = "mc"` draws `a` and `b` from t distributions with the pooled estimates,
+covariance and `df` of the table above, and reports the percentile interval of
+`a * b` (via RMediation). `$CI` is the interval,
+`$Estimate` the point estimate, `$SE` its standard error, and `$MC.Error` the
+Monte Carlo error. Those three come from normal draws, because a t distribution
+with 2 or fewer degrees of freedom has no variance. Increasing `n.mc` reduces
 simulation error.
 
 For the point estimates alone, `medfit::nie(res@pooled)` and

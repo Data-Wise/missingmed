@@ -26,9 +26,14 @@ Check counts and the review outcome are in the release PR. Hosted workflows do
 not run on PRs to `main`, so the local gate runs on the exact release commit
 and the hosted checks follow the merge.
 
-## Publication gates
+## Publication
 
-- Merge the release PR into `main` with a merge commit, then wait for the three
-  hosted workflows on that commit.
-- Tag it `v0.11.5`, publish the GitHub release, and verify Pages and the
-  R-universe build. The CRAN hold remains.
+Published 2026-12-26.
+
+- [PR #162](https://github.com/Data-Wise/missingmed/pull/162) merged into `main`
+  at `1c78053`. R CMD check (2,930 passes, 12 skips, zero failures), lint and
+  pkgdown passed there.
+- `v0.11.5` tags `1c78053`. The attached `missingmed_0.11.5.tar.gz` has SHA-256
+  `1cd0b4632bac4a10fa4d7a00b164a1e0f74008faea8e57d8b6fe5806b625d451`.
+- Pages serves the 0.11.5 site.
+- R-universe had not built 0.11.5 when this was written. The CRAN hold remains.

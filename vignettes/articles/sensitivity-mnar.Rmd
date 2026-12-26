@@ -27,6 +27,8 @@ md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
 )
 ```
 
+(Five imputations keep the page fast; use 20 or more for a real analysis.)
+
 ## One shift
 
 A shift `delta` is added to the imputed values of the `target` (the mediator by

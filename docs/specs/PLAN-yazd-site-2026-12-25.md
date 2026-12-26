@@ -273,8 +273,18 @@ The items below were added after that approval and are open unless marked done.
   so. A change of method is a separate issue.
 - **Minimum version.** The full suite passed on medfit 0.14.0: 2,656 passed, 0
   failed, 39 skipped.
-- **Never tested:** Safari, Firefox, and a real task run through the agent
-  harness.
+- **Raw formulas in the help.** 23 formulas on the pages for `infer()`,
+  `mbco_d4()`, `pool()` and `MbcoMIResult` showed as LaTeX code, also before the
+  redesign. Fixed with `math-rendering: mathjax` in `_pkgdown.yml`, as in medfit.
+- **Too few imputations in the examples.** The help says to use at least 20, but
+  the main examples used 10. They now use 20, and short demos that use fewer say
+  why. A repeat of the coverage pilot with new seeds gave 91.4%, 93.8% and 94.3%
+  with 3, 5 and 20 imputations, and 94.6% with no missing data.
+- **Firefox.** The home page, one article and one help page of the live site look
+  right at desktop and phone width.
+- **Repo page.** After decision 6, the owner expanded the description and added
+  five topics (11 in total).
+- **Never tested:** Safari, and a real task run through the agent harness.
 
 ## Risks
 

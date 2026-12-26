@@ -57,7 +57,7 @@ missingmed takes the same formulas and roles. The imputed data replace `data`,
 and the fit is split into steps:
 
 ```{r imputed}
-imp <- mice::mice(d, m = 10, method = "norm", printFlag = FALSE, seed = 1)
+imp <- mice::mice(d, m = 20, method = "norm", printFlag = FALSE, seed = 1)
 md <- set_md_mediation(imp,
   formula_y = Y ~ X + M + C,
   formula_m = M ~ X + C,
@@ -208,10 +208,9 @@ infer(res, type = "mc")$CI
 infer(fit, type = "mbco")[["p"]]
 ```
 
-The Monte Carlo interval has a limit of its own. It draws the paths from a
-normal distribution and does not use Rubin's degrees of freedom either, so it
-can be too narrow with few imputations and many missing values. Use at least 20
-imputations.
+The Monte Carlo interval also uses Rubin's degrees of freedom: it draws each path
+from a t distribution. Few imputations still make it wide, and three were too few
+in our simulation, so use at least 20.
 
 A single imputation is an ordinary medfit fit that keeps its completed data, so
 the nonparametric bootstrap can resample it. Its intervals and tests are too optimistic, because they

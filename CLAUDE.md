@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this package is
 
-**missingmed** — "Mediation Analysis with Multiple Imputation for Missing Data" (latest release **v0.11.5**). A **thin orchestration layer** (the missing-data middle): it runs mediation across incomplete data and pools with Rubin's rules — **delegating fitting to `medfit`** and **inference to `RMediation`**, with simulation in `medsim`. **S7-first.**
+**missingmed** — "Mediation Analysis with Multiple Imputation for Missing Data" (latest release **v0.12.0**). A **thin orchestration layer** (the missing-data middle): it runs mediation across incomplete data and pools with Rubin's rules — **delegating fitting to `medfit`** and **inference to `RMediation`**, with simulation in `medsim`. **S7-first.**
 
 > **🟢 v0.3.0 roadmap complete; later work (to 0.10.0) is in `NEWS.md` and `docs/specs/PLAN-*`.** S7 rewrite + IPW (v0.2.0, 2026-06-12), then GLM family coverage (PR #5) and MNAR sensitivity `sensitivity_mnar()` (PR #6) landed 2026-08. Released on GitHub, the [pkgdown site](https://data-wise.github.io/missingmed/), and the [Data-Wise r-universe](https://data-wise.r-universe.dev). Post-release backlog: `docs/specs/PLAN-pre-v0.3.0-review-fixes-2026-08-29.md` (parked section). Forward plan and open gates: `docs/ROADMAP.md`.
 
@@ -30,8 +30,8 @@ The **S4 API was removed in 0.6.0**: `set_sem`/`run_sem`/`pool_sem`/`fit_model`/
 
 ## Dependencies (gotchas)
 
-- Imports: `S7`, **`medfit (>= 0.14.0)`** (the MBCO refits of structural equation models need it; CI pins 0.27.0), **`RMediation (>= 1.5.0)`**, `mice`, **`lavaan (>= 0.7-3)`**, `sandwich`, `tibble`, `broom`, `rlang`.
-- **medfit and RMediation are on CRAN** (0.21.3 and 1.11.3, checked 2026-12-25), so `DESCRIPTION` has no `Remotes:` or `Additional_repositories:`, and pak resolves everything from CRAN. If an unreleased GitHub version is ever needed, `Remotes:` must **name-qualify RMediation**: `RMediation=data-wise/rmediation` (the repo is `rmediation`, the package `RMediation`, and the plain form breaks pak).
+- Imports: `S7`, **`medfit (>= 0.14.0)`** (the MBCO refits of structural equation models need it; CI pins 0.27.0), **`RMediation (>= 1.12.0)`** (the t draws need its `df` argument; CI pins the v1.12.0 commit), `mice`, **`lavaan (>= 0.7-3)`**, `sandwich`, `tibble`, `broom`, `rlang`.
+- **medfit and RMediation are on CRAN** (0.21.3 and 1.11.3, checked 2026-12-26), but the RMediation floor is above CRAN's version, so `DESCRIPTION` has `Remotes: RMediation=Data-Wise/rmediation@v1.12.0`; drop it when CRAN has 1.12.0. `Remotes:` must **name-qualify RMediation** (the repo is `rmediation`, the package `RMediation`, and the plain form breaks pak).
 - Inference namespace is **`RMediation`** (capital), not `rmediation`.
 
 ## Build / test / check
@@ -39,7 +39,7 @@ The **S4 API was removed in 0.6.0**: `set_sem`/`run_sem`/`pool_sem`/`fit_model`/
 ```r
 devtools::load_all(); devtools::document(); devtools::test(); devtools::check()
 ```
-Needs medfit ≥ 0.14.0 + RMediation ≥ 1.5.0 installed (both from CRAN). **PRs are gated locally**: run `make ci` (`dev/local-ci.sh`: `R CMD check --as-cran`, lintr, `pkgdown::check_pkgdown()`) and quote the counts in the PR body; GitHub runs the package check and the site build on PRs to `dev`, and all three workflows on pushes to `main`/`dev`; PRs to `main` start none. CI uses standard r-lib actions. **No renv** (removed 2026-09-23): the lockfile predated S7, medfit and sandwich and pinned RMediation 1.2.2, below the `>= 1.5.0` floor, so dependencies live in the normal R library, locally and in CI. pkgdown builds to **`pkgdown-site/`** (not `docs/`, which holds design specs) and deploys via the `gh-pages` branch. `_pkgdown.yml` carries an **explicit `reference:` index** — every new export must be added there or the pkgdown CI job fails; `R CMD check` does not read pkgdown config and will not catch it.
+Needs medfit ≥ 0.14.0 + RMediation ≥ 1.12.0 installed (medfit from CRAN, RMediation from GitHub). **PRs are gated locally**: run `make ci` (`dev/local-ci.sh`: `R CMD check --as-cran`, lintr, `pkgdown::check_pkgdown()`) and quote the counts in the PR body; GitHub runs the package check and the site build on PRs to `dev`, and all three workflows on pushes to `main`/`dev`; PRs to `main` start none. CI uses standard r-lib actions. **No renv** (removed 2026-09-23): the lockfile predated S7, medfit and sandwich and pinned RMediation 1.2.2, below the `>= 1.5.0` floor, so dependencies live in the normal R library, locally and in CI. pkgdown builds to **`pkgdown-site/`** (not `docs/`, which holds design specs) and deploys via the `gh-pages` branch. `_pkgdown.yml` carries an **explicit `reference:` index** — every new export must be added there or the pkgdown CI job fails; `R CMD check` does not read pkgdown config and will not catch it.
 
 ## Ecosystem & manuscript
 

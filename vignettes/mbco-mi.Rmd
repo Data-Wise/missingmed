@@ -381,8 +381,8 @@ comparable: there `"own"` errors whenever the imputations' winning branches remo
 different numbers of parameters, which happened in half of the replications.
 
 This grid tested the MBCO test only. Coverage of the Monte-Carlo interval for a
-model with an `X:M` term (`type = "mc"` with `treatment_level`) was not
-calibrated.
+model with an `X:M` term (`type = "mc"` with `treatment_level`) was checked in a
+separate simulation; see `?infer`.
 
 ## Not covered here
 

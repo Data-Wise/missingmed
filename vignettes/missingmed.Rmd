@@ -123,7 +123,7 @@ Yb <- 0.2 * X + 1.0 * Mb + 0.3 * C + rnorm(n)
 db <- data.frame(X = X, M = Mb, Y = Yb, C = C)
 db$M[sample(n, 45)] <- NA
 
-impb <- mice::mice(db, m = 10, printFlag = FALSE)
+impb <- mice::mice(db, m = 20, printFlag = FALSE)
 mdb <- set_md_mediation(impb, Y ~ X + M + C, M ~ X + C,
   treatment = "X", mediator = "M",
   family_m = binomial()

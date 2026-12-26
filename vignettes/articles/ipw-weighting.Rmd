@@ -179,7 +179,7 @@ Two things limit how far the intervals can be trusted, whatever the variance:
 Compare them on the same data.
 
 ```{r compare}
-imp <- mice::mice(d, m = 10, method = "norm", printFlag = FALSE, seed = 3)
+imp <- mice::mice(d, m = 20, method = "norm", printFlag = FALSE, seed = 3)
 mi <- pool(run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
   treatment = "X", mediator = "M"
 )))

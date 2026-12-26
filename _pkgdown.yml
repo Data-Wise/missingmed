@@ -16,6 +16,8 @@ destination: pkgdown-site
 template:
   bootstrap: 5
   light-switch: true
+  # Without this, formulas in the help pages show as raw LaTeX.
+  math-rendering: mathjax
   bslib:
     primary: "#0054AD"
     # Load the bold weights too, or browsers imitate them.

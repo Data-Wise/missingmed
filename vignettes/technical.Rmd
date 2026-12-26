@@ -132,7 +132,7 @@ matching `@vcov` dimnames are the interface every downstream consumer resolves
 > `rmediation` — the source repo is `data-wise/rmediation` but
 > `DESCRIPTION: Package: RMediation`. Code uses `RMediation::`.
 
-- `ci_mediation_data(mu, level, type, n.mc)` — Monte-Carlo / distribution-of-the-
+- `ci_mediation_data(mu, level, type, n.mc, df)` — Monte-Carlo / distribution-of-the-
   product CI from a **single named** `MediationData`. Resolves `a`/`b` strictly
   by name (errors if unnamed). This is the `type = "mc"` path.
 - `mbco(h0, h1, ...)` — likelihood-ratio MBCO, currently **OpenMx-only**; it has
@@ -329,9 +329,11 @@ in the outcome model, is
 It depends on \(x\), so `infer(type = "mc")` requires `treatment_level` on such
 a model and refuses it on a model without `X:M`. For a 0/1 treatment,
 `treatment_level = 1` gives the total natural indirect effect and `0` the pure
-natural indirect effect. The draws come from the pooled estimates of
-\((a, b, \theta_3)\) and the matching block of the pooled total covariance
-\(T\). That block is not block-diagonal: the between-imputation part couples
+natural indirect effect. The two paths \(a\) and \(b + \theta_3 x\) are drawn from
+t distributions with their pooled estimates, the matching total covariance from
+\(T\), and their own Rubin degrees of freedom. Those of the sum come from its own
+between-imputation and total variance. The block of \(T\) for
+\((a, b, \theta_3)\) matters: it is not block-diagonal, because the between-imputation part couples
 the mediator and outcome models, because both are fitted to the same completed
 dataset.
 
@@ -410,6 +412,9 @@ stopifnot(
 c(pooled_int_ref = p@int_ref,
   mean_of_int_ref = mean(vapply(fits, function(f) f@int_ref, numeric(1))))
 ```
+
+(This example and the later ones use five imputations to keep the page fast; use
+20 or more for a real analysis.)
 
 The last line shows the two candidates side by side. They differ, and only the
 first is consistent with the pooled \(\theta_3\).

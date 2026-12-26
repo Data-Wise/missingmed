@@ -137,7 +137,7 @@ test_that("E2E gaussian MI: a and b recover the data-generating values", {
 
 test_that("E2E gaussian MI: the MC interval covers the true a*b and excludes 0", {
   set.seed(1103)
-  ci <- infer(e2e_fit, type = "mc", n.mc = 1e5)
+  ci <- few_ok(infer(e2e_fit, type = "mc", n.mc = 1e5))
   expect_named(ci, c("CI", "Estimate", "SE", "MC.Error"))
   ab <- e2e_true[["a"]] * e2e_true[["b"]]
   expect_lt(ci$CI[[1]], ab)
@@ -150,7 +150,7 @@ test_that("E2E gaussian MI: the MC interval covers the true a*b and excludes 0",
   expect_lt(abs(ci$Estimate - (p@a_path * p@b_path + p@vcov["a", "b"])), 1e-3)
   # infer() on the fit and on the pooled result target the same interval.
   set.seed(1103)
-  ci2 <- infer(e2e_res, type = "mc", n.mc = 1e5)
+  ci2 <- few_ok(infer(e2e_res, type = "mc", n.mc = 1e5))
   expect_equal(ci2$CI, ci$CI)
 })
 
@@ -266,7 +266,7 @@ test_that("E2E binary outcome: pooled log-odds b matches mice::pool() over glm f
   set.seed(1303)
   # A logit outcome: infer() warns that a*b is on the link scale (#86).
   rlang::local_options(rlib_warning_verbosity = "verbose")
-  expect_warning(ci <- infer(res, type = "mc", n.mc = 5e3),
+  expect_warning(ci <- few_ok(infer(res, type = "mc", n.mc = 5e3)),
     class = "missingmed_link_scale_warning")
   expect_gt(ci$CI[[1]], 0)
 })
@@ -313,9 +313,9 @@ test_that("E2E X:M: the x = 1 and x = 0 estimands differ by a * theta3", {
   expect_lt(abs(p@a_path - 0.6), 3 * sqrt(p@vcov["a", "a"]))
 
   set.seed(1403)
-  r0 <- infer(fit, type = "mc", treatment_level = 0, n.mc = 1e5)
+  r0 <- few_ok(infer(fit, type = "mc", treatment_level = 0, n.mc = 1e5))
   set.seed(1403)
-  r1 <- infer(fit, type = "mc", treatment_level = 1, n.mc = 1e5)
+  r1 <- few_ok(infer(fit, type = "mc", treatment_level = 1, n.mc = 1e5))
   expect_identical(r0$Estimand, "a * (b + theta3 * 0)")
   expect_identical(r1$Estimand, "a * (b + theta3 * 1)")
   # E[a (b + theta3)] - E[a b] = a * theta3 + cov(a, theta3). Same seed for both
@@ -373,9 +373,9 @@ test_that("E2E sensitivity: delta = 0 matches MAR; the tipping rung is known", {
   skip_on_cran()
   md <- e2e_sens_md()
   set.seed(1603)
-  base <- infer(run(md), type = "mc", n.mc = 5e3)
+  base <- few_ok(infer(run(md), type = "mc", n.mc = 5e3))
   sens <- suppressMessages(
-    sensitivity_mnar(md, delta = c(0, -2, -4, -6), n.mc = 5e3)
+    few_ok(sensitivity_mnar(md, delta = c(0, -2, -4, -6), n.mc = 5e3))
   )
   tb <- tidy(sens)
   expect_equal(tb$M, c(0, -2, -4, -6))
@@ -403,7 +403,7 @@ test_that("E2E sensitivity: a grid whose intervals all exclude 0 has no tipping 
   # outcome), so the indirect effect shrinks here too, just slowly enough
   # that every interval in this short grid still excludes 0.
   sens <- suppressMessages(
-    sensitivity_mnar(e2e_sens_md(), delta = c(0, 1, 2), n.mc = 5e3)
+    few_ok(sensitivity_mnar(e2e_sens_md(), delta = c(0, 1, 2), n.mc = 5e3))
   )
   tb <- tidy(sens)
   expect_true(all(tb$conf_low > 0))
