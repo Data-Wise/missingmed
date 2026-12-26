@@ -28,9 +28,10 @@
 #' @param conf_int Logical; whether the tidy table carries per-coefficient
 #'   `conf_low` and `conf_high` columns (set in [set_md_mediation()]).
 #' @param conf_level Numeric in (0, 1); confidence level.
-#' @param outcome_link Link of the outcome model that a `yreg` in `engine_args`
-#'   sets for `engine = "regmedint"` (`"logit"` or `"log"`), else `"identity"`.
-#'   A treatment-by-mediator fit from medfit does not carry it.
+#' @param outcome_link Link of the outcome model of `engine = "regmedint"`
+#'   (`"identity"`, `"logit"` or `"log"`), from `yreg` in `engine_args` or from
+#'   `family_y`; `"identity"` for other engines. It is kept here because a
+#'   treatment-by-mediator fit from medfit does not carry it.
 #'
 #' @return An `MDMediationResult` S7 object.
 #' @seealso [pool()], [infer()]
@@ -59,6 +60,9 @@ MDMediationResult <- S7::new_class(
 
     if (length(self@m) != 1L || is.na(self@m) || self@m < 1) {
       return("@m must be a single positive number of imputations.")
+    }
+    if (length(self@outcome_link) != 1L || !self@outcome_link %in% c("identity", "logit", "log")) {
+      return("@outcome_link must be \"identity\", \"logit\" or \"log\".")
     }
     # print(), summary() and infer() all read the pooled paths.
     if (!.is_path_fit(self@pooled)) {

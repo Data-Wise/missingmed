@@ -298,15 +298,22 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   )
 }
 
-# Link of the outcome model set by `yreg` in `engine_args`, which overrides
-# `family_y` (engine = "regmedint"). "identity" without one: the fit's own family
-# is then the right one, and an X:M model is Gaussian.
+# Link of the outcome model of engine = "regmedint": that of `yreg` in
+# `engine_args`, which overrides `family_y`, else that of `family_y` (nonlinear
+# with X:M when `interaction = TRUE` in `engine_args` adds the term). "identity"
+# for other engines, whose fits carry their family and whose X:M models are
+# Gaussian.
 .yreg_link <- function(source) {
   if (!S7::S7_inherits(source, MDMediationData) || !identical(source@engine, "regmedint")) {
     return("identity")
   }
   yreg <- .fit_engine_args(source@fit_args)$yreg
-  if (is.null(yreg)) return("identity")
+  if (is.null(yreg)) {
+    fam <- source@family_y
+    # medfit also takes the name of a family.
+    if (is.character(fam)) fam <- get(fam, envir = asNamespace("stats"), mode = "function")()
+    return(if (inherits(fam, "family")) fam$link else "identity")
+  }
   switch(yreg, linear = "identity", logistic = "logit", "log")
 }
 
@@ -326,7 +333,8 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # These are per-path Wald quantities, not a test of the indirect effect.
 #
 # `outcome_link` is .yreg_link(): regmedint's nonlinear outcome models use
-# z-tests too.
+# z-tests too. The derived rows (cde, nde, ...) keep the smaller of the two
+# complete-data df, the conservative choice.
 .pool_wald <- function(tidy_table, m, fit, outcome_link = "identity") {
   term <- tidy_table$term
   n <- fit@n_obs

@@ -47,9 +47,10 @@ within-imputation covariance matrices.}
 
 \item{conf_level}{Numeric in (0, 1); confidence level.}
 
-\item{outcome_link}{Link of the outcome model that a \code{yreg} in \code{engine_args}
-sets for \code{engine = "regmedint"} (\code{"logit"} or \code{"log"}), else \code{"identity"}.
-A treatment-by-mediator fit from medfit does not carry it.}
+\item{outcome_link}{Link of the outcome model of \code{engine = "regmedint"}
+(\code{"identity"}, \code{"logit"} or \code{"log"}), from \code{yreg} in \code{engine_args} or from
+\code{family_y}; \code{"identity"} for other engines. It is kept here because a
+treatment-by-mediator fit from medfit does not carry it.}
 }
 \value{
 An \code{MDMediationResult} S7 object.

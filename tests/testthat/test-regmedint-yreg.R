@@ -11,10 +11,10 @@ yr_data <- function(m = 5, n = 300) {
   d$M[sample(n, 90)] <- NA
   mice::mice(d, m = m, method = "norm", printFlag = FALSE, seed = 2)
 }
-yr_fit <- function(imp, yreg = NULL, fy = Y ~ X * M + C) {
+yr_fit <- function(imp, yreg = NULL, fy = Y ~ X * M + C, ...) {
   suppressMessages(suppressWarnings(run(set_md_mediation(imp, fy, M ~ X + C,
     treatment = "X", mediator = "M", engine = "regmedint",
-    fit_args = if (!is.null(yreg)) list(engine_args = list(yreg = yreg)) else list()
+    fit_args = if (!is.null(yreg)) list(engine_args = list(yreg = yreg)) else list(), ...
   ))))
 }
 # Rubin's rules from glm() and mice::pool.scalar(); with X replaced by X - x the
@@ -91,6 +91,52 @@ test_that("every nonlinear yreg has the same df rule with and without X:M", {
       lambda <- 1.2 * b$var_b / b$var_tot
       expect_equal(b$df, 4 / lambda^2, label = paste(yreg, deparse(fy)))
     }
+  }
+})
+
+test_that("every way of stating a logistic X:M model gives the same result", {
+  rlang::local_options(rlib_warning_verbosity = "verbose")
+  imp <- yr_data()
+  ref <- pool(yr_fit(imp, "logistic"))
+  spec <- function(ea, fy = Y ~ X * M + C, family_y = gaussian(), nm = "engine_args") {
+    suppressWarnings(pool(run(set_md_mediation(imp, fy, M ~ X + C, treatment = "X",
+      mediator = "M", engine = "regmedint", family_y = family_y,
+      fit_args = stats::setNames(list(ea), nm)))))
+  }
+  ways <- list(
+    abbreviated = spec(list(yreg = "logistic"), nm = "engine_a"),
+    interaction = spec(list(interaction = TRUE), Y ~ X + M + C, binomial()),
+    family_name = spec(list(interaction = TRUE), Y ~ X + M + C, "binomial")
+  )
+  k <- c("a", "b", "theta3", "c_prime")
+  tab <- function(r) r@tidy_table[match(k, r@tidy_table$term), c("estimate", "std_error", "df")]
+  for (w in names(ways)) {
+    expect_equal(tab(ways[[w]]), tab(ref), tolerance = 1e-6, ignore_attr = TRUE, label = w)
+    expect_equal(.mc_paths(ways[[w]], 1), .mc_paths(ref, 1), tolerance = 1e-6, label = w)
+    expect_warning(infer(ways[[w]], type = "mc", n.mc = 1000, treatment_level = 1), "logit",
+      class = "missingmed_link_scale_warning")
+  }
+  # The controlled direct effect keeps the smaller complete-data df.
+  expect_lt(ref@tidy_table$df[ref@tidy_table$term == "cde"],
+    ref@tidy_table$df[ref@tidy_table$term == "c_prime"])
+})
+
+test_that("sensitivity_mnar() warns about the scale of a logistic X:M model", {
+  rlang::local_options(rlib_warning_verbosity = "verbose")
+  md <- yr_fit(yr_data(), "logistic")@source
+  hits <- 0L
+  s <- withCallingHandlers(suppressMessages(sensitivity_mnar(md, delta = 0, n.mc = 1000,
+    treatment_level = 1)), warning = function(w) {
+    if (inherits(w, "missingmed_link_scale_warning")) hits <<- hits + 1L
+    rlang::cnd_muffle(w)
+  })
+  expect_identical(hits, 1L)
+})
+
+test_that("`outcome_link` is validated", {
+  res <- pool(yr_fit(yr_data(m = 2)))
+  for (bad in list(character(0), NA_character_, "banana")) {
+    expect_error(S7::set_props(res, outcome_link = bad), "outcome_link")
   }
 })
 
