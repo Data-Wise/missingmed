@@ -21,3 +21,4 @@ tasks/
 
 # Codex regenerates this from CLAUDE.md on each run; CLAUDE.md is the source.
 AGENTS.md
+_agents_workspace/

@@ -36,3 +36,6 @@
 ^tasks$
 ^\.lintr$
 ^AGENTS\.md$
+^\.agents$
+^_agents_workspace$
+^docs/specs$
