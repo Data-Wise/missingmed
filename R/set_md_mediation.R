@@ -44,6 +44,9 @@
 #'   medfit older than 0.27.0 silently fitted another model for these, so
 #'   missingmed stops (for the link, in [run()]); newer versions stop on
 #'   their own;
+#' * with `engine = "glm"` and medfit older than 0.27.0: an `offset()` in
+#'   `formula_m` together with an `X:M` term, because those versions return a
+#'   wrong direct effect. An `offset` in `fit_args` is refused by [run()];
 #' * a `weight_formula` that is not `NULL`, a formula or a named list of
 #'   formulas, or that uses a variable found neither in the data nor in its
 #'   environment.
@@ -240,6 +243,7 @@ set_md_mediation <- function(data, formula_y, formula_m,
     original_data = original_data
   )
   .check_regmedint_medfit(md)
+  .check_glm_offset_medfit(md)
   md
 }
 

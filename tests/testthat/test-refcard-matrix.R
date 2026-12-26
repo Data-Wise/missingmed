@@ -116,6 +116,7 @@ lat_md_of <- local({
   }
 })
 triggers <- list(
+  "wrong for it with medfit" = function() src(missingmed:::.check_glm_offset_medfit),
   "was deprecated in missingmed" = function() {
     w <- NULL
     rlang::local_options(lifecycle_verbosity = "warning")

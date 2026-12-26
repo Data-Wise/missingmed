@@ -2,12 +2,13 @@ status: active
 priority: --
 progress: 100
 kind: package
-updated: 2026-12-25
+updated: 2026-12-26
 release_0114: 2026-12-25 - Published v0.11.4 at da9d3a5 (PR #154; ships #148, #150, #151, #152). Hosted R CMD check (2,898 passes, 12 skips), lint and pkgdown passed; Pages serves 0.11.4; R-universe published it on 2026-12-26 with all nine targets OK. See docs/PLAN-release-0.11.4.md.
 harness: 2026-12-25 - PR #153 (21d9536, on dev, not in 0.11.4): agent harness and an IPW standard-error test; no package code.
 release_0113: 2026-12-25 - Published v0.11.3 at 71529f8 (PRs #146 and #147). Hosted R CMD check (2,854 passes, 10 skips), lint and pkgdown passed there; Pages and R-universe serve 0.11.3. See docs/PLAN-release-0.11.3.md.
 dev_sync: 2026-12-25 - main (da9d3a5, v0.11.4) merged back into dev with a merge commit, on top of #153; dev is 0.11.4.9000.
 regmedint_guard: 2026-12-25 - PR #148 (a1c47c8, on dev, not in 0.11.3): engine = "regmedint" stops for models that medfit before 0.27.0 replaced silently (Data-Wise/medfit#793).
+glm_offset_guard: 2026-12-26 - on dev, not in 0.11.4: engine = "glm" with X:M and an offset in the mediator model stops with medfit before 0.27.0, which returned a wrong direct effect (Data-Wise/medfit#794). ?infer now says the Monte Carlo interval ignores Rubin's df.
 cran_check: 2026-12-25 - CRAN now has medfit 0.21.3 and RMediation 1.11.3, both above the declared floors, so the dependency reason in cran_hold is out of date. The hold itself is the owner's decision and stands.
 mbco_rows: 2026-12-25 - Fixed #142 in PR #144: mbco_d4() stops when a term the constraint drops is undefined in rows the constrained model keeps. All 12 data sets in the issue now stop.
 mbco_source_model: 2026-12-25 - Fixed #143 in PR #145: run() records run(...) arguments in source@fit_args, and infer(type = "mbco") stops on abbreviated likelihood arguments and on regmedint engine_args that disagree with the stored families or formulas. Open owner decision (#143 item 3): whether X:M with yreg = "logistic" stays allowed in run(); behavior unchanged.

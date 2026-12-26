@@ -44,7 +44,9 @@ missingmed pipeline, dispatching to one of two engines:
 \itemize{
 \item \code{type = "mc"} — Monte-Carlo / distribution-of-the-product confidence
 interval via \code{\link[RMediation:ci_mediation_data]{RMediation::ci_mediation_data()}} applied to the \strong{pooled}
-named \link[medfit:MediationData]{medfit::MediationData}. When the outcome model has a
+named \link[medfit:MediationData]{medfit::MediationData}. The draws are normal and do not use Rubin's
+degrees of freedom, so the interval can be too narrow with few imputations
+and many missing values. Use at least 20 imputations. When the outcome model has a
 treatment-by-mediator interaction (\code{Y ~ X * M + ...}), the indirect effect
 is \eqn{a (b + \theta_3 x)}, which depends on the treatment level \eqn{x};
 set \code{treatment_level} to choose it. The interval then comes from
