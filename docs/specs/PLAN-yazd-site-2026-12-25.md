@@ -2,7 +2,7 @@
 
 Status: approved by the owner on 2026-12-25, including publishing the missingmed
 mark. 0.11.3, which PR 1 waited for, was released on 2026-12-25. All three PRs are
-merged; decisions 2 and 6 are not done.
+merged; decision 2 is not done.
 
 The standard is `yazd-standard v1`, owned by rforge
 (`docs/guides/site-standard.md` in that repo). This plan adopts it. It does not
@@ -238,8 +238,8 @@ are for the owner to change.
    switch unless `dev` is deployed again.
 5. **PR #116.** Done 2026-12-26: closed without merging. Its text fixes were
    already on `main`, and PR 1 replaced its favicons.
-6. **GitHub repo page.** The description, website link and topics are empty.
-   Recommended: fill them in; only the owner should change these settings.
+6. **GitHub repo page.** Done 2026-12-26: the description, website link and six
+   topics were filled in at the owner's request.
 
 The items below were added after that approval and are open unless marked done.
 
