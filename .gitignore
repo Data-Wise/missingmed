@@ -4,7 +4,10 @@
 .Ruserdata
 *.Rproj
 .DS_Store
-.claude/
+# Local agent state stays out; the agent harness (skills, agents) is tracked.
+.claude/*
+!.claude/agents/
+!.claude/skills/
 missingmed.code-workspace
 ORCHESTRATE-*.md
 
