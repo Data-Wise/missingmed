@@ -5,11 +5,14 @@
 * `set_md_mediation()` and `run()` stop for `engine = "glm"` with a
   treatment-by-mediator interaction and an offset in the mediator model when
   medfit is older than 0.27.0, for both `method = "mi"` and `method = "ipw"`.
-  An `offset` in `fit_args` counts too. Those versions return a wrong direct
+  An `offset` in `fit_args` counts too. Those versions can return a wrong direct
   effect, total effect and proportion mediated, with no warning, so **earlier
   results from such models can be wrong: refit them with medfit 0.27.0**
-  (Data-Wise/medfit#794). The indirect effect was not affected. A fit saved by
-  missingmed 0.11.4 or earlier is not checked again by `pool()` or `infer()`.
+  (Data-Wise/medfit#794). medfit 0.27.0 is on the
+  [Data-Wise R-universe](https://data-wise.r-universe.dev/medfit), not yet on
+  CRAN. The indirect effect was not affected, but the whole fit is refused, also
+  in `sensitivity_mnar()`. A fit saved by missingmed 0.11.4 or earlier is not
+  checked again by `pool()` or `infer()`.
 
 ## Documentation
 
