@@ -108,8 +108,8 @@ With few imputations and many missing values, the pooled standard errors are
 uncertain, and normal draws ignore that. missingmed 0.11.5 and earlier used
 normal draws; \code{draws = "normal"} still does. In a simulation with 40\% to 50\%
 missing values in most settings, 95\% intervals missed the true effect in up to
-7.7\% of datasets with normal draws and 5.3\% with t draws at 5 imputations, and
-in up to 5.8\% and 5.3\% at 20.
+about 8\% of datasets with normal draws and 6\% with t draws at 5 imputations,
+and in up to about 6\% and 5\% at 20.
 
 The t intervals are wider, so they find real effects less often in small
 samples. With \code{a = b = 0.39} and \code{n = 50}, the interval excluded zero in 11\% of
