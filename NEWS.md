@@ -1,3 +1,29 @@
+# missingmed 0.11.4
+
+## Bug fixes
+
+* `engine = "regmedint"` stops for a model with an `offset()`, a removed
+  intercept, a transformed outcome or a link other than the default when medfit
+  is older than 0.27.0. Those versions could silently fit another model, so
+  **earlier estimates from such models can be wrong: refit them**
+  (Data-Wise/medfit#793). A fit saved by missingmed 0.11.3 or earlier is not
+  checked again by `pool()` or `infer()`. medfit 0.27.0 stops for these models
+  itself.
+
+## Documentation
+
+* The website uses the Yazd design shared by the mediationverse packages, with a
+  light and a dark theme, and missingmed has a new logo.
+* `vignette("technical")` no longer shows diagram source code as text.
+* New article, *Using missingmed with medfit*: how the arguments map, which
+  medfit functions work on a pooled result, what to take from missingmed
+  instead, and which medfit version you need.
+* The install instructions and CI use medfit 0.27.0, which corrects wrong
+  estimates for some models. The minimum version is still 0.14.0. See
+  *Using missingmed with medfit*.
+* `vignette("worked-analysis")` describes the current behavior and no longer
+  compares it with missingmed 0.5.0.
+
 # missingmed 0.11.3
 
 Some MBCO analyses that returned a p-value now stop with an error, because that

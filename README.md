@@ -1,10 +1,16 @@
 # missingmed <a href="https://data-wise.github.io/missingmed/"><img src="man/figures/logo.png" align="right" height="139" alt="missingmed website" /></a>
 
 <!-- badges: start -->
-[![R-CMD-check](https://github.com/Data-Wise/missingmed/actions/workflows/check.yml/badge.svg)](https://github.com/Data-Wise/missingmed/actions/workflows/check.yml)
-[![missingmed status badge](https://data-wise.r-universe.dev/badges/missingmed)](https://data-wise.r-universe.dev/missingmed)
+**Install and cite:**
+[![r-universe version](https://data-wise.r-universe.dev/badges/missingmed)](https://data-wise.r-universe.dev/missingmed)
+[![GitHub release](https://img.shields.io/github/v/release/Data-Wise/missingmed)](https://github.com/Data-Wise/missingmed/releases/latest)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL_v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)<br>
+**Health:**
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
-[![License: GPL v3](https://img.shields.io/badge/License-GPL_v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
+[![Repo status: active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![R-CMD-check](https://github.com/Data-Wise/missingmed/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Data-Wise/missingmed/actions/workflows/check.yml)
+[![Website](https://github.com/Data-Wise/missingmed/actions/workflows/pkgdown.yaml/badge.svg?branch=main)](https://data-wise.github.io/missingmed/)
+[![Commits since release](https://img.shields.io/github/commits-since/Data-Wise/missingmed/latest/dev)](https://github.com/Data-Wise/missingmed/commits/dev)
 <!-- badges: end -->
 
 ## Overview
@@ -23,16 +29,16 @@ Two estimators share one S7 pipeline:
 * **Inverse-probability weighting** (`method = "ipw"`) — reweights complete cases
   (stabilized weights, trimming, HC sandwich SEs).
 * **Structural equation models** (`engine = "lavaan"`) — give lavaan syntax in
-  `model`, including a latent mediator; works with both estimators. `run()` uses
-  lavaan. For multiply imputed data, MBCO requires ML and refits with medfit
-  0.14.0 or later. With medfit 0.19.0 or later, a supported covariance
-  failure can leave enough evidence to keep a null likelihood. The warning
-  identifies the dataset and the affected null (`a = 0` or `b = 0`).
+  `model`, including a latent mediator; works with both estimators. The MBCO
+  test needs multiply imputed data and maximum likelihood.
 * **Sensitivity to missing not at random** (`sensitivity_mnar()`) — repeats the
   analysis with the imputed values shifted, giving a sensitivity curve.
 
 New to the package? Start with
 [*Choosing an analysis*](https://data-wise.github.io/missingmed/articles/choosing-an-analysis.html).
+Already use medfit? See
+[*Using missingmed with medfit*](https://data-wise.github.io/missingmed/articles/medfit-integration.html),
+which also says which medfit version you need.
 
 For the indirect effect it provides both a **Monte-Carlo confidence interval**
 and a **D4-stacked MBCO** likelihood-ratio test (which, unlike pooling, respects
@@ -52,7 +58,7 @@ options(repos = c(
 ))
 pak::pak(c(
   "missingmed",
-  "Data-Wise/medfit@v0.20.0",
+  "Data-Wise/medfit@v0.27.0",
   "S7@1.0.0",
   "RMediation=Data-Wise/rmediation@v1.11.3"
 ))
@@ -95,8 +101,12 @@ contracts, and methodology.
 
 ## Ecosystem
 
-`missingmed` → {`medfit` (fitting), `RMediation` (inference)}; simulation via
-`medsim`. All are part of the [mediationverse](https://github.com/Data-Wise/mediationverse).
+missingmed is part of the [mediationverse](https://github.com/Data-Wise/mediationverse):
+
+* [medfit](https://data-wise.github.io/medfit/) fits the models.
+* [RMediation](https://data-wise.github.io/rmediation/) computes the interval for
+  the indirect effect.
+* [medsim](https://data-wise.github.io/medsim/) runs simulation studies.
 
 ## Citation
 

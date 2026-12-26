@@ -23,9 +23,10 @@
 #'   `type = "mc"` for such fits. With `engine = "regmedint"`, so is a `yreg`,
 #'   `mreg`, `interaction` or `cvar` in `engine_args` that disagrees with the
 #'   families (including the link) and formulas given to [set_md_mediation()].
-#'   Before medfit 0.27.0, the regmedint engine ignored a non-default link, an
-#'   `offset()`, a transformed response and a removed intercept, which this test
-#'   uses; later versions stop for such models.
+#'   Models that regmedint cannot fit (an `offset()`, a removed intercept, a
+#'   transformed outcome or a non-default link) stop before this test, in
+#'   [set_md_mediation()] or [run()]. A fit saved by missingmed 0.11.3 or earlier
+#'   is not checked again: call [run()] again.
 #'   At least two imputations are required. It also works for
 #'   `engine = "lavaan"` fits (including a latent mediator), with medfit doing
 #'   the refits: the tested paths are the structural regressions `mediator ~
@@ -168,15 +169,20 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   invisible(TRUE)
 }
 
+# The `engine_args` entry of `fit_args`, or NULL. `engine` is always passed in
+# full, so any other prefix of the name means engine_args.
+.fit_engine_args <- function(fit_args) {
+  nms <- as.character(names(fit_args))
+  ea <- fit_args[startsWith(rep("engine_args", length(nms)), nms) & nms != "engine"]
+  if (length(ea)) ea[[1L]]
+}
+
 # regmedint settings in `engine_args` can override the stored families and
 # formulas, which are all the MBCO refits read. Refuse a setting whose VALUE
 # disagrees with them; one that restates them is harmless (#143). `a0`, `a1`
 # and `c_cond` choose the reported effects, not the fitted models.
 .check_mbco_engine_args <- function(src) {
-  # `engine` is always passed in full, so any other prefix means engine_args.
-  nms <- as.character(names(src@fit_args))
-  ea <- src@fit_args[startsWith(rep("engine_args", length(nms)), nms) & nms != "engine"]
-  ea <- if (length(ea)) ea[[1L]]
+  ea <- .fit_engine_args(src@fit_args)
   if (!length(ea)) {
     return(invisible(TRUE))
   }

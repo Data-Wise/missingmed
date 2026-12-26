@@ -62,6 +62,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   } else {
     .md_extra_args(object, list(...))
   }
+  .check_regmedint_medfit(object, extra)
   per_imp <- vector("list", m)
   warns <- vector("list", m)
   # If a fit fails, the warnings of the fits before it are still raised.
@@ -177,6 +178,83 @@ S7::method(run, MDMediationData) <- function(object, ...) {
     paste0("\"", ok, "\"", collapse = ", "), ".", hint,
     call. = FALSE
   )
+}
+
+# With medfit < 0.27.0, engine = "regmedint" dropped or replaced these parts of
+# the model and returned the fit of another one, with no error or warning
+# (Data-Wise/medfit#793). From 0.27.0 medfit refuses them itself, so the check
+# applies to older versions only. set_md_mediation() checks the formulas; run()
+# passes `fit_args` as well, so the links are compared there: a family type in
+# `engine_args`, which run(...) can still add, states the model instead.
+.check_regmedint_medfit <- function(object, fit_args = NULL) {
+  if (!identical(object@engine, "regmedint") || .medfit_version() >= "0.27.0") {
+    return(invisible(TRUE))
+  }
+  refuse <- function(problem, instead) {
+    stop("engine = \"regmedint\" cannot fit this model: ", problem, ". medfit ",
+      format(.medfit_version()), " can silently fit another model. ", instead,
+      call. = FALSE
+    )
+  }
+  use_glm <- "Use engine = \"glm\"."
+  x <- object@treatment
+  m <- object@mediator
+  fs <- list(
+    formula_y = .expand_dot(object@formula_y, object@original_data),
+    formula_m = .expand_dot(object@formula_m, object@original_data)
+  )
+  tl <- attr(stats::terms(fs$formula_y), "term.labels")
+  has_xm <- any(c(paste0(x, ":", m), paste0(m, ":", x)) %in% tl)
+  for (nm in names(fs)) {
+    tt <- stats::terms(fs[[nm]])
+    response <- fs[[nm]][[2L]]
+    while (is.call(response) && identical(response[[1L]], quote(`(`))) {
+      response <- response[[2L]]
+    }
+    if (!is.name(response)) {
+      refuse(paste0("`", nm, "` has the response `", deparse1(response), "`"),
+        "Compute it as a column before imputing, or use engine = \"glm\".")
+    }
+    if (length(attr(tt, "offset"))) {
+      # medfit#794: with X:M, the glm engine also mishandled this offset.
+      refuse(paste0("there is an offset() in `", nm, "`"),
+        if (nm == "formula_m" && has_xm) {
+          "Use engine = \"glm\" with medfit >= 0.27.0."
+        } else {
+          use_glm
+        })
+    }
+    if (attr(tt, "intercept") == 0L) {
+      refuse(paste0("`", nm, "` removes the intercept"), use_glm)
+    }
+  }
+  # set_md_mediation() refuses this for every engine; an object can be changed.
+  # Without X:M, medfit itself reports the missing variable.
+  absent <- setdiff(c(x, m), tl)
+  if (has_xm && length(absent)) {
+    refuse(paste0("`formula_y` has no main effect of ", paste(absent, collapse = " or ")),
+      "Add it to `formula_y`.")
+  }
+  # medfit reports an `engine_args` that is not a list.
+  ea <- .fit_engine_args(fit_args)
+  if (is.null(fit_args) || !(is.null(ea) || is.list(ea))) {
+    return(invisible(TRUE))
+  }
+  # A family given as a string has no link to compare, and medfit refuses a
+  # mediator model that is not Gaussian itself.
+  link_differs <- function(fam, links) {
+    is.list(fam) && !is.null(fam$link) && fam$family %in% names(links) &&
+      !identical(fam$link, links[[fam$family]])
+  }
+  fy <- object@family_y
+  fm <- object@family_m
+  if (is.null(ea$yreg) && link_differs(fy, c(gaussian = "identity", binomial = "logit"))) {
+    refuse(paste0("`family_y` has the ", fy$link, " link"), use_glm)
+  }
+  if (is.null(ea$mreg) && link_differs(fm, c(gaussian = "identity"))) {
+    refuse(paste0("`family_m` has the ", fm$link, " link"), "Use the identity link.")
+  }
+  invisible(TRUE)
 }
 
 # One lavaan::sem() call, kept apart so a test can replace it.

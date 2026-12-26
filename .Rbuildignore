@@ -25,6 +25,7 @@
 ^vignettes/articles$
 ^vignettes/\.quarto$
 ^_pkgdown\.yml$
+^\.rforge\.yaml$
 ^pkgdown$
 ^data-raw$
 ^pkgdown-site$

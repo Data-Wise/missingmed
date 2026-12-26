@@ -22,9 +22,19 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   its dataset in both public APIs and ARIV modes. See the
   [release checklist](PLAN-release-0.11.2.md).
 
-- v0.11.3 (release candidate, 2026-12-25) stops MBCO tests that compared
-  different rows or tested a model that `run()` did not fit. See the
-  [release checklist](PLAN-release-0.11.3.md).
+- [v0.11.3](https://github.com/Data-Wise/missingmed/releases/tag/v0.11.3)
+  released 2026-12-25 from `main` at `71529f8` ([PR #146](https://github.com/Data-Wise/missingmed/pull/146),
+  [PR #147](https://github.com/Data-Wise/missingmed/pull/147)).
+  It stops MBCO tests that compared different rows or tested a model that
+  `run()` did not fit. R-universe published it from the same commit, and every
+  build and check job that ran succeeded
+  ([build](https://github.com/r-universe/data-wise/actions/runs/51877068041)).
+  See the [release checklist](PLAN-release-0.11.3.md).
+
+- v0.11.4 (release candidate, 2026-12-25) stops `engine = "regmedint"` for
+  models that medfit before 0.27.0 silently replaced, and moves CI and the
+  install instructions to medfit 0.27.0. See the
+  [release checklist](PLAN-release-0.11.4.md).
 
 ## R-universe verification for v0.11.2
 
