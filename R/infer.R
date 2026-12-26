@@ -25,7 +25,8 @@
 #'   families (including the link) and formulas given to [set_md_mediation()].
 #'   Models that regmedint cannot fit (an `offset()`, a removed intercept, a
 #'   transformed outcome or a non-default link) stop before this test, in
-#'   [set_md_mediation()] or [run()].
+#'   [set_md_mediation()] or [run()]. A fit saved by missingmed 0.11.3 or earlier
+#'   is not checked again: call [run()] again.
 #'   At least two imputations are required. It also works for
 #'   `engine = "lavaan"` fits (including a latent mediator), with medfit doing
 #'   the refits: the tested paths are the structural regressions `mediator ~

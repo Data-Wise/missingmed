@@ -64,7 +64,8 @@ Every imputation is refit with an unweighted \code{\link[stats:glm]{stats::glm()
 families (including the link) and formulas given to \code{\link[=set_md_mediation]{set_md_mediation()}}.
 Models that regmedint cannot fit (an \code{offset()}, a removed intercept, a
 transformed outcome or a non-default link) stop before this test, in
-\code{\link[=set_md_mediation]{set_md_mediation()}} or \code{\link[=run]{run()}}.
+\code{\link[=set_md_mediation]{set_md_mediation()}} or \code{\link[=run]{run()}}. A fit saved by missingmed 0.11.3 or earlier
+is not checked again: call \code{\link[=run]{run()}} again.
 At least two imputations are required. It also works for
 \code{engine = "lavaan"} fits (including a latent mediator), with medfit doing
 the refits: the tested paths are the structural regressions \code{mediator ~ treatment} and \code{outcome ~ mediator}. Only \code{estimator = "ML"} (the default)
