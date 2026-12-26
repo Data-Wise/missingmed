@@ -84,9 +84,8 @@ Done when:
 
 ### PR 2: medfit integration and content updates
 
-Status: implemented on `feature/medfit-integration`, 2026-12-25, except the
-version change in decision 7, which is still open. CI and the README install
-command stay on medfit 0.20.0. The article was run with 0.20.0 and 0.27.0. That
+Status: merged into `dev` in PR #151, 2026-12-25. The version change in
+decision 7 followed as its own PR. The article was run with 0.20.0 and 0.27.0. That
 testing corrected the tables below and added one case to the version table: a
 mediator-model offset with `X:M` (medfit #794).
 
@@ -240,10 +239,9 @@ done. The GitHub settings are for the owner to change.
 
 The items below were added after that approval and are open unless marked done.
 
-7. **Which medfit version to test and recommend.** CI and the README use 0.20.0;
-   the current release is 0.27.0. missingmed's full test suite passes on 0.27.0
-   (2,907 checks, none failed or skipped; run locally from medfit's source). Recommended: move CI and the README to
-   0.27.0 in PR 2, and keep 0.14.0 as the minimum.
+7. **Which medfit version to test and recommend.** Decided 2026-12-25: CI and the
+   README move from 0.20.0 to 0.27.0, and 0.14.0 stays the minimum. missingmed's
+   full test suite passes on 0.27.0 (2,963 checks, none failed or skipped).
 8. **Guard the regmedint problem in code?** Done in PR #148: with medfit older
    than 0.27.0, missingmed stops for the affected models.
 9. **A link back from medfit.** medfit's missing-data page could point to
