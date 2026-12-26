@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Date** | 2026-12-26 (second version, after an adversarial review the same day) |
-| **Status** | APPROVED by the author on 2026-12-26, with the recommendations in section 9. Nothing has been run yet. |
+| **Status** | APPROVED by the author on 2026-12-26, with the recommendations in section 9. Steps 1 to 7 are done; the results are in section 11. Step 8, the package change, has not started. |
 | **Issue** | [#160](https://github.com/Data-Wise/missingmed/issues/160) |
 | **Decision it serves** | Whether `infer(type = "mc")` should switch from normal draws to t draws. |
 
@@ -206,3 +206,56 @@ until step 7.
 | Width within 5% of today's | Could not fail | Removed |
 | Pilot check within three standard errors | Would have passed with the wrong number of imputations | Same seeds, exact match |
 | 54 cells | Many where the methods cannot differ | 19 cells |
+
+## 11. Results (2026-12-26)
+
+**Outcome under section 5: switch to *t-path*.** *normal* fails and *t-path* passes at
+5, 10 and 20 imputations.
+
+Error rates over the 20 effects outside the anchor (target 5%):
+
+| Imputations | *normal*: mean, worst | Effects over the limit | *t-path*: mean, worst | Effects over the limit |
+|---|---|---|---|---|
+| 3 (does not decide) | 7.1%, 10.0% | 16 | 4.5%, 6.7% | 3 |
+| 5 | 5.7%, 7.7% | 13 | 4.1%, 5.3% | 0 |
+| 10 | 5.0%, 6.3% | 6 | 4.0%, 5.4% | 0 |
+| 20 | 4.7%, 5.8% | 2 | 4.0%, 5.3% | 0 |
+
+With complete data the worst rate is 5.6% for normal draws and 5.4% for t draws.
+
+- **The case is strong at 5 imputations and weak at 20.** At 20 the two failures have
+  estimates of 5.8% and miss the rule by a hair (bounds of 6.56% and 6.51%).
+- **Three imputations are too few for *t-path* as well.** Three effects are over the
+  limit, the worst at 6.7%.
+- **Cost.** The *t-path* interval is wider: at the median effect by 11% at 5 imputations
+  and 2% at 20; at n = 50 by 23% and 10%. It therefore finds real effects less often.
+  With a = b = 0.39 and n = 50 it excludes zero in 9.5% of datasets instead of 16.9% at
+  5 imputations, and in 11.3% instead of 16.1% at 20. At n = 500 the loss is at most
+  about 10 points at 5 imputations and 2 at 20.
+- **It is too cautious in small samples with a zero path.** At n = 50 its error rate goes
+  down to 0.8%. The complete-data interval has 2.8% to 3.6% in the same cells, so
+  part of this belongs to the product interval.
+- **Other methods.** *stacked* is worst (8.3% on average at 5) and *rescaled* reaches 8.2%.
+  *t-min* never goes over the limit, not even at 3, but is wider still.
+
+**Checks.** All seven in section 6 passed. Checks 1 to 4 passed on the laptop and on
+Hopper. In the anchor cells *normal* missed 5.55% and 5.21%, against 5.90% and 4.25% in
+the manuscript (0.6 and 1.9 standard errors apart). No replication failed, and the
+largest bias was 0.06 standard deviations, so no cell was set aside. The decision was
+recomputed with separate code and exact binomial bounds; it is the same.
+
+**Notes on the run**
+
+- Checks 1 to 3 used 200,000 draws instead of 20,000, so that Monte Carlo error stays
+  well below the 2% tolerance. The simulation itself used 20,000.
+- The pilot in issue #160 drew the paths independently. On its datasets that covers
+  95.6%, while *t-path*, which keeps the pooled correlation, covers 94.2% and *normal*
+  91.5%. The pilot therefore overstated the gain.
+- Out of scope, as in section 4: lavaan and IPW fits, Poisson models, data missing not at
+  random, and wrong imputation models. The switch needs a stated rule for those fits.
+
+**Record.** Hopper jobs 4383756 (checks), 4383757 (pilot), 4383762 (anchor) and 4383789
+(17 cells); 190 tasks, 38 core hours; missingmed 0.11.5, medfit 0.27.0, RMediation
+1.11.3, mice 3.19.0. Every cell, method and number of imputations is in
+[RESULTS-mc-interval-df-2026-12-26.csv](RESULTS-mc-interval-df-2026-12-26.csv), written by
+`dev/sim-mc-df-combine.R`.
