@@ -14,9 +14,9 @@ harness:
   plan_dir: docs/specs
   workspace: _agents_workspace
   commands:
-    test: "Rscript -e 'devtools::test()'"
+    test: "Rscript -e 'devtools::test(stop_on_failure = TRUE)'"
     check: "make ci"
-    lint: "Rscript -e 'pkgload::load_all(quiet = TRUE); lintr::lint_package()'"
+    lint: "LINTR_ERROR_ON_LINT=true Rscript -e 'pkgload::load_all(quiet = TRUE); print(lintr::lint_package())'"
   stale:
     code: [R/, tests/, DESCRIPTION, NAMESPACE]
     ignore_roxygen_lines: true
