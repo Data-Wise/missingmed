@@ -1,4 +1,4 @@
-# missingmed (development version)
+# missingmed 0.11.5
 
 ## Bug fixes
 

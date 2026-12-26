@@ -1,6 +1,6 @@
 # missingmed roadmap
 
-Updated 2026-12-25. See the [T5 plan](../tasks/plan.md#current-state-2026-11-24)
+Updated 2026-12-26. See the [T5 plan](../tasks/plan.md#current-state-2026-11-24)
 for evidence and the [status file](../.STATUS) for the current handoff.
 
 ## Shipped
@@ -37,6 +37,10 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   models that medfit before 0.27.0 silently replaced, and moves CI and the
   install instructions to medfit 0.27.0. See the
   [release checklist](PLAN-release-0.11.4.md).
+
+- v0.11.5 (release candidate, 2026-12-26) stops `engine = "glm"` for models
+  whose direct effect medfit before 0.27.0 gets wrong. See the
+  [release checklist](PLAN-release-0.11.5.md).
 
 ## R-universe verification for v0.11.2
 
