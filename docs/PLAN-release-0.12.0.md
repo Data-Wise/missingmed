@@ -18,8 +18,7 @@ because default results change. It ships:
 
 - t draws find real effects less often in small samples, and at 20 imputations
   the gain in the error rate is small. `?infer` gives the numbers.
-- Latent mediators with a strong correlation between the two paths were not
-  simulated.
+- Latent mediators, and IPW with an `X:M` term, were not simulated.
 - RMediation 1.12.0 is not on CRAN.
 
 ## Before publishing

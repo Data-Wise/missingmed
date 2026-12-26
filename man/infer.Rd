@@ -113,16 +113,19 @@ and in up to about 6\% with either kind at 20.
 
 The t intervals are wider, so they find real effects less often in small
 samples. With \code{a = b = 0.39} and \code{n = 50}, the interval excluded zero in 11\% of
-datasets instead of 16\% at 20 imputations, and in 9\% instead of 17\% at 5. At
+datasets instead of 16\% at 20 imputations, and in 9\% instead of 17\% at 5. With
+\code{n = 100} it was 43\% instead of 49\% at 20, and 32\% instead of 45\% at 5. At
 \code{n = 200} and above the loss was at most about 2 points at 20 imputations. Use
 at least 20 imputations: three were too few with either kind of draw. With 2 to
 4 imputations the t intervals can be very wide, and \code{infer()} warns.
 
 We know of no published study of this construction for a product of paths. The
 simulations covered \code{glm} fits to multiply imputed data with a Gaussian, binary
-or count (Poisson) outcome, lavaan fits, and \code{method = "ipw"}, which has no
+or count (Poisson) outcome, Gaussian \code{glm} fits with an \code{X:M} term, lavaan fits
+with observed variables, and \code{method = "ipw"}, which has no
 imputations and uses the degrees of freedom of the weighted regressions (5.2\%
-with normal draws and 4.8\% with t draws at worst). A path fixed in a lavaan
+with normal draws and 4.8\% with t draws at worst). Latent mediators, and
+\code{method = "ipw"} with an \code{X:M} term, were not simulated. A path fixed in a lavaan
 model has no degrees of freedom and stays constant. \code{Estimate}, \code{SE} and
 \code{MC.Error} describe normal draws in both cases, because a t distribution with 2
 or fewer degrees of freedom has no variance.
