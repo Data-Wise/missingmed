@@ -153,6 +153,12 @@ triggers <- list(
     msg_of(missingmed:::.mm_d4_mbco(list(a, b), Y ~ M + X, M ~ X, stats::gaussian(),
       stats::gaussian(), "X", "M"))
   },
+  "that the constrained model keeps" = function() {
+    a <- abs(d[c("X", "M", "Y")]) + 1
+    b <- a
+    a$M[3] <- -1
+    msg_of(mbco_d4(list(a, b), Y ~ log(M) + X, M ~ X, treatment = "X", mediator = "M"))
+  },
   "Under ariv = \"fixed\"" = function() src(missingmed:::.mm_d4_pool),
   "not available for method = \"ipw\"" = function() {
     msg_of(sensitivity_mnar(md_of("glm, IPW"), delta = c(0, 0.5)))

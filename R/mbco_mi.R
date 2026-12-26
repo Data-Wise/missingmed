@@ -120,11 +120,44 @@
   ll
 }
 
+# Stop when nulling `var` changes the rows glm() uses. A term can be NaN in a
+# dataset with no NA column (log(M) with an imputed M < 0): glm() drops the row
+# from the full fit and keeps it in the constrained one, so the likelihood ratio
+# compares two samples (#142). Terms kept by both fits drop the same rows from
+# each, which is a consistent complete-case test. The NaN warning is muffled
+# here because the glm() refits repeat it.
+.mm_check_same_rows <- function(formula, var, d, branch, model) {
+  constrained <- .mm_drop_path(formula, var)
+  omitted <- function(f) {
+    mf <- suppressWarnings(
+      stats::model.frame(f, data = d, na.action = stats::na.omit)
+    )
+    as.integer(attr(mf, "na.action"))
+  }
+  # The constrained terms are a subset, so its omitted rows are too.
+  n <- length(setdiff(omitted(formula), omitted(constrained)))
+  if (n) {
+    labels <- function(f) attr(stats::terms(f), "term.labels")
+    lost <- setdiff(labels(formula), labels(constrained))
+    stop("the ", branch, " constraint drops ",
+      paste0("'", lost, "'", collapse = ", "), " from the ", model,
+      " model, and this is not defined (NA or NaN) in ", n, " row",
+      if (n > 1L) "s", " that the constrained model keeps. The two fits would ",
+      "use different rows. For a transform such as log() of a negative imputed ",
+      "value, impute on the transformed scale or with method = \"pmm\".",
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
+}
+
 # The three MBCO log-likelihoods of one dataset: the full model and the two
 # single-path nulls. Both the statistic and the branch indicator derive from
 # this triple, so each dataset is fit once.
 .mm_mbco_lls <- function(d, formula_y, formula_m, family_y, family_m,
                          treatment, mediator) {
+  .mm_check_same_rows(formula_m, treatment, d, "a = 0", "mediator")
+  .mm_check_same_rows(formula_y, mediator, d, "b = 0", "outcome")
   c(
     full = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator),
     a = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator, drop_a = TRUE),
@@ -521,6 +554,13 @@
 #' requires matching diagnostic refits. Conditions collected during SEM refits
 #' are reported in one warning that inherits their classes. A handler that
 #' muffles one of those classes muffles the entire combined warning.
+#'
+#' **Rows.** A term that carries the treatment or mediator must be defined in
+#' every row the constrained model keeps. For example, `log(M)` in `formula_y`
+#' is `NaN` for a negative imputed `M`: the full model would lose that row and
+#' the `b = 0` model would keep it, so the test stops with an error. Impute on
+#' the log scale or with `method = "pmm"`. A covariate term such as `log(C)`
+#' drops the same rows from both models and is allowed.
 #'
 #' At least two imputations are required. For a single complete dataset, use a
 #' complete-data MBCO test such as [RMediation::mbco()].

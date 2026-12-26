@@ -1,6 +1,6 @@
 # missingmed roadmap
 
-Updated 2026-11-26. See the [T5 plan](../tasks/plan.md#current-state-2026-11-24)
+Updated 2026-12-25. See the [T5 plan](../tasks/plan.md#current-state-2026-11-24)
 for evidence and the [status file](../.STATUS) for the current handoff.
 
 ## Shipped
@@ -21,6 +21,10 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   It ships the SEM MBCO diagnostic that identifies each failed null branch and
   its dataset in both public APIs and ARIV modes. See the
   [release checklist](PLAN-release-0.11.2.md).
+
+- v0.11.3 (release candidate, 2026-12-25) stops MBCO tests that compared
+  different rows or tested a model that `run()` did not fit. See the
+  [release checklist](PLAN-release-0.11.3.md).
 
 ## R-universe verification for v0.11.2
 
