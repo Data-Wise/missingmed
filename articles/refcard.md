@@ -34,11 +34,14 @@ cross means it is refused with a message from the catalog below.
 
 Notes:
 
-- `regmedint` needs the regmedint package and `method = "mi"`. Its MBCO
-  test refits with [`glm()`](https://rdrr.io/r/stats/glm.html), which
-  matches it for the Gaussian and binomial models it accepts. MBCO stops
-  if `yreg`, `mreg`, `interaction` or `cvar` in `engine_args` disagrees
-  with the families and formulas.
+- `regmedint` cannot fit an
+  [`offset()`](https://rdrr.io/r/stats/offset.html), a model without an
+  intercept, a transformed outcome or a noncanonical link; missingmed or
+  medfit stops. It needs the regmedint package and `method = "mi"`. Its
+  MBCO test refits with [`glm()`](https://rdrr.io/r/stats/glm.html),
+  which matches it for the Gaussian and binomial models it accepts. MBCO
+  stops if `yreg`, `mreg`, `interaction` or `cvar` in `engine_args`
+  disagrees with the families and formulas.
 - MBCO with `lavaan` is maximum likelihood only: `estimator = "MLR"`,
   `"MLM"`, `"WLSMV"`, and `group`, `ordered` and `sampling.weights` in
   `fit_args` are refused, naming the option. SEM MBCO refits use medfit

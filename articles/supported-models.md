@@ -2,8 +2,9 @@
 
 [`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md)
 checks the model before fitting. The examples below exercise the formula
-interface for `engine = "glm"`. The lavaan interface takes a model
-string and has its own
+interface for `engine = "glm"`. Each refusal in the code is asserted, so
+the page fails to build if one of those rules changes. The lavaan
+interface takes a model string and has its own
 [requirements](https://data-wise.github.io/missingmed/articles/lavaan-sem.md).
 
 ``` r
@@ -127,6 +128,21 @@ stopifnot(!accepts(imp_f, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = 
 [`?set_md_mediation`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md)
 lists the same rules under *Details*, together with the checks on IPW’s
 `weight_formula`.
+
+## Extra limits of `engine = "regmedint"`
+
+regmedint always fits an intercept and the default link, and it fits
+data columns only. These specifications therefore stop, at the latest in
+[`run()`](https://data-wise.github.io/missingmed/reference/run.md); use
+`engine = "glm"` for them:
+
+- an [`offset()`](https://rdrr.io/r/stats/offset.html), or a formula
+  without an intercept;
+- a transformed outcome, such as `log(Y) ~ X + M + C`;
+- another link, such as `family_y = binomial("probit")`.
+
+medfit before 0.27.0 silently fitted another model for them. missingmed
+stops first on those versions.
 
 ## Moderated models
 

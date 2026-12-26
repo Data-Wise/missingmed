@@ -18,13 +18,8 @@ Two estimators share one S7 pipeline:
   complete cases (stabilized weights, trimming, HC sandwich SEs).
 - **Structural equation models** (`engine = "lavaan"`) — give lavaan
   syntax in `model`, including a latent mediator; works with both
-  estimators.
-  [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
-  uses lavaan. For multiply imputed data, MBCO requires ML and refits
-  with medfit 0.14.0 or later. With medfit 0.19.0 or later, a supported
-  covariance failure can leave enough evidence to keep a null
-  likelihood. The warning identifies the dataset and the affected null
-  (`a = 0` or `b = 0`).
+  estimators. The MBCO test needs multiply imputed data and maximum
+  likelihood.
 - **Sensitivity to missing not at random**
   ([`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md))
   — repeats the analysis with the imputed values shifted, giving a
@@ -32,6 +27,9 @@ Two estimators share one S7 pipeline:
 
 New to the package? Start with [*Choosing an
 analysis*](https://data-wise.github.io/missingmed/articles/choosing-an-analysis.html).
+Already use medfit? See [*Using missingmed with
+medfit*](https://data-wise.github.io/missingmed/articles/medfit-integration.html),
+which also says which medfit version you need.
 
 For the indirect effect it provides both a **Monte-Carlo confidence
 interval** and a **D4-stacked MBCO** likelihood-ratio test (which,
@@ -54,7 +52,7 @@ options(repos = c(
 ))
 pak::pak(c(
   "missingmed",
-  "Data-Wise/medfit@v0.20.0",
+  "Data-Wise/medfit@v0.27.0",
   "S7@1.0.0",
   "RMediation=Data-Wise/rmediation@v1.11.3"
 ))
@@ -101,9 +99,13 @@ for the full design, contracts, and methodology.
 
 ## Ecosystem
 
-`missingmed` → {`medfit` (fitting), `RMediation` (inference)};
-simulation via `medsim`. All are part of the
-[mediationverse](https://github.com/Data-Wise/mediationverse).
+missingmed is part of the
+[mediationverse](https://github.com/Data-Wise/mediationverse):
+
+- [medfit](https://data-wise.github.io/medfit/) fits the models.
+- [RMediation](https://data-wise.github.io/rmediation/) computes the
+  interval for the indirect effect.
+- [medsim](https://data-wise.github.io/medsim/) runs simulation studies.
 
 ## Citation
 

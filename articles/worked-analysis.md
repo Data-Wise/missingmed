@@ -14,12 +14,10 @@ here can be reproduced from this page:
 6.  repeat steps 3 to 5 on a dataset where both paths are weak;
 7.  ask how far the conclusion depends on MAR.
 
-The tutorial has two parts. **Part 1** is the core analysis, which works
-the same way in missingmed 0.5.0. **Part 2** shows what later versions
-add: checks that catch a mis-specified model before it is fitted,
-clearer errors, a treatment-by-mediator interaction, and more control
-over the sensitivity analysis. Each Part 2 section says what 0.5.0 did
-instead.
+The tutorial has two parts. **Part 1** is the core analysis. **Part 2**
+goes further: the checks that catch a mis-specified model before it is
+fitted, a treatment-by-mediator interaction, and the sensitivity
+analysis with the MBCO test.
 
 ``` r
 
@@ -327,16 +325,13 @@ Compare each row’s `msp` with the `delta = 0` row to see how much the
 shift moved the imputations, and judge whether a departure that large is
 plausible for your study.
 
-## Part 2: new since missingmed 0.5.0
-
-Everything in Part 1 runs the same way in missingmed 0.5.0. The sections
-below show behavior added after 0.5.0, and what 0.5.0 did instead.
+## Part 2: checks, interactions and sensitivity
 
 ### The model is checked before it is fitted
 
-A typo in a formula used to be fitted without complaint. Here the
-mediator model regresses a covariate, not the mediator, on the
-treatment:
+[`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md)
+checks the formulas against the roles you name. Here the mediator model
+regresses a covariate, not the mediator, on the treatment:
 
 ``` r
 
@@ -349,10 +344,10 @@ set_md_mediation(imp,
 #> ! The response of `formula_m` is 'base', but `mediator` is 'M'. `formula_m` must model the mediator.
 ```
 
-In 0.5.0 this call succeeded, and the pipeline reported the effect of
-treatment on `base` as the `a` path, a silently wrong indirect effect.
+Without this check, the effect of treatment on `base` would be reported
+as the `a` path.
 [`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md)
-now also refuses, with a message naming the problem:
+also refuses, with a message naming the problem:
 
 - a treatment or mediator missing from either formula;
 - a product or transform involving the treatment or mediator other than
@@ -360,7 +355,11 @@ now also refuses, with a message naming the problem:
   ([`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md)
   accepts moderated models for testing);
 - a non-numeric treatment (recode a factor to 0/1);
-- an engine missingmed cannot run.
+- an engine missingmed cannot run, or arguments that do not fit the
+  engine.
+
+`engine = "lavaan"`, for example, takes the model as lavaan syntax, not
+as formulas:
 
 ``` r
 
@@ -373,12 +372,11 @@ set_md_mediation(imp,
 #> ! `formula_y` and `formula_m` cannot be used with engine = "lavaan"; give the lavaan syntax in `model`.
 ```
 
-In 0.5.0 an unsupported engine failed later, inside
-[`run()`](https://data-wise.github.io/missingmed/reference/run.md), with
-an error from medfit. When a fit does fail, the error now names the
-engine and the imputation
-(`engine "glm" failed on imputation 3 of 10: ...`), and fitting warnings
-are collected into one warning that lists the affected imputations.
+When a fit fails in
+[`run()`](https://data-wise.github.io/missingmed/reference/run.md), the
+error names the engine and the imputation
+(`engine "glm" failed on imputation 3 of 10: ...`). Fitting warnings are
+collected into one warning that lists the affected imputations.
 
 ### Arguments that do not apply are reported
 
@@ -388,11 +386,9 @@ r <- infer(fit, type = "mbco", level = 0.90)
 #> Warning: Ignored for type = "mbco": `level`.
 ```
 
-MBCO is a test, so it has no confidence level. In 0.5.0, `level` (and
-`n.mc`, `treatment_level`) were silently ignored under `type = "mbco"`,
-and a misspelled argument such as `conf.level = 0.9` was silently
-dropped from a `"mc"` call, returning a 95% interval. Now the first case
-warns and the second is an error:
+MBCO is a test, so it has no confidence level: `level`, `n.mc` and
+`treatment_level` are ignored with a warning under `type = "mbco"`. A
+misspelled argument is an error:
 
 ``` r
 
@@ -427,17 +423,14 @@ infer(fit_xm, type = "mc", treatment_level = 0)$CI
 
 For a 0/1 treatment, `treatment_level = 1` gives the total natural
 indirect effect and `0` the pure natural indirect effect. In these data
-there is no true interaction, so the two intervals overlap heavily. In
-0.5.0,
-[`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
-failed on such a model; `treatment_level` is required here so the
-estimand is always stated.
+there is no true interaction, so the two intervals overlap heavily.
+`treatment_level` is required here so the estimand is always stated.
 
 ### Sensitivity analysis with the MBCO test
 
 [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
-can run the D4-MBCO test at every shift, and now passes `ariv` through
-(0.5.0 always used `"fixed"`):
+can run the D4-MBCO test at every shift. `ariv` has the same meaning as
+in step 6:
 
 ``` r
 
@@ -482,8 +475,7 @@ If a rung fails to produce a result (an `NA` row),
 [`summary()`](https://rdrr.io/r/base/summary.html) still reports the
 tipping point when every such rung lies farther from MAR than it,
 because those rungs cannot change the answer; otherwise it says the
-tipping point is undetermined and names the rungs. In 0.5.0, any `NA`
-rung made [`summary()`](https://rdrr.io/r/base/summary.html) fail.
+tipping point is undetermined and names the rungs.
 
 ## Summary
 

@@ -122,6 +122,12 @@ interval, `$Estimate` the point estimate, `$SE` the estimated standard
 deviation of the product draws, and `$MC.Error` the Monte Carlo error.
 Increasing `n.mc` reduces simulation error.
 
+For the point estimates alone, `medfit::nie(res@pooled)` and
+`medfit::pm(res@pooled)` give the indirect effect and the proportion
+mediated. [*Using missingmed with
+medfit*](https://data-wise.github.io/missingmed/articles/medfit-integration.md)
+lists the medfit functions that work on a pooled result.
+
 `level` defaults to the `conf_level` you set on the data object; an
 explicit `level =` in
 [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md)

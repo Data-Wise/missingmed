@@ -131,6 +131,28 @@ fit*](https://data-wise.github.io/missingmed/articles/lavaan-sem.html#the-mbco-t
 for the allowed options and how to read the warning. Use
 `fit_args = list()` for defaults.
 
+### Can I use medfit functions on the result?
+
+Yes. `pool(fit)@pooled` is a medfit object, so
+[`medfit::nie()`](https://data-wise.github.io/medfit/reference/nie.html),
+[`medfit::pm()`](https://data-wise.github.io/medfit/reference/pm.html),
+[`medfit::paths()`](https://data-wise.github.io/medfit/reference/paths.html)
+and others work on it. Take intervals from
+[`pool()`](https://data-wise.github.io/missingmed/reference/pool.md) and
+[`infer()`](https://data-wise.github.io/missingmed/reference/infer.md),
+not from [`confint()`](https://rdrr.io/r/stats/confint.html), which
+ignores Rubin’s degrees of freedom. See [*Using missingmed with
+medfit*](https://data-wise.github.io/missingmed/articles/medfit-integration.md).
+
+### Which medfit version do I need?
+
+0.14.0 is the minimum. Use 0.27.0 or later with `engine = "regmedint"`,
+or with a treatment-by-mediator interaction and an
+[`offset()`](https://rdrr.io/r/stats/offset.html) in the mediator model:
+older versions can give wrong results for some of these models. See
+[*Which medfit version you
+need*](https://data-wise.github.io/missingmed/articles/medfit-integration.html#which-medfit-version-you-need).
+
 ### Why does `run()` or `sensitivity_mnar()` warn that passing arguments is deprecated?
 
 Since 0.7.0, fitting options belong in

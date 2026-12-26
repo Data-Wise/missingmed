@@ -121,6 +121,11 @@ summary(res)
 #>   indirect effect a*b = 0.3468
 ```
 
+`res@pooled` is a medfit object, so medfit functions such as `nie()`
+(the indirect effect) and `pm()` (the proportion mediated) work on it.
+The *Using missingmed with medfit* article on the package website lists
+what works and what to take from missingmed instead.
+
 ### 4. Inference on the indirect effect
 
 The Monte-Carlo / distribution-of-the-product CI is computed by

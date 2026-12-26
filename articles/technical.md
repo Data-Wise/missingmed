@@ -31,23 +31,12 @@ The pipeline is four verbs over three classes:
 
 The same pipeline as a diagram:
 
-![](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdib3g9IjAgMCA4ODAgMjI1IiB3aWR0aD0iMTAwJSIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJtaXNzaW5nbWVkIHBpcGVsaW5lOiBzZXRfbWRfbWVkaWF0aW9uIHRvIHJ1biB0byBwb29sIHRvIGluZmVyIj48dGl0bGU+Cm1pc3NpbmdtZWQgcGlwZWxpbmUKPC90aXRsZT4KPGRlZnM+PG1hcmtlciBpZD0iYWgiIHZpZXdib3g9IjAgMCAxMCAxMCIgcmVmeD0iOSIgcmVmeT0iNSIgbWFya2Vyd2lkdGg9IjciIG1hcmtlcmhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPjxwYXRoIGQ9Ik0wLDAgTDEwLDUgTDAsMTAgeiIgZmlsbD0iIzQ0NCIgLz48L21hcmtlcj48L2RlZnM+PGcgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sU2Vnb2UgVUksSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiPjxyZWN0IHg9IjE1IiB5PSIzMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI1MiIgcng9IjciIGZpbGw9IiNlZWY0ZmIiIHN0cm9rZT0iIzRhNzZhOCIgc3Ryb2tlLXdpZHRoPSIxLjQiIC8+PHRleHQgeD0iOTUuMCIgeT0iNTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIuNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzFiMmIzYSI+TURNZWRpYXRpb25EYXRhPC90ZXh0Pjx0ZXh0IHg9Ijk1LjAiIHk9IjY4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEwLjUiIGZpbGw9IiM1YTZiN2EiPmRhdGEKKyBzcGVjPC90ZXh0PjxyZWN0IHg9IjI0NSIgeT0iMzAiIHdpZHRoPSIxNjAiIGhlaWdodD0iNTIiIHJ4PSI3IiBmaWxsPSIjZWVmNGZiIiBzdHJva2U9IiM0YTc2YTgiIHN0cm9rZS13aWR0aD0iMS40IiAvPjx0ZXh0IHg9IjMyNS4wIiB5PSI1MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMi41IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMWIyYjNhIj5NRE1lZGlhdGlvbkZpdDwvdGV4dD48dGV4dCB4PSIzMjUuMCIgeT0iNjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTAuNSIgZmlsbD0iIzVhNmI3YSI+bQpuYW1lZCBNZWRpYXRpb25EYXRhPC90ZXh0PjxyZWN0IHg9IjQ3NSIgeT0iMzAiIHdpZHRoPSIxNjAiIGhlaWdodD0iNTIiIHJ4PSI3IiBmaWxsPSIjZWVmNGZiIiBzdHJva2U9IiM0YTc2YTgiIHN0cm9rZS13aWR0aD0iMS40IiAvPjx0ZXh0IHg9IjU1NS4wIiB5PSI1MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMi41IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMWIyYjNhIj5NRE1lZGlhdGlvblJlc3VsdDwvdGV4dD48dGV4dCB4PSI1NTUuMCIgeT0iNjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTAuNSIgZmlsbD0iIzVhNmI3YSI+cG9vbGVkCk1lZGlhdGlvbkRhdGE8L3RleHQ+PHJlY3QgeD0iNzA1IiB5PSIzMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI1MiIgcng9IjciIGZpbGw9IiNlZWY0ZmIiIHN0cm9rZT0iIzRhNzZhOCIgc3Ryb2tlLXdpZHRoPSIxLjQiIC8+PHRleHQgeD0iNzg1LjAiIHk9IjUxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMxYjJiM2EiPlJNZWRpYXRpb248L3RleHQ+PHRleHQgeD0iNzg1LjAiIHk9IjY4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEwLjUiIGZpbGw9IiM1YTZiN2EiPmNpX21lZGlhdGlvbl9kYXRhKCk8L3RleHQ+PHJlY3QgeD0iMjQ1IiB5PSIxNTAiIHdpZHRoPSIxNjAiIGhlaWdodD0iNTIiIHJ4PSI3IiBmaWxsPSIjZmRmM2U3IiBzdHJva2U9IiNjOThhM2MiIHN0cm9rZS13aWR0aD0iMS40IiAvPjx0ZXh0IHg9IjMyNS4wIiB5PSIxNzEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIuNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzFiMmIzYSI+aG9zdGVkCkQ0PC90ZXh0Pjx0ZXh0IHg9IjMyNS4wIiB5PSIxODgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTAuNSIgZmlsbD0iIzVhNmI3YSI+Ui9tYmNvX21pLlI8L3RleHQ+PHBhdGggZD0iTTE3NSw1NiBMMjQwLDU2IiBzdHJva2U9IiM0NDQiIHN0cm9rZS13aWR0aD0iMS40IiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIgLz48dGV4dCB4PSIyMDciIHk9IjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIiBmb250LXN0eWxlPSJpdGFsaWMiPnJ1bigpPC90ZXh0PjxwYXRoIGQ9Ik00MDUsNTYgTDQ3MCw1NiIgc3Ryb2tlPSIjNDQ0IiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIgbWFya2VyLWVuZD0idXJsKCNhaCkiIC8+PHRleHQgeD0iNDM3IiB5PSI1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyIgZm9udC1zdHlsZT0iaXRhbGljIj5wb29sKCk8L3RleHQ+PHBhdGggZD0iTTYzNSw1NiBMNzAwLDU2IiBzdHJva2U9IiM0NDQiIHN0cm9rZS13aWR0aD0iMS40IiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIgLz48dGV4dCB4PSI2NjciIHk9IjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIiBmb250LXN0eWxlPSJpdGFsaWMiPmluZmVyKCZxdW90O21jJnF1b3Q7KTwvdGV4dD48cGF0aCBkPSJNMzI1LDgyIEwzMjUsMTUwIiBzdHJva2U9IiM0NDQiIHN0cm9rZS13aWR0aD0iMS40IiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIgLz48dGV4dCB4PSIzMzUiIHk9IjEyMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyIgZm9udC1zdHlsZT0iaXRhbGljIj5pbmZlcijigJxtYmNv4oCdKTwvdGV4dD48dGV4dCB4PSIxNSIgeT0iMjA1IiBmb250LXNpemU9IjEwLjUiIGZpbGw9IiM1YTZiN2EiPk5vdGU6IGluZmVyKOKAnG1j4oCdKQpjb25zdW1lcyB0aGUgcG9vbGVkIHJlc3VsdDsgaW5mZXIo4oCcbWJjb+KAnSkgcmVhY2hlcyBiYWNrIHRvIHRoZQpwZXItaW1wdXRhdGlvbiBmaXQgKHNlY3Rpb24gNC4xKS48L3RleHQ+PC9nPjwvc3ZnPg==)
+![](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdib3g9IjAgMCA4ODAgMjMwIiB3aWR0aD0iMTAwJSIgc3R5bGU9ImJhY2tncm91bmQ6I2ZmZiIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJtaXNzaW5nbWVkIHBpcGVsaW5lOiBzZXRfbWRfbWVkaWF0aW9uIHRvIHJ1biB0byBwb29sIHRvIGluZmVyIj48dGl0bGU+Cm1pc3NpbmdtZWQgcGlwZWxpbmUKPC90aXRsZT4KPGRlZnM+PG1hcmtlciBpZD0iYWgiIHZpZXdib3g9IjAgMCAxMCAxMCIgcmVmeD0iOSIgcmVmeT0iNSIgbWFya2Vyd2lkdGg9IjciIG1hcmtlcmhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPjxwYXRoIGQ9Ik0wLDAgTDEwLDUgTDAsMTAgeiIgZmlsbD0iIzQ0NCIgLz48L21hcmtlcj48L2RlZnM+PGcgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sU2Vnb2UgVUksSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiPjxyZWN0IHg9IjE1IiB5PSIzMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI1MiIgcng9IjciIGZpbGw9IiNlZWY0ZmIiIHN0cm9rZT0iIzRhNzZhOCIgc3Ryb2tlLXdpZHRoPSIxLjQiIC8+PHRleHQgeD0iOTUuMCIgeT0iNTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIuNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzFiMmIzYSI+TURNZWRpYXRpb25EYXRhPC90ZXh0Pjx0ZXh0IHg9Ijk1LjAiIHk9IjY4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEwLjUiIGZpbGw9IiM1YTZiN2EiPmRhdGEKKyBzcGVjPC90ZXh0PjxyZWN0IHg9IjI0NSIgeT0iMzAiIHdpZHRoPSIxNjAiIGhlaWdodD0iNTIiIHJ4PSI3IiBmaWxsPSIjZWVmNGZiIiBzdHJva2U9IiM0YTc2YTgiIHN0cm9rZS13aWR0aD0iMS40IiAvPjx0ZXh0IHg9IjMyNS4wIiB5PSI1MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMi41IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMWIyYjNhIj5NRE1lZGlhdGlvbkZpdDwvdGV4dD48dGV4dCB4PSIzMjUuMCIgeT0iNjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTAuNSIgZmlsbD0iIzVhNmI3YSI+bQpuYW1lZCBNZWRpYXRpb25EYXRhPC90ZXh0PjxyZWN0IHg9IjQ3NSIgeT0iMzAiIHdpZHRoPSIxNjAiIGhlaWdodD0iNTIiIHJ4PSI3IiBmaWxsPSIjZWVmNGZiIiBzdHJva2U9IiM0YTc2YTgiIHN0cm9rZS13aWR0aD0iMS40IiAvPjx0ZXh0IHg9IjU1NS4wIiB5PSI1MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMi41IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMWIyYjNhIj5NRE1lZGlhdGlvblJlc3VsdDwvdGV4dD48dGV4dCB4PSI1NTUuMCIgeT0iNjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTAuNSIgZmlsbD0iIzVhNmI3YSI+cG9vbGVkCk1lZGlhdGlvbkRhdGE8L3RleHQ+PHJlY3QgeD0iNzA1IiB5PSIzMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI1MiIgcng9IjciIGZpbGw9IiNlZWY0ZmIiIHN0cm9rZT0iIzRhNzZhOCIgc3Ryb2tlLXdpZHRoPSIxLjQiIC8+PHRleHQgeD0iNzg1LjAiIHk9IjUxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMxYjJiM2EiPlJNZWRpYXRpb248L3RleHQ+PHRleHQgeD0iNzg1LjAiIHk9IjY4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEwLjUiIGZpbGw9IiM1YTZiN2EiPmNpX21lZGlhdGlvbl9kYXRhKCk8L3RleHQ+PHJlY3QgeD0iMjQ1IiB5PSIxNTAiIHdpZHRoPSIxNjAiIGhlaWdodD0iNTIiIHJ4PSI3IiBmaWxsPSIjZmRmM2U3IiBzdHJva2U9IiNjOThhM2MiIHN0cm9rZS13aWR0aD0iMS40IiAvPjx0ZXh0IHg9IjMyNS4wIiB5PSIxNzEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIuNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzFiMmIzYSI+aG9zdGVkCkQ0PC90ZXh0Pjx0ZXh0IHg9IjMyNS4wIiB5PSIxODgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTAuNSIgZmlsbD0iIzVhNmI3YSI+Ui9tYmNvX21pLlI8L3RleHQ+PHBhdGggZD0iTTE3NSw1NiBMMjQwLDU2IiBzdHJva2U9IiM0NDQiIHN0cm9rZS13aWR0aD0iMS40IiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIgLz48dGV4dCB4PSIyMDciIHk9IjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIiBmb250LXN0eWxlPSJpdGFsaWMiPnJ1bigpPC90ZXh0PjxwYXRoIGQ9Ik00MDUsNTYgTDQ3MCw1NiIgc3Ryb2tlPSIjNDQ0IiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIgbWFya2VyLWVuZD0idXJsKCNhaCkiIC8+PHRleHQgeD0iNDM3IiB5PSI1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyIgZm9udC1zdHlsZT0iaXRhbGljIj5wb29sKCk8L3RleHQ+PHBhdGggZD0iTTYzNSw1NiBMNzAwLDU2IiBzdHJva2U9IiM0NDQiIHN0cm9rZS13aWR0aD0iMS40IiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIgLz48dGV4dCB4PSI2NjciIHk9IjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExIiBmaWxsPSIjMzMzIiBmb250LXN0eWxlPSJpdGFsaWMiPmluZmVyKCZxdW90O21jJnF1b3Q7KTwvdGV4dD48cGF0aCBkPSJNMzI1LDgyIEwzMjUsMTUwIiBzdHJva2U9IiM0NDQiIHN0cm9rZS13aWR0aD0iMS40IiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIgLz48dGV4dCB4PSIzMzUiIHk9IjEyMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzMzMyIgZm9udC1zdHlsZT0iaXRhbGljIj5pbmZlcijigJxtYmNv4oCdKTwvdGV4dD48dGV4dCB4PSIxNSIgeT0iMjIwIiBmb250LXNpemU9IjEwLjUiIGZpbGw9IiM1YTZiN2EiPk5vdGU6IGluZmVyKOKAnG1j4oCdKQpjb25zdW1lcyB0aGUgcG9vbGVkIHJlc3VsdDsgaW5mZXIo4oCcbWJjb+KAnSkgcmVhY2hlcyBiYWNrIHRvIHRoZQpwZXItaW1wdXRhdGlvbiBmaXQgKHNlY3Rpb24gNC4xKS48L3RleHQ+PC9nPjwvc3ZnPg==)
 
 Note the asymmetry the linear sketch above cannot show:
 `infer(type = "mc")` consumes the **pooled** result, while
 `infer(type = "mbco")` reaches back to the **per-imputation** fit. That
 is section 4.1’s non-commutativity, drawn.
-
-A A\[“set_md_mediation()  
-MDMediationData”\] –\>\|“method = mi”\| R1\[“run()  
-fit each imputation”\] A –\>\|“method = ipw”\| R2\[“run()  
-reweight complete cases”\] R1 –\> F\[“MDMediationFit  
-list of m named MediationData”\] R2 –\> F F –\>\|“pool()”\|
-P\[“MDMediationResult  
-pooled named MediationData”\] P –\>\|“infer(type = mc)”\|
-C1\[“RMediation::ci_mediation_data()”\] F –\>\|“infer(type = mbco)”\|
-C2\[“D4 stacking, R/mbco_mi.R  
-MbcoMIResult”\] –\>
 
 | S7 class | Carries | S4 ancestor |
 |----|----|----|
@@ -184,8 +173,8 @@ Two more numbers fall straight out:
   $`\gamma = (1+\tfrac1m)B/T = 0.01\overline{3}/0.023\overline{3} =
   \mathbf{0.571}`$. Over half the information about $`a`$ is missing.
 - **Degrees of freedom**
-  $`\nu = (m-1)\big(1 + \bar U/[(1+\tfrac1m)B]\big)^2 = 2(1+0.75)^2 =
-  \mathbf{6.125}`$. Three imputations buy about six df, not three.
+  $`\nu = (m-1)\big(1 + \bar U/[(1+\tfrac1m)B]\big)^2`$$`= 2(1+0.75)^2 = \mathbf{6.125}`$.
+  Three imputations buy about six df, not three.
 
 ![Stacked bar: total variance T splits into a within-imputation part
 0.010 and a between-imputation part 0.0133; the standard error rises
@@ -459,7 +448,8 @@ $`r_4 = \max\!\big(0,\ \tfrac{K+1}{k(K-1)} \times 1.5\big)
 $`D_4 = \tfrac{d_S}{k(1+r_4)} = \tfrac{6.0}{1 \times 4} = \mathbf{1.5}`$
 
 **Step 4 – find the reference distribution.** The denominator degrees of
-freedom are $`\nu = k(K-1)(1 + 1/r_4)^2 = 2(1 + \tfrac13)^2 = 2(4/3)^2
+freedom are
+$`\nu = k(K-1)(1 + 1/r_4)^2`$$`= 2(1 + \tfrac13)^2 = 2(4/3)^2
 = \mathbf{3.556}`$, giving
 $`p = \Pr[F_{1,\,3.556} > 1.5] = \mathbf{0.296}`$.
 
@@ -536,7 +526,7 @@ Let $`R = 1`$ mark a complete case over the model variables.
 
 - **Sequential (chain-rule) factorization (default, and a named list).**
   With incomplete variables $`V_1, V_2, \dots`$ in a given order,
-  $`P(\text{complete}\mid Z) = P(V_1\text{ obs}\mid Z)\, P(V_2\text{ obs}\mid
+  $`P(\text{complete}\mid Z)`$$`= P(V_1\text{ obs}\mid Z)\, P(V_2\text{ obs}\mid
   V_1\text{ obs}, Z)\cdots`$, each factor a logistic model fitted on the
   rows where the earlier variables are observed. It is an identity, so
   it is correct whenever each factor is logistic, whether the variables
@@ -997,7 +987,7 @@ missing information.
 
 Answer
 
-$`T = \bar U + (1+\tfrac15)B = 0.04 + 1.2(0.02) = 0.04 + 0.024 =
+$`T = \bar U + (1+\tfrac15)B`$$`= 0.04 + 1.2(0.02) = 0.04 + 0.024 =
 \mathbf{0.064}`$.
 
 $`\gamma = 0.024/0.064 = \mathbf{0.375}`$ – 37.5% of the information

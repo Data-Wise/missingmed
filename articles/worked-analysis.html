@@ -10,9 +10,12 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Inter-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Fira_Code-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Montserrat-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="A worked analysis with a missing mediator">
 </head>
@@ -20,11 +23,11 @@
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +54,14 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/Data-Wise/missingmed/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
+<li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
+  </ul>
+</li>
       </ul>
 </div>
 
@@ -66,7 +77,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>A worked analysis with a missing mediator</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.11.3/vignettes/worked-analysis.Rmd" class="external-link"><code>vignettes/worked-analysis.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/worked-analysis.Rmd" class="external-link"><code>vignettes/worked-analysis.Rmd</code></a></small>
       <div class="d-none name"><code>worked-analysis.Rmd</code></div>
     </div>
 
@@ -87,11 +98,9 @@ here can be reproduced from this page:</p>
 <li>ask how far the conclusion depends on MAR.</li>
 </ol>
 <p>The tutorial has two parts. <strong>Part 1</strong> is the core
-analysis, which works the same way in missingmed 0.5.0. <strong>Part
-2</strong> shows what later versions add: checks that catch a
-mis-specified model before it is fitted, clearer errors, a
-treatment-by-mediator interaction, and more control over the sensitivity
-analysis. Each Part 2 section says what 0.5.0 did instead.</p>
+analysis. <strong>Part 2</strong> goes further: the checks that catch a
+mis-specified model before it is fitted, a treatment-by-mediator
+interaction, and the sensitivity analysis with the MBCO test.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Data-Wise/missingmed" class="external-link">missingmed</a></span><span class="op">)</span></span></code></pre></div>
 <p>We call <code><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice::mice()</a></code> with its package prefix instead of
@@ -371,17 +380,14 @@ your study.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="part-2-new-since-missingmed-0-5-0">Part 2: new since missingmed 0.5.0<a class="anchor" aria-label="anchor" href="#part-2-new-since-missingmed-0-5-0"></a>
+<h2 id="part-2-checks-interactions-and-sensitivity">Part 2: checks, interactions and sensitivity<a class="anchor" aria-label="anchor" href="#part-2-checks-interactions-and-sensitivity"></a>
 </h2>
-<p>Everything in Part 1 runs the same way in missingmed 0.5.0. The
-sections below show behavior added after 0.5.0, and what 0.5.0 did
-instead.</p>
 <div class="section level3">
 <h3 id="the-model-is-checked-before-it-is-fitted">The model is checked before it is fitted<a class="anchor" aria-label="anchor" href="#the-model-is-checked-before-it-is-fitted"></a>
 </h3>
-<p>A typo in a formula used to be fitted without complaint. Here the
-mediator model regresses a covariate, not the mediator, on the
-treatment:</p>
+<p><code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code> checks the formulas against the roles
+you name. Here the mediator model regresses a covariate, not the
+mediator, on the treatment:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp</span>,</span>
 <span>  formula_y <span class="op">=</span> <span class="va">Y</span> <span class="op">~</span> <span class="va">treat</span> <span class="op">+</span> <span class="va">M</span> <span class="op">+</span> <span class="va">base</span> <span class="op">+</span> <span class="va">hard</span>,</span>
@@ -390,18 +396,21 @@ treatment:</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> The response of `formula_m` is 'base', but `mediator` is 'M'. `formula_m` must model the mediator.</span></span></code></pre></div>
-<p>In 0.5.0 this call succeeded, and the pipeline reported the effect of
-treatment on <code>base</code> as the <code>a</code> path, a silently
-wrong indirect effect. <code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code> now also refuses,
-with a message naming the problem:</p>
+<p>Without this check, the effect of treatment on <code>base</code>
+would be reported as the <code>a</code> path.
+<code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code> also refuses, with a message naming the
+problem:</p>
 <ul>
 <li>a treatment or mediator missing from either formula;</li>
 <li>a product or transform involving the treatment or mediator other
 than one <code>treat:M</code> term (<code><a href="../reference/mbco_d4.html">mbco_d4()</a></code> accepts
 moderated models for testing);</li>
 <li>a non-numeric treatment (recode a factor to 0/1);</li>
-<li>an engine missingmed cannot run.</li>
+<li>an engine missingmed cannot run, or arguments that do not fit the
+engine.</li>
 </ul>
+<p><code>engine = "lavaan"</code>, for example, takes the model as
+lavaan syntax, not as formulas:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp</span>,</span>
 <span>  formula_y <span class="op">=</span> <span class="va">Y</span> <span class="op">~</span> <span class="va">treat</span> <span class="op">+</span> <span class="va">M</span> <span class="op">+</span> <span class="va">base</span> <span class="op">+</span> <span class="va">hard</span>,</span>
@@ -410,11 +419,10 @@ moderated models for testing);</li>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> `formula_y` and `formula_m` cannot be used with engine = "lavaan"; give the lavaan syntax in `model`.</span></span></code></pre></div>
-<p>In 0.5.0 an unsupported engine failed later, inside
-<code><a href="../reference/run.html">run()</a></code>, with an error from medfit. When a fit does fail, the
-error now names the engine and the imputation
-(<code>engine "glm" failed on imputation 3 of 10: ...</code>), and
-fitting warnings are collected into one warning that lists the affected
+<p>When a fit fails in <code><a href="../reference/run.html">run()</a></code>, the error names the engine
+and the imputation
+(<code>engine "glm" failed on imputation 3 of 10: ...</code>). Fitting
+warnings are collected into one warning that lists the affected
 imputations.</p>
 </div>
 <div class="section level3">
@@ -423,12 +431,10 @@ imputations.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mbco"</span>, level <span class="op">=</span> <span class="fl">0.90</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: Ignored for type = "mbco": `level`.</span></span></code></pre></div>
-<p>MBCO is a test, so it has no confidence level. In 0.5.0,
-<code>level</code> (and <code>n.mc</code>, <code>treatment_level</code>)
-were silently ignored under <code>type = "mbco"</code>, and a misspelled
-argument such as <code>conf.level = 0.9</code> was silently dropped from
-a <code>"mc"</code> call, returning a 95% interval. Now the first case
-warns and the second is an error:</p>
+<p>MBCO is a test, so it has no confidence level: <code>level</code>,
+<code>n.mc</code> and <code>treatment_level</code> are ignored with a
+warning under <code>type = "mbco"</code>. A misspelled argument is an
+error:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mc"</span>, conf.level <span class="op">=</span> <span class="fl">0.90</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
@@ -458,16 +464,14 @@ level <code>x</code> at which the mediator’s effect is evaluated.</p>
 <p>For a 0/1 treatment, <code>treatment_level = 1</code> gives the total
 natural indirect effect and <code>0</code> the pure natural indirect
 effect. In these data there is no true interaction, so the two intervals
-overlap heavily. In 0.5.0, <code><a href="../reference/pool.html">pool()</a></code> failed on such a model;
-<code>treatment_level</code> is required here so the estimand is always
-stated.</p>
+overlap heavily. <code>treatment_level</code> is required here so the
+estimand is always stated.</p>
 </div>
 <div class="section level3">
 <h3 id="sensitivity-analysis-with-the-mbco-test">Sensitivity analysis with the MBCO test<a class="anchor" aria-label="anchor" href="#sensitivity-analysis-with-the-mbco-test"></a>
 </h3>
 <p><code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> can run the D4-MBCO test at every
-shift, and now passes <code>ariv</code> through (0.5.0 always used
-<code>"fixed"</code>):</p>
+shift. <code>ariv</code> has the same meaning as in step 6:</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sens_mbco</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sensitivity_mnar.html">sensitivity_mnar</a></span><span class="op">(</span><span class="va">md</span>, delta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">2</span><span class="op">)</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"mbco"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span></span>
@@ -508,8 +512,7 @@ shift, and now passes <code>ariv</code> through (0.5.0 always used
 <code>NA</code> row), <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> still reports the tipping
 point when every such rung lies farther from MAR than it, because those
 rungs cannot change the answer; otherwise it says the tipping point is
-undetermined and names the rungs. In 0.5.0, any <code>NA</code> rung
-made <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> fail.</p>
+undetermined and names the rungs.</p>
 </div>
 </div>
 <div class="section level2">

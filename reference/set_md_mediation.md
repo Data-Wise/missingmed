@@ -233,6 +233,14 @@ expanded against the data, so `Y ~ .` is checked as the model that
 - an `engine` other than `"glm"`, or `"regmedint"` with medfit \>= 0.4.0
   and `method = "mi"` (regmedint takes no case weights);
 
+- with `engine = "regmedint"`: an
+  [`offset()`](https://rdrr.io/r/stats/offset.html), a removed
+  intercept, a transformed outcome such as `log(Y)`, or a link other
+  than the default. medfit older than 0.27.0 silently fitted another
+  model for these, so missingmed stops (for the link, in
+  [`run()`](https://data-wise.github.io/missingmed/reference/run.md));
+  newer versions stop on their own;
+
 - a `weight_formula` that is not `NULL`, a formula or a named list of
   formulas, or that uses a variable found neither in the data nor in its
   environment.

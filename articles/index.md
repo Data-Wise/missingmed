@@ -27,6 +27,8 @@ Task-oriented walk-throughs, each run when the site builds.
 
 ### Guides
 
+- [Using missingmed with
+  medfit](https://data-wise.github.io/missingmed/articles/medfit-integration.md):
 - [Supported
   models](https://data-wise.github.io/missingmed/articles/supported-models.md):
 - [Reference
