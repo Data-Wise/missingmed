@@ -229,12 +229,15 @@ S7::method(run, MDMediationData) <- function(object, ...) {
     }
   }
   # set_md_mediation() refuses this for every engine; an object can be changed.
+  # Without X:M, medfit itself reports the missing variable.
   absent <- setdiff(c(x, m), tl)
-  if (length(absent)) {
+  if (has_xm && length(absent)) {
     refuse(paste0("`formula_y` has no main effect of ", paste(absent, collapse = " or ")),
       "Add it to `formula_y`.")
   }
-  if (is.null(fit_args)) {
+  # medfit reports an `engine_args` that is not a list.
+  ea <- .fit_engine_args(fit_args)
+  if (is.null(fit_args) || !(is.null(ea) || is.list(ea))) {
     return(invisible(TRUE))
   }
   # A family given as a string has no link to compare, and medfit refuses a
@@ -243,7 +246,6 @@ S7::method(run, MDMediationData) <- function(object, ...) {
     is.list(fam) && !is.null(fam$link) && fam$family %in% names(links) &&
       !identical(fam$link, links[[fam$family]])
   }
-  ea <- .fit_engine_args(fit_args)
   fy <- object@family_y
   fm <- object@family_m
   if (is.null(ea$yreg) && link_differs(fy, c(gaussian = "identity", binomial = "logit"))) {

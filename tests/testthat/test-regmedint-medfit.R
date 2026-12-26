@@ -84,6 +84,21 @@ test_that("a non-Gaussian mediator is left to medfit, which refuses it", {
   }
 })
 
+test_that("problems that medfit reports itself are left to medfit", {
+  old_medfit()
+  skip_if_not_installed("regmedint")
+  msg_of <- function(md) tryCatch(run(md), error = conditionMessage)
+  # `engine_args` that is not a list
+  msg <- msg_of(rg_md(fit_args = list(engine_args = c(yreg = "linear"))))
+  expect_match(msg, "engine_args")
+  # no mediator in the outcome model, and no X:M that hides it
+  md <- rg_md()
+  md@formula_y <- Y ~ X + C
+  msg <- msg_of(md)
+  expect_match(msg, "must be in formula_y")
+  expect_no_match(msg, "silently")
+})
+
 test_that("a response in parentheses is the column itself", {
   old_medfit()
   expect_no_error(rg_md((Y) ~ X + M + C))
