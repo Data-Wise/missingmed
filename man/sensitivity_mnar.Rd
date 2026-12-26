@@ -16,7 +16,8 @@ sensitivity_mnar(
   treatment_level = NULL,
   ariv = c("fixed", "own"),
   on_error = c("stop", "continue"),
-  ...
+  ...,
+  draws = c("t", "normal")
 )
 }
 \arguments{
@@ -72,6 +73,9 @@ through.}
 \code{fit_args} in \code{\link[=set_md_mediation]{set_md_mediation()}}, which every refit here reads. They
 are still honored, with one warning, and may not repeat a name already in
 \code{fit_args}.}
+
+\item{draws}{For \code{type = "mc"}: passed to \code{\link[=infer]{infer()}} for every rung (\code{"t"}, the
+default, or \code{"normal"}). Ignored, with a warning, for \code{type = "mbco"}.}
 }
 \value{
 An \link{MDSensitivityResult}.

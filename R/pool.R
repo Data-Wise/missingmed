@@ -287,6 +287,15 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   tidy_table
 }
 
+# Barnard & Rubin (1999) degrees of freedom for m > 1; `lambda` is the share of
+# the total variance that comes from the imputations.
+.rubin_df <- function(lambda, m, dfcom) {
+  tmp <- (1 - lambda) * (1 + dfcom) * dfcom
+  ifelse(is.infinite(dfcom), (m - 1) / lambda^2,
+    (m - 1) * tmp / ((dfcom + 3) * (m - 1) + lambda^2 * tmp)
+  )
+}
+
 # Per-term Rubin inference for the pooled tidy table: statistic, df, riv, fmi,
 # p_value (docs/specs/SPEC-pooled-inference-columns-2026-09-23.md).
 #
@@ -333,10 +342,7 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   } else {
     riv <- (1 + 1 / m) * tidy_table$var_b / tidy_table$var_w
     lambda <- (1 + 1 / m) * tidy_table$var_b / tidy_table$var_tot
-    tmp <- (1 - lambda) * (1 + dfcom) * dfcom
-    df <- ifelse(is.infinite(dfcom), (m - 1) / lambda^2,
-      (m - 1) * tmp / ((dfcom + 3) * (m - 1) + lambda^2 * tmp)
-    )
+    df <- .rubin_df(lambda, m, dfcom)
     fmi <- (riv + 2 / (df + 3)) / (riv + 1)
   }
   p_value <- ifelse(is.infinite(df), 2 * stats::pnorm(-abs(statistic)),

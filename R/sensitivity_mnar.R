@@ -75,6 +75,8 @@
 #' @param ariv For `type = "mbco"`: passed to [infer()] for every rung
 #'   (`"fixed"`, the default, or `"own"`; see [mbco_d4()]). Ignored, with a
 #'   warning, for `type = "mc"`.
+#' @param draws For `type = "mc"`: passed to [infer()] for every rung (`"t"`, the
+#'   default, or `"normal"`). Ignored, with a warning, for `type = "mbco"`.
 #' @param on_error `r lifecycle::badge("experimental")` What to do when fitting
 #'   or inference fails at a rung (a refit
 #'   that did not converge, a non-finite likelihood). `"stop"` (default) aborts
@@ -122,14 +124,17 @@ sensitivity_mnar <- function(object, delta, target = NULL,
                              level = NULL, n.mc = 1e5,
                              ums = NULL, treatment_level = NULL,
                              ariv = c("fixed", "own"),
-                             on_error = c("stop", "continue"), ...) {
+                             on_error = c("stop", "continue"), ...,
+                             draws = c("t", "normal")) {
   on_error <- match.arg(on_error)
   # missing() is only reliable before an argument is reassigned. `level` is not
   # listed: under "mbco" it still sets the test size for the tipping point.
   supplied <- c(n.mc = !missing(n.mc),
-    treatment_level = !missing(treatment_level), ariv = !missing(ariv))
+    treatment_level = !missing(treatment_level), draws = !missing(draws),
+    ariv = !missing(ariv))
   type <- match.arg(type)
   ariv <- match.arg(ariv)
+  draws <- match.arg(draws)
   .warn_ignored(supplied, type)
   if (!S7::S7_inherits(object, MDMediationData)) {
     stop("`object` must be an MDMediationData (from set_md_mediation()).",
@@ -305,7 +310,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
         fit_i <- run(obj_i)
         if (type == "mc") {
           infer(pool(fit_i), type = "mc", level = level, n.mc = n.mc,
-            treatment_level = treatment_level)
+            treatment_level = treatment_level, draws = draws)
         } else {
           infer(fit_i, type = "mbco", ariv = ariv)
         }
