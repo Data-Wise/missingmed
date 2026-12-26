@@ -24,7 +24,7 @@ go_ipw <- function(fy = Y ~ X * M + C, fm = M ~ X + C + offset(O), ...) {
 go_medfit <- function(version, env = parent.frame()) {
   local_mocked_bindings(.medfit_version = function() numeric_version(version), .env = env)
 }
-go_msg <- "offset.*direct effect.*0\\.26\\.0.*medfit >= 0\\.27\\.0"
+go_msg <- "offset.*direct effect.*0\\.26\\.0.*medfit >= 0\\.27\\.0.*r-universe"
 
 test_that("an offset in formula_m with X:M is refused at set time, for MI and IPW", {
   go_medfit("0.26.0")

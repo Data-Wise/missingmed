@@ -287,9 +287,10 @@ S7::method(run, MDMediationData) <- function(object, ...) {
     return(invisible(TRUE))
   }
   stop("This model has a treatment-by-mediator interaction and ", where,
-    ". The direct effect, the total effect and the proportion mediated are ",
-    "wrong for it with medfit ", format(.medfit_version()),
-    ". Install medfit >= 0.27.0.",
+    ". The direct effect, the total effect and the proportion mediated ",
+    "can be wrong for it with medfit ", format(.medfit_version()),
+    ". Install medfit >= 0.27.0, for example from ",
+    "https://data-wise.r-universe.dev.",
     call. = FALSE
   )
 }
