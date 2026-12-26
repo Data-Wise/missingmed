@@ -62,6 +62,9 @@ Every imputation is refit with an unweighted \code{\link[stats:glm]{stats::glm()
 \code{type = "mc"} for such fits. With \code{engine = "regmedint"}, so is a \code{yreg},
 \code{mreg}, \code{interaction} or \code{cvar} in \code{engine_args} that disagrees with the
 families (including the link) and formulas given to \code{\link[=set_md_mediation]{set_md_mediation()}}.
+Before medfit 0.27.0, the regmedint engine ignored a non-default link, an
+\code{offset()}, a transformed response and a removed intercept, which this test
+uses; later versions stop for such models.
 At least two imputations are required. It also works for
 \code{engine = "lavaan"} fits (including a latent mediator), with medfit doing
 the refits: the tested paths are the structural regressions \code{mediator ~ treatment} and \code{outcome ~ mediator}. Only \code{estimator = "ML"} (the default)

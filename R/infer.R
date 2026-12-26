@@ -23,6 +23,9 @@
 #'   `type = "mc"` for such fits. With `engine = "regmedint"`, so is a `yreg`,
 #'   `mreg`, `interaction` or `cvar` in `engine_args` that disagrees with the
 #'   families (including the link) and formulas given to [set_md_mediation()].
+#'   Before medfit 0.27.0, the regmedint engine ignored a non-default link, an
+#'   `offset()`, a transformed response and a removed intercept, which this test
+#'   uses; later versions stop for such models.
 #'   At least two imputations are required. It also works for
 #'   `engine = "lavaan"` fits (including a latent mediator), with medfit doing
 #'   the refits: the tested paths are the structural regressions `mediator ~
@@ -217,7 +220,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     if (!has_xm && !identical(src@family_y$family, "gaussian")) {
       # set_md_mediation() refuses X:M for this family.
       refuse("interaction = TRUE", paste0("Use mbco_d4() on the completed ",
-        "datasets, with ", xm[1L], " in `formula_y`."))
+        "datasets, with ", xm[1L], " in `formula_y` and the same `family_y`."))
     }
     refuse(paste0("interaction = ", ea$interaction), paste0(
       "Drop it and ", if (has_xm) "remove " else "add ", xm[1L],

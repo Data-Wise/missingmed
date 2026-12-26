@@ -148,7 +148,8 @@ test_that("the advice in the engine_args errors can be followed", {
   # X:M with a binomial outcome is refused by set_md_mediation(), so the way out
   # is mbco_d4().
   expect_error(
-    chk(sm_reg(list(interaction = TRUE), family_y = stats::binomial())), "mbco_d4\\(\\)"
+    chk(sm_reg(list(interaction = TRUE), family_y = stats::binomial())),
+    "mbco_d4\\(\\).*the same `family_y`"
   )
 })
 
