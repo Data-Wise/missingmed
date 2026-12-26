@@ -11,7 +11,8 @@
 #' @param tidy_table A data frame of pooled estimates, one row per coefficient:
 #'   `term`, `estimate`, `std_error`, `var_w`, `var_b`, `var_tot`, and the
 #'   Rubin-pooled Wald test `statistic`, `df` (Barnard & Rubin, 1999, using each
-#'   model's complete-data df; infinite for binomial and poisson models),
+#'   model's complete-data df; infinite for binomial and poisson models
+#'   and for a nonlinear `yreg` of `engine = "regmedint"`),
 #'   `riv` (relative increase in variance), `fmi` (fraction of missing
 #'   information) and `p_value`. At `m = 1` (IPW, or a single imputation) this
 #'   is the ordinary single-fit Wald test, with `riv = fmi = 0`. The rows `a`,
@@ -27,6 +28,9 @@
 #' @param conf_int Logical; whether the tidy table carries per-coefficient
 #'   `conf_low` and `conf_high` columns (set in [set_md_mediation()]).
 #' @param conf_level Numeric in (0, 1); confidence level.
+#' @param outcome_link Link of the outcome model that a `yreg` in `engine_args`
+#'   sets for `engine = "regmedint"` (`"logit"` or `"log"`), else `"identity"`.
+#'   A treatment-by-mediator fit from medfit does not carry it.
 #'
 #' @return An `MDMediationResult` S7 object.
 #' @seealso [pool()], [infer()]
@@ -44,7 +48,8 @@ MDMediationResult <- S7::new_class(
     m = S7::class_numeric,
     engine = S7::new_property(S7::class_character, default = "glm"),
     conf_int = S7::new_property(S7::class_logical, default = FALSE),
-    conf_level = S7::new_property(S7::class_numeric, default = 0.95)
+    conf_level = S7::new_property(S7::class_numeric, default = 0.95),
+    outcome_link = S7::new_property(S7::class_character, default = "identity")
   ),
   validator = function(self) {
     if (length(self@conf_level) != 1L || is.na(self@conf_level) ||

@@ -158,8 +158,9 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     row.names = NULL,
     stringsAsFactors = FALSE
   )
+  outcome_link <- .yreg_link(object@source)
   tidy_table <- cbind(tidy_table, .pool_wald(
-    tidy_table, m = m, fit = object@per_imputation[[1]]
+    tidy_table, m = m, fit = object@per_imputation[[1]], outcome_link = outcome_link
   ))
   if (isTRUE(object@conf_int)) {
     tidy_table <- .pool_conf_int(tidy_table, object@conf_level)
@@ -174,7 +175,8 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     m = m,
     engine = object@engine,
     conf_int = object@conf_int,
-    conf_level = object@conf_level
+    conf_level = object@conf_level,
+    outcome_link = outcome_link
   )
 }
 
@@ -296,6 +298,18 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   )
 }
 
+# Link of the outcome model set by `yreg` in `engine_args`, which overrides
+# `family_y` (engine = "regmedint"). "identity" without one: the fit's own family
+# is then the right one, and an X:M model is Gaussian.
+.yreg_link <- function(source) {
+  if (!S7::S7_inherits(source, MDMediationData) || !identical(source@engine, "regmedint")) {
+    return("identity")
+  }
+  yreg <- .fit_engine_args(source@fit_args)$yreg
+  if (is.null(yreg)) return("identity")
+  switch(yreg, linear = "identity", logistic = "logit", "log")
+}
+
 # Per-term Rubin inference for the pooled tidy table: statistic, df, riv, fmi,
 # p_value (docs/specs/SPEC-pooled-inference-columns-2026-09-23.md).
 #
@@ -310,18 +324,22 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # variance to learn from: riv = fmi = 0 and df = dfcom, the single-fit Wald test.
 #
 # These are per-path Wald quantities, not a test of the indirect effect.
-.pool_wald <- function(tidy_table, m, fit) {
+#
+# `outcome_link` is .yreg_link(): regmedint's nonlinear outcome models use
+# z-tests too.
+.pool_wald <- function(tidy_table, m, fit, outcome_link = "identity") {
   term <- tidy_table$term
   n <- fit@n_obs
   dfcom_of <- function(prefix, family) {
     fam <- if (is.null(family)) "gaussian" else family$family
     if (fam %in% c("binomial", "poisson")) Inf else n - sum(startsWith(term, prefix))
   }
-  # medfit::InteractionMediationData has no family properties (medfit fits
-  # X:M models with lm only), so a missing property reads as gaussian.
+  # medfit::InteractionMediationData has no family properties, so a missing
+  # property reads as gaussian. The outcome model of an X:M fit can still be
+  # nonlinear through regmedint's `yreg`, which `outcome_link` reports.
   family_of <- function(nm) if (nm %in% S7::prop_names(fit)) S7::prop(fit, nm)
   dfcom_m <- dfcom_of("m_", family_of("family_m"))
-  dfcom_y <- dfcom_of("y_", family_of("family_y"))
+  dfcom_y <- if (outcome_link == "identity") dfcom_of("y_", family_of("family_y")) else Inf
   # Terms outside both models' prefixes and the three aliases get the smaller
   # complete-data df, the conservative choice.
   lav <- identical(fit@source_package, "lavaan")
