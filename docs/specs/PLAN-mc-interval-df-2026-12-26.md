@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Date** | 2026-12-26 |
-| **Status** | DRAFT for author review. Nothing is built or run until it is approved. |
+| **Date** | 2026-12-26 (second version, after an adversarial review the same day) |
+| **Status** | APPROVED by the author on 2026-12-26, with the recommendations in section 9. Nothing has been run yet. |
 | **Issue** | [#160](https://github.com/Data-Wise/missingmed/issues/160) |
-| **Decision it serves** | Whether `infer(type = "mc")` should stop using normal draws, and what should replace them. |
+| **Decision it serves** | Whether `infer(type = "mc")` should switch from normal draws to t draws. |
 
 ## 1. The question
 
@@ -14,163 +14,195 @@ estimates and covariance. It ignores Rubin's degrees of freedom (df), which
 `pool()` already uses for single paths. With few imputations and many missing
 values the interval can be too narrow.
 
-A pilot (1,000 datasets per row, n = 100, a = b = 0.5, half of M missing) gave:
+The first version of this plan compared four methods as an open contest. The
+review showed that prototypes already answer most of that. This version is a
+smaller, confirmatory run. It asks:
 
-| Imputations | Today | Independent t draws |
-|---|---|---|
-| 3 | 0.917 | 0.958 |
-| 5 | 0.937 | 0.959 |
-| 20 | 0.942 | 0.959 |
+1. How large is today's error at 5, 10 and 20 imputations?
+2. Do t draws, with each path's own df, keep the error rate acceptable?
 
-It covers one design, and its Monte Carlo standard error is 0.006 to 0.009. It
-shows a problem at 3 imputations. It does not show which method is best, or that
-today's interval is wrong at 20. `mice` makes 5 imputations by default, so small
-numbers of imputations are ordinary use.
+## 2. What is already known
 
-## 2. Methods compared
+The error rate is the share of 95% intervals that miss the true effect. When the
+true effect is zero, it is the false-positive rate. The target is 5%.
 
-Every method uses the same data, imputations, pooled estimates and underlying
-random numbers in a replication, so the comparisons are paired.
+| Source | Imputations | Today (normal) | t draws |
+|---|---|---|---|
+| Reviewer's fast re-implementation, 54 cells, worst cell | 5 | 7.3% | 5.7% |
+| Same | 10 | 6.5% | 5.7% |
+| Same | 20 | 6.2% | 5.7% |
+| Separate code with real `mice` imputations, two cells (n = 500, 40% missing on M and Y) | 3 | 7.1%, 8.2% | 4.3%, 5.1% |
+| Same | 5 | 5.9%, 6.2% | 4.9%, 4.4% |
+| Same | 20 | 4.9%, 6.2% | 4.3%, 5.5% |
 
-| Name | Draws | Why it is here |
-|---|---|---|
-| **normal** | multivariate normal, pooled total covariance | today's behavior |
-| **t-path** | correlated normals, each turned into a t with that path's own df (a Gaussian copula) | for one path it gives the same interval as `pool()`; works for three coefficients |
-| **t-min** | multivariate t with one df, the smallest among the paths | simplest rule; probably too wide |
-| **posterior** | draw the between-imputation covariance's uncertainty first (`(m - 1) B / chi-square(m - 1)`, one shared chi-square), then normal draws | follows the reasoning behind Rubin's df, but ignores the complete-data df |
+- The first source did not use missingmed or `mice`, and picking the worst of many
+  cells overstates the true worst rate. The second has 1,500 replications per
+  cell and a standard error of about 0.6 points.
+- **The Missing Effect manuscript** has this interval at 20 imputations. With
+  normal residuals and one path zero, its saved results average 4.3%, 5.0% and
+  5.3% at n = 100, 200 and 500, with a worst cell of 5.9%. It has no saved
+  interval results at 5.
+- **Literature:** the review found no published interval for a product of paths
+  under multiple imputation that uses Rubin's df. Pesigan and Cheung (2024,
+  doi:10.3758/s13428-023-02114-4) studied normal draws with 100 imputations.
+  Zhou and Reiter (2010, doi:10.1198/tast.2010.09109) found that pooling draws
+  made in each imputed dataset is too narrow with 5. *t-path* below is therefore
+  our own construction, and any write-up must say so.
 
-Two reference intervals run beside them:
+So the problem is at few imputations. At 20, today's method is close to 5%.
 
-- **complete**: the normal interval on the data before any values were removed.
-  It separates a missing-data problem from a limit of the product interval itself.
-- **within-only**: normal draws that leave out the between-imputation variance.
-  It is wrong on purpose. If the simulation does not flag it, the simulation
-  cannot detect this kind of error.
+## 3. Methods
 
-## 3. Design
+All methods use the same data, imputations and underlying random numbers in a
+replication, so comparisons are paired.
 
-Imputations: 3, 5, 10, 20 and 50. Each replication makes 50 imputations once and
-uses the first 3, 5, 10, 20 and 50. The `mice` chains are independent, so the
-first m are a valid set of m, and this saves most of the computing.
+**Deciding**
+
+- **normal:** multivariate normal with the pooled total covariance. Today's
+  behavior.
+- **t-path:** correlated normals with the pooled correlation, each turned into a t
+  with that path's own Barnard-Rubin df (a Gaussian copula). It keeps the
+  correlation and widens each path by design. For one path it equals the interval
+  from `pool()`. For `X:M` models the two quantities are a and b + theta3 x, and
+  the second gets the df of that sum, so the result does not depend on how X is
+  coded.
+
+**Reported only**
+
+- **t-min:** multivariate t with the smaller of the two df. A wider fallback.
+- **stacked:** draws made in each imputed dataset and then combined, as clarify does.
+- **rescaled:** normal draws with the within-imputation covariance multiplied by
+  one factor, the default behind semTools.
+- **complete** and **complete-t:** normal and t draws on the data before any values
+  were removed. They show the limits of the product interval itself.
+- **within-only:** leaves out the between-imputation variance. Wrong on purpose.
+
+The *posterior* method in the first version is dropped: it was the widest in the
+prototypes, and it assumes a proportionality that need not hold.
+
+## 4. Design
+
+Imputations: 3, 5, 10 and 20. Each replication makes 20 imputations and uses the
+first 3, 5, 10 and 20. There are 10,000 replications per cell.
 
 | Block | Model | n | Missing | True values | Cells |
 |---|---|---|---|---|---|
-| **A** | Gaussian M and Y | 50, 100, 500 | M and Y, each 20% or 40%, depending on X | (a, b) = (0, 0), (0, .39), (.39, 0), (.39, .39), (.14, .59) | 30 |
-| **B** | Gaussian, with `X:M` and binary X; effect at x = 0 and x = 1 | 100, 500 | M, 20% or 50%, depending on X | (a, b, theta3) = (0, .39, .3), (.39, -.3, .3), (.39, .39, .3) | 12 |
-| **C** | Gaussian M, logistic Y (complete-data df is infinite) | 200, 500 | M, 20% or 50%, depending on X | (a, b) = (0, .39), (.39, 0), (.39, .39) | 12 |
+| **A** | Gaussian M and Y | 50, 100, 500 | M and Y, 40% each | (a, b) = (0, .39), (.39, 0), (.39, .39) | 9 |
+| **A-light** | same | 500 | M and Y, 20% each | (.39, .39) | 1 |
+| **B** | Gaussian with `X:M`, binary X; effect at x = 0 and x = 1 | 500 | M, 50% | (a, b, theta3) = (0, .39, .3), (.39, -.3, .3), (.39, .39, .3) | 3 |
+| **C** | Gaussian M, logistic Y | 200, 500 | M, 50% | (a, b) = (0, .39), (.39, .39) | 4 |
+| **Anchor** | the manuscript's own data model, M and Y missing at random, normal residuals | 500 | as in the manuscript | its two interior nulls | 2 |
 
-That is 54 cells with 4,000 replications each. The Monte Carlo standard error of
-an error rate of 0.05 is 0.0034.
+That is 19 cells. The 17 cells outside the anchor hold 20 effects, because block B
+has two each. Settings where both paths are zero are gone: every method is far
+below 5% there, even with complete data.
 
 - **Data:** residual variances are 1 and the direct effect of X is 0.14. X is
   standard normal in A and C, and 0/1 with probability 0.5 in B. Y in C has
   intercept 0. Values are removed with probability `plogis(g0 + 0.7 X)`, with
-  `g0` solved for each missing share; in A, M and Y are removed independently
-  given X.
-- **Settings:** `maxit` is 10 in A, where two variables are missing, and 1 in B
-  and C, where one is. Each interval uses 20,000 draws. The seed is
-  `100000 * cell + replication`.
-- **Imputation models:** `mice` method `"norm"`. In block B, M is imputed
-  separately in each treatment group, because its relation to Y differs between
-  them. In block C a normal model for M given a binary Y is only approximately
-  right, so the bias of the pooled estimates is reported next to coverage.
-- **Truth:** the values in the table; for block B, a(b + theta3 x). In the
-  second row of block B the effect is zero at x = 1 and not at x = 0.
-- **Not simulated:** lavaan fits, where the complete-data df is infinite for
-  every path (in block C it is for b only); and IPW fits, which have no
-  between-imputation variance. `pool()` gives a Gaussian IPW fit a finite df, so
-  whether IPW follows a new default is a separate decision in step 8. Poisson models, other missing-data mechanisms and wrong imputation models are
-  also out of scope.
+  `g0` solved for each share; in A, M and Y are removed independently given X.
+  The anchor copies the manuscript's `code/config.R`, read only.
+- **Imputation:** `mice` method `"norm"`, with `maxit` 10 in A and 1 in B and C.
+  Block B imputes M separately in each treatment group.
+- **Draws and seeds:** 20,000 per interval; seed `100000 * cell + replication`.
+- **Reported in every cell:** error rate, median width and its spread, bias, df,
+  share of incomplete cases (about 64% in block A at 40%), and failures by method.
 
-## 4. Rules, fixed before the run
+**Out of scope:** lavaan and IPW fits, Poisson models, data missing not at random,
+and wrong imputation models. A wrong imputation model matters in practice, and t
+draws do not fix it: the manuscript found coverage of 67% to 80% for medium and
+large effects at n = 500 with skewed residuals and only M missing.
 
-The error rate is the share of 95% intervals that miss the true effect. When the
-true effect is zero, it is the false-positive rate.
+## 5. Rules, fixed before the run
 
-1. **Valid:** in every cell with 5 or more imputations, the error rate is
-   at most 0.065, or at most 0.010 above that of *complete* in the same cell,
-   whichever is larger. The value 0.065 is about four standard errors above 0.05,
-   so chance alone should rarely fail a method across 264 comparisons (54 cells,
-   with two effects in block B, times 4). Results at 3 imputations are reported
-   but do not decide, because the pilot already shows that *normal* fails there
-   (error rate 0.083); gating on them would settle the answer in advance.
-2. **Not wasteful:** among valid methods, prefer the narrowest. Width is one
-   number per method: the median width relative to *complete* in each cell with 5
-   imputations, combined over cells by the geometric mean. A low error rate is not a failure in itself: product
-   intervals are very conservative when both paths are near zero, even with
-   complete data.
-3. **Harmless when it should be:** with 50 imputations and 20% missing, the
-   median width is within 5% of today's for n of 100 or more.
+**A method passes** at a given number of imputations if, for all 20 effects, the
+upper confidence bound of its error rate is at most 6.5%. Bounds are one-sided and
+adjusted (Bonferroni) for 60 comparisons: 20 effects at 5, 10 and 20 imputations.
+This is the criterion the manuscript's follow-up study set in advance.
 
-| Result | Action |
-|---|---|
-| *normal* is valid everywhere | Keep it. Keep the current advice in the help. |
-| *normal* fails, and at least one other method passes 1 and 3 | Make the narrowest one the default. If widths are within 2%, choose *t-path*, because it agrees with `pool()`. |
-| *normal* fails, and none passes | Change nothing. Report the failing cells and return to the author. |
+With 10,000 replications the bound lies about 0.7 points above the estimate. A
+method whose true rate is 5.0% passes a cell almost always, one at 5.5% about 9
+times in 10, and one at 6.0% less than 1 time in 5. A failure therefore means "not
+shown to be acceptable", not "shown to be wrong". The report gives the estimate and
+the paired difference for every cell, never only the verdict.
 
-A changed default changes published numbers, so `NEWS.md` would say so, and the
-old interval would stay available through an argument.
+Results at 3 imputations are reported and do not decide.
 
-**Failures:** every cell reports the share of replications with an error or a
-missing interval, by method. A cell above 1% is marked conditional and cannot
-decide a rule alone.
+| *normal* | *t-path* | Action |
+|---|---|---|
+| passes at 5, 10 and 20 | either | Keep normal draws and the current advice. |
+| fails somewhere | passes at 5, 10 and 20 | Make *t-path* the default, following decision 1 in section 9. Keep normal draws available through an argument. |
+| fails somewhere | fails somewhere | Change nothing. Return to the author with the cells. |
 
-**Bias:** a cell where the pooled effect is off by more than 0.25 of its
-empirical standard deviation is also conditional. That much bias alone moves an
-error rate of 0.05 to about 0.057, and wider draws are not the remedy for it. This
-matters most in block C.
+- If *t-path* fails only in cells where *complete-t* also fails, the cause is the
+  product interval, not the imputation. Say so when returning it.
+- A cell with more than 1% failed replications for a method, or with bias above
+  0.25 of the effect's standard deviation, cannot decide alone.
 
-## 5. Checks on the simulation itself
+## 6. Checks on the simulation itself
 
-1. *normal* in the harness matches `infer(type = "mc")` through the real
-   `run()` and `pool()` steps on 50 datasets each from blocks A, B and C, within
-   Monte Carlo error. Block B matters because `X:M` models use a different
-   RMediation function.
-2. Using the first m of 50 imputations gives the same pooled result as pooling
-   those m imputations on their own.
-3. *t-path* for a single path matches the interval from `pool()`.
-4. *within-only* fails rule 1 in at least one cell with 40% or 50% missing.
-5. The pilot's own design is an extra cell outside the grid (M only, 50% missing
-   completely at random, n = 100, a = b = 0.5, no direct effect). With 4,000
-   replications and 3 imputations, its coverage is within three standard errors
-   of the difference from 0.917.
-6. The combine script is tested on made-up results that should trigger each row
-   of the action table.
+1. *normal* matches `infer(type = "mc")` through the real `run()` and `pool()`, on
+   50 datasets from each of blocks A, B and C, at 3 and 20 imputations. Pooled
+   estimates agree to 1e-8, and interval endpoints to 2% of the interval's width.
+2. *t-path* for a single path matches the interval from `pool()` to 2% of its width.
+3. For `X:M`, recoding X as 1 - X and swapping the treatment levels gives the same
+   *t-path* interval for the effect, with its sign reversed, to 2% of its width.
+4. The pilot in issue #160 is rerun with its own seeds and `mice(m = 3)`. Pooled
+   estimates match exactly, and coverage of *normal* is within 0.5 points of 91.7%.
+   Running the wrong number of imputations or the wrong method fails this.
+5. In the anchor cells at 20 imputations, *normal* is within three standard errors
+   of the difference from the manuscript's saved rates.
+6. *within-only* fails, and *normal* at 3 imputations fails in at least one cell.
+   The second is the harder test, because that error is small.
+7. The combine script gives the right action on made-up results for each row of the
+   action table.
 
-## 6. Steps
+## 7. Steps
 
 | Step | Done when |
 |---|---|
-| 1. Search the literature for an established method for products of paths under multiple imputation | Sources are read and noted; any added method is in section 2 before the run |
-| 2. Write `dev/sim-mc-df-lib.R` (cells, data, one replication) and a laptop smoke test | Checks 1 to 3 pass |
-| 3. Write the Hopper task, `sbatch` and combine scripts, following `dev/sim-ipw-stack-*` | Check 6 passes |
-| 4. Install the released missingmed, medfit 0.27.0, RMediation 1.11.3 and S7 1.0.0 on Hopper in a new library | The versions are printed by a batch job |
-| 5. Pilot through `sbatch`: 3 cells, one per block, 20 replications | Run time and memory are measured, and failure shares are read |
-| 6. Full run: check 5's cell first, then 54 cells in 4 parts, 216 tasks | Check 5 passes and all tasks have results |
+| 1. Write `dev/sim-mc-df-lib.R` (cells, data, one replication) and a smoke test | Checks 1 to 4 pass on the laptop |
+| 2. Write the Hopper task, `sbatch` and combine scripts, following `dev/sim-ipw-stack-*` | Check 7 passes |
+| 3. Install missingmed 0.11.5, medfit 0.27.0, RMediation 1.11.3 and S7 in a new library on Hopper | A batch job prints the versions, and check 1 passes there too |
+| 4. Pilot through `sbatch`: one cell per block, 20 replications | Run time, memory and failure shares are read |
+| 5. Anchor cells | Check 5 passes |
+| 6. Remaining 17 cells, in 10 parts each (170 tasks) | All tasks have results, and check 6 passes |
 | 7. Combine, write the results into this file, commit the raw table | The action table names one outcome |
 | 8. Change the package, if the result says so | A separate PR, with tests, help and `NEWS.md` |
 
-Steps 2 to 7 change no package code. Time on Hopper is not estimated here; step 5
-measures it.
+Steps 1 to 7 change no package code. Step 4 measures the running time.
 
-## 7. Boundaries
+## 8. Boundaries
 
 - Do not change a rule or a cell after seeing results without a dated note here
   that gives the reason.
-- Run the grid on Hopper through `sbatch`, and use the laptop only for smoke tests.
-- RMediation computes today's interval and has no df argument in
-  `ci_mediation_data()`. If a new method wins, the clean place for it is
-  RMediation, which is another repository and needs the author's permission first.
+- Run the grid on Hopper through `sbatch`. The laptop is for the smoke test only.
+- Do not edit the manuscript repository. It describes the interval as using normal
+  draws, so its author must be told before a new default is released.
+- RMediation computes today's interval. `ci_mediation_data()` has no df argument
+  and silently ignores one passed to it. Adding it there is work in another
+  repository and needs the author's permission first.
 
-## 8. Decisions for the author
+## 9. Decisions by the author (2026-12-26)
 
-1. **Do results at 3 imputations decide?** Recommended: no, start at 5, the
-   `mice` default. If you say yes, *normal* will almost certainly be replaced,
-   because it already failed there in the pilot.
-2. **Validity limit.** Recommended: 0.065, as in rule 1. A stricter limit of
-   0.060 would fail sound methods more often by chance.
-3. **Default or option.** Recommended: change the default if *normal* fails,
-   because users with 5 imputations will not know to ask for the option.
-4. **Where the new draws live.** Recommended: RMediation. Doing it inside
-   missingmed is quicker but breaks the rule that inference is delegated. This
-   can wait until step 7.
+The author approved the plan with all three recommendations. The third stays open
+until step 7.
+
+1. **If *t-path* wins, where does it apply?** Decided: at every number of
+   imputations. It is one rule, it agrees with `pool()`, and it fades out by itself:
+   in the two cells checked with real imputations it widened the interval by 8% to
+   10% at 5 imputations. The alternative is to keep normal draws from 20 up, which
+   leaves those results unchanged but makes the interval jump at 20.
+2. **Is 6.5% the right limit?** Decided: yes, to match the manuscript.
+3. **Where do the new draws live?** Recommended: RMediation. Decide after step 7.
+
+## 10. What the review changed
+
+| First version | Problem | Now |
+|---|---|---|
+| Four methods, narrowest valid one wins | The winner was nearly certain in advance, and "narrowest" favors a method just under the limit | Two deciding methods and a confirmatory question |
+| One cell above 6.5% fails a method | Close to a coin flip for a true rate near 6.5% | Adjusted confidence bounds, 10,000 replications |
+| No outcome for "fails only with few imputations" | That is the likely result | Decision 1 |
+| Width within 5% of today's | Could not fail | Removed |
+| Pilot check within three standard errors | Would have passed with the wrong number of imputations | Same seeds, exact match |
+| 54 cells | Many where the methods cannot differ | 19 cells |
