@@ -40,7 +40,7 @@ set_md_mediation()  ->  run()          ->  pool()             ->  infer()
 
 The same pipeline as a diagram:
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 225" width="100%" role="img" aria-label="missingmed pipeline: set_md_mediation to run to pool to infer">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 230" width="100%" style="background:#fff" role="img" aria-label="missingmed pipeline: set_md_mediation to run to pool to infer">
 <title>missingmed pipeline</title>
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker></defs>
 <g font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
@@ -67,25 +67,12 @@ The same pipeline as a diagram:
 <text x="667" y="50" text-anchor="middle" font-size="11" fill="#333" font-style="italic">infer(&quot;mc&quot;)</text>
 <path d="M325,82 L325,150" stroke="#444" stroke-width="1.4" fill="none" marker-end="url(#ah)"/>
 <text x="335" y="120" font-size="11" fill="#333" font-style="italic">infer("mbco")</text>
-<text x="15" y="205" font-size="10.5" fill="#5a6b7a">Note: infer("mc") consumes the pooled result; infer("mbco") reaches back to the per-imputation fit (section 4.1).</text>
+<text x="15" y="220" font-size="10.5" fill="#5a6b7a">Note: infer("mc") consumes the pooled result; infer("mbco") reaches back to the per-imputation fit (section 4.1).</text>
 </g></svg>
 
 Note the asymmetry the linear sketch above cannot show: `infer(type = "mc")`
 consumes the **pooled** result, while `infer(type = "mbco")` reaches back to the
 **per-imputation** fit. That is section 4.1's non-commutativity, drawn.
-
-<!-- Mermaid source for the diagram above. The SVG is pre-rendered so the
-     vignette needs no JavaScript, no CDN and no build-time browser:
-flowchart LR
-  D["data<br/>mids or data.frame"] --> A
-  A["set_md_mediation()<br/>MDMediationData"] -->|"method = mi"| R1["run()<br/>fit each imputation"]
-  A -->|"method = ipw"| R2["run()<br/>reweight complete cases"]
-  R1 --> F["MDMediationFit<br/>list of m named MediationData"]
-  R2 --> F
-  F -->|"pool()"| P["MDMediationResult<br/>pooled named MediationData"]
-  P -->|"infer(type = mc)"| C1["RMediation::ci_mediation_data()"]
-  F -->|"infer(type = mbco)"| C2["D4 stacking, R/mbco_mi.R<br/>MbcoMIResult"]
--->
 
 <!-- LaTeX equivalent of the diagram above, for a PDF build:
 \begin{tikzpicture}[node distance=2.2cm, every node/.style={font=\small},
@@ -227,8 +214,8 @@ Two more numbers fall straight out:
   \(\gamma = (1+\tfrac1m)B/T = 0.01\overline{3}/0.023\overline{3} =
   \mathbf{0.571}\). Over half the information about \(a\) is missing.
 - **Degrees of freedom**
-  \(\nu = (m-1)\big(1 + \bar U/[(1+\tfrac1m)B]\big)^2 = 2(1+0.75)^2 =
-  \mathbf{6.125}\). Three imputations buy about six df, not three.
+  \(\nu = (m-1)\big(1 + \bar U/[(1+\tfrac1m)B]\big)^2\)
+  \(= 2(1+0.75)^2 = \mathbf{6.125}\). Three imputations buy about six df, not three.
 
 ```{r rubin-decomp, eval = TRUE, echo = FALSE, fig.width = 7, fig.height = 4, fig.alt = "Stacked bar: total variance T splits into a within-imputation part 0.010 and a between-imputation part 0.0133; the standard error rises from 0.100 to 0.153."}
 m <- 3; Ubar <- 0.01; B <- 0.01; corr <- (1 + 1/m) * B; T_ <- Ubar + corr
@@ -502,7 +489,7 @@ d_1 = 6.0,\quad d_2 = 7.5,\quad d_3 = 9.0
 \(D_4 = \tfrac{d_S}{k(1+r_4)} = \tfrac{6.0}{1 \times 4} = \mathbf{1.5}\)
 
 **Step 4 -- find the reference distribution.** The denominator degrees of
-freedom are \(\nu = k(K-1)(1 + 1/r_4)^2 = 2(1 + \tfrac13)^2 = 2(4/3)^2
+freedom are \(\nu = k(K-1)(1 + 1/r_4)^2\) \(= 2(1 + \tfrac13)^2 = 2(4/3)^2
 = \mathbf{3.556}\), giving
 \(p = \Pr[F_{1,\,3.556} > 1.5] = \mathbf{0.296}\).
 
@@ -584,7 +571,7 @@ Let \(R = 1\) mark a complete case over the model variables.
 
 - **Sequential (chain-rule) factorization (default, and a named list).** With
   incomplete variables \(V_1, V_2, \dots\) in a given order,
-  \(P(\text{complete}\mid Z) = P(V_1\text{ obs}\mid Z)\, P(V_2\text{ obs}\mid
+  \(P(\text{complete}\mid Z)\) \(= P(V_1\text{ obs}\mid Z)\, P(V_2\text{ obs}\mid
   V_1\text{ obs}, Z)\cdots\), each factor a logistic model fitted on the rows
   where the earlier variables are observed. It is an identity, so it is correct
   whenever each factor is logistic, whether the variables go missing
@@ -1037,7 +1024,7 @@ fraction of missing information.
 <details>
 <summary>Answer</summary>
 
-\(T = \bar U + (1+\tfrac15)B = 0.04 + 1.2(0.02) = 0.04 + 0.024 =
+\(T = \bar U + (1+\tfrac15)B\) \(= 0.04 + 1.2(0.02) = 0.04 + 0.024 =
 \mathbf{0.064}\).
 
 \(\gamma = 0.024/0.064 = \mathbf{0.375}\) -- 37.5% of the information about

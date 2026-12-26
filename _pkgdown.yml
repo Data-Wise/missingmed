@@ -11,13 +11,22 @@ development:
 # is via the gh-pages branch (see .github/workflows/pkgdown.yaml).
 destination: pkgdown-site
 
+# The Yazd site standard, shared with the other mediationverse packages.
+# pkgdown/extra.scss holds its styles; edit only the package-local block there.
 template:
   bootstrap: 5
+  light-switch: true
+  bslib:
+    primary: "#0054AD"
+    # Load the bold weights too, or browsers imitate them.
+    base_font: {google: {family: Inter, wght: [400, 600, 700]}}
+    heading_font: {google: {family: Montserrat, wght: [400, 600, 700]}}
+    code_font: {google: {family: Fira Code, wght: [400, 700]}}
 
 navbar:
   structure:
     left: [intro, reference, articles, news]
-    right: [search, github]
+    right: [search, github, lightswitch]
 
 articles:
 - title: Get started

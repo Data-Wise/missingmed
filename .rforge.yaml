@@ -1,0 +1,4 @@
+# rforge settings: check this site against the Yazd standard
+# (/rforge:docs:check --standard).
+site:
+  profile: mediationverse

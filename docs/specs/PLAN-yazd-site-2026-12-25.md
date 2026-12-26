@@ -1,8 +1,7 @@
 # Plan: move the missingmed site to the Yazd standard
 
 Status: approved by the owner on 2026-12-25, including publishing the missingmed
-mark. Nothing here is applied yet. 0.11.3, which PR 1 waited for, was released on
-2026-12-25.
+mark. 0.11.3, which PR 1 waited for, was released on 2026-12-25.
 
 The standard is `yazd-standard v1`, owned by rforge
 (`docs/guides/site-standard.md` in that repo). This plan adopts it. It does not
@@ -56,6 +55,10 @@ so PR 1 does not depend on them. `README.md` and the workflow files differ, so m
 `dev` before PR 2.
 
 ### PR 1: theme and artwork
+
+Status: implemented on `feature/yazd-theme`, 2026-12-25. The contrast check also
+found colored R output and a figure in `technical.Rmd` that were hard to read,
+and long equations that widened two pages on phones. All are fixed there.
 
 One PR, so the new theme never ships with the old logo and CI runs once.
 

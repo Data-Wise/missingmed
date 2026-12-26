@@ -8,6 +8,12 @@
   **earlier estimates from such models were wrong: refit them**
   (Data-Wise/medfit#793). medfit 0.27.0 stops for them itself.
 
+## Documentation
+
+* The website uses the Yazd design shared by the mediationverse packages, with a
+  light and a dark theme, and missingmed has a new logo.
+* `vignette("technical")` no longer shows diagram source code as text.
+
 # missingmed 0.11.3
 
 Some MBCO analyses that returned a p-value now stop with an error, because that
