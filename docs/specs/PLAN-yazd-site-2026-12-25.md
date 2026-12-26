@@ -245,7 +245,7 @@ are for the owner to change.
 5. **PR #116.** Done 2026-12-26: closed without merging. Its text fixes were
    already on `main`, and PR 1 replaced its favicons.
 6. **GitHub repo page.** Done 2026-12-26: the description, website link and six
-   topics were filled in at the owner's request.
+   more topics were filled in at the owner's request.
 
 The items below were added after that approval and are open unless marked done.
 
