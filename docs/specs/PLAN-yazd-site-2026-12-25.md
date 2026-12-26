@@ -84,6 +84,12 @@ Done when:
 
 ### PR 2: medfit integration and content updates
 
+Status: implemented on `feature/medfit-integration`, 2026-12-25, except the
+version change in decision 7, which is still open. CI and the README install
+command stay on medfit 0.20.0. The article was run with 0.20.0 and 0.27.0. That
+testing corrected the tables below and added one case to the version table: a
+mediator-model offset with `X:M` (medfit #794).
+
 The site names medfit in most articles, but no page shows how to use the two
 packages together. medfit's README and articles never mention missingmed.
 
@@ -110,16 +116,17 @@ Tested for this plan with medfit 0.21.3.9000 and 0.27.0, with identical output:
 
 | medfit function | Pooled result | One imputation |
 |---|---|---|
-| `nie()`, `nde()`, `te()`, `pm()`, `paths()`, `quick()` | works | works |
-| `coef()`, `vcov()`, `nobs()`, `summary()`, `tidy()`, `glance()` | works | works |
+| `nie()`, `nde()`, `te()`, `pm()`, `paths()` | works | works |
+| `quick()` | works without `X:M`; stops with it | same |
+| `coef()`, `vcov()`, `nobs()`, `tidy()`, `glance()` | works | works |
 | `decompose()` | works with `X:M`; stops without it | same |
 
 | Do not use on a pooled result | Use instead | Why |
 |---|---|---|
-| `confint()` for a path | the table from `pool()` with `conf_int = TRUE` | medfit uses a normal interval and ignores Rubin's degrees of freedom |
-| `confint()` for the indirect effect | `infer(type = "mc")` | the Monte Carlo interval is the supported one |
+| `confint()` or `tidy(conf_int = TRUE)` for a path | the table from `pool()` with `conf_int = TRUE` | medfit uses a normal interval and ignores Rubin's degrees of freedom |
+| `tidy(conf_int = TRUE)` for the indirect effect | `infer(type = "mc")` | the Monte Carlo interval is the supported one |
 | medfit's likelihood-ratio tests | `infer(fit, type = "mbco")` | MBCO does not commute with Rubin's rules |
-| the bootstrap | not available after pooling | the pooled object holds no data |
+| the nonparametric bootstrap | `infer(type = "mc")` | the pooled object holds no data |
 
 | medfit | What it means for missingmed |
 |---|---|

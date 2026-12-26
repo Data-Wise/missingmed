@@ -13,6 +13,11 @@
 * The website uses the Yazd design shared by the mediationverse packages, with a
   light and a dark theme, and missingmed has a new logo.
 * `vignette("technical")` no longer shows diagram source code as text.
+* New article, *Using missingmed with medfit*: how the arguments map, which
+  medfit functions work on a pooled result, what to take from missingmed
+  instead, and which medfit version you need.
+* `vignette("worked-analysis")` describes the current behavior and no longer
+  compares it with missingmed 0.5.0.
 
 # missingmed 0.11.3
 
