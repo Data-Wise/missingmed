@@ -16,6 +16,9 @@
 * New article, *Using missingmed with medfit*: how the arguments map, which
   medfit functions work on a pooled result, what to take from missingmed
   instead, and which medfit version you need.
+* The install instructions and CI use medfit 0.27.0, which corrects wrong
+  estimates for some models. The minimum version is still 0.14.0. See
+  *Using missingmed with medfit*.
 * `vignette("worked-analysis")` describes the current behavior and no longer
   compares it with missingmed 0.5.0.
 
