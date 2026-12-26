@@ -121,7 +121,9 @@ null likelihood can be pooled and the warning names the dataset and
 the affected null. An escaping fit error stops inference. The guarded
 affine path on older medfit builds requires an upgrade for typed
 covariance retention. An unattributed improper-null warning still
-requires matching diagnostic refits.
+requires matching diagnostic refits. Conditions collected during SEM refits
+are reported in one warning that inherits their classes. A handler that
+muffles one of those classes muffles the entire combined warning.
 
 \strong{Rows.} A term that carries the treatment or mediator must be defined in
 every row the constrained model keeps. For example, \code{log(M)} in \code{formula_y}

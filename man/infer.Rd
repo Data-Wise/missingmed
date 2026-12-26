@@ -62,6 +62,9 @@ Every imputation is refit with an unweighted \code{\link[stats:glm]{stats::glm()
 \code{type = "mc"} for such fits. With \code{engine = "regmedint"}, so is a \code{yreg},
 \code{mreg}, \code{interaction} or \code{cvar} in \code{engine_args} that disagrees with the
 families (including the link) and formulas given to \code{\link[=set_md_mediation]{set_md_mediation()}}.
+Models that regmedint cannot fit (an \code{offset()}, a removed intercept, a
+transformed outcome or a non-default link) stop before this test, in
+\code{\link[=set_md_mediation]{set_md_mediation()}} or \code{\link[=run]{run()}}.
 At least two imputations are required. It also works for
 \code{engine = "lavaan"} fits (including a latent mediator), with medfit doing
 the refits: the tested paths are the structural regressions \code{mediator ~ treatment} and \code{outcome ~ mediator}. Only \code{estimator = "ML"} (the default)
@@ -85,9 +88,11 @@ All other options (including \code{control}, \verb{auto.*} and \code{likelihood}
 refused. Nonlinear/bounded constraints and singular variance nulls are
 unsupported. Model columns must be numeric or two-level factors; the
 treatment must be numeric. The \code{c()} and \code{label()} modifiers and multi-lhs
-regressions are refused. Warning notices name the affected datasets;
-unattributed improper null notices trigger separate diagnostic refits, which
-must match both reported likelihood ratios before assigning branch labels.
+regressions are refused. SEM refit notices name the affected datasets in
+one warning that inherits their condition classes. A handler that muffles
+one of those classes muffles the entire combined warning. Unattributed
+improper null notices trigger separate diagnostic refits, which must match
+both reported likelihood ratios before assigning branch labels.
 Unresolved attribution stops inference rather than guessing warning order.
 }
 }
