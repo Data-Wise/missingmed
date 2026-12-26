@@ -27,7 +27,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck, any::regmedint, RMediation=github::Data-Wise/rmediation@aaa00ef9549e046f771b07e442d47e6f81863134, S7@1.0.0, github::Data-Wise/medfit@527f73a6580ddaeac700ddd813300301da3c086b
+          extra-packages: any::rcmdcheck, RMediation=github::Data-Wise/rmediation@aaa00ef9549e046f771b07e442d47e6f81863134, S7@1.0.0, github::Data-Wise/medfit@527f73a6580ddaeac700ddd813300301da3c086b
           needs: check
 
       - name: Verify release dependency versions
