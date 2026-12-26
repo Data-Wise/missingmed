@@ -192,7 +192,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   }
   refuse <- function(problem, instead) {
     stop("engine = \"regmedint\" cannot fit this model: ", problem, ". medfit ",
-      format(.medfit_version()), " would silently fit another model. ", instead,
+      format(.medfit_version()), " can silently fit another model. ", instead,
       call. = FALSE
     )
   }

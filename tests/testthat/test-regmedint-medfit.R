@@ -151,7 +151,11 @@ test_that("medfit >= 0.27.0 is left to refuse these models itself", {
 test_that("medfit's own check still stops the fit from 0.27.0 on", {
   skip_if(utils::packageVersion("medfit") < "0.27.0", "medfit < 0.27.0")
   skip_if_not_installed("regmedint")
-  for (case in c(rg_bad, rg_bad_link)) {
-    expect_error(run(do.call(rg_md, case$args)), "regmedint")
+  # A word for the cause: every failed fit names the engine.
+  cause <- c("offset", "offset", "offset", "intercept", "intercept", "response", "link", "link")
+  cases <- c(rg_bad, rg_bad_link)
+  expect_length(cases, length(cause))
+  for (i in seq_along(cases)) {
+    expect_error(run(do.call(rg_md, cases[[i]]$args)), cause[i])
   }
 })

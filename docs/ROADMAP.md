@@ -31,6 +31,11 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   ([build](https://github.com/r-universe/data-wise/actions/runs/51877068041)).
   See the [release checklist](PLAN-release-0.11.3.md).
 
+- v0.11.4 (release candidate, 2026-12-25) stops `engine = "regmedint"` for
+  models that medfit before 0.27.0 silently replaced, and moves CI and the
+  install instructions to medfit 0.27.0. See the
+  [release checklist](PLAN-release-0.11.4.md).
+
 ## R-universe verification for v0.11.2
 
 [Data-Wise R-universe](https://data-wise.r-universe.dev/missingmed) published

@@ -3,6 +3,7 @@ priority: --
 progress: 100
 kind: package
 updated: 2026-12-25
+release_0114_candidate: 2026-12-25 - Prepared v0.11.4 on release/0.11.4 from dev 3c88ea7 (PRs #148, #150, #151, #152). See docs/PLAN-release-0.11.4.md.
 release_0113: 2026-12-25 - Published v0.11.3 at 71529f8 (PRs #146 and #147). Hosted R CMD check (2,854 passes, 10 skips), lint and pkgdown passed there; Pages and R-universe serve 0.11.3. See docs/PLAN-release-0.11.3.md.
 dev_sync: 2026-12-25 - main (71529f8) merged back into dev with a merge commit, on top of #148; dev is 0.11.3.9000.
 regmedint_guard: 2026-12-25 - PR #148 (a1c47c8, on dev, not in 0.11.3): engine = "regmedint" stops for models that medfit before 0.27.0 replaced silently (Data-Wise/medfit#793).
