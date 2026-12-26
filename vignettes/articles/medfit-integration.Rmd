@@ -84,7 +84,7 @@ stopifnot(
 | `family_y`, `family_m` | the same |
 | `data` | `data`: a `mice::mids` object, or a data frame with `method = "ipw"` |
 | `engine` | `"glm"`, `"regmedint"` or `"lavaan"`; medfit's other engines are not available |
-| `m_star`, `engine_args` | inside `fit_args`, for example `fit_args = list(m_star = 1)` |
+| `m_star`, `engine_args` | inside `fit_args`, for example `fit_args = list(m_star = 1)`; `m_star` needs an `X:M` term |
 | `se_type` | with imputed data, inside `fit_args`; with `method = "ipw"`, the `se_type` argument |
 | `weights` | with `method = "ipw"`, missingmed estimates the weights itself |
 
@@ -171,7 +171,7 @@ section 5A of `vignette("technical")`.
 |---|---|---|
 | `confint()`, or `tidy(conf_int = TRUE)`, for a path | the table from `pool()`, with `conf_int = TRUE` in `set_md_mediation()` | medfit uses a normal interval and ignores Rubin's degrees of freedom |
 | `tidy(conf_int = TRUE)` for the indirect effect | `infer(res, type = "mc")` | the product of two paths is not normally distributed |
-| a likelihood-ratio test | `infer(fit, type = "mbco")` | the test needs the fit to each imputation |
+| a likelihood-ratio test | `infer(fit, type = "mbco")` | the test needs the fit to each imputation; it is not available with `method = "ipw"` |
 | `medfit::bootstrap_mediation()` with `method = "nonparametric"` | `infer(res, type = "mc")` | the pooled object holds no data to resample |
 
 The interval for a single path shows the first point. Both columns use the same
@@ -208,15 +208,15 @@ infer(res, type = "mc")$CI
 infer(fit, type = "mbco")[["p"]]
 ```
 
-A single imputation is an ordinary medfit fit with its completed data, so all of
-medfit works on it. Its intervals and tests are too optimistic, because they
+A single imputation is an ordinary medfit fit that keeps its completed data, so
+the nonparametric bootstrap can resample it. Its intervals and tests are too optimistic, because they
 treat the imputed values as observed.
 
 ## Which medfit version you need
 
 | medfit | What it means for missingmed |
 |---|---|
-| 0.14.0 | The minimum. Also the first version that can refit structural equation models for the MBCO test. |
+| 0.14.0 | The minimum, including for the MBCO refits of structural equation models. |
 | 0.19.0 | After a supported covariance failure, the MBCO test for a structural equation model can keep a null likelihood instead of stopping. The warning names the dataset and the null (`a = 0` or `b = 0`). |
 | 0.27.0 | Stops for models that `engine = "regmedint"` cannot fit. Older versions silently fitted another model. Also corrects the direct effect described below. |
 
@@ -225,7 +225,8 @@ Two problems in versions before 0.27.0 can change your results:
 * **`engine = "regmedint"`** with an `offset()`, no intercept, a transformed
   outcome or a link other than the default. The current missingmed stops for
   these models on an older medfit. missingmed 0.11.3 and earlier did not, so
-  refit any such analysis with `engine = "glm"`.
+  refit any such analysis with `engine = "glm"`. For a mediator model with
+  another link, use the identity link instead.
 * **`engine = "glm"`** with a treatment-by-mediator interaction *and* an
   `offset()` in the mediator model. The direct effect, the total effect, the
   proportion mediated and the `int_ref` component were wrong. The indirect
@@ -238,7 +239,8 @@ Check your version with `packageVersion("medfit")`. medfit's
 ## Imputation or FIML?
 
 medfit can also handle missing values without imputation, by full-information
-maximum likelihood (FIML), for some structural equation models. Its [page on
+maximum likelihood (FIML), for some structural equation models. This needs
+medfit 0.16.0 or later, and 0.17.0 for covariates or two mediators. Its [page on
 missing data](https://data-wise.github.io/medfit/articles/model-fiml.html) says
 the method is "not statistically admitted" and lists the limits.
 
