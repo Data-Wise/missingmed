@@ -27,6 +27,7 @@ summarize_cell <- function(x) {
         a = cl$a, b = cl$b, theta3 = cl$theta3, level = mc_levels(cl$block)[e], truth = truth[e],
         m = m, method = k, reps = sum(ok), failed = 1 - sum(ok) / planned, error = mean(miss[ok]),
         below = mean(hi[ok] < truth[e]), above = mean(lo[ok] > truth[e]),
+        excludes_zero = mean(lo[ok] > 0 | hi[ok] < 0),
         diff_normal = if (m > 0) mean(d) else NA, diff_se = if (m > 0) stats::sd(d) / sqrt(sum(ok)) else NA,
         width = stats::median(w[ok]), width_iqr = stats::IQR(w[ok]), width_vs_complete = stats::median((w / ref)[ok]),
         bias_sd = if (m > 0) (mean(est) - truth[e]) / stats::sd(est) else NA,
