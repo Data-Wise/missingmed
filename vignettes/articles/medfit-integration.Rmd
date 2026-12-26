@@ -57,7 +57,7 @@ missingmed takes the same formulas and roles. The imputed data replace `data`,
 and the fit is split into steps:
 
 ```{r imputed}
-imp <- mice::mice(d, m = 10, method = "norm", printFlag = FALSE, seed = 1)
+imp <- mice::mice(d, m = 20, method = "norm", printFlag = FALSE, seed = 1)
 md <- set_md_mediation(imp,
   formula_y = Y ~ X + M + C,
   formula_m = M ~ X + C,

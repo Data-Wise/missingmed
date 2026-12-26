@@ -41,6 +41,8 @@ imp <- suppressWarnings(
 )
 ```
 
+(Five imputations keep the page fast; use 20 or more for a real analysis.)
+
 ## An observed path model
 
 Give the lavaan syntax in `model`, and name the three roles. `outcome` is
