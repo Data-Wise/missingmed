@@ -70,6 +70,7 @@ set `options(lifecycle_verbosity = "warning")` to see every one).
 
 | Condition | Message contains | Fix |
 |---|---|---|
+| `glm` with `X:M` and an offset in the mediator model, medfit before 0.27.0 | `wrong for it with medfit` | install medfit 0.27.0 or later |
 | arguments passed through `run(...)` | `was deprecated in missingmed` | set them with `fit_args` in `set_md_mediation()` |
 | a lavaan fit did not converge in `run()` | `did not converge on imputation` | simplify the model, or `fit_args = list(control = list(iter.max = 5000))` |
 | MBCO: a glm refit did not converge | `model did not converge` | rescale variables, merge sparse factor levels; the data may be separated |

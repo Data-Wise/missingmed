@@ -238,7 +238,8 @@ Two problems in versions before 0.27.0 can change your results:
   effect was not affected. An `offset` argument in `fit_args` had the same
   problem. The current missingmed stops for these models on an older medfit.
   missingmed 0.11.4 and earlier did not, so refit any such analysis with medfit
-  0.27.0 or later.
+  0.27.0 or later. If you cannot update medfit and need only a test of the
+  indirect effect, `mbco_d4()` is not affected.
 
 Check your version with `packageVersion("medfit")`. medfit's
 [changelog](https://data-wise.github.io/medfit/news/index.html) has the details.

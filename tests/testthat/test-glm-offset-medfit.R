@@ -34,6 +34,25 @@ test_that("an offset in formula_m with X:M is refused at set time, for MI and IP
   }
 })
 
+test_that("a formula with a dot is refused", {
+  go_medfit("0.26.0")
+  expect_error(go_md(fm = M ~ . - Y + offset(O)), go_msg)
+  expect_error(go_md(fy = Y ~ . + X:M), go_msg)
+})
+
+test_that("every version before 0.27.0 is refused", {
+  for (v in c("0.14.0", "0.21.3.9000", "0.26.0.9000", "0.26.9")) {
+    go_medfit(v)
+    expect_error(go_md(), paste0("medfit ", v, "."), fixed = TRUE)
+  }
+})
+
+test_that("sensitivity_mnar() stops as well", {
+  go_medfit("0.26.0")
+  md <- go_md(fm = M ~ X + C, fit_args = list(offset = go_dat$O))
+  expect_error(suppressWarnings(sensitivity_mnar(md, delta = c(0, 0.5), n.mc = 500)), go_msg)
+})
+
 test_that("run() refuses it for an object changed after set_md_mediation()", {
   go_medfit("0.26.0")
   for (md in list(go_md(fm = M ~ X + C), go_ipw(fm = M ~ X + C))) {
