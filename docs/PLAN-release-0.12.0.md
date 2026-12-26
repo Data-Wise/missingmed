@@ -23,8 +23,8 @@ because default results change. It ships:
 
 ## Before publishing
 
-- [ ] R-universe serves RMediation 1.12.0. It still had 1.11.3 on 2026-12-26.
-      Until then the R-universe build of missingmed 0.12.0 would fail.
+- [x] R-universe serves RMediation 1.12.0 (confirmed 2026-12-26, before the
+      merge).
 - [ ] The author of the Missing Effect manuscript knows that the default interval
       changes.
 
@@ -36,4 +36,12 @@ and the hosted checks follow the merge.
 
 ## Publication
 
-Not published yet. GitHub release only: CRAN submission is on hold.
+Published 2026-12-26 on GitHub. CRAN submission is on hold.
+
+- [PR #170](https://github.com/Data-Wise/missingmed/pull/170) merged into `main`
+  at `d377a66`. R CMD check (2,983 passes, 12 skips, zero failures), lint and
+  pkgdown passed there.
+- `v0.12.0` tags `d377a66`. The attached `missingmed_0.12.0.tar.gz` has SHA-256
+  `718740d97fd051eb2f9fdd5a7c8c1a08fb09a8cb9ea90fa862509769088e81b5`.
+- Pages serves the 0.12.0 site.
+- R-universe had not built 0.12.0 when this was written.

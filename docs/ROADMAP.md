@@ -44,8 +44,9 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   whose direct effect medfit before 0.27.0 gets wrong. See the
   [release checklist](PLAN-release-0.11.5.md).
 
-- v0.12.0 is a release candidate. The Monte Carlo interval draws the paths from t
-  distributions with Rubin's degrees of freedom, and RMediation 1.12.0 is
+- [v0.12.0](https://github.com/Data-Wise/missingmed/releases/tag/v0.12.0)
+  released 2026-12-26 from `main` at `d377a66` ([PR #170](https://github.com/Data-Wise/missingmed/pull/170)).
+  The Monte Carlo interval draws the paths from t distributions with Rubin's degrees of freedom, and RMediation 1.12.0 is
   required. See the [release checklist](PLAN-release-0.12.0.md).
 
 ## R-universe verification for v0.11.2
