@@ -87,7 +87,7 @@ test_that("with m > 1 the df is Rubin's large-sample df, finite and positive", {
 })
 
 test_that("infer(type = 'mc') works on a lavaan fit and matches glm's interval", {
-  im <- imp_of(3)
+  im <- imp_of(5)
   set.seed(7)
   a <- infer(run(md_l(im)), type = "mc", n.mc = 20000)
   set.seed(7)

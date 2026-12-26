@@ -56,7 +56,7 @@ tail_z <- function(ci, ref, n_mc, level = .95) {
   max(abs(p - c(tail, 1 - tail))) / sqrt(tail * (1 - tail) / n_mc)
 }
 
-mk <- function(m = 3, n = 80, xm = FALSE, seed = 21) {
+mk <- function(m = 5, n = 80, xm = FALSE, seed = 21) {
   set.seed(seed)
   d <- data.frame(X = rbinom(n, 1, .5), C = rnorm(n))
   d$M <- .6 * d$X + .3 * d$C + rnorm(n)
@@ -170,7 +170,7 @@ test_that("lavaan, IPW and logistic fits use the df that pool() reports", {
   ipw <- pool(run(set_md_mediation(d, Y ~ X + M + C, M ~ X + C, method = "ipw",
     treatment = "X", mediator = "M")))
   d$Y <- as.integer(d$Y > 0)
-  imp <- mice::mice(d, m = 3, method = "norm", printFlag = FALSE, seed = 2)
+  imp <- mice::mice(d, m = 5, method = "norm", printFlag = FALSE, seed = 2)
   bin <- pool(run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
     treatment = "X", mediator = "M", family_y = stats::binomial())))
   for (res in list(lav, ipw, bin)) {
@@ -214,4 +214,54 @@ test_that("sensitivity_mnar() passes `draws` to every rung", {
   expect_gt(w(a), w(b) * 1.02)
   expect_warning(suppressMessages(sensitivity_mnar(md, delta = 0, type = "mbco",
     draws = "normal")), "`draws`")
+})
+
+test_that("a path fixed in the lavaan model has no df and stays constant", {
+  skip_if_no_mc_df()
+  x <- mk(m = 5)
+  fix <- function(model) {
+    pool(run(set_md_mediation(x$imp, model = model, treatment = "X",
+      mediator = "M", outcome = "Y", engine = "lavaan")))
+  }
+  # With b fixed at 2 the indirect effect is 2 a, so its interval is twice the
+  # t interval of a, with a's own df.
+  res <- fix("M ~ X + C\nY ~ 2*M + X + C")
+  tt <- res@tidy_table
+  a <- tt[tt$term == "a", ]
+  expect_identical(.mc_paths(res)$df, c(a = a$df, b = Inf))
+  set.seed(8)
+  ci <- infer(res, type = "mc", n.mc = N_MC)$CI
+  expect_lt(max(abs(pt((unname(ci) / 2 - a$estimate) / a$std_error, a$df) - c(.025, .975))),
+    5 * sqrt(.025 * .975 / N_MC))
+  expect_identical(.mc_paths(fix("M ~ 1*X + C\nY ~ M + X + C"))$df[["a"]], Inf)
+  # Any other missing df still stops, with a message that says what to do.
+  res@tidy_table$df[tt$term == "a"] <- NaN
+  expect_error(infer(res, type = "mc"), "no degrees of freedom for `a`")
+  expect_no_error(infer(res, type = "mc", n.mc = 1000, draws = "normal"))
+})
+
+test_that("t draws from 2 to 4 imputations warn, once per call", {
+  skip_if_no_mc_df()
+  few <- "missingmed_few_imputations"
+  n_warn <- function(expr) {
+    n <- 0L
+    withCallingHandlers(suppressMessages(expr), missingmed_few_imputations = function(w) {
+      n <<- n + 1L
+      rlang::cnd_muffle(w)
+    })
+    n
+  }
+  x4 <- mk(m = 4)
+  expect_warning(infer(x4$fit, type = "mc", n.mc = 1000), "4 imputations", class = few)
+  expect_identical(n_warn(infer(pool(x4$fit), type = "mc", n.mc = 1000)), 1L)
+  expect_identical(n_warn(infer(mk(m = 2, xm = TRUE)$fit, type = "mc", n.mc = 1000,
+    treatment_level = 1)), 1L)
+  expect_identical(n_warn(infer(x4$fit, type = "mc", n.mc = 1000, draws = "normal")), 0L)
+  expect_identical(n_warn(infer(mk(m = 5)$fit, type = "mc", n.mc = 1000)), 0L)
+  ipw <- run(set_md_mediation(x4$imp$data, Y ~ X + M + C, M ~ X + C, method = "ipw",
+    treatment = "X", mediator = "M"))
+  expect_identical(n_warn(infer(ipw, type = "mc", n.mc = 1000)), 0L)
+  sens <- function(...) sensitivity_mnar(x4$fit@source, delta = c(0, .5, 1), n.mc = 1000, ...)
+  expect_identical(n_warn(sens()), 1L)
+  expect_identical(n_warn(sens(draws = "normal")), 0L)
 })

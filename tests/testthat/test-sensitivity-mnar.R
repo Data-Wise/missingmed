@@ -80,7 +80,7 @@ test_that("the CSP/MSP increment gap appears once a second variable is incomplet
   # warning, reproduced here so a regression in the msp computation is visible.
   d <- gen_mnar()
   d$Y[runif(nrow(d)) < plogis(-1.4 + 0.5 * d$X + 0.5 * d$C)] <- NA
-  imp <- mice::mice(d, m = 4, printFlag = FALSE, seed = 21)
+  imp <- mice::mice(d, m = 5, printFlag = FALSE, seed = 21)
   md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
     treatment = "X", mediator = "M"
   )
@@ -94,7 +94,7 @@ test_that("a user's existing post entry survives re-imputation", {
   d <- gen_mnar()
   post <- mice::make.post(d)
   post["M"] <- "imp[[j]][, i] <- pmax(imp[[j]][, i], -1)"
-  imp <- mice::mice(d, m = 3, post = post, printFlag = FALSE, seed = 5)
+  imp <- mice::mice(d, m = 5, post = post, printFlag = FALSE, seed = 5)
   md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
     treatment = "X", mediator = "M"
   )
@@ -270,7 +270,7 @@ test_that("a genuinely multivariate block is still refused, by block membership"
 
 # ── NARFCS delegation (SPEC-narfcs-delegation-2026-08-29) ───────────────────
 
-md_norm <- function(m = 4, seed = 11, blocks = NULL, blots = NULL) {
+md_norm <- function(m = 5, seed = 11, blocks = NULL, blots = NULL) {
   d <- gen_mnar()
   args <- list(d, m = m, maxit = 4, printFlag = FALSE, seed = seed)
   if (!is.null(blocks)) args$blocks <- blocks

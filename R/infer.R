@@ -68,21 +68,23 @@
 #' normal draws; `draws = "normal"` still does. In a simulation with 40% to 50%
 #' missing values in most settings, 95% intervals missed the true effect in up to
 #' about 8% of datasets with normal draws and 6% with t draws at 5 imputations,
-#' and in up to about 6% and 5% at 20.
+#' and in up to about 6% with either kind at 20.
 #'
 #' The t intervals are wider, so they find real effects less often in small
 #' samples. With `a = b = 0.39` and `n = 50`, the interval excluded zero in 11% of
 #' datasets instead of 16% at 20 imputations, and in 9% instead of 17% at 5. At
 #' `n = 200` and above the loss was at most about 2 points at 20 imputations. Use
-#' at least 20 imputations: three were too few with either kind of draw.
+#' at least 20 imputations: three were too few with either kind of draw. With 2 to
+#' 4 imputations the t intervals can be very wide, and `infer()` warns.
 #'
 #' We know of no published study of this construction for a product of paths. The
-#' simulation covered `glm` fits to multiply imputed data, with a Gaussian or a
-#' binary outcome. For lavaan fits and for `method = "ipw"` (where the degrees of
-#' freedom are those of the weighted regressions) the same rule is used, but it
-#' was not tested. `Estimate`, `SE` and `MC.Error` describe normal draws in
-#' both cases, because a t distribution with 2 or fewer degrees of freedom has no
-#' variance.
+#' simulations covered `glm` fits to multiply imputed data with a Gaussian, binary
+#' or count (Poisson) outcome, lavaan fits, and `method = "ipw"`, which has no
+#' imputations and uses the degrees of freedom of the weighted regressions (5.2%
+#' with normal draws and 4.8% with t draws at worst). A path fixed in a lavaan
+#' model has no degrees of freedom and stays constant. `Estimate`, `SE` and
+#' `MC.Error` describe normal draws in both cases, because a t distribution with 2
+#' or fewer degrees of freedom has no variance.
 #'
 #' @param object An [MDMediationFit] (supports both `"mc"` and `"mbco"`) or an
 #'   [MDMediationResult] (supports `"mc"`).
@@ -119,7 +121,7 @@
 #' d$Y <- 0.3 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(n)
 #' d$M[sample(n, 30)] <- NA
 #' d$Y[sample(n, 30)] <- NA
-#' imp <- mice::mice(d, m = 3, method = "norm", printFlag = FALSE, seed = 1)
+#' imp <- mice::mice(d, m = 5, method = "norm", printFlag = FALSE, seed = 1)
 #' fit <- run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
 #'   treatment = "X", mediator = "M"
 #' ))
@@ -409,6 +411,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
       return(ci_mediation_data(pooled, level = level, type = "MC", n.mc = n.mc))
     }
     .check_rmediation_df()
+    .warn_few_imputations(object@m)
     return(ci_mediation_data(pooled, level = level, type = "MC", n.mc = n.mc,
       df = .mc_paths(object)$df))
   }
@@ -431,6 +434,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
     )
   } else {
     .check_rmediation_df()
+    .warn_few_imputations(object@m)
     p <- .mc_paths(object, treatment_level)
     r <- RMediation::ci(p$est, Sigma = p$vcov, quant = ~ a * b,
       alpha = 1 - level, type = "MC", n.mc = n.mc, df = p$df
@@ -459,14 +463,37 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   form <- function(V) J %*% V[keep, keep, drop = FALSE] %*% t(J)
   vcov <- form(object@cov_total)
   if (!is.null(x)) {
-    # run() allows X:M only for Gaussian models, so the complete-data df is
-    # n minus the number of outcome-model coefficients, as in .pool_wald().
+    # The complete-data df is n minus the number of outcome-model coefficients,
+    # as .pool_wald() uses for theta3. That is the Gaussian rule; for a logistic
+    # `yreg` (engine = "regmedint") it is conservative, the exact rule being Inf.
     dfcom <- object@pooled@n_obs - sum(startsWith(names(est), "y_"))
     m <- object@m
     lambda <- (1 + 1 / m) * form(object@cov_between)["b", "b"] / vcov["b", "b"]
     df[["b"]] <- if (m == 1) dfcom else .rubin_df(lambda, m, dfcom)
   }
+  # A path fixed in a lavaan model (`Y ~ 1*M`) has no variance, so no df: it is
+  # a constant, which Inf leaves alone.
+  df[diag(vcov) == 0] <- Inf
+  bad <- names(df)[is.na(df) | df <= 0]
+  if (length(bad)) {
+    stop("The pooled result has no degrees of freedom for ",
+      paste0("`", bad, "`", collapse = ", "), "; see the `df` column of its tidy ",
+      "table. Use draws = \"normal\" for an interval that does not need them.",
+      call. = FALSE)
+  }
   list(est = drop(J %*% est[keep]), vcov = vcov, df = df)
+}
+
+# Rubin's df can be close to 1 with so few imputations, and the t intervals are
+# then very wide. One imputation (`method = "ipw"`) has no such df. The class
+# lets sensitivity_mnar() warn once instead of once per rung.
+.warn_few_imputations <- function(m) {
+  if (m > 1 && m < 5) {
+    rlang::warn(paste0("The interval comes from ", m, " imputations. With fewer ",
+      "than 5, its degrees of freedom can be very low and the interval very wide ",
+      "and unstable. Impute at least 20 datasets."),
+      class = "missingmed_few_imputations")
+  }
 }
 
 # RMediation versions without the `df` argument ignore it, which would return

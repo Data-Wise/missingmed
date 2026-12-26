@@ -111,7 +111,7 @@ test_that("sensitivity_mnar() reuses the stored fit_args on every rung", {
   env <- new.env()
   local_mocked_bindings(.md_engine_call = record_dots(env))
   md <- fa_md(fit_args = list(m_star = 0))
-  expect_no_warning(sensitivity_mnar(md, delta = c(0, -0.5), n.mc = 500))
+  expect_no_warning(few_ok(sensitivity_mnar(md, delta = c(0, -0.5), n.mc = 500)))
   expect_gte(length(env$seen), 4L) # 2 rungs x 2 imputations
   expect_true(all(vapply(env$seen, function(n) "m_star" %in% n, logical(1))))
 })

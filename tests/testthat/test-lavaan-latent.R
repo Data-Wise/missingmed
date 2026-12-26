@@ -19,7 +19,7 @@ gen_lat <- function(n = 300, seed = 51) {
   d
 }
 imp_lat <- suppressWarnings(
-  mice::mice(gen_lat(), m = 3, maxit = 2, method = "norm", printFlag = FALSE, seed = 2)
+  mice::mice(gen_lat(), m = 5, maxit = 2, method = "norm", printFlag = FALSE, seed = 2)
 )
 mod_lat <- "Mlat =~ m1 + m2 + m3\nMlat ~ a*X + C\nY ~ b*Mlat + cp*X + C"
 md_lat <- set_md_mediation(imp_lat,

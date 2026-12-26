@@ -109,7 +109,7 @@
 #' d$M <- 0.5 * d$X + 0.3 * d$C + rnorm(n)
 #' d$Y <- 0.3 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(n)
 #' d$M[sample(n, 25)] <- NA
-#' imp <- mice::mice(d, m = 3, method = "norm", printFlag = FALSE, seed = 1)
+#' imp <- mice::mice(d, m = 5, method = "norm", printFlag = FALSE, seed = 1)
 #' md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
 #'   treatment = "X", mediator = "M"
 #' )
@@ -292,6 +292,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
   rungs <- vector("list", nrow(grid))
   failed <- rep(NA_character_, nrow(grid))
   msp <- numeric(nrow(grid))
+  few_warned <- FALSE
   for (i in seq_len(nrow(grid))) {
     imp_i <- .mnar_reimpute(mids, grid[i, , drop = FALSE], seed)
     .mnar_check_finite(imp_i, targets, i, grid[i, , drop = FALSE])
@@ -309,8 +310,15 @@ sensitivity_mnar <- function(object, delta, target = NULL,
       {
         fit_i <- run(obj_i)
         if (type == "mc") {
-          infer(pool(fit_i), type = "mc", level = level, n.mc = n.mc,
-            treatment_level = treatment_level, draws = draws)
+          # Every rung has the same number of imputations: warn about it once.
+          withCallingHandlers(
+            infer(pool(fit_i), type = "mc", level = level, n.mc = n.mc,
+              treatment_level = treatment_level, draws = draws),
+            missingmed_few_imputations = function(w) {
+              if (few_warned) rlang::cnd_muffle(w)
+              few_warned <<- TRUE
+            }
+          )
         } else {
           infer(fit_i, type = "mbco", ariv = ariv)
         }

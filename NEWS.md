@@ -12,6 +12,8 @@
   limits are in `?infer` (#160).
 * The t draws need an RMediation version whose intervals take `df`; with an older
   one, `infer()` stops and says so.
+* `infer(type = "mc")` and `sensitivity_mnar()` warn when t draws come from 2 to 4
+  imputations, where the interval can be very wide.
 
 # missingmed 0.11.5
 
