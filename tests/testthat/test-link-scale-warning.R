@@ -15,7 +15,7 @@ link_fit <- function(family_m = gaussian(), family_y = gaussian(), y = "Y",
                      method = "mi", seed = 1) {
   d <- make_link_data(seed)
   if (y == "K") d$K[is.na(d$Y)] <- NA
-  dat <- if (method == "mi") mice::mice(d, m = 3, printFlag = FALSE, seed = seed) else d
+  dat <- if (method == "mi") mice::mice(d, m = 5, printFlag = FALSE, seed = seed) else d
   fy <- stats::as.formula(paste(y, "~ X + M + C"))
   run(set_md_mediation(dat, fy, M ~ X + C,
     treatment = "X", mediator = "M",

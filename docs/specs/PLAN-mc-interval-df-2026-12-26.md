@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Date** | 2026-12-26 (second version, after an adversarial review the same day) |
-| **Status** | APPROVED by the author on 2026-12-26, with the recommendations in section 9. Steps 1 to 7 are done; the results are in section 11. Step 8, the package change, has not started. |
+| **Status** | APPROVED by the author on 2026-12-26, with the recommendations in section 9. Steps 1 to 7 are done; the results are in section 11. Step 8, the package change, is on branch `feature/mc-interval-t-draws`, not merged yet. |
 | **Issue** | [#160](https://github.com/Data-Wise/missingmed/issues/160) |
 | **Decision it serves** | Whether `infer(type = "mc")` should switch from normal draws to t draws. |
 
@@ -195,6 +195,7 @@ until step 7.
    leaves those results unchanged but makes the interval jump at 20.
 2. **Is 6.5% the right limit?** Decided: yes, to match the manuscript.
 3. **Where do the new draws live?** Recommended: RMediation. Decide after step 7.
+   **Decided 2026-12-26: RMediation**, as the `df` argument, released in 1.12.0.
 
 ## 10. What the review changed
 
@@ -252,10 +253,14 @@ recomputed with separate code and exact binomial bounds; it is the same.
   random streams it is 5.3% (upper bound 5.9%), which would pass. An earlier 14,500 with
   consecutive seeds gave 5.1%. The effect was picked because it was extreme, so a lower
   rate on repeat is expected.
-- **At 5 imputations the same effect fails in every rerun, but the reruns disagree on the
-  size.** The table has 7.7%. Three new runs gave 6.6% (14,500 replications), 6.9%
-  (20,000) and 7.7% (20,000, a separate check). That is more spread than chance suggests,
-  and it is not explained.
+- **At 5 imputations the same effect fails in every rerun, at about 7.4%.** That is the
+  average of 100,000 new replications with independent random streams, in four runs from
+  6.9% to 7.7%; the table has 7.7%. An earlier 14,500 with consecutive seeds gave 6.6%.
+  The runs vary a little more than chance predicts (p about 0.02), and no cause was found.
+  Making 5 imputations or using the first 5 of 20 gives the same rate.
+- **Read a single rate from the table as good to about half a point.** For n = 500 with
+  a = 0.39 and b = 0 at 5 imputations, 30,000 new replications gave *normal* 7.9% and
+  *t-path* 5.7%, against 7.4% and 5.3% in the table. *t-path* still passes.
 - **At 20 imputations the switch is a trade.** On average *normal* is closer to 5% (4.7%)
   than *t-path* (4.0%), and *t-path* costs power at n = 50 and 100. Decision 1 was made
   before the cost in small samples was known. The reasons to apply *t-path* at

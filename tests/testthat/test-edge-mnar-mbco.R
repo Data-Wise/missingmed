@@ -73,9 +73,9 @@ test_that("delta = 0 reproduces the MAR Monte-Carlo interval when RNG streams al
   # between the re-imputation and infer() consuming random numbers (the
   # delta = 0 post shift, the finiteness check and the msp summary do not).
   d <- em_gen()
-  imp <- mice::mice(d, m = 2, maxit = 2, printFlag = FALSE, seed = 11)
+  imp <- mice::mice(d, m = 5, maxit = 2, printFlag = FALSE, seed = 11)
   sens <- em_sens(em_spec(imp), delta = 0, n.mc = 2e3)
-  imp2 <- mice::mice(d, m = 2, maxit = 2, printFlag = FALSE, seed = 11)
+  imp2 <- mice::mice(d, m = 5, maxit = 2, printFlag = FALSE, seed = 11)
   base <- infer(pool(run(em_spec(imp2))), type = "mc", n.mc = 2e3)
   expect_identical(sens@rungs[[1]], base)
 })
@@ -431,7 +431,7 @@ test_that("sensitivity_mnar() passes ariv to every MBCO rung", {
 
 test_that("sensitivity_mnar() warns about arguments the chosen type does not use", {
   md <- em_md()
-  expect_warning(em_sens(md, delta = 0, seed = 5, type = "mc", ariv = "own", n.mc = 500),
+  expect_warning(few_ok(em_sens(md, delta = 0, seed = 5, type = "mc", ariv = "own", n.mc = 500)),
     "Ignored for type = \"mc\": `ariv`.", fixed = TRUE
   )
   expect_warning(em_sens(md, delta = 0, seed = 5, type = "mbco", n.mc = 500),

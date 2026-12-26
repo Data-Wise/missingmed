@@ -47,7 +47,7 @@ test_that("no missing values: B = 0 gives finite Rubin quantities, and the singl
     treatment = "X", mediator = "M")
   expect_equal(tt$estimate, unname(one@estimates[tt$term]))
   expect_equal(tt$std_error, unname(sqrt(diag(one@vcov))[tt$term]))
-  ci <- infer(fit, n.mc = 2000)$CI
+  ci <- few_ok(infer(fit, n.mc = 2000))$CI
   expect_true(all(is.finite(ci)) && ci[1] < ci[2])
   r <- infer(fit, type = "mbco")
   expect_equal(r[["r4"]], 0)
@@ -130,7 +130,7 @@ test_that("a non-syntactic covariate name runs end to end", {
     treatment = "X", mediator = "M"))
   res <- pool(fit)
   expect_equal(res@tidy_table$estimate, res2@tidy_table$estimate)
-  expect_true(all(is.finite(infer(res, n.mc = 1000)$CI)))
+  expect_true(all(is.finite(few_ok(infer(res, n.mc = 1000))$CI)))
 })
 
 # ---- Engines ----------------------------------------------------------------
@@ -168,9 +168,9 @@ test_that("regmedint runs end to end and matches glm on a Gaussian model", {
   res <- pool(fit)
   expect_equal(res@tidy_table, res2@tidy_table)
   set.seed(5)
-  a <- infer(res, n.mc = 1000)
+  a <- few_ok(infer(res, n.mc = 1000))
   set.seed(5)
-  b <- infer(res2, n.mc = 1000)
+  b <- few_ok(infer(res2, n.mc = 1000))
   expect_equal(a$CI, b$CI)
 })
 
@@ -524,7 +524,7 @@ test_that("`n.mc` must be a whole number of at least 2", {
   }
   expect_error(infer(fit_xm, treatment_level = 1, n.mc = 1), "`n.mc` must be")
   # Tiny but valid: runs, with a large Monte-Carlo error.
-  expect_true(all(is.finite(infer(fit2, n.mc = 10)$CI)))
+  expect_true(all(is.finite(few_ok(infer(fit2, n.mc = 10))$CI)))
 })
 
 test_that("unknown `type` and `ariv` are clear errors", {
@@ -578,7 +578,7 @@ test_that("an aliased path coefficient is a clear error; an aliased covariate is
   dk <- d_miss
   dk$K <- 1 # a constant covariate: y_K is NA, a and b are fine
   fit_k <- run(edge_md(suppressWarnings(edge_imp(dk)), fy = Y ~ X + M + C + K))
-  expect_true(all(is.finite(infer(fit_k, n.mc = 1000)$CI)))
+  expect_true(all(is.finite(few_ok(infer(fit_k, n.mc = 1000))$CI)))
 })
 
 test_that("infer() warns about arguments the chosen type does not use", {
@@ -588,7 +588,7 @@ test_that("infer() warns about arguments the chosen type does not use", {
   d$M <- 0.5 * d$X + 0.3 * d$C + rnorm(n)
   d$Y <- 0.4 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(n)
   d$M[sample(n, 20)] <- NA
-  imp <- mice::mice(d, m = 2, maxit = 2, method = "norm", printFlag = FALSE, seed = 4)
+  imp <- mice::mice(d, m = 5, maxit = 2, method = "norm", printFlag = FALSE, seed = 4)
   fit <- run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
     treatment = "X", mediator = "M"
   ))

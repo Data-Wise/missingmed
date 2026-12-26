@@ -1,3 +1,20 @@
+# missingmed (development version)
+
+## Changed results
+
+* `infer(type = "mc")` and `sensitivity_mnar()` now draw each path from a t
+  distribution with its own Rubin degrees of freedom, the ones `pool()` reports.
+  Earlier versions used normal draws, whose intervals can be too narrow with few
+  imputations and many missing values. **Intervals get wider, most of all with few
+  imputations: rerun `infer()` for results from fewer than 20 imputations or from
+  small samples.** Wider intervals also find real effects less often in small
+  samples. `draws = "normal"` returns the earlier interval. The evidence and the
+  limits are in `?infer` (#160).
+* RMediation 1.12.0 or later is now required, because the t draws need its `df`
+  argument. It is on GitHub and R-universe, not yet on CRAN.
+* `infer(type = "mc")` and `sensitivity_mnar()` warn when t draws come from 2 to 4
+  imputations, where the interval can be very wide.
+
 # missingmed 0.11.5
 
 ## Bug fixes

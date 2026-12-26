@@ -15,7 +15,7 @@ gen_oe <- function(n = 200, seed = 4) {
   d$M[runif(n) < plogis(-1.2 + 0.5 * X + 0.5 * C)] <- NA
   d
 }
-md_oe <- function(m = 3, seed = 99) {
+md_oe <- function(m = 5, seed = 99) {
   d <- gen_oe() # materialize before mice() sets its seed (see test-sensitivity-mnar.R)
   imp <- mice::mice(d, m = m, maxit = 3, printFlag = FALSE, seed = seed)
   set_md_mediation(imp, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M")

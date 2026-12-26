@@ -5,14 +5,16 @@
 #'
 #' * `type = "mc"` — Monte-Carlo / distribution-of-the-product confidence
 #'   interval via [RMediation::ci_mediation_data()] applied to the **pooled**
-#'   named [medfit::MediationData]. The draws are normal and do not use Rubin's
-#'   degrees of freedom, so the interval can be too narrow with few imputations
-#'   and many missing values. Use at least 20 imputations. When the outcome model has a
+#'   named [medfit::MediationData]. Each path is drawn from a t distribution with
+#'   the Rubin degrees of freedom that [pool()] reports for it, keeping the pooled
+#'   correlation of the paths; see "Draws for the Monte Carlo interval" below.
+#'   When the outcome model has a
 #'   treatment-by-mediator interaction (`Y ~ X * M + ...`), the indirect effect
 #'   is \eqn{a (b + \theta_3 x)}, which depends on the treatment level \eqn{x};
 #'   set `treatment_level` to choose it. The interval then comes from
 #'   [RMediation::ci()] on the pooled estimates and pooled covariance of
-#'   \eqn{(a, b, \theta_3)}.
+#'   \eqn{a} and \eqn{b + \theta_3 x}, and the second path has the degrees of
+#'   freedom of that sum.
 #'   With a non-identity link (`family_m` or `family_y` binomial, poisson, ...)
 #'   the interval is on that link scale, and a warning of class
 #'   `missingmed_link_scale_warning` says so once per session.
@@ -60,6 +62,30 @@
 #'   both reported likelihood ratios before assigning branch labels.
 #'   Unresolved attribution stops inference rather than guessing warning order.
 #'
+#' @section Draws for the Monte Carlo interval:
+#' With few imputations and many missing values, the pooled standard errors are
+#' uncertain, and normal draws ignore that. missingmed 0.11.5 and earlier used
+#' normal draws; `draws = "normal"` still does. In a simulation with 40% to 50%
+#' missing values in most settings, 95% intervals missed the true effect in up to
+#' about 8% of datasets with normal draws and 6% with t draws at 5 imputations,
+#' and in up to about 6% with either kind at 20.
+#'
+#' The t intervals are wider, so they find real effects less often in small
+#' samples. With `a = b = 0.39` and `n = 50`, the interval excluded zero in 11% of
+#' datasets instead of 16% at 20 imputations, and in 9% instead of 17% at 5. At
+#' `n = 200` and above the loss was at most about 2 points at 20 imputations. Use
+#' at least 20 imputations: three were too few with either kind of draw. With 2 to
+#' 4 imputations the t intervals can be very wide, and `infer()` warns.
+#'
+#' We know of no published study of this construction for a product of paths. The
+#' simulations covered `glm` fits to multiply imputed data with a Gaussian, binary
+#' or count (Poisson) outcome, lavaan fits, and `method = "ipw"`, which has no
+#' imputations and uses the degrees of freedom of the weighted regressions (5.2%
+#' with normal draws and 4.8% with t draws at worst). A path fixed in a lavaan
+#' model has no degrees of freedom and stays constant. `Estimate`, `SE` and
+#' `MC.Error` describe normal draws in both cases, because a t distribution with 2
+#' or fewer degrees of freedom has no variance.
+#'
 #' @param object An [MDMediationFit] (supports both `"mc"` and `"mbco"`) or an
 #'   [MDMediationResult] (supports `"mc"`).
 #' @param ... Method arguments: `type` (inference type, `"mc"` (default) or
@@ -77,7 +103,8 @@
 #'   increase in X through M with X held at \eqn{x} in the outcome model. For
 #'   a 0/1 treatment, `1` gives the total natural indirect effect and `0` the
 #'   pure natural indirect effect. Required for such models; an error
-#'   otherwise). Any other argument is an error, so a misspelled one (say
+#'   otherwise), and `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must be
+#'   named). Any other argument is an error, so a misspelled one (say
 #'   `conf.level`) is not silently dropped.
 #' @return For `"mc"`, the list returned by [RMediation::ci_mediation_data()]
 #'   (`CI`, `Estimate`, `SE`, `MC.Error`); for a model with an `X:M` term, the
@@ -94,7 +121,7 @@
 #' d$Y <- 0.3 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(n)
 #' d$M[sample(n, 30)] <- NA
 #' d$Y[sample(n, 30)] <- NA
-#' imp <- mice::mice(d, m = 3, method = "norm", printFlag = FALSE, seed = 1)
+#' imp <- mice::mice(d, m = 5, method = "norm", printFlag = FALSE, seed = 1)
 #' fit <- run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
 #'   treatment = "X", mediator = "M"
 #' ))
@@ -109,12 +136,15 @@ infer <- S7::new_generic("infer", "object")
 S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
                                               level = NULL, n.mc = 1e5,
                                               ariv = c("fixed", "own"),
-                                              treatment_level = NULL, ...) {
+                                              treatment_level = NULL, ...,
+                                              draws = c("t", "normal")) {
   # missing() is only reliable before an argument is reassigned, so read it first.
   supplied <- c(level = !missing(level), n.mc = !missing(n.mc),
-    treatment_level = !missing(treatment_level), ariv = !missing(ariv))
+    treatment_level = !missing(treatment_level), draws = !missing(draws),
+    ariv = !missing(ariv))
   type <- match.arg(type)
   ariv <- match.arg(ariv)
+  draws <- match.arg(draws)
   .check_infer_dots(...)
   .warn_ignored(supplied, type)
   # NULL (not 0.95) is the default so that "unspecified" is distinguishable from
@@ -122,8 +152,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   # the user set once on the data object is honoured instead of ignored.
   level <- level %||% object@conf_level
   if (type == "mc") {
-    pooled <- pool(object)@pooled
-    return(.mc_interval(pooled, level, n.mc, treatment_level))
+    return(.mc_interval(pool(object), level, n.mc, treatment_level, draws))
   }
   # mbco: D4-stacked over the per-imputation datasets
   src <- object@source
@@ -248,8 +277,10 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 
 S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
                                                  level = NULL, n.mc = 1e5,
-                                                 treatment_level = NULL, ...) {
+                                                 treatment_level = NULL, ...,
+                                                 draws = c("t", "normal")) {
   type <- match.arg(type)
+  draws <- match.arg(draws)
   level <- level %||% object@conf_level
   if (type == "mbco") {
     stop("MBCO does not commute with Rubin's rules; it needs the per-imputation ",
@@ -257,7 +288,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
       "on the pooled MDMediationResult.", call. = FALSE)
   }
   .check_infer_dots(...)
-  .mc_interval(object@pooled, level, n.mc, treatment_level)
+  .mc_interval(object, level, n.mc, treatment_level, draws)
 }
 
 # infer()'s `...` exists only because the S7 generic needs it. Anything that
@@ -265,11 +296,11 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
 # `nmc = 1e4`) that would otherwise be dropped while the default is used.
 # Arguments that are valid for infer() but do not apply to the chosen `type`:
 # MBCO is a likelihood-ratio test of a * b = 0, with no interval (`level`), no
-# Monte Carlo draws (`n.mc`) and no treatment level (`treatment_level`); `ariv`
+# Monte Carlo draws (`n.mc`, `draws`) and no treatment level (`treatment_level`); `ariv`
 # applies only to MBCO. Warn once, naming them, instead of ignoring them.
 .warn_ignored <- function(supplied, type) {
   unused <- if (identical(type, "mbco")) {
-    c("level", "n.mc", "treatment_level")
+    c("level", "n.mc", "treatment_level", "draws")
   } else {
     "ariv"
   }
@@ -292,7 +323,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   nms[is.na(nms) | !nzchar(nms)] <- "<unnamed>"
   stop("Unused argument", if (length(nms) > 1L) "s", " in `infer()`: ",
     paste0("`", nms, "`", collapse = ", "), ". The arguments are `type`, ",
-    "`level`, `n.mc`, `treatment_level` and, for an MDMediationFit, `ariv`.",
+    "`level`, `n.mc`, `treatment_level`, `draws` and, for an MDMediationFit, `ariv`.",
     call. = FALSE
   )
 }
@@ -306,6 +337,9 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
 # The draws come from the pooled estimates and the pooled (Rubin total)
 # covariance of (a, b, theta3); its a-by-b block is not zero, because the
 # between-imputation part couples the two models.
+# With draws = "t" each path is drawn from a t distribution with its own Rubin
+# df, keeping the correlation (a Gaussian copula). Under X:M the two paths are a
+# and the sum b + theta3 * x, so the interval does not depend on how X is coded.
 # With a non-identity link (binomial, poisson, ...) a and b are link-scale
 # coefficients, so a*b and its Monte Carlo interval are on that scale too, not
 # a difference in probabilities or counts (#86). The docs say so; this makes it
@@ -338,7 +372,8 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   )
 }
 
-.mc_interval <- function(pooled, level, n.mc, treatment_level) {
+.mc_interval <- function(object, level, n.mc, treatment_level, draws) {
+  pooled <- object@pooled
   # RMediation accepts level 0 and 1 (a zero-width interval, and the range of
   # the draws) and fails obscurely on n.mc = 1, so both are checked here.
   if (!is.numeric(level) || length(level) != 1L || !is.finite(level) ||
@@ -372,7 +407,13 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
         "the indirect effect is a * b at every treatment level. Drop the ",
         "argument.", call. = FALSE)
     }
-    return(ci_mediation_data(pooled, level = level, type = "MC", n.mc = n.mc))
+    if (draws == "normal") {
+      return(ci_mediation_data(pooled, level = level, type = "MC", n.mc = n.mc))
+    }
+    .check_rmediation_df()
+    .warn_few_imputations(object@m)
+    return(ci_mediation_data(pooled, level = level, type = "MC", n.mc = n.mc,
+      df = .mc_paths(object)$df))
   }
   if (is.null(treatment_level)) {
     stop("The outcome model has a treatment-by-mediator interaction, so the ",
@@ -384,14 +425,86 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
       !is.finite(treatment_level)) {
     stop("`treatment_level` must be a single finite number.", call. = FALSE)
   }
-  keep <- c("a", "b", "theta3")
-  quant <- eval(bquote(~ a * (b + theta3 * .(treatment_level))))
-  r <- RMediation::ci(pooled@estimates[keep],
-    Sigma = pooled@vcov[keep, keep, drop = FALSE], quant = quant,
-    alpha = 1 - level, type = "MC", n.mc = n.mc
-  )
+  if (draws == "normal") {
+    keep <- c("a", "b", "theta3")
+    quant <- eval(bquote(~ a * (b + theta3 * .(treatment_level))))
+    r <- RMediation::ci(pooled@estimates[keep],
+      Sigma = pooled@vcov[keep, keep, drop = FALSE], quant = quant,
+      alpha = 1 - level, type = "MC", n.mc = n.mc
+    )
+  } else {
+    .check_rmediation_df()
+    .warn_few_imputations(object@m)
+    p <- .mc_paths(object, treatment_level)
+    r <- RMediation::ci(p$est, Sigma = p$vcov, quant = ~ a * b,
+      alpha = 1 - level, type = "MC", n.mc = n.mc, df = p$df
+    )
+  }
   list(
     CI = r[[1L]], Estimate = r$Estimate, SE = r$SE, MC.Error = r$MCError,
     Estimand = paste0("a * (b + theta3 * ", format(treatment_level), ")")
   )
+}
+
+# The two paths whose product is the indirect effect: a, and b (x = NULL) or the
+# sum b + theta3 * x (an X:M model). Estimates, total covariance and Rubin df.
+.mc_paths <- function(object, x = NULL) {
+  tt <- object@tidy_table
+  if (is.null(tt$df)) {
+    stop("This pooled result has no degrees of freedom (it was made by an old ",
+      "version of missingmed). Call pool() on the fit again, or use ",
+      "draws = \"normal\".", call. = FALSE)
+  }
+  est <- object@pooled@estimates
+  df <- c(a = tt$df[tt$term == "a"], b = tt$df[tt$term == "b"])
+  keep <- c("a", "b", if (!is.null(x)) "theta3")
+  # Rows: the two paths; columns: the coefficients they are made of.
+  J <- rbind(a = c(1, 0, 0), b = c(0, 1, x %||% 0))[, seq_along(keep), drop = FALSE]
+  form <- function(V) J %*% V[keep, keep, drop = FALSE] %*% t(J)
+  vcov <- form(object@cov_total)
+  if (!is.null(x)) {
+    # The complete-data df is n minus the number of outcome-model coefficients,
+    # as .pool_wald() uses for theta3. That is the Gaussian rule; for a logistic
+    # `yreg` (engine = "regmedint") it is conservative, the exact rule being Inf.
+    dfcom <- object@pooled@n_obs - sum(startsWith(names(est), "y_"))
+    m <- object@m
+    lambda <- (1 + 1 / m) * form(object@cov_between)["b", "b"] / vcov["b", "b"]
+    df[["b"]] <- if (m == 1) dfcom else .rubin_df(lambda, m, dfcom)
+  }
+  # A path fixed in a lavaan model (`Y ~ 1*M`) has no variance, so no df: it is
+  # a constant, which Inf leaves alone.
+  df[diag(vcov) == 0] <- Inf
+  bad <- names(df)[is.na(df) | df <= 0]
+  if (length(bad)) {
+    stop("The pooled result has no degrees of freedom for ",
+      paste0("`", bad, "`", collapse = ", "), "; see the `df` column of its tidy ",
+      "table. Use draws = \"normal\" for an interval that does not need them.",
+      call. = FALSE)
+  }
+  list(est = drop(J %*% est[keep]), vcov = vcov, df = df)
+}
+
+# Rubin's df can be close to 1 with so few imputations, and the t intervals are
+# then very wide. One imputation (`method = "ipw"`) has no such df. The class
+# lets sensitivity_mnar() warn once instead of once per rung.
+.warn_few_imputations <- function(m) {
+  if (m > 1 && m < 5) {
+    rlang::warn(paste0("The interval comes from ", m, " imputations. With fewer ",
+      "than 5, its degrees of freedom can be very low and the interval very wide ",
+      "and unstable. Impute at least 20 datasets."),
+      class = "missingmed_few_imputations")
+  }
+}
+
+# RMediation versions without the `df` argument ignore it, which would return
+# the normal interval under the t label.
+.rmediation_has_df <- function() {
+  "df" %in% names(formals(RMediation::ci_mediation_data))
+}
+.check_rmediation_df <- function() {
+  if (!.rmediation_has_df()) {
+    stop("The t draws need a newer RMediation than the installed ",
+      utils::packageVersion("RMediation"), ". Update RMediation, or use ",
+      "draws = \"normal\".", call. = FALSE)
+  }
 }

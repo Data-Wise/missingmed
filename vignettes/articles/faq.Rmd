@@ -109,8 +109,8 @@ for defaults.
 
 Yes. `pool(fit)@pooled` is a medfit object, so `medfit::nie()`, `medfit::pm()`,
 `medfit::paths()` and others work on it. Take intervals from `pool()` or
-`infer()`, not from `confint()`. Only `pool()` uses Rubin's degrees of freedom;
-for the Monte Carlo interval of `infer()`, use at least 20 imputations. See
+`infer()`, not from `confint()`. Those two use Rubin's degrees of freedom and
+`confint()` does not. Use at least 20 imputations. See
 [*Using missingmed with medfit*](medfit-integration.html).
 
 ### Which medfit version do I need?

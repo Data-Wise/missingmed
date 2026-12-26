@@ -151,9 +151,9 @@ the price of not observing the missing values.
 ## Step 4: a pooled Monte Carlo interval
 
 The indirect effect is a product, `a * b`, and its sampling distribution is
-not normal. `infer(type = "mc")` draws `(a, b)` from a normal distribution
-with the pooled estimates and pooled covariance, and reads the interval off
-the distribution of the products.
+not normal. `infer(type = "mc")` draws `a` and `b` from t distributions
+with the pooled estimates, the pooled covariance and the degrees of freedom of
+each path, and reads the interval off the distribution of the products.
 
 ```{r}
 set.seed(1)

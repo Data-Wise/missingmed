@@ -33,12 +33,12 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::pkgdown, local::., RMediation=github::Data-Wise/rmediation@29b65ce5b9aa7bc9b8f172092642ac9338109146, S7@1.0.0, github::Data-Wise/medfit@527f73a6580ddaeac700ddd813300301da3c086b
+          extra-packages: any::pkgdown, local::., RMediation=github::Data-Wise/rmediation@b0d0d177ed148e1744f669e3b227d7240297e65c, S7@1.0.0, github::Data-Wise/medfit@527f73a6580ddaeac700ddd813300301da3c086b
           needs: website
 
       - name: Verify release dependency versions
         run: |
-          stopifnot(packageVersion("RMediation") == "1.11.3",
+          stopifnot(packageVersion("RMediation") == "1.12.0",
                     packageVersion("S7") == "1.0.0",
                     packageVersion("medfit") == "0.27.0")
         shell: Rscript {0}

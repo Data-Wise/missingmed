@@ -13,7 +13,7 @@ pk_data <- function(n = 300, seed = 2) {
   d
 }
 pk_md <- function(...) {
-  imp <- mice::mice(pk_data(), m = 3, maxit = 3, printFlag = FALSE, seed = 1)
+  imp <- mice::mice(pk_data(), m = 5, maxit = 3, printFlag = FALSE, seed = 1)
   set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
     treatment = "X", mediator = "M", ...)
 }

@@ -25,7 +25,8 @@ only there: the treatment level \eqn{x} at which the indirect effect
 increase in X through M with X held at \eqn{x} in the outcome model. For
 a 0/1 treatment, \code{1} gives the total natural indirect effect and \code{0} the
 pure natural indirect effect. Required for such models; an error
-otherwise). Any other argument is an error, so a misspelled one (say
+otherwise), and \code{draws} (for \code{"mc"}: \code{"t"} (default) or \code{"normal"}; must be
+named). Any other argument is an error, so a misspelled one (say
 \code{conf.level}) is not silently dropped.}
 }
 \value{
@@ -44,14 +45,16 @@ missingmed pipeline, dispatching to one of two engines:
 \itemize{
 \item \code{type = "mc"} — Monte-Carlo / distribution-of-the-product confidence
 interval via \code{\link[RMediation:ci_mediation_data]{RMediation::ci_mediation_data()}} applied to the \strong{pooled}
-named \link[medfit:MediationData]{medfit::MediationData}. The draws are normal and do not use Rubin's
-degrees of freedom, so the interval can be too narrow with few imputations
-and many missing values. Use at least 20 imputations. When the outcome model has a
+named \link[medfit:MediationData]{medfit::MediationData}. Each path is drawn from a t distribution with
+the Rubin degrees of freedom that \code{\link[=pool]{pool()}} reports for it, keeping the pooled
+correlation of the paths; see "Draws for the Monte Carlo interval" below.
+When the outcome model has a
 treatment-by-mediator interaction (\code{Y ~ X * M + ...}), the indirect effect
 is \eqn{a (b + \theta_3 x)}, which depends on the treatment level \eqn{x};
 set \code{treatment_level} to choose it. The interval then comes from
 \code{\link[RMediation:ci]{RMediation::ci()}} on the pooled estimates and pooled covariance of
-\eqn{(a, b, \theta_3)}.
+\eqn{a} and \eqn{b + \theta_3 x}, and the second path has the degrees of
+freedom of that sum.
 With a non-identity link (\code{family_m} or \code{family_y} binomial, poisson, ...)
 the interval is on that link scale, and a warning of class
 \code{missingmed_link_scale_warning} says so once per session.
@@ -99,6 +102,32 @@ both reported likelihood ratios before assigning branch labels.
 Unresolved attribution stops inference rather than guessing warning order.
 }
 }
+\section{Draws for the Monte Carlo interval}{
+
+With few imputations and many missing values, the pooled standard errors are
+uncertain, and normal draws ignore that. missingmed 0.11.5 and earlier used
+normal draws; \code{draws = "normal"} still does. In a simulation with 40\% to 50\%
+missing values in most settings, 95\% intervals missed the true effect in up to
+about 8\% of datasets with normal draws and 6\% with t draws at 5 imputations,
+and in up to about 6\% with either kind at 20.
+
+The t intervals are wider, so they find real effects less often in small
+samples. With \code{a = b = 0.39} and \code{n = 50}, the interval excluded zero in 11\% of
+datasets instead of 16\% at 20 imputations, and in 9\% instead of 17\% at 5. At
+\code{n = 200} and above the loss was at most about 2 points at 20 imputations. Use
+at least 20 imputations: three were too few with either kind of draw. With 2 to
+4 imputations the t intervals can be very wide, and \code{infer()} warns.
+
+We know of no published study of this construction for a product of paths. The
+simulations covered \code{glm} fits to multiply imputed data with a Gaussian, binary
+or count (Poisson) outcome, lavaan fits, and \code{method = "ipw"}, which has no
+imputations and uses the degrees of freedom of the weighted regressions (5.2\%
+with normal draws and 4.8\% with t draws at worst). A path fixed in a lavaan
+model has no degrees of freedom and stays constant. \code{Estimate}, \code{SE} and
+\code{MC.Error} describe normal draws in both cases, because a t distribution with 2
+or fewer degrees of freedom has no variance.
+}
+
 \examples{
 set.seed(1)
 n <- 200
@@ -107,7 +136,7 @@ d$M <- 0.4 * d$X + 0.3 * d$C + rnorm(n)
 d$Y <- 0.3 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(n)
 d$M[sample(n, 30)] <- NA
 d$Y[sample(n, 30)] <- NA
-imp <- mice::mice(d, m = 3, method = "norm", printFlag = FALSE, seed = 1)
+imp <- mice::mice(d, m = 5, method = "norm", printFlag = FALSE, seed = 1)
 fit <- run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
   treatment = "X", mediator = "M"
 ))

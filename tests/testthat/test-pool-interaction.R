@@ -159,7 +159,7 @@ test_that("treatment_level is refused on a model without X:M", {
   d$M <- 0.4 * d$X + 0.3 * d$C + rnorm(n)
   d$Y <- 0.3 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(n)
   d$M[sample(n, 30)] <- NA
-  imp <- mice::mice(d, m = 2, method = "norm", printFlag = FALSE, seed = 1)
+  imp <- mice::mice(d, m = 5, method = "norm", printFlag = FALSE, seed = 1)
   fit <- run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
     treatment = "X", mediator = "M"
   ))
