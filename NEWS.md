@@ -17,9 +17,9 @@
 
   For a pooled result saved by 0.12.0 or earlier, run `pool()` on its fit again.
 * The MBCO test (`mbco_d4()` and `infer(type = "mbco")`) stops when a null model
-  has a higher likelihood than the full model, which means that a refit went
-  wrong. Such a case would have returned p = 1. We know of no analysis where it
-  happened (#101).
+  has a higher likelihood than the full model (#101). That happens when a refit
+  goes wrong, or when the mediator or outcome is almost an exact function of the
+  other variables. The test returned a meaningless p-value for such data.
 
 ## Changes
 

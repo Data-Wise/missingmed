@@ -72,7 +72,7 @@ test_that("SEM fit_args refuses unknown and likelihood-changing options by name"
 })
 
 test_that("ignored SEM options leave stored-data likelihood branches unchanged", {
-    cases <- list(
+  cases <- list(
     list(model = "M ~ X + C; Y ~ M + X + C",
       d = setNames(iris[1:4], c("X", "M", "Y", "C")), x = "X", y = "Y"),
     list(model = "M =~ x4 + x5 + x6; M ~ x1; x9 ~ M + x1",
@@ -98,7 +98,7 @@ test_that("SEM options never reach the dependency adapter and refusals precede f
 })
 
 test_that("the real SEM adapter always supplies fixed_x FALSE", {
-    original <- medfit::fit_sem
+  original <- medfit::fit_sem
   seen <- list()
   local_mocked_bindings(fit_sem = function(model, data, ...) {
     seen[[length(seen) + 1L]] <<- list(...)

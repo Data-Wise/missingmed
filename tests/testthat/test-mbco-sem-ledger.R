@@ -120,13 +120,13 @@ sides <- c("a", "b")
 
 for (api in c("mbco_d4", "infer")) for (mode in c("fixed", "own")) {
   test_that(paste(api, mode, "clean ledger pools"), {
-      local_mocked_bindings(.mm_sem_fit = ledger_single_start)
+    local_mocked_bindings(.mm_sem_fit = ledger_single_start)
     apis <- ledger_apis(model = "M ~ a*X + C; Y ~ b*M + X")
     expect_true(S7::S7_inherits(apis[[api]](mode), missingmed::MbcoMIResult))
   })
   for (position in seq_along(positions)) for (side in seq_along(sides)) {
     test_that(paste(api, mode, positions[position], sides[side], "negative ledger"), {
-          apis <- ledger_apis(model = "M ~ a*X + C; Y ~ b*M + X")
+      apis <- ledger_apis(model = "M ~ a*X + C; Y ~ b*M + X")
       real_mbco <- missingmed:::.mm_sem_medfit_mbco
       real_lr <- missingmed:::.mm_sem_lr
       valid_mbco <- getFromNamespace(".sem_valid_mbco_outcome", "medfit")
@@ -180,7 +180,7 @@ for (api in c("mbco_d4", "infer")) for (mode in c("fixed", "own")) {
 
 for (api in c("mbco_d4", "infer")) for (mode in c("fixed", "own")) {
   test_that(paste(api, mode, "pairs typed retention and ordinary failure at stacked a = 0"), {
-      local_mocked_bindings(.mm_sem_fit = ledger_single_start)
+    local_mocked_bindings(.mm_sem_fit = ledger_single_start)
     implist <- list(ledger_data[1:120, ], ledger_data[31:150, ])
     baseline <- implist[[1L]]
     baseline[] <- NA_real_

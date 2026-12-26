@@ -284,8 +284,9 @@
 }
 
 # Each null is nested in the full model, so its log-likelihood cannot be higher.
-# One that is means a failed fit or mismatched models, and pooling it would
-# return p = 1 without a word (#101). Both nulls are checked, because the losing
+# One that is means a failed fit, mismatched models or a (nearly) exact fit whose
+# likelihoods are rounding error, and pooling it would return a meaningless p
+# without a word (#101). Both nulls are checked, because the losing
 # one still sets the branch diagnostics. The tolerance is relative to the
 # likelihood: glm() stops at a relative change in deviance of 1e-8. The SEM
 # provider reports LRs directly and has its own absolute tolerance (.mm_sem_lr).
@@ -299,8 +300,10 @@
     worse <- names(lr)[lr < -1e-7 * max(1, abs(2 * ll[["full"]]))]
     if (length(worse)) {
       stop("The ", worse[1L], " = 0 model has a higher likelihood than the full model in ",
-        where[i], " (likelihood ratio ", signif(lr[[worse[1L]]], 3), "). That is impossible ",
-        "for nested models, so one of the fits is wrong; the test stops.", call. = FALSE)
+        where[i], " (likelihood ratio ", signif(lr[[worse[1L]]], 3), "), which is impossible for ",
+        "nested models. Either a fit went wrong, or the mediator or outcome is almost an exact ",
+        "function of the other variables, so that the likelihoods are only rounding error.",
+        call. = FALSE)
     }
   }
   invisible(TRUE)

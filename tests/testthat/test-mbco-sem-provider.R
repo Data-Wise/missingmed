@@ -46,7 +46,7 @@ test_that("missing or failed refits cannot produce an accepted provider result",
 })
 
 test_that("stored observed and latent data agree with the lavaan branch oracle", {
-    cases <- list(
+  cases <- list(
     list(d = setNames(iris[1:4], c("X", "M", "Y", "C")),
       model = "M ~ X + C; Y ~ M + X + C"),
     list(d = lavaan::HolzingerSwineford1939,
@@ -205,7 +205,7 @@ test_that("unsupported options and full-fit errors never silently fall through",
 })
 
 test_that("real affine equality nulls retain one dimension and match the oracle", {
-    d <- setNames(iris[1:4], c("X", "M", "Y", "C"))
+  d <- setNames(iris[1:4], c("X", "M", "Y", "C"))
   for (con in c("a == b", "a == 2*b + 1")) {
     model <- paste("M ~ a*X + C; Y ~ b*M + X + C;", con)
     got <- missingmed:::.mm_sem_provider(model, "X", "M", "Y")(d)
@@ -235,7 +235,7 @@ test_that("diagnostic notices survive a later refit failure", {
 })
 
 test_that("shared regression and intercept labels remain one-dimensional", {
-    d <- setNames(iris[1:4], c("X", "M", "Y", "C"))
+  d <- setNames(iris[1:4], c("X", "M", "Y", "C"))
   for (model in c("M ~ a*X + C; Y ~ b*M + a*X + C",
     "M ~ a*X + C; Y ~ b*M + X + C; Y ~ a*1")) {
     got <- missingmed:::.mm_sem_provider(model, "X", "M", "Y")(d)
