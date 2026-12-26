@@ -243,7 +243,7 @@ matched the deployed HTML byte for byte.
 
 ## CRAN submission hold
 
-As of 2026-12-26, CRAN has medfit 0.21.3, above the minimum of 0.14.0, and
+As of 2026-12-26, CRAN has medfit 0.21.3, above the minimum of 0.19.0, and
 RMediation 1.11.3, below the minimum of 1.12.0 that missingmed 0.12.0 declares.
 CRAN submission is on hold by the author's decision, and RMediation 1.12.0 must
 reach CRAN first.

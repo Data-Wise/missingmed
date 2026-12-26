@@ -16,6 +16,16 @@
       interaction.
 
   For a pooled result saved by 0.12.0 or earlier, run `pool()` on its fit again.
+* The MBCO test (`mbco_d4()` and `infer(type = "mbco")`) stops when a null model
+  has a higher likelihood than the full model, which means that a refit went
+  wrong. Such a case would have returned p = 1. We know of no analysis where it
+  happened (#101).
+
+## Changes
+
+* medfit 0.19.0 or later is now required (CRAN has 0.21.3). The MBCO test for
+  structural equation models relied on workarounds with older versions; they are
+  gone (#103, #105, #106). Results do not change.
 
 # missingmed 0.12.0
 

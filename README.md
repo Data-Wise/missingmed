@@ -60,7 +60,7 @@ pak::pak(c(
   "missingmed",
   "Data-Wise/medfit@v0.27.0",
   "S7@1.0.0",
-  "RMediation=Data-Wise/rmediation@v1.12.0"
+  "RMediation=Data-Wise/rmediation@v1.12.1"
 ))
 ```
 

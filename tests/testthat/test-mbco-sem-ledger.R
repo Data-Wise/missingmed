@@ -23,7 +23,6 @@ ledger_single_start <- function(model, d) {
 }
 
 test_that("both public APIs name the exact retained null once in each ARIV mode", {
-  skip_if_not_installed("medfit", "0.19.0")
   local_mocked_bindings(.mm_sem_fit = ledger_single_start)
   real_vcov <- getFromNamespace(".sem_vcov", "medfit")
   for (api in ledger_apis()) for (mode in c("fixed", "own")) {
@@ -50,7 +49,6 @@ test_that("both public APIs name the exact retained null once in each ARIV mode"
 positions <- c("imputation 1", "imputation 2", "the stacked data")
 
 test_that("nonconverged nulls name the dataset and branch in both public APIs", {
-  skip_if_not_installed("medfit", "0.19.0")
   local_mocked_bindings(.mm_sem_fit = ledger_single_start)
   refit <- getFromNamespace(".sem_fit_syntax", "medfit")
   no_convergence <- getFromNamespace(".sem_no_convergence", "medfit")
@@ -73,7 +71,6 @@ test_that("nonconverged nulls name the dataset and branch in both public APIs", 
 })
 
 test_that("unknown, incomplete and mismatched ledgers refuse both public APIs and ARIV modes", {
-  skip_if_not_installed("medfit", "0.19.0")
   real <- missingmed:::.mm_sem_medfit_mbco
   local_mocked_bindings(.mm_sem_fit = ledger_single_start)
   mutations <- list(
@@ -123,15 +120,13 @@ sides <- c("a", "b")
 
 for (api in c("mbco_d4", "infer")) for (mode in c("fixed", "own")) {
   test_that(paste(api, mode, "clean ledger pools"), {
-    skip_if_not_installed("medfit", "0.19.0")
-    local_mocked_bindings(.mm_sem_fit = ledger_single_start)
+      local_mocked_bindings(.mm_sem_fit = ledger_single_start)
     apis <- ledger_apis(model = "M ~ a*X + C; Y ~ b*M + X")
     expect_true(S7::S7_inherits(apis[[api]](mode), missingmed::MbcoMIResult))
   })
   for (position in seq_along(positions)) for (side in seq_along(sides)) {
     test_that(paste(api, mode, positions[position], sides[side], "negative ledger"), {
-      skip_if_not_installed("medfit", "0.19.0")
-      apis <- ledger_apis(model = "M ~ a*X + C; Y ~ b*M + X")
+          apis <- ledger_apis(model = "M ~ a*X + C; Y ~ b*M + X")
       real_mbco <- missingmed:::.mm_sem_medfit_mbco
       real_lr <- missingmed:::.mm_sem_lr
       valid_mbco <- getFromNamespace(".sem_valid_mbco_outcome", "medfit")
@@ -185,8 +180,7 @@ for (api in c("mbco_d4", "infer")) for (mode in c("fixed", "own")) {
 
 for (api in c("mbco_d4", "infer")) for (mode in c("fixed", "own")) {
   test_that(paste(api, mode, "pairs typed retention and ordinary failure at stacked a = 0"), {
-    skip_if_not_installed("medfit", "0.19.0")
-    local_mocked_bindings(.mm_sem_fit = ledger_single_start)
+      local_mocked_bindings(.mm_sem_fit = ledger_single_start)
     implist <- list(ledger_data[1:120, ], ledger_data[31:150, ])
     baseline <- implist[[1L]]
     baseline[] <- NA_real_
@@ -296,3 +290,28 @@ for (api in c("mbco_d4", "infer")) for (mode in c("fixed", "own")) {
     expect_identical(refused$responses, clean$responses[1:2])
   })
 }
+
+test_that("an improper null is attributed from medfit's record, whatever the warning says", {
+  real <- missingmed:::.mm_sem_medfit_mbco
+  local_mocked_bindings(.mm_sem_fit = ledger_single_start)
+  for (target in list("a", "b", c("a", "b"))) {
+    for (text in c("improper solution: null variance", "a reworded message")) {
+      local_mocked_bindings(.mm_sem_medfit_mbco = function(fit, a, b) {
+        result <- real(fit, a, b)
+        for (side in target) {
+          result$ledger$children[[match(side, sides) + 1L]]$improper <- "null variance"
+        }
+        warning(text, call. = FALSE)
+        result
+      })
+      for (api in ledger_apis()) {
+        w <- capture_warnings(r <- api("fixed"))
+        expect_length(w, 1L)
+        expect_match(w, paste0("improper solution (", paste(target, collapse = ", "), ")"),
+          fixed = TRUE)
+        expect_match(w, text, fixed = TRUE)
+        expect_true(is.finite(r[["p"]]))
+      }
+    }
+  }
+})

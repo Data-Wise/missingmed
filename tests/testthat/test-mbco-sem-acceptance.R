@@ -1,5 +1,4 @@
 # T5: stored observations and injected summaries only; no data generators.
-skip_if_not_installed("medfit", "0.14.0")
 t5_data <- setNames(iris[1:4], c("X", "M", "Y", "C"))
 t5_model <- "M ~ X + C; Y ~ M + X + C"
 t5_direct <- function(imps = list(t5_data, t5_data), model = t5_model, ...) {
@@ -50,7 +49,7 @@ test_that("public LR gates cover both branches in every dataset and ARIV mode", 
   bad <- -1
   local_mocked_bindings(.mm_sem_fit = function(model, d) {
     index <<- index + 1L
-    list(fit = index, n_obs = nrow(d), improper = FALSE)
+    list(fit = index, n_obs = nrow(d), improper = character())
   }, .mm_sem_mbco = function(fit, a, b) {
     lr <- c(1, 9)
     if (fit == target) lr[branch] <- bad
@@ -77,7 +76,7 @@ test_that("public incomplete refits never become a successful survivor", {
   target <- 1L
   local_mocked_bindings(.mm_sem_fit = function(model, d) {
     index <<- index + 1L
-    list(fit = index, n_obs = nrow(d), improper = FALSE)
+    list(fit = index, n_obs = nrow(d), improper = character())
   }, .mm_sem_mbco = function(fit, a, b) {
     tab <- data.frame(constraint = paste(c(a, b), "== 0"),
       f = c(1, 2), diff_ll = c(1, 9), converged = TRUE)
@@ -117,7 +116,7 @@ test_that("injected returned likelihoods survive notices but not escaping errors
   fit <- t5_fit()
   fail <- FALSE
   local_mocked_bindings(.mm_sem_fit = function(model, d) {
-    list(fit = NULL, n_obs = nrow(d), improper = FALSE)
+    list(fit = NULL, n_obs = nrow(d), improper = character())
   }, .mm_sem_mbco = function(fit, a, b) {
     if (fail) stop("b = 0 post-fit covariance failure; no likelihood returned")
     warning("b = 0 covariance diagnostic unavailable; likelihood retained", call. = FALSE)
@@ -304,158 +303,6 @@ test_that("resolved null improper labels propagate once through public inference
   expect_true(is.finite(r[["p"]]))
 })
 
-test_that("unidentified null warnings require matching branch diagnostic refits", {
-  full <- missingmed:::.mm_sem_fit("M ~ a*X+C; Y ~ b*M+X+C", t5_data)$fit
-  original <- medfit::mbco_sem
-  tab <- original(full, "a", "b")$tests
-  target <- "b"
-  bad <- NULL
-  attribute_nulls <- function() missingmed:::.mm_sem_attribute_nulls(
-    full, "a", "b", list(tests = tab), t5_data)
-  local_mocked_bindings(.mm_sem_refit_diagnostics = function(fit, label, d) {
-    i <- match(label, c("a", "b"))
-    if (identical(bad, paste0("error", label))) stop("post-fit covariance failure")
-    list(f = tab$f[i] + if (identical(bad, label)) 1 else 0,
-      n_obs = fit@n_obs - if (identical(bad, "rows")) 1 else 0,
-      improper = if (label %in% target) "null variance" else character())
-  })
-  for (target in list("a", "b", c("a", "b"))) {
-    got <- attribute_nulls()
-    expect_identical(got$improper, target)
-    expect_equal(got$tests, tab)
-  }
-  target <- character()
-  expect_error(attribute_nulls(),
-    "[Uu]nresolved.*attribution")
-  target <- "b"
-  for (bad in c("a", "b", "rows", "errora", "errorb")) {
-    expect_error(attribute_nulls(),
-      "diagnostic refit|attribution")
-  }
-})
-
-test_that("exported diagnostic refits match medfit nulls on stored inputs", {
-  for (means in c("", "; M ~ 1; Y ~ 1")) {
-    d <- t5_data
-    for (factor_covariate in c(FALSE, TRUE)) {
-      if (factor_covariate) d$C <- factor(iris$Species == "setosa")
-      full <- missingmed:::.mm_sem_fit(paste0("M ~ a*X+C; Y ~ b*M+X+C", means), d)$fit
-      tab <- medfit::mbco_sem(full, "a", "b")$tests
-      for (i in 1:2) {
-        refit <- missingmed:::.mm_sem_refit_diagnostics(full, c("a", "b")[i], d)
-        expect_equal(refit$n_obs, full@n_obs)
-        expect_lt(abs(full@n_obs * (refit$f - full@f) - tab$diff_ll[i]), 1e-7)
-        expect_length(refit$improper, 0)
-      }
-    }
-  }
-})
-
-test_that("diagnostic state guards reject mismatches before public pooling", {
-  full <- missingmed:::.mm_sem_fit(
-    "M ~ mm_a*X+C; Y ~ mm_b*M+X+C", t5_data)$fit
-  tab <- medfit::mbco_sem(full, "mm_a", "mm_b")$tests
-  nulls <- lapply(c("mm_a", "mm_b"), function(label) {
-    medfit::fit_sem(paste(full@model, paste(label, "== 0"), sep = "\n"),
-      t5_data, fixed_x = FALSE, meanstructure = NULL)
-  })
-  fit <- t5_fit()
-  state <- "matched"
-  branch <- "mm_a"
-  candidate <- full
-  local_mocked_bindings(fit_sem = function(model, ...) {
-    i <- if (grepl("mm_a == 0", model, fixed = TRUE)) 1L else 2L
-    out <- nulls[[i]]
-    internal <- out@internals
-    # Matching the unexpected full state isolates the pre-refit guard.
-    if (state == "full_fixed_x") internal$fixed_x <- candidate@internals$fixed_x
-    if (c("mm_a", "mm_b")[i] == branch) {
-      if (state == "factors") internal$factors <- list(changed = "encoding")
-      if (state == "null_fixed_x") internal$fixed_x <- "X"
-    }
-    out@internals <- internal
-    diagnostic <- out@diagnostics
-    diagnostic$improper <- "injected null diagnostic"
-    out@diagnostics <- diagnostic
-    out
-  }, .package = "medfit")
-  local_mocked_bindings(.mm_sem_fit = function(model, d) {
-    list(fit = candidate, n_obs = nrow(d), improper = character())
-  }, .mm_sem_mbco = function(...) {
-    warning("improper solution: injected null diagnostic", call. = FALSE)
-    list(tests = tab)
-  }, .mm_d4_from_stats = function(...) stop("pooling must not be reached"))
-  for (branch in c("mm_a", "mm_b")) {
-    state <- "matched"
-    got <- missingmed:::.mm_sem_refit_diagnostics(candidate, branch, t5_data)
-    i <- match(branch, c("mm_a", "mm_b"))
-    expect_equal(got$f, tab$f[i], tolerance = 1e-7)
-    expect_identical(got$improper, "injected null diagnostic")
-    for (state in c("full_fixed_x", "factors", "null_fixed_x")) {
-      candidate <- full
-      if (state == "full_fixed_x") {
-        internal <- candidate@internals
-        internal$fixed_x <- "X"
-        candidate@internals <- internal
-      }
-      message <- if (state == "full_fixed_x") "approved fixed_x = FALSE state" else
-        "factor/fixed-x state does not match"
-      failed_branch <- if (state == "full_fixed_x" || branch == "mm_a") "a" else "b"
-      expect_error(missingmed:::.mm_sem_refit_diagnostics(candidate, branch, t5_data),
-        message, fixed = TRUE)
-      for (mode in c("own", "fixed")) {
-        for (invoke in list(function() t5_direct(ariv = mode),
-          function() infer(fit, type = "mbco", ariv = mode))) {
-          error <- tryCatch(suppressWarnings(invoke()), error = identity)
-          expect_s3_class(error, "error")
-          if (inherits(error, "error")) {
-            expect_match(conditionMessage(error),
-              paste0("imputation 1.*The ", failed_branch, " = 0 diagnostic refit failed: .*",
-                if (state == "full_fixed_x") "approved fixed_x" else "factor/fixed-x state"))
-          }
-        }
-      }
-    }
-    candidate <- full
-  }
-})
-
-test_that("null attribution uses refit identity rather than warning count in both APIs", {
-  fit <- t5_fit()
-  original_mbco <- missingmed:::.mm_sem_mbco
-  original_refit <- missingmed:::.mm_sem_refit_diagnostics
-  target <- "b"
-  local_mocked_bindings(.mm_sem_mbco = function(fit, a, b) {
-    result <- original_mbco(fit, a, b)
-    result$improper <- character() # An empty future diagnostic field is not attribution.
-    # Exactly one warning, even when both nulls are flagged.
-    warning("improper solution: null variance", call. = FALSE)
-    result
-  }, .mm_sem_refit_diagnostics = function(fit, label, d) {
-    result <- original_refit(fit, label, d)
-    branch <- if (label == "mm_a") "a" else "b"
-    result$improper <- if (branch %in% target) "null variance" else character()
-    result
-  })
-  for (target in list("a", "b", c("a", "b"))) {
-    for (mode in c("own", "fixed")) {
-      for (api in c("direct", "infer")) {
-        w <- capture_warnings(r <- if (api == "direct") t5_direct(ariv = mode) else
-          infer(fit, type = "mbco", ariv = mode))
-        expect_length(w, 1L)
-        expected <- paste0("improper solution (", paste(target, collapse = ", "), ")")
-        expect_true(grepl(expected, w, fixed = TRUE))
-        expect_match(w, "imputation 1.*imputation 2.*stacked data")
-        expect_true(is.finite(r[["p"]]))
-      }
-    }
-  }
-  target <- character()
-  expect_error(t5_direct(), "imputation 1.*[Uu]nresolved null-warning attribution")
-  expect_error(infer(fit, type = "mbco"),
-    "imputation 1.*[Uu]nresolved null-warning attribution")
-})
-
 test_that("parser normalization cannot admit explicitly excluded syntax", {
   for (case in list(c("M ~ c(a)*X; Y ~ b*M + X", "c\\(\\)"),
     c('M ~ label("a")*X; Y ~ b*M + X', "label\\(\\)"),
@@ -530,7 +377,7 @@ test_that("full-fit failures and dropped rows propagate through both public APIs
   local_mocked_bindings(.mm_sem_fit = function(model, d) {
     index <<- index + 1L
     if (index == target && failure != "rows") stop(paste(failure, "failure"))
-    list(fit = NULL, n_obs = nrow(d) - as.integer(index == target), improper = FALSE)
+    list(fit = NULL, n_obs = nrow(d) - as.integer(index == target), improper = character())
   }, .mm_sem_mbco = function(fit, a, b) list(tests = data.frame(
     constraint = paste(c(a, b), "== 0"), f = c(1, 2),
     diff_ll = c(1, 9), converged = TRUE)))

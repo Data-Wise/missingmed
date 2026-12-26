@@ -20,7 +20,7 @@ test_that("every fit_sem() call in the package passes fixed_x and meanstructure"
   ns <- asNamespace("missingmed")
   funs <- Filter(is.function, mget(ls(ns, all.names = TRUE), envir = ns))
   found <- fit_sem_calls_explicit(lapply(funs, body))
-  expect_gte(length(found), 2L)
+  expect_gte(length(found), 1L)
   expect_true(all(found == "ok"))
   # Planted defect: a function body using the form before medfit 0.14.0 must be reported.
   stub <- function(model, d) medfit::fit_sem(model, d, fixed_x = FALSE)
@@ -72,8 +72,7 @@ test_that("SEM fit_args refuses unknown and likelihood-changing options by name"
 })
 
 test_that("ignored SEM options leave stored-data likelihood branches unchanged", {
-  skip_if_not_installed("medfit", "0.14.0")
-  cases <- list(
+    cases <- list(
     list(model = "M ~ X + C; Y ~ M + X + C",
       d = setNames(iris[1:4], c("X", "M", "Y", "C")), x = "X", y = "Y"),
     list(model = "M =~ x4 + x5 + x6; M ~ x1; x9 ~ M + x1",
@@ -99,8 +98,7 @@ test_that("SEM options never reach the dependency adapter and refusals precede f
 })
 
 test_that("the real SEM adapter always supplies fixed_x FALSE", {
-  skip_if_not_installed("medfit", "0.14.0")
-  original <- medfit::fit_sem
+    original <- medfit::fit_sem
   seen <- list()
   local_mocked_bindings(fit_sem = function(model, data, ...) {
     seen[[length(seen) + 1L]] <<- list(...)

@@ -220,8 +220,7 @@ treat the imputed values as observed.
 
 | medfit | What it means for missingmed |
 |---|---|
-| 0.14.0 | The minimum, including for the MBCO refits of structural equation models. |
-| 0.19.0 | After a supported covariance failure, the MBCO test for a structural equation model can keep a null likelihood instead of stopping. The warning names the dataset and the null (`a = 0` or `b = 0`). |
+| 0.19.0 | The minimum. The MBCO test for a structural equation model reads medfit's record of each refit, which older versions do not have. |
 | 0.27.0 | Stops for models that `engine = "regmedint"` cannot fit. Older versions silently fitted another model. Also corrects the direct effect described below. |
 
 Two problems in versions before 0.27.0 can change your results:

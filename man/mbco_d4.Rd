@@ -44,7 +44,7 @@ family arguments. The tested paths are the regressions \code{mediator ~ treatmen
 structural rows, and its measurement model and any direct effects of its
 indicators on the outcome stay free. Only \code{estimator = "ML"} (the default)
 is supported, with no \code{group}, \code{ordered} or \code{sampling.weights}.
-Refitting uses medfit >= 0.14.0, not lavaan's optimizer. The ignored
+Refitting uses medfit, not lavaan's optimizer. The ignored
 options and syntax restrictions are described in \code{\link[=infer]{infer()}}. \code{fit_args}
 must be a list: use \code{list()}, not \code{NULL}.}
 }
@@ -114,14 +114,12 @@ would not be a likelihood ratio. A fit that converged but carries glm's
 likelihood is finite and the warning reaches you unchanged), but the
 chi-square-type reference may be poor for such near-separated data.
 
-With medfit >= 0.19.0, SEM MBCO validates the version-1 outcome ledgers
+SEM MBCO validates medfit's version-1 outcome ledgers
 for the full fit and both nulls before pooling. Missing, unknown,
 incomplete or mismatched evidence stops inference. A validated retained
 null likelihood can be pooled and the warning names the dataset and
-the affected null. An escaping fit error stops inference. The guarded
-affine path on older medfit builds requires an upgrade for typed
-covariance retention. An unattributed improper-null warning still
-requires matching diagnostic refits. Conditions collected during SEM refits
+the affected null. An escaping fit error stops inference. Conditions
+collected during SEM refits
 are reported in one warning that inherits their classes. A handler that
 muffles one of those classes muffles the entire combined warning.
 
