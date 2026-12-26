@@ -5,6 +5,8 @@ site:
 
 # Agent harness (/rforge:harness:setup). The package check is `make ci`
 # (dev/local-ci.sh); do not add another check script.
+# AGENTS.md is untracked here (.gitignore), so a fresh clone fails
+# /rforge:harness:review until `/rforge:harness:setup --write` recreates it.
 harness:
   profile: stats
   runtimes: [claude, codex]
