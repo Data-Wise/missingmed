@@ -1,7 +1,8 @@
 # Plan: move the missingmed site to the Yazd standard
 
 Status: approved by the owner on 2026-12-25, including publishing the missingmed
-mark. 0.11.3, which PR 1 waited for, was released on 2026-12-25.
+mark. 0.11.3, which PR 1 waited for, was released on 2026-12-25. All three PRs are
+merged; decisions 2, 4, 5, 6 and 9 are not done.
 
 The standard is `yazd-standard v1`, owned by rforge
 (`docs/guides/site-standard.md` in that repo). This plan adopts it. It does not
@@ -56,7 +57,7 @@ so PR 1 does not depend on them. `README.md` and the workflow files differ, so m
 
 ### PR 1: theme and artwork
 
-Status: implemented on `feature/yazd-theme`, 2026-12-25. The contrast check also
+Status: merged into `dev` in PR #150, 2026-12-25; released in 0.11.4. The contrast check also
 found colored R output and a figure in `technical.Rmd` that were hard to read,
 and long equations that widened two pages on phones. All are fixed there.
 
@@ -84,8 +85,8 @@ Done when:
 
 ### PR 2: medfit integration and content updates
 
-Status: merged into `dev` in PR #151, 2026-12-25. The version change in
-decision 7 followed as its own PR. The article was run with 0.20.0 and 0.27.0. That
+Status: merged into `dev` in PR #151, 2026-12-25; released in 0.11.4. The version
+change in decision 7 followed in PR #152, also in 0.11.4. The article was run with 0.20.0 and 0.27.0. That
 testing corrected the tables below and added one case to the version table: a
 mediator-model offset with `X:M` (medfit #794).
 
@@ -168,7 +169,7 @@ An example-first home page like medfit's stays out of this PR (decision 2).
 
 ### PR 3: agent harness
 
-Status: implemented on `feature/agent-harness`, 2026-12-25. `.gitignore` now tracks
+Status: merged into `dev` in PR #153, 2026-12-25, after 0.11.4. `.gitignore` now tracks
 `.claude/agents/` and `.claude/skills/`. `AGENTS.md` stays untracked, because Codex
 regenerates it from `CLAUDE.md`.
 
