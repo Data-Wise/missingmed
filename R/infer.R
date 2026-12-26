@@ -163,15 +163,20 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   invisible(TRUE)
 }
 
+# The `engine_args` entry of `fit_args`, or NULL. `engine` is always passed in
+# full, so any other prefix of the name means engine_args.
+.fit_engine_args <- function(fit_args) {
+  nms <- as.character(names(fit_args))
+  ea <- fit_args[startsWith(rep("engine_args", length(nms)), nms) & nms != "engine"]
+  if (length(ea)) ea[[1L]]
+}
+
 # regmedint settings in `engine_args` can override the stored families and
 # formulas, which are all the MBCO refits read. Refuse a setting whose VALUE
 # disagrees with them; one that restates them is harmless (#143). `a0`, `a1`
 # and `c_cond` choose the reported effects, not the fitted models.
 .check_mbco_engine_args <- function(src) {
-  # `engine` is always passed in full, so any other prefix means engine_args.
-  nms <- as.character(names(src@fit_args))
-  ea <- src@fit_args[startsWith(rep("engine_args", length(nms)), nms) & nms != "engine"]
-  ea <- if (length(ea)) ea[[1L]]
+  ea <- .fit_engine_args(src@fit_args)
   if (!length(ea)) {
     return(invisible(TRUE))
   }

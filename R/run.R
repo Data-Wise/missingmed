@@ -62,6 +62,10 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   } else {
     .md_extra_args(object, list(...))
   }
+  if (identical(object@engine, "regmedint")) {
+    .check_regmedint_medfit(object@formula_y, object@formula_m, object@family_y,
+      object@family_m, extra, object@original_data)
+  }
   per_imp <- vector("list", m)
   warns <- vector("list", m)
   # If a fit fails, the warnings of the fits before it are still raised.
@@ -177,6 +181,53 @@ S7::method(run, MDMediationData) <- function(object, ...) {
     paste0("\"", ok, "\"", collapse = ", "), ".", hint,
     call. = FALSE
   )
+}
+
+# With medfit < 0.27.0, engine = "regmedint" dropped or replaced these parts of
+# the model and returned the fit of another one, with no error or warning
+# (Data-Wise/medfit#793). From 0.27.0 medfit refuses them itself, so the check
+# applies to older versions only. A family type set in `engine_args` states the
+# model, so the link is not compared then.
+.check_regmedint_medfit <- function(formula_y, formula_m, family_y, family_m,
+                                    fit_args, data) {
+  if (.medfit_version() >= "0.27.0") {
+    return(invisible(TRUE))
+  }
+  refuse <- function(problem, instead) {
+    stop("engine = \"regmedint\" cannot fit this model: ", problem, ". medfit ",
+      format(.medfit_version()), " would silently fit another model. ", instead,
+      call. = FALSE
+    )
+  }
+  use_glm <- "Use engine = \"glm\"."
+  for (nm in c("formula_y", "formula_m")) {
+    f <- .expand_dot(if (nm == "formula_y") formula_y else formula_m, data)
+    tt <- stats::terms(f)
+    if (!is.name(f[[2L]])) {
+      refuse(paste0("`", nm, "` has the response `", deparse1(f[[2L]]), "`"),
+        paste("Compute it as a column before imputing, or use engine = \"glm\"."))
+    }
+    if (length(attr(tt, "offset"))) {
+      # medfit#794: with X:M, the glm engine also mishandled this offset.
+      refuse(paste0("there is an offset() in `", nm, "`"),
+        if (nm == "formula_y") use_glm else "Use engine = \"glm\" with medfit >= 0.27.0.")
+    }
+    if (attr(tt, "intercept") == 0L) {
+      refuse(paste0("`", nm, "` removes the intercept"), use_glm)
+    }
+  }
+  ea <- .fit_engine_args(fit_args)
+  links <- c(gaussian = "identity", binomial = "logit")
+  for (nm in c("family_y", "family_m")) {
+    fam <- if (nm == "family_y") family_y else family_m
+    if (!is.null(ea[[if (nm == "family_y") "yreg" else "mreg"]]) ||
+      !fam$family %in% names(links) || identical(fam$link, links[[fam$family]])) {
+      next
+    }
+    refuse(paste0("`", nm, "` has the ", fam$link, " link"),
+      if (nm == "family_y") use_glm else "Use the identity link.")
+  }
+  invisible(TRUE)
 }
 
 # One lavaan::sem() call, kept apart so a test can replace it.

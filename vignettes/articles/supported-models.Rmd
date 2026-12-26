@@ -114,6 +114,7 @@ stopifnot(!accepts(imp_f, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = 
 | the treatment column is numeric | factor, character, logical |
 | `treatment` and `mediator` are syntactic R names | `"my M"` |
 | `engine` is `"glm"`, or `"regmedint"` with medfit >= 0.4.0 and `method = "mi"` | `engine = "lavaan"` |
+| with `engine = "regmedint"`: no `offset()`, an intercept in both models, an untransformed outcome and default links | `log(Y) ~ X + M + C`, `family_y = binomial("probit")` |
 
 `?set_md_mediation` lists the same rules under *Details*, together with the
 checks on IPW's `weight_formula`.
