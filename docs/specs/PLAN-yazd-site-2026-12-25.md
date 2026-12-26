@@ -2,7 +2,7 @@
 
 Status: approved by the owner on 2026-12-25, including publishing the missingmed
 mark. 0.11.3, which PR 1 waited for, was released on 2026-12-25. All three PRs are
-merged; decisions 2, 4, 5, 6 and 9 are not done.
+merged; decisions 2, 6 and 9 are not done.
 
 The standard is `yazd-standard v1`, owned by rforge
 (`docs/guides/site-standard.md` in that repo). This plan adopts it. It does not
@@ -222,9 +222,9 @@ not part of this plan, and none is proven safe to cut.
 
 ## Decisions
 
-The owner approved the plan with the recommendations below on 2026-12-25.
-Closing PR #116 and removing `/dev/` still need a confirmation when they are
-done. The GitHub settings are for the owner to change.
+The owner approved the plan with the recommendations below on 2026-12-25, and
+asked for decisions 4 and 5 to be carried out on 2026-12-26. The GitHub settings
+are for the owner to change.
 
 1. **Publish the missingmed mark?** Recommended: yes. rforge's spec records the
    Inside treatment as approved (D24), and PR 1 would be its first publication
@@ -233,12 +233,11 @@ done. The GitHub settings are for the owner to change.
    standard does not check for it.
 3. **Add the harness now?** Recommended: after the site PRs, with profile
    `stats`.
-4. **The old development site.** `/dev/` still serves 0.9.0.9000, last updated
-   2026-10-11, and no workflow updates it. Recommended: remove it from
-   `gh-pages`. Do not add medfit's Release/Dev switch unless `dev` is deployed
-   again.
-5. **PR #116** changes the same favicon files and conflicts with its base.
-   Recommended: close it once its text fixes are confirmed on `main`.
+4. **The old development site.** Done 2026-12-26: `/dev/`, which served 0.9.0.9000,
+   was removed from `gh-pages` in `9288b42`. Do not add medfit's Release/Dev
+   switch unless `dev` is deployed again.
+5. **PR #116.** Done 2026-12-26: closed without merging. Its text fixes were
+   already on `main`, and PR 1 replaced its favicons.
 6. **GitHub repo page.** The description, website link and topics are empty.
    Recommended: fill them in; only the owner should change these settings.
 

@@ -28,7 +28,7 @@ and the hosted checks follow the merge.
 
 ## Publication
 
-Completed 2026-12-25, except R-universe.
+Completed 2026-12-26. GitHub and Pages were published on 2026-12-25.
 
 - [PR #154](https://github.com/Data-Wise/missingmed/pull/154) merged into `main`
   at `da9d3a5`. R CMD check (2,898 passes, 12 skips, zero failures), lint and
@@ -37,5 +37,7 @@ Completed 2026-12-25, except R-universe.
   `d7fc99d5c0543d810649a75fa758364076de7087236d05e428ef098036cea122`.
 - Pages serves the 0.11.4 site, and the README link to the medfit article
   returns 200.
-- R-universe had not yet built 0.11.4 when this was written. The CRAN hold
-  remains.
+- R-universe published 0.11.4 from `da9d3a5` on 2026-12-26 at 05:00 UTC. All nine
+  targets reported OK in the
+  [build](https://github.com/r-universe/data-wise/actions/runs/51898978229). The
+  CRAN hold remains.
