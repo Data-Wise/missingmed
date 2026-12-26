@@ -21,7 +21,7 @@ template:
     # Load the bold weights too, or browsers imitate them.
     base_font: {google: {family: Inter, wght: [400, 600, 700]}}
     heading_font: {google: {family: Montserrat, wght: [400, 600, 700]}}
-    code_font: {google: Fira Code}
+    code_font: {google: {family: Fira Code, wght: [400, 700]}}
 
 navbar:
   structure:
