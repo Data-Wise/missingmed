@@ -115,11 +115,12 @@ Two choices matter:
   column as a predictor by default, so `Y` helps impute `M`. Leaving it out
   would make the imputation model assume no relation between `M` and `Y`, and
   pull the `b` path toward zero.
-- **Use enough imputations.** We use `m = 10`; more imputations reduce the
-  Monte Carlo noise in the pooled results.
+- **Use enough imputations.** We use `m = 20`. More imputations reduce the
+  Monte Carlo noise in the pooled results, and with few of them the interval in
+  step 4 can be too narrow.
 
 ```{r}
-imp <- mice::mice(obs, m = 10, method = "pmm", printFlag = FALSE, seed = 2718)
+imp <- mice::mice(obs, m = 20, method = "pmm", printFlag = FALSE, seed = 2718)
 ```
 
 Now describe the mediation model once. `set_md_mediation()` stores the data,
@@ -134,7 +135,7 @@ md <- set_md_mediation(imp,
 md
 ```
 
-`run()` fits both regressions on each of the 10 completed datasets, and
+`run()` fits both regressions on each of the 20 completed datasets, and
 `pool()` combines them with Rubin's rules.
 
 ```{r}
@@ -143,7 +144,7 @@ res <- pool(fit)
 res
 ```
 
-Rubin's rules average the 10 estimates, and add the spread between
+Rubin's rules average the 20 estimates, and add the spread between
 imputations to the average within-imputation variance. That extra spread is
 the price of not observing the missing values.
 
@@ -198,7 +199,7 @@ set.seed(78)
 p_miss <- plogis(-1.4 + 0.6 * weak$base + 0.4 * weak$treat + 0.3 * weak$hard)
 weak$M[runif(nrow(weak)) < p_miss] <- NA
 
-imp_w <- mice::mice(weak, m = 10, method = "pmm", printFlag = FALSE, seed = 2718)
+imp_w <- mice::mice(weak, m = 20, method = "pmm", printFlag = FALSE, seed = 2718)
 fit_w <- run(set_md_mediation(imp_w,
   formula_y = Y ~ treat + M + base + hard,
   formula_m = M ~ treat + base + hard,
@@ -287,7 +288,7 @@ set_md_mediation(imp,
 ```
 
 When a fit fails in `run()`, the error names the engine and the imputation
-(`engine "glm" failed on imputation 3 of 10: ...`). Fitting warnings are
+(`engine "glm" failed on imputation 3 of 20: ...`). Fitting warnings are
 collected into one warning that lists the affected imputations.
 
 ## Arguments that do not apply are reported
