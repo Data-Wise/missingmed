@@ -61,6 +61,9 @@ res@tidy_table[, c("term", "estimate", "std_error", "p_value")]
 #> 11     y_X -0.06635193 0.11626102 5.681995e-01
 ```
 
+(Three imputations keep the page fast; use 20 or more for a real
+analysis.)
+
 The p-values are normal-theory z-tests (`df` is `Inf` for a single
 imputation, and Rubin’s large-sample df otherwise). Variance rows
 (`M~~M`) keep their estimate and standard error, with `NA` for the

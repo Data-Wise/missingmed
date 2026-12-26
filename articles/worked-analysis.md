@@ -124,12 +124,13 @@ ones. Two choices matter:
   other column as a predictor by default, so `Y` helps impute `M`.
   Leaving it out would make the imputation model assume no relation
   between `M` and `Y`, and pull the `b` path toward zero.
-- **Use enough imputations.** We use `m = 10`; more imputations reduce
-  the Monte Carlo noise in the pooled results.
+- **Use enough imputations.** We use `m = 20`. More imputations reduce
+  the Monte Carlo noise in the pooled results, and with few of them the
+  interval in step 4 can be too narrow.
 
 ``` r
 
-imp <- mice::mice(obs, m = 10, method = "pmm", printFlag = FALSE, seed = 2718)
+imp <- mice::mice(obs, m = 20, method = "pmm", printFlag = FALSE, seed = 2718)
 ```
 
 Now describe the mediation model once.
@@ -147,7 +148,7 @@ md <- set_md_mediation(imp,
 md
 #> <MDMediationData>
 #>   estimator (method): mi | mechanism: mar 
-#>   imputations (m)   : 10 
+#>   imputations (m)   : 20 
 #>   treatment / mediator: treat / M 
 #>   outcome model : Y ~ treat + M + base + hard 
 #>   mediator model: M ~ treat + base + hard 
@@ -155,7 +156,7 @@ md
 ```
 
 [`run()`](https://data-wise.github.io/missingmed/reference/run.md) fits
-both regressions on each of the 10 completed datasets, and
+both regressions on each of the 20 completed datasets, and
 [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
 combines them with Rubin’s rules.
 
@@ -164,37 +165,39 @@ combines them with Rubin’s rules.
 fit <- run(md)
 res <- pool(fit)
 res
-#> <MDMediationResult> (pooled, Rubin's rules; m = 10 )
+#> <MDMediationResult> (pooled, Rubin's rules; m = 20 )
 #>     term   estimate  std_error
-#>        a 0.28160840 0.09454905
-#>        b 0.33907527 0.04128792
-#>  c_prime 0.07602792 0.08052534
-#>   indirect effect a*b = 0.0955 
+#>        a 0.28715879 0.09202740
+#>        b 0.33181469 0.04253221
+#>  c_prime 0.07573006 0.08118956
+#>   indirect effect a*b = 0.0953 
 #>   -> infer(type = "mc") for the indirect-effect CI
 ```
 
-Rubin’s rules average the 10 estimates, and add the spread between
+Rubin’s rules average the 20 estimates, and add the spread between
 imputations to the average within-imputation variance. That extra spread
 is the price of not observing the missing values.
 
 ### Step 4: a pooled Monte Carlo interval
 
 The indirect effect is a product, `a * b`, and its sampling distribution
-is not normal. `infer(type = "mc")` draws `(a, b)` from a normal
-distribution with the pooled estimates and pooled covariance, and reads
-the interval off the distribution of the products.
+is not normal. `infer(type = "mc")` draws `a` and `b` from t
+distributions with the pooled estimates, the pooled covariance and the
+degrees of freedom of each path, and reads the interval off the
+distribution of the products.
 
 ``` r
 
 set.seed(1)
 mc <- infer(fit, type = "mc")
 mc$CI
-#> [1] 0.03229527 0.16258715
+#> [1] 0.03322587 0.16592706
 ```
 
 The interval excludes zero and covers the true value 0.105. Note that
-`mc$Estimate` is the mean of the draws, which includes the covariance of
-`a` and `b`; it is not exactly the product of the pooled `a` and `b`.
+`mc$Estimate` is the mean of `a * b` over normal draws, which includes
+the covariance of `a` and `b`; it is not exactly the product of the
+pooled `a` and `b`.
 
 ### Step 5: test the indirect effect with D4-MBCO
 
@@ -213,13 +216,13 @@ together, then corrects for the extra variance due to imputation.
 
 mbco <- infer(fit, type = "mbco", ariv = "fixed")
 mbco
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 10 imputations)
-#>   D4 = 8.46 on F(1, 158.5), p = 0.004151
-#>   r4 = 0.3128 (ariv = "fixed") | d_S = 11.11 
+#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)
+#>   D4 = 9.227 on F(1, 459.2), p = 0.00252
+#>   r4 = 0.2553 (ariv = "fixed") | d_S = 11.58 
 #>   stacked constrained fit: a = 0 branch
 #>   imputations on the a = 0 branch: 100% (not mixed)
 mbco[["p"]]
-#> [1] 0.004151111
+#> [1] 0.002520142
 ```
 
 The printout reports the D4 statistic and its F reference distribution,
@@ -239,7 +242,7 @@ set.seed(78)
 p_miss <- plogis(-1.4 + 0.6 * weak$base + 0.4 * weak$treat + 0.3 * weak$hard)
 weak$M[runif(nrow(weak)) < p_miss] <- NA
 
-imp_w <- mice::mice(weak, m = 10, method = "pmm", printFlag = FALSE, seed = 2718)
+imp_w <- mice::mice(weak, m = 20, method = "pmm", printFlag = FALSE, seed = 2718)
 fit_w <- run(set_md_mediation(imp_w,
   formula_y = Y ~ treat + M + base + hard,
   formula_m = M ~ treat + base + hard,
@@ -247,7 +250,7 @@ fit_w <- run(set_md_mediation(imp_w,
 ))
 set.seed(2)
 infer(fit_w, type = "mc")$CI
-#> [1] -0.01214184  0.01257402
+#> [1] -0.01310224  0.01088872
 ```
 
 With both paths near zero, the imputations can disagree about which path
@@ -260,15 +263,15 @@ handles that.
 fixed <- infer(fit_w, type = "mbco", ariv = "fixed")
 own <- infer(fit_w, type = "mbco", ariv = "own")
 fixed
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 10 imputations)
-#>   D4 = 0.1027 on F(1, 77.18), p = 0.7495
-#>   r4 = 0.5186 (ariv = "fixed") | d_S = 0.1559 
-#>   stacked constrained fit: a = 0 branch
-#>   imputations on the a = 0 branch: 60% (mixed)
+#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)
+#>   D4 = 0.0809 on F(1, 150.2), p = 0.7765
+#>   r4 = 0.5519 (ariv = "fixed") | d_S = 0.1255 
+#>   stacked constrained fit: b = 0 branch
+#>   imputations on the a = 0 branch: 35% (mixed)
 rbind(fixed = S7::S7_data(fixed), own = S7::S7_data(own))
-#>              D4         p        r4        nu       d_S
-#> fixed 0.1026559 0.7495314 0.5185825  77.17624 0.1558914
-#> own   0.1345937 0.7138768 0.1582366 482.19565 0.1558914
+#>               D4        p         r4        nu       d_S
+#> fixed 0.08090003 0.776473 0.55186990  150.2418 0.1255463
+#> own   0.11733977 0.731954 0.06993843 4446.7168 0.1255463
 ```
 
 - `ariv = "fixed"` (the default) takes the branch the **stacked**
@@ -303,14 +306,14 @@ summary(sens)
 #> # A tibble: 5 × 7
 #>       M    msp estimate conf_low conf_high mechanism scale
 #>   <dbl>  <dbl>    <dbl>    <dbl>     <dbl> <chr>     <chr>
-#> 1   0    0.195   0.0950  0.0325     0.163  post      raw  
-#> 2  -0.5 -0.305   0.0839  0.0240     0.150  post      raw  
-#> 3  -1   -0.805   0.0684  0.0129     0.129  post      raw  
-#> 4  -1.5 -1.31    0.0525  0.00299    0.107  post      raw  
-#> 5  -2   -1.81    0.0387 -0.00495    0.0874 post      raw  
+#> 1   0    0.179   0.0956  0.0345     0.166  post      raw  
+#> 2  -0.5 -0.321   0.0846  0.0259     0.152  post      raw  
+#> 3  -1   -0.821   0.0691  0.0152     0.131  post      raw  
+#> 4  -1.5 -1.32    0.0532  0.00502    0.109  post      raw  
+#> 5  -2   -1.82    0.0393 -0.00286    0.0886 post      raw  
 #> 
 #> Tipping point: the smallest departure at which the null is
-#>   retained is delta = -2 (realized msp = -1.8051 ).
+#>   retained is delta = -2 (realized msp = -1.8206 ).
 #> A CSP-scale tipping point has no direct clinical reading -- judge
 #> plausibility on the realized msp, and only call the result fragile if
 #> that departure from MAR is itself plausible.
@@ -375,7 +378,7 @@ set_md_mediation(imp,
 When a fit fails in
 [`run()`](https://data-wise.github.io/missingmed/reference/run.md), the
 error names the engine and the imputation
-(`engine "glm" failed on imputation 3 of 10: ...`). Fitting warnings are
+(`engine "glm" failed on imputation 3 of 20: ...`). Fitting warnings are
 collected into one warning that lists the affected imputations.
 
 ### Arguments that do not apply are reported
@@ -394,7 +397,7 @@ misspelled argument is an error:
 
 infer(fit, type = "mc", conf.level = 0.90)
 #> Error:
-#> ! Unused argument in `infer()`: `conf.level`. The arguments are `type`, `level`, `n.mc`, `treatment_level` and, for an MDMediationFit, `ariv`.
+#> ! Unused argument in `infer()`: `conf.level`. The arguments are `type`, `level`, `n.mc`, `treatment_level`, `draws` and, for an MDMediationFit, `ariv`.
 ```
 
 ### A treatment-by-mediator interaction
@@ -414,11 +417,11 @@ fit_xm <- run(set_md_mediation(imp,
 set.seed(3)
 infer(fit_xm, type = "mc", treatment_level = 1)$CI
 #>      2.5 %     97.5 % 
-#> 0.03662423 0.18798649
+#> 0.03733373 0.19552912
 set.seed(3)
 infer(fit_xm, type = "mc", treatment_level = 0)$CI
 #>      2.5 %     97.5 % 
-#> 0.02544374 0.14993042
+#> 0.02608004 0.14906614
 ```
 
 For a 0/1 treatment, `treatment_level = 1` gives the total natural
@@ -445,9 +448,9 @@ sens_mbco
 #> # A tibble: 3 × 6
 #>       M    msp    D4 p_value mechanism scale
 #>   <dbl>  <dbl> <dbl>   <dbl> <chr>     <chr>
-#> 1     0  0.195  8.46 0.00415 post      raw  
-#> 2    -1 -0.805  5.64 0.0185  post      raw  
-#> 3    -2 -1.81   3.00 0.0839  post      raw  
+#> 1     0  0.179  9.23 0.00252 post      raw  
+#> 2    -1 -0.821  6.12 0.0136  post      raw  
+#> 3    -2 -1.82   3.25 0.0718  post      raw  
 #> 
 #>   delta is a CONDITIONAL sensitivity parameter; `msp` is the marginal
 #>   difference actually realized. Compare msp against what you intended.
@@ -459,12 +462,12 @@ summary(sens_mbco)
 #> # A tibble: 3 × 6
 #>       M    msp    D4 p_value mechanism scale
 #>   <dbl>  <dbl> <dbl>   <dbl> <chr>     <chr>
-#> 1     0  0.195  8.46 0.00415 post      raw  
-#> 2    -1 -0.805  5.64 0.0185  post      raw  
-#> 3    -2 -1.81   3.00 0.0839  post      raw  
+#> 1     0  0.179  9.23 0.00252 post      raw  
+#> 2    -1 -0.821  6.12 0.0136  post      raw  
+#> 3    -2 -1.82   3.25 0.0718  post      raw  
 #> 
 #> Tipping point: the smallest departure at which the null is
-#>   retained is delta = -2 (realized msp = -1.8051 ).
+#>   retained is delta = -2 (realized msp = -1.8206 ).
 #> A CSP-scale tipping point has no direct clinical reading -- judge
 #> plausibility on the realized msp, and only call the result fragile if
 #> that departure from MAR is itself plausible.

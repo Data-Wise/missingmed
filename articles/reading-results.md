@@ -15,7 +15,7 @@ d <- data.frame(X = rbinom(n, 1, 0.5), C = rnorm(n))
 d$M <- 0.5 * d$X + 0.3 * d$C + rnorm(n)
 d$Y <- 0.3 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(n)
 d$M[runif(n) < plogis(-1 + 0.8 * d$C)] <- NA
-imp <- mice::mice(d, m = 10, method = "norm", printFlag = FALSE, seed = 1)
+imp <- mice::mice(d, m = 20, method = "norm", printFlag = FALSE, seed = 1)
 md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
   treatment = "X", mediator = "M",
   conf_int = TRUE, conf_level = 0.95
@@ -53,13 +53,13 @@ names(tab)
 tab[tab$term %in% c("a", "b", "c_prime"),
   c("term", "estimate", "std_error", "df", "riv", "fmi", "p_value", "conf_low", "conf_high")]
 #>       term  estimate  std_error        df        riv        fmi      p_value
-#> 8        a 0.5602894 0.14131067  92.84715 0.31316611 0.25437198 0.0001442104
-#> 9        b 0.2361358 0.07648787  41.60542 0.68334320 0.43258012 0.0035886095
-#> 10 c_prime 0.2743249 0.13370846 247.19972 0.06559857 0.06906183 0.0412560350
-#>      conf_low conf_high
-#> 8  0.27966833 0.8409105
-#> 9  0.08173363 0.3905380
-#> 10 0.01097174 0.5376780
+#> 8        a 0.5910741 0.13342074 177.44658 0.20676201 0.18052078 1.643902e-05
+#> 9        b 0.2456057 0.07617593  75.25673 0.62368047 0.39985538 1.869350e-03
+#> 10 c_prime 0.2604179 0.13508756 251.96744 0.08066883 0.08190573 5.500752e-02
+#>        conf_low conf_high
+#> 8   0.327778525 0.8543696
+#> 9   0.093863941 0.3973474
+#> 10 -0.005626707 0.5264626
 ```
 
 ## Degrees of freedom
@@ -87,7 +87,7 @@ for small `m`: with `m = 5`, treat them as rough.
 ``` r
 
 round(range(tab$fmi), 3)
-#> [1] 0.069 0.689
+#> [1] 0.047 0.433
 ```
 
 ## Confidence intervals of single coefficients
@@ -104,23 +104,25 @@ set.seed(2)
 mc <- infer(res, type = "mc", n.mc = 20000)
 mc
 #> $CI
-#> [1] 0.03903793 0.25604568
+#> [1] 0.04433036 0.28150960
 #> 
 #> $Estimate
-#> [1] 0.132323
+#> [1] 0.1463095
 #> 
 #> $SE
-#> [1] 0.05581184
+#> [1] 0.06000543
 #> 
 #> $MC.Error
-#> [1] 0.0003946493
+#> [1] 0.0004243025
 ```
 
-`type = "mc"` draws from the pooled distribution of `(a, b)` and reports
-the percentile interval of `a * b` (via RMediation). `$CI` is the
-interval, `$Estimate` the point estimate, `$SE` the estimated standard
-deviation of the product draws, and `$MC.Error` the Monte Carlo error.
-Increasing `n.mc` reduces simulation error.
+`type = "mc"` draws `a` and `b` from t distributions with the pooled
+estimates, covariance and `df` of the table above, and reports the
+percentile interval of `a * b` (via RMediation). `$CI` is the interval,
+`$Estimate` the point estimate, `$SE` its standard error, and
+`$MC.Error` the Monte Carlo error. Those three come from normal draws,
+because a t distribution with 2 or fewer degrees of freedom has no
+variance. Increasing `n.mc` reduces simulation error.
 
 For the point estimates alone, `medfit::nie(res@pooled)` and
 `medfit::pm(res@pooled)` give the indirect effect and the proportion
@@ -142,11 +144,11 @@ the fit, not on the pooled result:
 
 mb <- infer(fit, type = "mbco")
 mb
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 10 imputations)
-#>   D4 = 8.071 on F(1, 38.1), p = 0.007183
-#>   r4 = 0.9456 (ariv = "fixed") | d_S = 15.7 
+#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)
+#>   D4 = 9.245 on F(1, 97.98), p = 0.003029
+#>   r4 = 0.7868 (ariv = "fixed") | d_S = 16.52 
 #>   stacked constrained fit: b = 0 branch
-#>   imputations on the a = 0 branch: 30% (mixed)
+#>   imputations on the a = 0 branch: 20% (mixed)
 ```
 
 `mb["p"]` is the p-value, `mb["D4"]` the statistic, `mb["nu"]` its

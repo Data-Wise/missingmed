@@ -25,6 +25,9 @@ md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
 )
 ```
 
+(Five imputations keep the page fast; use 20 or more for a real
+analysis.)
+
 ## One shift
 
 A shift `delta` is added to the imputed values of the `target` (the
@@ -39,9 +42,9 @@ tidy(s)
 #> # A tibble: 3 × 7
 #>       M    msp estimate conf_low conf_high mechanism scale
 #>   <dbl>  <dbl>    <dbl>    <dbl>     <dbl> <chr>     <chr>
-#> 1  -0.5 -0.309    0.154   0.0596     0.266 post      raw  
-#> 2   0    0.191    0.153   0.0619     0.261 post      raw  
-#> 3   0.5  0.691    0.138   0.0551     0.242 post      raw
+#> 1  -0.5 -0.309    0.154   0.0575     0.268 post      raw  
+#> 2   0    0.191    0.153   0.0608     0.262 post      raw  
+#> 3   0.5  0.691    0.138   0.0541     0.243 post      raw
 ```
 
 Read `estimate`, `conf_low` and `conf_high` down the rungs: the indirect
@@ -83,9 +86,9 @@ summary(s)
 #> # A tibble: 3 × 7
 #>       M    msp estimate conf_low conf_high mechanism scale
 #>   <dbl>  <dbl>    <dbl>    <dbl>     <dbl> <chr>     <chr>
-#> 1  -0.5 -0.309    0.154   0.0596     0.266 post      raw  
-#> 2   0    0.191    0.153   0.0619     0.261 post      raw  
-#> 3   0.5  0.691    0.138   0.0551     0.242 post      raw  
+#> 1  -0.5 -0.309    0.154   0.0575     0.268 post      raw  
+#> 2   0    0.191    0.153   0.0608     0.262 post      raw  
+#> 3   0.5  0.691    0.138   0.0541     0.243 post      raw  
 #> 
 #> No tipping point within the supplied grid.
 ```
@@ -109,8 +112,8 @@ sensitivity_mnar(md, delta = data.frame(M = c(0, 0.5)), n.mc = 2000, seed = 1)
 #> # A tibble: 2 × 7
 #>       M   msp estimate conf_low conf_high mechanism scale
 #>   <dbl> <dbl>    <dbl>    <dbl>     <dbl> <chr>     <chr>
-#> 1   0   0.191    0.153   0.0619     0.261 post      raw  
-#> 2   0.5 0.691    0.138   0.0551     0.242 post      raw  
+#> 1   0   0.191    0.153   0.0608     0.262 post      raw  
+#> 2   0.5 0.691    0.138   0.0541     0.243 post      raw  
 #> 
 #>   delta is a CONDITIONAL sensitivity parameter; `msp` is the marginal
 #>   difference actually realized. Compare msp against what you intended.

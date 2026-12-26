@@ -31,6 +31,9 @@ accepts <- function(...) {
 }
 ```
 
+(Three imputations keep the page fast; use 20 or more for a real
+analysis.)
+
 ## The model
 
 Two regressions with named roles:

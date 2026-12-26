@@ -19,7 +19,7 @@ d$M <- 0.5 * d$X + 0.3 * d$C + rnorm(n)
 d$Y <- 0.3 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(n)
 dm <- d
 dm$M[sample(n, 30)] <- NA                     # 15% of the mediator is missing
-imp <- mice::mice(dm, m = 3, method = "norm", printFlag = FALSE, seed = 1)
+imp <- mice::mice(dm, m = 5, method = "norm", printFlag = FALSE, seed = 1)
 md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
   treatment = "X", mediator = "M"
 )
@@ -78,9 +78,9 @@ tidy(s)
 #> # A tibble: 3 × 6
 #>       M     msp    D4 p_value mechanism scale
 #>   <dbl>   <dbl> <dbl>   <dbl> <chr>     <chr>
-#> 1  -0.5 -0.580   8.63 0.00333 post      raw  
-#> 2   0   -0.0796  9.58 0.00199 post      raw  
-#> 3   0.5  0.420  10.0  0.00156 post      raw
+#> 1  -0.5 -0.585   6.98 0.00953 post      raw  
+#> 2   0   -0.0848  7.67 0.00683 post      raw  
+#> 3   0.5  0.415   8.02 0.00581 post      raw
 ```
 
 ## 3. Test a moderated model
@@ -96,9 +96,9 @@ with the mediator is dropped together with the mediator under the null.
 mbco_d4(mice::complete(imp, "all"), Y ~ X + M * W, M ~ X + W,
   treatment = "X", mediator = "M"
 )
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 3 imputations)
-#>   D4 = 6.962 on F(1, 37.89), p = 0.01201
-#>   r4 = 0.2983 (ariv = "fixed") | d_S = 9.039 
+#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 5 imputations)
+#>   D4 = 7.42 on F(1, 327.8), p = 0.006796
+#>   r4 = 0.1242 (ariv = "fixed") | d_S = 8.341 
 #>   stacked constrained fit: a = 0 branch
 #>   imputations on the a = 0 branch: 100% (not mixed)
 ```
@@ -119,8 +119,8 @@ rbind(
   IPW = unlist(infer(pool(run(md_ipw)), type = "mc", n.mc = 20000)[c("Estimate", "CI")])
 )
 #>      Estimate        CI1       CI2
-#> MI  0.1204465 0.03069229 0.2433306
-#> IPW 0.1198516 0.02382646 0.2538537
+#> MI  0.1123104 0.02107355 0.2403565
+#> IPW 0.1198516 0.02302033 0.2548101
 ```
 
 IPW has no MBCO test and no delta sensitivity analysis: it has no
@@ -160,8 +160,8 @@ own <- infer(fit, type = "mbco", ariv = "own")
 summ <- function(r) c(D4 = unname(r["D4"]), p = unname(r["p"]), mixed = r@branch_mix)
 rbind(fixed = summ(fixed), own = summ(own))
 #>             D4           p mixed
-#> fixed 9.584559 0.001986522     0
-#> own   9.584559 0.001986522     0
+#> fixed 7.668811 0.006829313     1
+#> own   9.724156 0.001818618     1
 ```
 
 `branch_mix` compares the imputation winners with each other. Check the

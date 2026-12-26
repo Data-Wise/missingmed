@@ -135,7 +135,7 @@ RMediation on the pooled object:
 
 infer(res, type = "mc")
 #> $CI
-#> [1] 0.2040696 0.5107304
+#> [1] 0.2029879 0.5116680
 #> 
 #> $Estimate
 #> [1] 0.34706
@@ -178,7 +178,7 @@ Yb <- 0.2 * X + 1.0 * Mb + 0.3 * C + rnorm(n)
 db <- data.frame(X = X, M = Mb, Y = Yb, C = C)
 db$M[sample(n, 45)] <- NA
 
-impb <- mice::mice(db, m = 10, printFlag = FALSE)
+impb <- mice::mice(db, m = 20, printFlag = FALSE)
 mdb <- set_md_mediation(impb, Y ~ X + M + C, M ~ X + C,
   treatment = "X", mediator = "M",
   family_m = binomial()
@@ -189,16 +189,16 @@ infer(pool(run(mdb)), type = "mc")
 #> ℹ See the FAQ, "Binary mediator or outcome?", and section 5A of vignette("technical").
 #> This warning is displayed once per session.
 #> $CI
-#> [1] 0.3193113 1.4807899
+#> [1] 0.3538779 1.4974422
 #> 
 #> $Estimate
-#> [1] 0.8681375
+#> [1] 0.8944666
 #> 
 #> $SE
-#> [1] 0.2967787
+#> [1] 0.2916343
 #> 
 #> $MC.Error
-#> [1] 0.0009384967
+#> [1] 0.0009222285
 ```
 
 **Mind the scale.** With a non-identity link, `a` and `b` are link-scale

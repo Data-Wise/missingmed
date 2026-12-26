@@ -39,6 +39,9 @@ imp <- suppressWarnings(
 )
 ```
 
+(Five imputations keep the page fast; use 20 or more for a real
+analysis.)
+
 ## An observed path model
 
 Give the lavaan syntax in `model`, and name the three roles. `outcome`
@@ -145,7 +148,7 @@ The indirect effect and its Monte Carlo interval:
 set.seed(1)
 infer(fit_lat, type = "mc", n.mc = 20000)
 #> $CI
-#> [1] 0.2018377 0.4949978
+#> [1] 0.2018093 0.4950422
 #> 
 #> $Estimate
 #> [1] 0.3383003

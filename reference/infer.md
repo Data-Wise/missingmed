@@ -37,8 +37,9 @@ infer(object, ...)
   increase in X through M with X held at \\x\\ in the outcome model. For
   a 0/1 treatment, `1` gives the total natural indirect effect and `0`
   the pure natural indirect effect. Required for such models; an error
-  otherwise). Any other argument is an error, so a misspelled one (say
-  `conf.level`) is not silently dropped.
+  otherwise), and `draws` (for `"mc"`: `"t"` (default) or `"normal"`;
+  must be named). Any other argument is an error, so a misspelled one
+  (say `conf.level`) is not silently dropped.
 
 ## Value
 
@@ -58,18 +59,21 @@ the named numeric `c(D4, p, r4, nu, d_S)` (index it with `r["p"]` or
   [`RMediation::ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.html)
   applied to the **pooled** named
   [medfit::MediationData](https://data-wise.github.io/medfit/reference/MediationData.html).
-  The draws are normal and do not use Rubin's degrees of freedom, so the
-  interval can be too narrow with few imputations and many missing
-  values. Use at least 20 imputations. When the outcome model has a
-  treatment-by-mediator interaction (`Y ~ X * M + ...`), the indirect
+  Each path is drawn from a t distribution with the Rubin degrees of
+  freedom that
+  [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+  reports for it, keeping the pooled correlation of the paths; see
+  "Draws for the Monte Carlo interval" below. When the outcome model has
+  a treatment-by-mediator interaction (`Y ~ X * M + ...`), the indirect
   effect is \\a (b + \theta_3 x)\\, which depends on the treatment level
   \\x\\; set `treatment_level` to choose it. The interval then comes
   from
   [`RMediation::ci()`](https://data-wise.github.io/rmediation/reference/ci.html)
-  on the pooled estimates and pooled covariance of \\(a, b, \theta_3)\\.
-  With a non-identity link (`family_m` or `family_y` binomial, poisson,
-  ...) the interval is on that link scale, and a warning of class
-  `missingmed_link_scale_warning` says so once per session.
+  on the pooled estimates and pooled covariance of \\a\\ and \\b +
+  \theta_3 x\\, and the second path has the degrees of freedom of that
+  sum. With a non-identity link (`family_m` or `family_y` binomial,
+  poisson, ...) the interval is on that link scale, and a warning of
+  class `missingmed_link_scale_warning` says so once per session.
 
 - `type = "mbco"` — **D4-stacked MBCO** likelihood-ratio test of \\H_0:
   a b = 0\\, computed from the per-imputation datasets (MBCO does not
@@ -129,6 +133,37 @@ the named numeric `c(D4, p, r4, nu, d_S)` (index it with `r["p"]` or
   reported likelihood ratios before assigning branch labels. Unresolved
   attribution stops inference rather than guessing warning order.
 
+## Draws for the Monte Carlo interval
+
+With few imputations and many missing values, the pooled standard errors
+are uncertain, and normal draws ignore that. missingmed 0.11.5 and
+earlier used normal draws; `draws = "normal"` still does. In a
+simulation with 40% to 50% missing values in most settings, 95%
+intervals missed the true effect in up to about 8% of datasets with
+normal draws and 6% with t draws at 5 imputations, and in up to about 6%
+with either kind at 20.
+
+The t intervals are wider, so they find real effects less often in small
+samples. With `a = b = 0.39` and `n = 50`, the interval excluded zero in
+11% of datasets instead of 16% at 20 imputations, and in 9% instead of
+17% at 5. With `n = 100` it was 43% instead of 49% at 20, and 32%
+instead of 45% at 5. At `n = 200` and above the loss was at most about 2
+points at 20 imputations. Use at least 20 imputations: three were too
+few with either kind of draw. With 2 to 4 imputations the t intervals
+can be very wide, and `infer()` warns.
+
+We know of no published study of this construction for a product of
+paths. The simulations covered `glm` fits to multiply imputed data with
+a Gaussian, binary or count (Poisson) outcome, Gaussian `glm` fits with
+an `X:M` term, lavaan fits with observed variables, and
+`method = "ipw"`, which has no imputations and uses the degrees of
+freedom of the weighted regressions (5.2% with normal draws and 4.8%
+with t draws at worst). Latent mediators, and `method = "ipw"` with an
+`X:M` term, were not simulated. A path fixed in a lavaan model has no
+degrees of freedom and stays constant. `Estimate`, `SE` and `MC.Error`
+describe normal draws in both cases, because a t distribution with 2 or
+fewer degrees of freedom has no variance.
+
 ## See also
 
 [`run()`](https://data-wise.github.io/missingmed/reference/run.md),
@@ -146,17 +181,17 @@ d$M <- 0.4 * d$X + 0.3 * d$C + rnorm(n)
 d$Y <- 0.3 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(n)
 d$M[sample(n, 30)] <- NA
 d$Y[sample(n, 30)] <- NA
-imp <- mice::mice(d, m = 3, method = "norm", printFlag = FALSE, seed = 1)
+imp <- mice::mice(d, m = 5, method = "norm", printFlag = FALSE, seed = 1)
 fit <- run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
   treatment = "X", mediator = "M"
 ))
 r <- infer(fit, type = "mbco", ariv = "fixed")
 r
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 3 imputations)
-#>   D4 = 17.65 on F(1, 723.4), p = 2.985e-05
-#>   r4 = 0.0555 (ariv = "fixed") | d_S = 18.63 
+#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 5 imputations)
+#>   D4 = 14.24 on F(1, 32.32), p = 0.0006523
+#>   r4 = 0.5427 (ariv = "fixed") | d_S = 21.96 
 #>   stacked constrained fit: b = 0 branch
-#>   imputations on the a = 0 branch: 0% (not mixed)
+#>   imputations on the a = 0 branch: 20% (mixed)
 r[["p"]]
-#> [1] 2.985434e-05
+#> [1] 0.0006522954
 ```

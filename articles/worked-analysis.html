@@ -10,7 +10,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Inter-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/Fira_Code-0.5.0/font.css" rel="stylesheet">
@@ -27,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +83,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>A worked analysis with a missing mediator</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.11.5/vignettes/worked-analysis.Rmd" class="external-link"><code>vignettes/worked-analysis.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/worked-analysis.Rmd" class="external-link"><code>vignettes/worked-analysis.Rmd</code></a></small>
       <div class="d-none name"><code>worked-analysis.Rmd</code></div>
     </div>
 
@@ -197,12 +203,12 @@ plausible ones. Two choices matter:</p>
 the imputation model assume no relation between <code>M</code> and
 <code>Y</code>, and pull the <code>b</code> path toward zero.</li>
 <li>
-<strong>Use enough imputations.</strong> We use <code>m = 10</code>;
-more imputations reduce the Monte Carlo noise in the pooled
-results.</li>
+<strong>Use enough imputations.</strong> We use <code>m = 20</code>.
+More imputations reduce the Monte Carlo noise in the pooled results, and
+with few of them the interval in step 4 can be too narrow.</li>
 </ul>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">imp</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="va">obs</span>, m <span class="op">=</span> <span class="fl">10</span>, method <span class="op">=</span> <span class="st">"pmm"</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">2718</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">imp</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="va">obs</span>, m <span class="op">=</span> <span class="fl">20</span>, method <span class="op">=</span> <span class="st">"pmm"</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">2718</span><span class="op">)</span></span></code></pre></div>
 <p>Now describe the mediation model once.
 <code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code> stores the data, the two regressions and
 the roles of the variables; nothing is fitted yet.</p>
@@ -215,25 +221,25 @@ the roles of the variables; nothing is fitted yet.</p>
 <span><span class="va">md</span></span>
 <span><span class="co">#&gt; &lt;MDMediationData&gt;</span></span>
 <span><span class="co">#&gt;   estimator (method): mi | mechanism: mar </span></span>
-<span><span class="co">#&gt;   imputations (m)   : 10 </span></span>
+<span><span class="co">#&gt;   imputations (m)   : 20 </span></span>
 <span><span class="co">#&gt;   treatment / mediator: treat / M </span></span>
 <span><span class="co">#&gt;   outcome model : Y ~ treat + M + base + hard </span></span>
 <span><span class="co">#&gt;   mediator model: M ~ treat + base + hard </span></span>
 <span><span class="co">#&gt;   engine: glm</span></span></code></pre></div>
-<p><code><a href="../reference/run.html">run()</a></code> fits both regressions on each of the 10 completed
+<p><code><a href="../reference/run.html">run()</a></code> fits both regressions on each of the 20 completed
 datasets, and <code><a href="../reference/pool.html">pool()</a></code> combines them with Rubin’s rules.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run.html">run</a></span><span class="op">(</span><span class="va">md</span><span class="op">)</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pool.html">pool</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="va">res</span></span>
-<span><span class="co">#&gt; &lt;MDMediationResult&gt; (pooled, Rubin's rules; m = 10 )</span></span>
+<span><span class="co">#&gt; &lt;MDMediationResult&gt; (pooled, Rubin's rules; m = 20 )</span></span>
 <span><span class="co">#&gt;     term   estimate  std_error</span></span>
-<span><span class="co">#&gt;        a 0.28160840 0.09454905</span></span>
-<span><span class="co">#&gt;        b 0.33907527 0.04128792</span></span>
-<span><span class="co">#&gt;  c_prime 0.07602792 0.08052534</span></span>
-<span><span class="co">#&gt;   indirect effect a*b = 0.0955 </span></span>
+<span><span class="co">#&gt;        a 0.28715879 0.09202740</span></span>
+<span><span class="co">#&gt;        b 0.33181469 0.04253221</span></span>
+<span><span class="co">#&gt;  c_prime 0.07573006 0.08118956</span></span>
+<span><span class="co">#&gt;   indirect effect a*b = 0.0953 </span></span>
 <span><span class="co">#&gt;   -&gt; infer(type = "mc") for the indirect-effect CI</span></span></code></pre></div>
-<p>Rubin’s rules average the 10 estimates, and add the spread between
+<p>Rubin’s rules average the 20 estimates, and add the spread between
 imputations to the average within-imputation variance. That extra spread
 is the price of not observing the missing values.</p>
 </div>
@@ -242,18 +248,20 @@ is the price of not observing the missing values.</p>
 </h3>
 <p>The indirect effect is a product, <code>a * b</code>, and its
 sampling distribution is not normal. <code>infer(type = "mc")</code>
-draws <code>(a, b)</code> from a normal distribution with the pooled
-estimates and pooled covariance, and reads the interval off the
-distribution of the products.</p>
+draws <code>a</code> and <code>b</code> from t distributions with the
+pooled estimates, the pooled covariance and the degrees of freedom of
+each path, and reads the interval off the distribution of the
+products.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">mc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mc"</span><span class="op">)</span></span>
 <span><span class="va">mc</span><span class="op">$</span><span class="va">CI</span></span>
-<span><span class="co">#&gt; [1] 0.03229527 0.16258715</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.03322587 0.16592706</span></span></code></pre></div>
 <p>The interval excludes zero and covers the true value 0.105. Note that
-<code>mc$Estimate</code> is the mean of the draws, which includes the
-covariance of <code>a</code> and <code>b</code>; it is not exactly the
-product of the pooled <code>a</code> and <code>b</code>.</p>
+<code>mc$Estimate</code> is the mean of <code>a * b</code> over normal
+draws, which includes the covariance of <code>a</code> and
+<code>b</code>; it is not exactly the product of the pooled
+<code>a</code> and <code>b</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="step-5-test-the-indirect-effect-with-d4-mbco">Step 5: test the indirect effect with D4-MBCO<a class="anchor" aria-label="anchor" href="#step-5-test-the-indirect-effect-with-d4-mbco"></a>
@@ -271,13 +279,13 @@ imputation.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mbco</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mbco"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span><span class="op">)</span></span>
 <span><span class="va">mbco</span></span>
-<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 10 imputations)</span></span>
-<span><span class="co">#&gt;   D4 = 8.46 on F(1, 158.5), p = 0.004151</span></span>
-<span><span class="co">#&gt;   r4 = 0.3128 (ariv = "fixed") | d_S = 11.11 </span></span>
+<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
+<span><span class="co">#&gt;   D4 = 9.227 on F(1, 459.2), p = 0.00252</span></span>
+<span><span class="co">#&gt;   r4 = 0.2553 (ariv = "fixed") | d_S = 11.58 </span></span>
 <span><span class="co">#&gt;   stacked constrained fit: a = 0 branch</span></span>
 <span><span class="co">#&gt;   imputations on the a = 0 branch: 100% (not mixed)</span></span>
 <span><span class="va">mbco</span><span class="op">[[</span><span class="st">"p"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] 0.004151111</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.002520142</span></span></code></pre></div>
 <p>The printout reports the D4 statistic and its F reference
 distribution, the relative increase in variance due to missing data
 (<code>r4</code>), and which path the stacked constrained fit set to
@@ -296,7 +304,7 @@ explained in step 6 give the same answer.</p>
 <span><span class="va">p_miss</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.4</span> <span class="op">+</span> <span class="fl">0.6</span> <span class="op">*</span> <span class="va">weak</span><span class="op">$</span><span class="va">base</span> <span class="op">+</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">weak</span><span class="op">$</span><span class="va">treat</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">weak</span><span class="op">$</span><span class="va">hard</span><span class="op">)</span></span>
 <span><span class="va">weak</span><span class="op">$</span><span class="va">M</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">weak</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;</span> <span class="va">p_miss</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span></span>
-<span><span class="va">imp_w</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="va">weak</span>, m <span class="op">=</span> <span class="fl">10</span>, method <span class="op">=</span> <span class="st">"pmm"</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">2718</span><span class="op">)</span></span>
+<span><span class="va">imp_w</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="va">weak</span>, m <span class="op">=</span> <span class="fl">20</span>, method <span class="op">=</span> <span class="st">"pmm"</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">2718</span><span class="op">)</span></span>
 <span><span class="va">fit_w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run.html">run</a></span><span class="op">(</span><span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp_w</span>,</span>
 <span>  formula_y <span class="op">=</span> <span class="va">Y</span> <span class="op">~</span> <span class="va">treat</span> <span class="op">+</span> <span class="va">M</span> <span class="op">+</span> <span class="va">base</span> <span class="op">+</span> <span class="va">hard</span>,</span>
 <span>  formula_m <span class="op">=</span> <span class="va">M</span> <span class="op">~</span> <span class="va">treat</span> <span class="op">+</span> <span class="va">base</span> <span class="op">+</span> <span class="va">hard</span>,</span>
@@ -304,7 +312,7 @@ explained in step 6 give the same answer.</p>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit_w</span>, type <span class="op">=</span> <span class="st">"mc"</span><span class="op">)</span><span class="op">$</span><span class="va">CI</span></span>
-<span><span class="co">#&gt; [1] -0.01214184  0.01257402</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] -0.01310224  0.01088872</span></span></code></pre></div>
 <p>With both paths near zero, the imputations can disagree about which
 path to constrain: in some completed datasets the <code>a = 0</code>
 model fits better, in others the <code>b = 0</code> model does. The
@@ -313,15 +321,15 @@ model fits better, in others the <code>b = 0</code> model does. The
 <code class="sourceCode R"><span><span class="va">fixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit_w</span>, type <span class="op">=</span> <span class="st">"mbco"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span><span class="op">)</span></span>
 <span><span class="va">own</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit_w</span>, type <span class="op">=</span> <span class="st">"mbco"</span>, ariv <span class="op">=</span> <span class="st">"own"</span><span class="op">)</span></span>
 <span><span class="va">fixed</span></span>
-<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 10 imputations)</span></span>
-<span><span class="co">#&gt;   D4 = 0.1027 on F(1, 77.18), p = 0.7495</span></span>
-<span><span class="co">#&gt;   r4 = 0.5186 (ariv = "fixed") | d_S = 0.1559 </span></span>
-<span><span class="co">#&gt;   stacked constrained fit: a = 0 branch</span></span>
-<span><span class="co">#&gt;   imputations on the a = 0 branch: 60% (mixed)</span></span>
+<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
+<span><span class="co">#&gt;   D4 = 0.0809 on F(1, 150.2), p = 0.7765</span></span>
+<span><span class="co">#&gt;   r4 = 0.5519 (ariv = "fixed") | d_S = 0.1255 </span></span>
+<span><span class="co">#&gt;   stacked constrained fit: b = 0 branch</span></span>
+<span><span class="co">#&gt;   imputations on the a = 0 branch: 35% (mixed)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>fixed <span class="op">=</span> <span class="fu">S7</span><span class="fu">::</span><span class="fu"><a href="https://rconsortium.github.io/S7/reference/S7_data.html" class="external-link">S7_data</a></span><span class="op">(</span><span class="va">fixed</span><span class="op">)</span>, own <span class="op">=</span> <span class="fu">S7</span><span class="fu">::</span><span class="fu"><a href="https://rconsortium.github.io/S7/reference/S7_data.html" class="external-link">S7_data</a></span><span class="op">(</span><span class="va">own</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;              D4         p        r4        nu       d_S</span></span>
-<span><span class="co">#&gt; fixed 0.1026559 0.7495314 0.5185825  77.17624 0.1558914</span></span>
-<span><span class="co">#&gt; own   0.1345937 0.7138768 0.1582366 482.19565 0.1558914</span></span></code></pre></div>
+<span><span class="co">#&gt;               D4        p         r4        nu       d_S</span></span>
+<span><span class="co">#&gt; fixed 0.08090003 0.776473 0.55186990  150.2418 0.1255463</span></span>
+<span><span class="co">#&gt; own   0.11733977 0.731954 0.06993843 4446.7168 0.1255463</span></span></code></pre></div>
 <ul>
 <li>
 <code>ariv = "fixed"</code> (the default) takes the branch the
@@ -356,14 +364,14 @@ at each shift.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 7</span></span></span>
 <span><span class="co">#&gt;       M    msp estimate conf_low conf_high mechanism scale</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>   0    0.195   0.095<span style="text-decoration: underline;">0</span>  0.032<span style="text-decoration: underline;">5</span>     0.163  post      raw  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>  -<span style="color: #BB0000;">0.5</span> -<span style="color: #BB0000;">0.305</span>   0.083<span style="text-decoration: underline;">9</span>  0.024<span style="text-decoration: underline;">0</span>     0.150  post      raw  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>  -<span style="color: #BB0000;">1</span>   -<span style="color: #BB0000;">0.805</span>   0.068<span style="text-decoration: underline;">4</span>  0.012<span style="text-decoration: underline;">9</span>     0.129  post      raw  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>  -<span style="color: #BB0000;">1.5</span> -<span style="color: #BB0000;">1.31</span>    0.052<span style="text-decoration: underline;">5</span>  0.002<span style="text-decoration: underline;">99</span>    0.107  post      raw  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>  -<span style="color: #BB0000;">2</span>   -<span style="color: #BB0000;">1.81</span>    0.038<span style="text-decoration: underline;">7</span> -<span style="color: #BB0000;">0.004</span><span style="color: #BB0000; text-decoration: underline;">95</span>    0.087<span style="text-decoration: underline;">4</span> post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>   0    0.179   0.095<span style="text-decoration: underline;">6</span>  0.034<span style="text-decoration: underline;">5</span>     0.166  post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>  -<span style="color: #BB0000;">0.5</span> -<span style="color: #BB0000;">0.321</span>   0.084<span style="text-decoration: underline;">6</span>  0.025<span style="text-decoration: underline;">9</span>     0.152  post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>  -<span style="color: #BB0000;">1</span>   -<span style="color: #BB0000;">0.821</span>   0.069<span style="text-decoration: underline;">1</span>  0.015<span style="text-decoration: underline;">2</span>     0.131  post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>  -<span style="color: #BB0000;">1.5</span> -<span style="color: #BB0000;">1.32</span>    0.053<span style="text-decoration: underline;">2</span>  0.005<span style="text-decoration: underline;">02</span>    0.109  post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>  -<span style="color: #BB0000;">2</span>   -<span style="color: #BB0000;">1.82</span>    0.039<span style="text-decoration: underline;">3</span> -<span style="color: #BB0000;">0.002</span><span style="color: #BB0000; text-decoration: underline;">86</span>    0.088<span style="text-decoration: underline;">6</span> post      raw  </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Tipping point: the smallest departure at which the null is</span></span>
-<span><span class="co">#&gt;   retained is delta = -2 (realized msp = -1.8051 ).</span></span>
+<span><span class="co">#&gt;   retained is delta = -2 (realized msp = -1.8206 ).</span></span>
 <span><span class="co">#&gt; A CSP-scale tipping point has no direct clinical reading -- judge</span></span>
 <span><span class="co">#&gt; plausibility on the realized msp, and only call the result fragile if</span></span>
 <span><span class="co">#&gt; that departure from MAR is itself plausible.</span></span></code></pre></div>
@@ -421,7 +429,7 @@ lavaan syntax, not as formulas:</p>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> `formula_y` and `formula_m` cannot be used with engine = "lavaan"; give the lavaan syntax in `model`.</span></span></code></pre></div>
 <p>When a fit fails in <code><a href="../reference/run.html">run()</a></code>, the error names the engine
 and the imputation
-(<code>engine "glm" failed on imputation 3 of 10: ...</code>). Fitting
+(<code>engine "glm" failed on imputation 3 of 20: ...</code>). Fitting
 warnings are collected into one warning that lists the affected
 imputations.</p>
 </div>
@@ -438,7 +446,7 @@ error:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mc"</span>, conf.level <span class="op">=</span> <span class="fl">0.90</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Unused argument in `infer()`: `conf.level`. The arguments are `type`, `level`, `n.mc`, `treatment_level` and, for an MDMediationFit, `ariv`.</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Unused argument in `infer()`: `conf.level`. The arguments are `type`, `level`, `n.mc`, `treatment_level`, `draws` and, for an MDMediationFit, `ariv`.</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="a-treatment-by-mediator-interaction">A treatment-by-mediator interaction<a class="anchor" aria-label="anchor" href="#a-treatment-by-mediator-interaction"></a>
@@ -456,11 +464,11 @@ level <code>x</code> at which the mediator’s effect is evaluated.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit_xm</span>, type <span class="op">=</span> <span class="st">"mc"</span>, treatment_level <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">CI</span></span>
 <span><span class="co">#&gt;      2.5 %     97.5 % </span></span>
-<span><span class="co">#&gt; 0.03662423 0.18798649</span></span>
+<span><span class="co">#&gt; 0.03733373 0.19552912</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit_xm</span>, type <span class="op">=</span> <span class="st">"mc"</span>, treatment_level <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">CI</span></span>
 <span><span class="co">#&gt;      2.5 %     97.5 % </span></span>
-<span><span class="co">#&gt; 0.02544374 0.14993042</span></span></code></pre></div>
+<span><span class="co">#&gt; 0.02608004 0.14906614</span></span></code></pre></div>
 <p>For a 0/1 treatment, <code>treatment_level = 1</code> gives the total
 natural indirect effect and <code>0</code> the pure natural indirect
 effect. In these data there is no true interaction, so the two intervals
@@ -484,9 +492,9 @@ shift. <code>ariv</code> has the same meaning as in step 6:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
 <span><span class="co">#&gt;       M    msp    D4 p_value mechanism scale</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     0  0.195  8.46 0.004<span style="text-decoration: underline;">15</span> post      raw  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>    -<span style="color: #BB0000;">1</span> -<span style="color: #BB0000;">0.805</span>  5.64 0.018<span style="text-decoration: underline;">5</span>  post      raw  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>    -<span style="color: #BB0000;">2</span> -<span style="color: #BB0000;">1.81</span>   3.00 0.083<span style="text-decoration: underline;">9</span>  post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     0  0.179  9.23 0.002<span style="text-decoration: underline;">52</span> post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>    -<span style="color: #BB0000;">1</span> -<span style="color: #BB0000;">0.821</span>  6.12 0.013<span style="text-decoration: underline;">6</span>  post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>    -<span style="color: #BB0000;">2</span> -<span style="color: #BB0000;">1.82</span>   3.25 0.071<span style="text-decoration: underline;">8</span>  post      raw  </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   delta is a CONDITIONAL sensitivity parameter; `msp` is the marginal</span></span>
 <span><span class="co">#&gt;   difference actually realized. Compare msp against what you intended.</span></span>
@@ -498,12 +506,12 @@ shift. <code>ariv</code> has the same meaning as in step 6:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 6</span></span></span>
 <span><span class="co">#&gt;       M    msp    D4 p_value mechanism scale</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     0  0.195  8.46 0.004<span style="text-decoration: underline;">15</span> post      raw  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>    -<span style="color: #BB0000;">1</span> -<span style="color: #BB0000;">0.805</span>  5.64 0.018<span style="text-decoration: underline;">5</span>  post      raw  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>    -<span style="color: #BB0000;">2</span> -<span style="color: #BB0000;">1.81</span>   3.00 0.083<span style="text-decoration: underline;">9</span>  post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     0  0.179  9.23 0.002<span style="text-decoration: underline;">52</span> post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>    -<span style="color: #BB0000;">1</span> -<span style="color: #BB0000;">0.821</span>  6.12 0.013<span style="text-decoration: underline;">6</span>  post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>    -<span style="color: #BB0000;">2</span> -<span style="color: #BB0000;">1.82</span>   3.25 0.071<span style="text-decoration: underline;">8</span>  post      raw  </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Tipping point: the smallest departure at which the null is</span></span>
-<span><span class="co">#&gt;   retained is delta = -2 (realized msp = -1.8051 ).</span></span>
+<span><span class="co">#&gt;   retained is delta = -2 (realized msp = -1.8206 ).</span></span>
 <span><span class="co">#&gt; A CSP-scale tipping point has no direct clinical reading -- judge</span></span>
 <span><span class="co">#&gt; plausibility on the realized msp, and only call the result fragile if</span></span>
 <span><span class="co">#&gt; that departure from MAR is itself plausible.</span></span></code></pre></div>

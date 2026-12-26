@@ -58,7 +58,7 @@ missingmed takes the same formulas and roles. The imputed data replace
 
 ``` r
 
-imp <- mice::mice(d, m = 10, method = "norm", printFlag = FALSE, seed = 1)
+imp <- mice::mice(d, m = 20, method = "norm", printFlag = FALSE, seed = 1)
 md <- set_md_mediation(imp,
   formula_y = Y ~ X + M + C,
   formula_m = M ~ X + C,
@@ -70,7 +70,7 @@ res <- pool(fit)
 rbind(complete_cases = medfit::paths(cc), pooled = medfit::paths(res@pooled))
 #>                        a         b   c_prime
 #> complete_cases 0.5936888 0.2569555 0.2266968
-#> pooled         0.5602894 0.2361358 0.2743249
+#> pooled         0.5910741 0.2456057 0.2604179
 ```
 
 ### How the arguments map
@@ -100,14 +100,16 @@ Two places hold medfit objects:
 ``` r
 
 medfit::nie(res@pooled)
-#> Natural Indirect Effect (NIE): 0.1323
+#> Natural Indirect Effect (NIE): 0.1452
 medfit::pm(res@pooled)
-#> Proportion Mediated (PM): 0.3254
+#> Proportion Mediated (PM): 0.3579
 
 each <- per_imputation_list(fit)$per_imputation
 round(vapply(each, function(x) as.numeric(medfit::nie(x)), numeric(1)), 3)
-#>     1     2     3     4     5     6     7     8     9    10 
-#> 0.105 0.165 0.105 0.176 0.084 0.149 0.115 0.118 0.170 0.138
+#>     1     2     3     4     5     6     7     8     9    10    11    12    13 
+#> 0.098 0.175 0.115 0.113 0.122 0.111 0.174 0.122 0.111 0.126 0.144 0.105 0.190 
+#>    14    15    16    17    18    19    20 
+#> 0.203 0.126 0.148 0.177 0.178 0.174 0.215
 ```
 
 The spread across imputations shows how much the missing values matter
@@ -130,7 +132,7 @@ four-way decomposition of the pooled effect:
 
 round(medfit::decompose(res_xm@pooled), 3)
 #>     cde int_ref int_med     pie     nde     nie   total 
-#>   0.300   0.021  -0.092   0.178   0.322   0.086   0.408
+#>   0.282   0.022  -0.090   0.191   0.304   0.101   0.405
 ```
 
 `nie()` on such a result is the total natural indirect effect. It
@@ -166,9 +168,9 @@ data.frame(
   row.names = NULL
 )
 #>      path    df pool_low pool_high confint_low confint_high
-#> 1       a  92.8    0.280     0.841       0.283        0.837
-#> 2       b  41.6    0.082     0.391       0.086        0.386
-#> 3 c_prime 247.2    0.011     0.538       0.012        0.536
+#> 1       a 177.4    0.328     0.854       0.330        0.853
+#> 2       b  75.3    0.094     0.397       0.096        0.395
+#> 3 c_prime 252.0   -0.006     0.526      -0.004        0.525
 ```
 
 The interval from
@@ -182,15 +184,14 @@ For the indirect effect:
 
 set.seed(2)
 infer(res, type = "mc")$CI
-#> [1] 0.0392836 0.2544354
+#> [1] 0.0446984 0.2793450
 infer(fit, type = "mbco")[["p"]]
-#> [1] 0.007182856
+#> [1] 0.003028779
 ```
 
-The Monte Carlo interval has a limit of its own. It draws the paths from
-a normal distribution and does not use Rubin’s degrees of freedom
-either, so it can be too narrow with few imputations and many missing
-values. Use at least 20 imputations.
+The Monte Carlo interval also uses Rubin’s degrees of freedom: it draws
+each path from a t distribution. Few imputations still make it wide, and
+three were too few in our simulation, so use at least 20.
 
 A single imputation is an ordinary medfit fit that keeps its completed
 data, so the nonparametric bootstrap can resample it. Its intervals and

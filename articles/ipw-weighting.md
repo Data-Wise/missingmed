@@ -55,7 +55,7 @@ with robust standard errors.
 set.seed(2)
 infer(fit, type = "mc", n.mc = 20000)
 #> $CI
-#> [1] 0.01502187 0.19289338
+#> [1] 0.01466607 0.19345467
 #> 
 #> $Estimate
 #> [1] 0.09593834
@@ -222,7 +222,7 @@ Compare them on the same data.
 
 ``` r
 
-imp <- mice::mice(d, m = 10, method = "norm", printFlag = FALSE, seed = 3)
+imp <- mice::mice(d, m = 20, method = "norm", printFlag = FALSE, seed = 3)
 mi <- pool(run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
   treatment = "X", mediator = "M"
 )))
@@ -230,7 +230,7 @@ ipw <- res
 cmp <- function(r) setNames(r@tidy_table$estimate, r@tidy_table$term)[c("a", "b", "c_prime")]
 round(rbind(MI = cmp(mi), IPW = cmp(ipw)), 3)
 #>         a     b c_prime
-#> MI  0.308 0.309   0.053
+#> MI  0.324 0.301   0.049
 #> IPW 0.320 0.300   0.015
 ```
 

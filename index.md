@@ -54,9 +54,12 @@ pak::pak(c(
   "missingmed",
   "Data-Wise/medfit@v0.27.0",
   "S7@1.0.0",
-  "RMediation=Data-Wise/rmediation@v1.11.3"
+  "RMediation=Data-Wise/rmediation@v1.12.0"
 ))
 ```
+
+RMediation 1.12.0 or later is required. CRAN has 1.11.3, so install
+RMediation from GitHub, as above.
 
 For the GitHub development branch, replace `"missingmed"` with
 `"Data-Wise/missingmed@dev"`. On R 4.1, replace `"S7@1.0.0"` with

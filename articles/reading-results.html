@@ -10,7 +10,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Inter-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/Fira_Code-0.5.0/font.css" rel="stylesheet">
@@ -27,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +83,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Reading the pooled results</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.11.5/vignettes/articles/reading-results.Rmd" class="external-link"><code>vignettes/articles/reading-results.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/reading-results.Rmd" class="external-link"><code>vignettes/articles/reading-results.Rmd</code></a></small>
       <div class="d-none name"><code>reading-results.Rmd</code></div>
     </div>
 
@@ -95,7 +101,7 @@ tell you.</p>
 <span><span class="va">d</span><span class="op">$</span><span class="va">M</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">X</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">C</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
 <span><span class="va">d</span><span class="op">$</span><span class="va">Y</span> <span class="op">&lt;-</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">M</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">X</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">C</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
 <span><span class="va">d</span><span class="op">$</span><span class="va">M</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span> <span class="op">+</span> <span class="fl">0.8</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">C</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
-<span><span class="va">imp</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="va">d</span>, m <span class="op">=</span> <span class="fl">10</span>, method <span class="op">=</span> <span class="st">"norm"</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">imp</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="va">d</span>, m <span class="op">=</span> <span class="fl">20</span>, method <span class="op">=</span> <span class="st">"norm"</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">M</span> <span class="op">+</span> <span class="va">C</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">C</span>,</span>
 <span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>,</span>
 <span>  conf_int <span class="op">=</span> <span class="cn">TRUE</span>, conf_level <span class="op">=</span> <span class="fl">0.95</span></span>
@@ -176,13 +182,13 @@ outcome model’s <code>y_</code>; <code>a</code>, <code>b</code>,
 <code class="sourceCode R"><span><span class="va">tab</span><span class="op">[</span><span class="va">tab</span><span class="op">$</span><span class="va">term</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c_prime"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"estimate"</span>, <span class="st">"std_error"</span>, <span class="st">"df"</span>, <span class="st">"riv"</span>, <span class="st">"fmi"</span>, <span class="st">"p_value"</span>, <span class="st">"conf_low"</span>, <span class="st">"conf_high"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;       term  estimate  std_error        df        riv        fmi      p_value</span></span>
-<span><span class="co">#&gt; 8        a 0.5602894 0.14131067  92.84715 0.31316611 0.25437198 0.0001442104</span></span>
-<span><span class="co">#&gt; 9        b 0.2361358 0.07648787  41.60542 0.68334320 0.43258012 0.0035886095</span></span>
-<span><span class="co">#&gt; 10 c_prime 0.2743249 0.13370846 247.19972 0.06559857 0.06906183 0.0412560350</span></span>
-<span><span class="co">#&gt;      conf_low conf_high</span></span>
-<span><span class="co">#&gt; 8  0.27966833 0.8409105</span></span>
-<span><span class="co">#&gt; 9  0.08173363 0.3905380</span></span>
-<span><span class="co">#&gt; 10 0.01097174 0.5376780</span></span></code></pre></div>
+<span><span class="co">#&gt; 8        a 0.5910741 0.13342074 177.44658 0.20676201 0.18052078 1.643902e-05</span></span>
+<span><span class="co">#&gt; 9        b 0.2456057 0.07617593  75.25673 0.62368047 0.39985538 1.869350e-03</span></span>
+<span><span class="co">#&gt; 10 c_prime 0.2604179 0.13508756 251.96744 0.08066883 0.08190573 5.500752e-02</span></span>
+<span><span class="co">#&gt;        conf_low conf_high</span></span>
+<span><span class="co">#&gt; 8   0.327778525 0.8543696</span></span>
+<span><span class="co">#&gt; 9   0.093863941 0.3973474</span></span>
+<span><span class="co">#&gt; 10 -0.005626707 0.5264626</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="degrees-of-freedom">Degrees of freedom<a class="anchor" aria-label="anchor" href="#degrees-of-freedom"></a>
@@ -212,7 +218,7 @@ answer leans heavily on the imputation model. They are estimated from
 <code>m = 5</code>, treat them as rough.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">tab</span><span class="op">$</span><span class="va">fmi</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.069 0.689</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.047 0.433</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="confidence-intervals-of-single-coefficients">Confidence intervals of single coefficients<a class="anchor" aria-label="anchor" href="#confidence-intervals-of-single-coefficients"></a>
@@ -230,23 +236,25 @@ and is not normally distributed.</p>
 <span><span class="va">mc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">res</span>, type <span class="op">=</span> <span class="st">"mc"</span>, n.mc <span class="op">=</span> <span class="fl">20000</span><span class="op">)</span></span>
 <span><span class="va">mc</span></span>
 <span><span class="co">#&gt; $CI</span></span>
-<span><span class="co">#&gt; [1] 0.03903793 0.25604568</span></span>
+<span><span class="co">#&gt; [1] 0.04433036 0.28150960</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $Estimate</span></span>
-<span><span class="co">#&gt; [1] 0.132323</span></span>
+<span><span class="co">#&gt; [1] 0.1463095</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $SE</span></span>
-<span><span class="co">#&gt; [1] 0.05581184</span></span>
+<span><span class="co">#&gt; [1] 0.06000543</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $MC.Error</span></span>
-<span><span class="co">#&gt; [1] 0.0003946493</span></span></code></pre></div>
-<p><code>type = "mc"</code> draws from the pooled distribution of
-<code>(a, b)</code> and reports the percentile interval of
-<code>a * b</code> (via RMediation). <code>$CI</code> is the interval,
-<code>$Estimate</code> the point estimate, <code>$SE</code> the
-estimated standard deviation of the product draws, and
-<code>$MC.Error</code> the Monte Carlo error. Increasing
-<code>n.mc</code> reduces simulation error.</p>
+<span><span class="co">#&gt; [1] 0.0004243025</span></span></code></pre></div>
+<p><code>type = "mc"</code> draws <code>a</code> and <code>b</code> from
+t distributions with the pooled estimates, covariance and
+<code>df</code> of the table above, and reports the percentile interval
+of <code>a * b</code> (via RMediation). <code>$CI</code> is the
+interval, <code>$Estimate</code> the point estimate, <code>$SE</code>
+its standard error, and <code>$MC.Error</code> the Monte Carlo error.
+Those three come from normal draws, because a t distribution with 2 or
+fewer degrees of freedom has no variance. Increasing <code>n.mc</code>
+reduces simulation error.</p>
 <p>For the point estimates alone, <code>medfit::nie(res@pooled)</code>
 and <code>medfit::pm(res@pooled)</code> give the indirect effect and the
 proportion mediated. <a href="medfit-integration.html"><em>Using
@@ -264,11 +272,11 @@ the fit, not on the pooled result:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mbco"</span><span class="op">)</span></span>
 <span><span class="va">mb</span></span>
-<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 10 imputations)</span></span>
-<span><span class="co">#&gt;   D4 = 8.071 on F(1, 38.1), p = 0.007183</span></span>
-<span><span class="co">#&gt;   r4 = 0.9456 (ariv = "fixed") | d_S = 15.7 </span></span>
+<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
+<span><span class="co">#&gt;   D4 = 9.245 on F(1, 97.98), p = 0.003029</span></span>
+<span><span class="co">#&gt;   r4 = 0.7868 (ariv = "fixed") | d_S = 16.52 </span></span>
 <span><span class="co">#&gt;   stacked constrained fit: b = 0 branch</span></span>
-<span><span class="co">#&gt;   imputations on the a = 0 branch: 30% (mixed)</span></span></code></pre></div>
+<span><span class="co">#&gt;   imputations on the a = 0 branch: 20% (mixed)</span></span></code></pre></div>
 <p><code>mb["p"]</code> is the p-value, <code>mb["D4"]</code> the
 statistic, <code>mb["nu"]</code> its denominator degrees of freedom. See
 <a href="mbco-mi.html"><em>Testing an indirect effect with incomplete

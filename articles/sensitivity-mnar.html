@@ -10,7 +10,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Inter-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/Fira_Code-0.5.0/font.css" rel="stylesheet">
@@ -27,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +83,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Sensitivity analysis for departures from MAR</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.11.5/vignettes/articles/sensitivity-mnar.Rmd" class="external-link"><code>vignettes/articles/sensitivity-mnar.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/sensitivity-mnar.Rmd" class="external-link"><code>vignettes/articles/sensitivity-mnar.Rmd</code></a></small>
       <div class="d-none name"><code>sensitivity-mnar.Rmd</code></div>
     </div>
 
@@ -103,6 +109,8 @@ identified.</p>
 <span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">M</span> <span class="op">+</span> <span class="va">C</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">C</span>,</span>
 <span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+<p>(Five imputations keep the page fast; use 20 or more for a real
+analysis.)</p>
 <div class="section level2">
 <h2 id="one-shift">One shift<a class="anchor" aria-label="anchor" href="#one-shift"></a>
 </h2>
@@ -116,9 +124,9 @@ units, and the analysis is repeated. A grid of shifts gives a curve;
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 7</span></span></span>
 <span><span class="co">#&gt;       M    msp estimate conf_low conf_high mechanism scale</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  -<span style="color: #BB0000;">0.5</span> -<span style="color: #BB0000;">0.309</span>    0.154   0.059<span style="text-decoration: underline;">6</span>     0.266 post      raw  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>   0    0.191    0.153   0.061<span style="text-decoration: underline;">9</span>     0.261 post      raw  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>   0.5  0.691    0.138   0.055<span style="text-decoration: underline;">1</span>     0.242 post      raw</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  -<span style="color: #BB0000;">0.5</span> -<span style="color: #BB0000;">0.309</span>    0.154   0.057<span style="text-decoration: underline;">5</span>     0.268 post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>   0    0.191    0.153   0.060<span style="text-decoration: underline;">8</span>     0.262 post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>   0.5  0.691    0.138   0.054<span style="text-decoration: underline;">1</span>     0.243 post      raw</span></span></code></pre></div>
 <p>Read <code>estimate</code>, <code>conf_low</code> and
 <code>conf_high</code> down the rungs: the indirect effect and its
 interval at each delta. If the interval keeps the same sign across a
@@ -160,9 +168,9 @@ conclusion changes.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 7</span></span></span>
 <span><span class="co">#&gt;       M    msp estimate conf_low conf_high mechanism scale</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  -<span style="color: #BB0000;">0.5</span> -<span style="color: #BB0000;">0.309</span>    0.154   0.059<span style="text-decoration: underline;">6</span>     0.266 post      raw  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>   0    0.191    0.153   0.061<span style="text-decoration: underline;">9</span>     0.261 post      raw  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>   0.5  0.691    0.138   0.055<span style="text-decoration: underline;">1</span>     0.242 post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  -<span style="color: #BB0000;">0.5</span> -<span style="color: #BB0000;">0.309</span>    0.154   0.057<span style="text-decoration: underline;">5</span>     0.268 post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>   0    0.191    0.153   0.060<span style="text-decoration: underline;">8</span>     0.262 post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>   0.5  0.691    0.138   0.054<span style="text-decoration: underline;">1</span>     0.243 post      raw  </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; No tipping point within the supplied grid.</span></span></code></pre></div>
 <p>Here no shift in the grid changes the conclusion, which is the
@@ -184,8 +192,8 @@ targets.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 7</span></span></span>
 <span><span class="co">#&gt;       M   msp estimate conf_low conf_high mechanism scale</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>   0   0.191    0.153   0.061<span style="text-decoration: underline;">9</span>     0.261 post      raw  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>   0.5 0.691    0.138   0.055<span style="text-decoration: underline;">1</span>     0.242 post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>   0   0.191    0.153   0.060<span style="text-decoration: underline;">8</span>     0.262 post      raw  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>   0.5 0.691    0.138   0.054<span style="text-decoration: underline;">1</span>     0.243 post      raw  </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   delta is a CONDITIONAL sensitivity parameter; `msp` is the marginal</span></span>
 <span><span class="co">#&gt;   difference actually realized. Compare msp against what you intended.</span></span>

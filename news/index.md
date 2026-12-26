@@ -1,5 +1,36 @@
 # Changelog
 
+## missingmed 0.12.0
+
+### Changed results
+
+- `infer(type = "mc")` and
+  [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
+  now draw each path from a t distribution with its own Rubin degrees of
+  freedom, the ones
+  [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+  reports. Earlier versions used normal draws, whose intervals can be
+  too narrow with few imputations and many missing values. **Intervals
+  get wider, most of all with few imputations: rerun
+  [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md)
+  for results from fewer than 20 imputations or from small samples.**
+  Wider intervals also find real effects less often in small samples.
+  `draws = "normal"` returns the earlier interval. The evidence and the
+  limits are in
+  [`?infer`](https://data-wise.github.io/missingmed/reference/infer.md)
+  ([\#160](https://github.com/Data-Wise/missingmed/issues/160)).
+- RMediation 1.12.0 or later is now required, because the t draws need
+  its `df` argument. Install it from GitHub; it is not on CRAN yet.
+- `infer(type = "mc")` and
+  [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
+  warn when t draws come from 2 to 4 imputations, where the interval can
+  be very wide.
+
+### Documentation
+
+- The website renders the formulas in the articles, and the main
+  examples use 20 imputations.
+
 ## missingmed 0.11.5
 
 ### Bug fixes

@@ -22,7 +22,8 @@ sensitivity_mnar(
   treatment_level = NULL,
   ariv = c("fixed", "own"),
   on_error = c("stop", "continue"),
-  ...
+  ...,
+  draws = c("t", "normal")
 )
 ```
 
@@ -112,6 +113,13 @@ sensitivity_mnar(
   which every refit here reads. They are still honored, with one
   warning, and may not repeat a name already in `fit_args`.
 
+- draws:
+
+  For `type = "mc"`: passed to
+  [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md)
+  for every rung (`"t"`, the default, or `"normal"`). Ignored, with a
+  warning, for `type = "mbco"`.
+
 ## Value
 
 An
@@ -192,7 +200,7 @@ d <- data.frame(X = rbinom(n, 1, 0.5), C = rnorm(n))
 d$M <- 0.5 * d$X + 0.3 * d$C + rnorm(n)
 d$Y <- 0.3 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(n)
 d$M[sample(n, 25)] <- NA
-imp <- mice::mice(d, m = 3, method = "norm", printFlag = FALSE, seed = 1)
+imp <- mice::mice(d, m = 5, method = "norm", printFlag = FALSE, seed = 1)
 md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
   treatment = "X", mediator = "M"
 )
@@ -205,11 +213,11 @@ sens
 #>   seed: 1 (from mids) | target imputed by: norm 
 #>   delta applied by: post (raw units) 
 #> # A tibble: 3 × 7
-#>       M     msp estimate conf_low conf_high mechanism scale
-#>   <dbl>   <dbl>    <dbl>    <dbl>     <dbl> <chr>     <chr>
-#> 1   0   -0.0239   0.0460  -0.0277     0.194 post      raw  
-#> 2   0.5  0.476    0.0514  -0.0253     0.204 post      raw  
-#> 3   1    0.976    0.0534  -0.0233     0.203 post      raw  
+#>       M    msp estimate conf_low conf_high mechanism scale
+#>   <dbl>  <dbl>    <dbl>    <dbl>     <dbl> <chr>     <chr>
+#> 1   0   0.0476   0.0480  -0.0217     0.160 post      raw  
+#> 2   0.5 0.548    0.0543  -0.0205     0.171 post      raw  
+#> 3   1   1.05     0.0566  -0.0192     0.174 post      raw  
 #> 
 #>   delta is a CONDITIONAL sensitivity parameter; `msp` is the marginal
 #>   difference actually realized. Compare msp against what you intended.

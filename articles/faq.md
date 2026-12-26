@@ -24,7 +24,7 @@ front.
 
 They answer different questions. `infer(type = "mc")` gives a confidence
 interval for the indirect effect from the pooled estimates.
-`infer(type = "mbco")` gives a likelihood-ratio test of $`H_0: ab = 0`$
+`infer(type = "mbco")` gives a likelihood-ratio test of \\H_0: ab = 0\\
 and needs the per-imputation fits, so call it on the result of
 [`run()`](https://data-wise.github.io/missingmed/reference/run.md), not
 of [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md).
@@ -36,8 +36,8 @@ uses both.
 ### Why does `infer()` ask for `treatment_level`?
 
 The outcome model has a treatment-by-mediator interaction, so the
-indirect effect is $`a (b + \theta_3 x)`$ and depends on the treatment
-level $`x`$. missingmed does not pick $`x`$ for you. For a 0/1
+indirect effect is \\a (b + \theta_3 x)\\ and depends on the treatment
+level \\x\\. missingmed does not pick \\x\\ for you. For a 0/1
 treatment, `1` gives the total and `0` the pure natural indirect effect.
 Section 3A of
 [`vignette("technical")`](https://data-wise.github.io/missingmed/articles/technical.md)
@@ -48,8 +48,8 @@ has the details.
 It applies to `infer(type = "mbco")` and
 [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md).
 With `ariv = "fixed"` (the default), every imputation’s likelihood ratio
-is taken on the branch the stacked constrained fit chose ($`a = 0`$ or
-$`b = 0`$). With `ariv = "own"`, each imputation uses its own winning
+is taken on the branch the stacked constrained fit chose (\\a = 0\\ or
+\\b = 0\\). With `ariv = "own"`, each imputation uses its own winning
 branch, which gives the statistic and `r4` of missingmed 0.4.0 but can
 be liberal at high missingness (up to 8.3% at a 5% level for a Gaussian
 model with 40% missing and n = 200; see *Operating characteristics* in
@@ -59,9 +59,9 @@ branch diagnostics are properties of the returned `MbcoMIResult`.
 
 ### How many imputations do I need?
 
-The pooled variance adds $`(1 + 1/m)B`$ to the within-imputation
+The pooled variance adds \\(1 + 1/m)B\\ to the within-imputation
 variance, and the Monte Carlo error of everything computed across
-imputations shrinks as $`m`$ grows. A practical check: rerun with a
+imputations shrinks as \\m\\ grows. A practical check: rerun with a
 larger `m` and a different seed, and see whether the conclusions move.
 The `fmi` column of `pool(fit)@tidy_table` reports the fraction of
 missing information per coefficient.
@@ -140,11 +140,10 @@ Yes. `pool(fit)@pooled` is a medfit object, so
 and others work on it. Take intervals from
 [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md) or
 [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md),
-not from [`confint()`](https://rdrr.io/r/stats/confint.html). Only
-[`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
-uses Rubin’s degrees of freedom; for the Monte Carlo interval of
-[`infer()`](https://data-wise.github.io/missingmed/reference/infer.md),
-use at least 20 imputations. See [*Using missingmed with
+not from [`confint()`](https://rdrr.io/r/stats/confint.html). Those two
+use Rubin’s degrees of freedom and
+[`confint()`](https://rdrr.io/r/stats/confint.html) does not. Use at
+least 20 imputations. See [*Using missingmed with
 medfit*](https://data-wise.github.io/missingmed/articles/medfit-integration.md).
 
 ### Which medfit version do I need?

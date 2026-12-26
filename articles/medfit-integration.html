@@ -10,7 +10,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
+  window.MathJax = {
+    chtml: {
+      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
+    }
+  };
+</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Inter-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/Fira_Code-0.5.0/font.css" rel="stylesheet">
@@ -27,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +83,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Using missingmed with medfit</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.11.5/vignettes/articles/medfit-integration.Rmd" class="external-link"><code>vignettes/articles/medfit-integration.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/medfit-integration.Rmd" class="external-link"><code>vignettes/articles/medfit-integration.Rmd</code></a></small>
       <div class="d-none name"><code>medfit-integration.Rmd</code></div>
     </div>
 
@@ -150,7 +156,7 @@ depend on <code>C</code>.</p>
 <p>missingmed takes the same formulas and roles. The imputed data
 replace <code>data</code>, and the fit is split into steps:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">imp</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="va">d</span>, m <span class="op">=</span> <span class="fl">10</span>, method <span class="op">=</span> <span class="st">"norm"</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">imp</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="va">d</span>, m <span class="op">=</span> <span class="fl">20</span>, method <span class="op">=</span> <span class="st">"norm"</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp</span>,</span>
 <span>  formula_y <span class="op">=</span> <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">M</span> <span class="op">+</span> <span class="va">C</span>,</span>
 <span>  formula_m <span class="op">=</span> <span class="va">M</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">C</span>,</span>
@@ -162,7 +168,7 @@ replace <code>data</code>, and the fit is split into steps:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>complete_cases <span class="op">=</span> <span class="fu">medfit</span><span class="fu">::</span><span class="fu"><a href="https://data-wise.github.io/medfit/reference/paths.html" class="external-link">paths</a></span><span class="op">(</span><span class="va">cc</span><span class="op">)</span>, pooled <span class="op">=</span> <span class="fu">medfit</span><span class="fu">::</span><span class="fu"><a href="https://data-wise.github.io/medfit/reference/paths.html" class="external-link">paths</a></span><span class="op">(</span><span class="va">res</span><span class="op">@</span><span class="va">pooled</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                        a         b   c_prime</span></span>
 <span><span class="co">#&gt; complete_cases 0.5936888 0.2569555 0.2266968</span></span>
-<span><span class="co">#&gt; pooled         0.5602894 0.2361358 0.2743249</span></span></code></pre></div>
+<span><span class="co">#&gt; pooled         0.5910741 0.2456057 0.2604179</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="how-the-arguments-map">How the arguments map<a class="anchor" aria-label="anchor" href="#how-the-arguments-map"></a>
 </h3>
@@ -239,14 +245,16 @@ one fit per imputation.</li>
 </ul>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">medfit</span><span class="fu">::</span><span class="fu"><a href="https://data-wise.github.io/medfit/reference/nie.html" class="external-link">nie</a></span><span class="op">(</span><span class="va">res</span><span class="op">@</span><span class="va">pooled</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Natural Indirect Effect (NIE): 0.1323</span></span>
+<span><span class="co">#&gt; Natural Indirect Effect (NIE): 0.1452</span></span>
 <span><span class="fu">medfit</span><span class="fu">::</span><span class="fu"><a href="https://data-wise.github.io/medfit/reference/pm.html" class="external-link">pm</a></span><span class="op">(</span><span class="va">res</span><span class="op">@</span><span class="va">pooled</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Proportion Mediated (PM): 0.3254</span></span>
+<span><span class="co">#&gt; Proportion Mediated (PM): 0.3579</span></span>
 <span></span>
 <span><span class="va">each</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/per_imputation_list.html">per_imputation_list</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">$</span><span class="va">per_imputation</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">each</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu">medfit</span><span class="fu">::</span><span class="fu"><a href="https://data-wise.github.io/medfit/reference/nie.html" class="external-link">nie</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     1     2     3     4     5     6     7     8     9    10 </span></span>
-<span><span class="co">#&gt; 0.105 0.165 0.105 0.176 0.084 0.149 0.115 0.118 0.170 0.138</span></span></code></pre></div>
+<span><span class="co">#&gt;     1     2     3     4     5     6     7     8     9    10    11    12    13 </span></span>
+<span><span class="co">#&gt; 0.098 0.175 0.115 0.113 0.122 0.111 0.174 0.122 0.111 0.126 0.144 0.105 0.190 </span></span>
+<span><span class="co">#&gt;    14    15    16    17    18    19    20 </span></span>
+<span><span class="co">#&gt; 0.203 0.126 0.148 0.177 0.178 0.174 0.215</span></span></code></pre></div>
 <p>The spread across imputations shows how much the missing values
 matter to the indirect effect.</p>
 <table class="table">
@@ -292,7 +300,7 @@ gives the four-way decomposition of the pooled effect:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu">medfit</span><span class="fu">::</span><span class="fu"><a href="https://data-wise.github.io/medfit/reference/decompose.html" class="external-link">decompose</a></span><span class="op">(</span><span class="va">res_xm</span><span class="op">@</span><span class="va">pooled</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     cde int_ref int_med     pie     nde     nie   total </span></span>
-<span><span class="co">#&gt;   0.300   0.021  -0.092   0.178   0.322   0.086   0.408</span></span></code></pre></div>
+<span><span class="co">#&gt;   0.282   0.022  -0.090   0.191   0.304   0.101   0.405</span></span></code></pre></div>
 <p><code>nie()</code> on such a result is the total natural indirect
 effect. It corresponds to
 <code>infer(type = "mc", treatment_level = 1)</code>.</p>
@@ -363,9 +371,9 @@ use the same estimate and standard error:</p>
 <span>  row.names <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;      path    df pool_low pool_high confint_low confint_high</span></span>
-<span><span class="co">#&gt; 1       a  92.8    0.280     0.841       0.283        0.837</span></span>
-<span><span class="co">#&gt; 2       b  41.6    0.082     0.391       0.086        0.386</span></span>
-<span><span class="co">#&gt; 3 c_prime 247.2    0.011     0.538       0.012        0.536</span></span></code></pre></div>
+<span><span class="co">#&gt; 1       a 177.4    0.328     0.854       0.330        0.853</span></span>
+<span><span class="co">#&gt; 2       b  75.3    0.094     0.397       0.096        0.395</span></span>
+<span><span class="co">#&gt; 3 c_prime 252.0   -0.006     0.526      -0.004        0.525</span></span></code></pre></div>
 <p>The interval from <code><a href="../reference/pool.html">pool()</a></code> is wider for every path. The
 gap grows as the degrees of freedom fall, so it is largest with few
 imputations and many missing values.</p>
@@ -373,13 +381,12 @@ imputations and many missing values.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">res</span>, type <span class="op">=</span> <span class="st">"mc"</span><span class="op">)</span><span class="op">$</span><span class="va">CI</span></span>
-<span><span class="co">#&gt; [1] 0.0392836 0.2544354</span></span>
+<span><span class="co">#&gt; [1] 0.0446984 0.2793450</span></span>
 <span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mbco"</span><span class="op">)</span><span class="op">[[</span><span class="st">"p"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] 0.007182856</span></span></code></pre></div>
-<p>The Monte Carlo interval has a limit of its own. It draws the paths
-from a normal distribution and does not use Rubin’s degrees of freedom
-either, so it can be too narrow with few imputations and many missing
-values. Use at least 20 imputations.</p>
+<span><span class="co">#&gt; [1] 0.003028779</span></span></code></pre></div>
+<p>The Monte Carlo interval also uses Rubin’s degrees of freedom: it
+draws each path from a t distribution. Few imputations still make it
+wide, and three were too few in our simulation, so use at least 20.</p>
 <p>A single imputation is an ordinary medfit fit that keeps its
 completed data, so the nonparametric bootstrap can resample it. Its
 intervals and tests are too optimistic, because they treat the imputed
