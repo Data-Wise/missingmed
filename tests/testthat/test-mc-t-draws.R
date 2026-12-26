@@ -185,6 +185,12 @@ test_that("lavaan, IPW and logistic fits use the df that pool() reports", {
   }
   # IPW: no imputations, so the df are those of the two weighted regressions.
   expect_equal(.mc_paths(ipw)$df[["a"]] - .mc_paths(ipw)$df[["b"]], 1)
+  # With X:M the sum b + theta3 x comes from the same regression as b.
+  ipw_xm <- pool(run(set_md_mediation(x$imp$data, Y ~ X * M + C, M ~ X + C,
+    method = "ipw", treatment = "X", mediator = "M")))
+  tt <- ipw_xm@tidy_table
+  expect_true(is.finite(tt$df[tt$term == "b"]))
+  expect_equal(.mc_paths(ipw_xm, 1)$df[["b"]], tt$df[tt$term == "b"])
 })
 
 test_that("`draws` is checked, and refused or ignored where it does not apply", {
