@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,9 +42,22 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.11.4/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.11.5" id="missingmed-0115">missingmed 0.11.5<a class="anchor" aria-label="anchor" href="#missingmed-0115"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-0-11-5">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-11-5"></a></h3>
+<ul><li>
+<code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code> and <code><a href="../reference/run.html">run()</a></code> stop for <code>engine = "glm"</code> with a treatment-by-mediator interaction and an offset in the mediator model when medfit is older than 0.27.0, for both <code>method = "mi"</code> and <code>method = "ipw"</code>. An <code>offset</code> in <code>fit_args</code> counts too. Those versions can return a wrong direct effect, total effect and proportion mediated, with no warning, so <strong>earlier results from such models can be wrong: refit them with medfit 0.27.0</strong> (Data-Wise/medfit#794). medfit 0.27.0 is on the <a href="https://data-wise.r-universe.dev/medfit" class="external-link">Data-Wise R-universe</a>, not yet on CRAN. The indirect effect was not affected, but the whole fit is refused, also in <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code>. A fit saved by missingmed 0.11.4 or earlier is not checked again by <code><a href="../reference/pool.html">pool()</a></code> or <code><a href="../reference/infer.html">infer()</a></code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-0-11-5">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-11-5"></a></h3>
+<ul><li>
+<code><a href="../reference/infer.html">?infer</a></code> and <em>Using missingmed with medfit</em> say that the Monte Carlo interval uses normal draws, not Rubin’s degrees of freedom, and can be too narrow with few imputations.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.11.4" id="missingmed-0114">missingmed 0.11.4<a class="anchor" aria-label="anchor" href="#missingmed-0114"></a></h2>
 <div class="section level3">

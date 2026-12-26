@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Using missingmed with medfit</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.11.4/vignettes/articles/medfit-integration.Rmd" class="external-link"><code>vignettes/articles/medfit-integration.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/medfit-integration.Rmd" class="external-link"><code>vignettes/articles/medfit-integration.Rmd</code></a></small>
       <div class="d-none name"><code>medfit-integration.Rmd</code></div>
     </div>
 
@@ -376,6 +376,10 @@ imputations and many missing values.</p>
 <span><span class="co">#&gt; [1] 0.0392836 0.2544354</span></span>
 <span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mbco"</span><span class="op">)</span><span class="op">[[</span><span class="st">"p"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] 0.007182856</span></span></code></pre></div>
+<p>The Monte Carlo interval has a limit of its own. It draws the paths
+from a normal distribution and does not use Rubin’s degrees of freedom
+either, so it can be too narrow with few imputations and many missing
+values. Use at least 20 imputations.</p>
 <p>A single imputation is an ordinary medfit fit that keeps its
 completed data, so the nonparametric bootstrap can resample it. Its
 intervals and tests are too optimistic, because they treat the imputed
@@ -428,8 +432,12 @@ with another link, use the identity link instead.</li>
 treatment-by-mediator interaction <em>and</em> an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code>
 in the mediator model. The direct effect, the total effect, the
 proportion mediated and the <code>int_ref</code> component were wrong.
-The indirect effect was not affected. missingmed does not check for this
-case, so use medfit 0.27.0 or later for it.</li>
+The indirect effect was not affected. An <code>offset</code> argument in
+<code>fit_args</code> had the same problem. The current missingmed stops
+for these models on an older medfit. missingmed 0.11.4 and earlier did
+not, so refit any such analysis with medfit 0.27.0 or later. If you
+cannot update medfit and need only a test of the indirect effect,
+<code><a href="../reference/mbco_d4.html">mbco_d4()</a></code> is not affected.</li>
 </ul>
 <p>Check your version with <code>packageVersion("medfit")</code>.
 medfit’s <a href="https://data-wise.github.io/medfit/news/index.html" class="external-link">changelog</a>

@@ -15,7 +15,7 @@ the S7 successor of the S4 set_sem() constructor (removed in 0.7.0)."><meta prop
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,7 @@ the S7 successor of the S4 set_sem() constructor (removed in 0.7.0)."><meta prop
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Set up a mediation analysis with missing data (MI or IPW)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.11.4/R/set_md_mediation.R" class="external-link"><code>R/set_md_mediation.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/set_md_mediation.R" class="external-link"><code>R/set_md_mediation.R</code></a></small>
       <div class="d-none name"><code>set_md_mediation.Rd</code></div>
     </div>
 
@@ -247,6 +247,9 @@ transformed outcome such as <code>log(Y)</code>, or a link other than the defaul
 medfit older than 0.27.0 silently fitted another model for these, so
 missingmed stops (for the link, in <code><a href="run.html">run()</a></code>); newer versions stop on
 their own;</p></li>
+<li><p>with <code>engine = "glm"</code> and medfit older than 0.27.0: an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> in
+<code>formula_m</code> together with an <code>X:M</code> term, because those versions return a
+wrong direct effect. An <code>offset</code> in <code>fit_args</code> is refused by <code><a href="run.html">run()</a></code>;</p></li>
 <li><p>a <code>weight_formula</code> that is not <code>NULL</code>, a formula or a named list of
 formulas, or that uses a variable found neither in the data nor in its
 environment.</p></li>

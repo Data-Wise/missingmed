@@ -144,6 +144,10 @@ data columns only. These specifications therefore stop, at the latest in
 medfit before 0.27.0 silently fitted another model for them. missingmed
 stops first on those versions.
 
+`engine = "glm"` needs medfit 0.27.0 or later for one model: an `X:M`
+term together with an offset in the mediator model. Older versions give
+a wrong direct effect, so missingmed stops.
+
 ## Moderated models
 
 Models that

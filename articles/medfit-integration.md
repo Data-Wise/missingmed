@@ -187,6 +187,11 @@ infer(fit, type = "mbco")[["p"]]
 #> [1] 0.007182856
 ```
 
+The Monte Carlo interval has a limit of its own. It draws the paths from
+a normal distribution and does not use Rubin’s degrees of freedom
+either, so it can be too narrow with few imputations and many missing
+values. Use at least 20 imputations.
+
 A single imputation is an ordinary medfit fit that keeps its completed
 data, so the nonparametric bootstrap can resample it. Its intervals and
 tests are too optimistic, because they treat the imputed values as
@@ -213,8 +218,13 @@ Two problems in versions before 0.27.0 can change your results:
   [`offset()`](https://rdrr.io/r/stats/offset.html) in the mediator
   model. The direct effect, the total effect, the proportion mediated
   and the `int_ref` component were wrong. The indirect effect was not
-  affected. missingmed does not check for this case, so use medfit
-  0.27.0 or later for it.
+  affected. An `offset` argument in `fit_args` had the same problem. The
+  current missingmed stops for these models on an older medfit.
+  missingmed 0.11.4 and earlier did not, so refit any such analysis with
+  medfit 0.27.0 or later. If you cannot update medfit and need only a
+  test of the indirect effect,
+  [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md)
+  is not affected.
 
 Check your version with `packageVersion("medfit")`. medfit’s
 [changelog](https://data-wise.github.io/medfit/news/index.html) has the

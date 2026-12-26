@@ -58,10 +58,13 @@ the named numeric `c(D4, p, r4, nu, d_S)` (index it with `r["p"]` or
   [`RMediation::ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.html)
   applied to the **pooled** named
   [medfit::MediationData](https://data-wise.github.io/medfit/reference/MediationData.html).
-  When the outcome model has a treatment-by-mediator interaction
-  (`Y ~ X * M + ...`), the indirect effect is \\a (b + \theta_3 x)\\,
-  which depends on the treatment level \\x\\; set `treatment_level` to
-  choose it. The interval then comes from
+  The draws are normal and do not use Rubin's degrees of freedom, so the
+  interval can be too narrow with few imputations and many missing
+  values. Use at least 20 imputations. When the outcome model has a
+  treatment-by-mediator interaction (`Y ~ X * M + ...`), the indirect
+  effect is \\a (b + \theta_3 x)\\, which depends on the treatment level
+  \\x\\; set `treatment_level` to choose it. The interval then comes
+  from
   [`RMediation::ci()`](https://data-wise.github.io/rmediation/reference/ci.html)
   on the pooled estimates and pooled covariance of \\(a, b, \theta_3)\\.
   With a non-identity link (`family_m` or `family_y` binomial, poisson,

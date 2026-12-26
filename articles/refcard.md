@@ -34,6 +34,8 @@ cross means it is refused with a message from the catalog below.
 
 Notes:
 
+- `glm` with an `X:M` term and an offset in the mediator model needs
+  medfit 0.27.0 or later; missingmed stops on older versions.
 - `regmedint` cannot fit an
   [`offset()`](https://rdrr.io/r/stats/offset.html), a model without an
   intercept, a transformed outcome or a noncanonical link; missingmed or
@@ -72,6 +74,7 @@ but warns (a lifecycle deprecation warning, class
 
 | Condition | Message contains | Fix |
 |----|----|----|
+| `glm` with `X:M` and an offset in the mediator model, medfit before 0.27.0 | `wrong for it with medfit` | install medfit 0.27.0 or later |
 | arguments passed through `run(...)` | `was deprecated in missingmed` | set them with `fit_args` in [`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md) |
 | a lavaan fit did not converge in [`run()`](https://data-wise.github.io/missingmed/reference/run.md) | `did not converge on imputation` | simplify the model, or `fit_args = list(control = list(iter.max = 5000))` |
 | MBCO: a glm refit did not converge | `model did not converge` | rescale variables, merge sparse factor levels; the data may be separated |

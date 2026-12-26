@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Supported models</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.11.4/vignettes/articles/supported-models.Rmd" class="external-link"><code>vignettes/articles/supported-models.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/supported-models.Rmd" class="external-link"><code>vignettes/articles/supported-models.Rmd</code></a></small>
       <div class="d-none name"><code>supported-models.Rmd</code></div>
     </div>
 
@@ -272,6 +272,10 @@ data columns only. These specifications therefore stop, at the latest in
 </ul>
 <p>medfit before 0.27.0 silently fitted another model for them.
 missingmed stops first on those versions.</p>
+<p><code>engine = "glm"</code> needs medfit 0.27.0 or later for one
+model: an <code>X:M</code> term together with an offset in the mediator
+model. Older versions give a wrong direct effect, so missingmed
+stops.</p>
 </div>
 <div class="section level2">
 <h2 id="moderated-models">Moderated models<a class="anchor" aria-label="anchor" href="#moderated-models"></a>

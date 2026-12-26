@@ -241,6 +241,12 @@ expanded against the data, so `Y ~ .` is checked as the model that
   [`run()`](https://data-wise.github.io/missingmed/reference/run.md));
   newer versions stop on their own;
 
+- with `engine = "glm"` and medfit older than 0.27.0: an
+  [`offset()`](https://rdrr.io/r/stats/offset.html) in `formula_m`
+  together with an `X:M` term, because those versions return a wrong
+  direct effect. An `offset` in `fit_args` is refused by
+  [`run()`](https://data-wise.github.io/missingmed/reference/run.md);
+
 - a `weight_formula` that is not `NULL`, a formula or a named list of
   formulas, or that uses a variable found neither in the data nor in its
   environment.

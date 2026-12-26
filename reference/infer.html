@@ -9,7 +9,7 @@ missingmed pipeline, dispatching to one of two engines:"><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,7 @@ missingmed pipeline, dispatching to one of two engines:"><meta property="og:imag
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Inference on the indirect effect under multiple imputation</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.11.4/R/infer.R" class="external-link"><code>R/infer.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/infer.R" class="external-link"><code>R/infer.R</code></a></small>
       <div class="d-none name"><code>infer.Rd</code></div>
     </div>
 
@@ -101,7 +101,9 @@ properties.</p>
 
 <ul><li><p><code>type = "mc"</code> — Monte-Carlo / distribution-of-the-product confidence
 interval via <code><a href="https://data-wise.github.io/rmediation/reference/ci_mediation_data.html" class="external-link">RMediation::ci_mediation_data()</a></code> applied to the <strong>pooled</strong>
-named <a href="https://data-wise.github.io/medfit/reference/MediationData.html" class="external-link">medfit::MediationData</a>. When the outcome model has a
+named <a href="https://data-wise.github.io/medfit/reference/MediationData.html" class="external-link">medfit::MediationData</a>. The draws are normal and do not use Rubin's
+degrees of freedom, so the interval can be too narrow with few imputations
+and many missing values. Use at least 20 imputations. When the outcome model has a
 treatment-by-mediator interaction (<code>Y ~ X * M + ...</code>), the indirect effect
 is \(a (b + \theta_3 x)\), which depends on the treatment level \(x\);
 set <code>treatment_level</code> to choose it. The interval then comes from

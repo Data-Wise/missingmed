@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Reference card</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.11.4/vignettes/articles/refcard.Rmd" class="external-link"><code>vignettes/articles/refcard.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/refcard.Rmd" class="external-link"><code>vignettes/articles/refcard.Rmd</code></a></small>
       <div class="d-none name"><code>refcard.Rmd</code></div>
     </div>
 
@@ -201,6 +201,10 @@ cross means it is refused with a message from the catalog below.</p>
 <p>Notes:</p>
 <ul>
 <li>
+<code>glm</code> with an <code>X:M</code> term and an offset in the
+mediator model needs medfit 0.27.0 or later; missingmed stops on older
+versions.</li>
+<li>
 <code>regmedint</code> cannot fit an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code>, a model
 without an intercept, a transformed outcome or a noncanonical link;
 missingmed or medfit stops. It needs the regmedint package and
@@ -294,6 +298,13 @@ one).</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td>
+<code>glm</code> with <code>X:M</code> and an offset in the mediator
+model, medfit before 0.27.0</td>
+<td><code>wrong for it with medfit</code></td>
+<td>install medfit 0.27.0 or later</td>
+</tr>
+<tr class="even">
 <td>arguments passed through <code>run(...)</code>
 </td>
 <td><code>was deprecated in missingmed</code></td>
@@ -301,7 +312,7 @@ one).</p>
 <code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>a lavaan fit did not converge in <code><a href="../reference/run.html">run()</a></code>
 </td>
 <td><code>did not converge on imputation</code></td>
@@ -309,24 +320,24 @@ one).</p>
 <code>fit_args = list(control = list(iter.max = 5000))</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MBCO: a glm refit did not converge</td>
 <td><code>model did not converge</code></td>
 <td>rescale variables, merge sparse factor levels; the data may be
 separated</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MBCO: a glm refit has a non-finite log-likelihood</td>
 <td><code>non-finite log-likelihood</code></td>
 <td>check the data for degenerate columns</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MBCO: a SEM full refit failed</td>
 <td><code>The full model did not converge or is unresolved</code></td>
 <td>simplify/check the model; lavaan controls are not medfit
 controls</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code>sensitivity_mnar(on_error = "continue")</code>: a rung failed
 (warning)</td>
@@ -335,41 +346,41 @@ controls</td>
 <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> has an <code>error</code> column naming each
 failure; fix the cause and rerun the failed deltas</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MBCO: improper solution in a refit (warning)</td>
 <td><code>improper solution</code></td>
 <td>check the dataset and fit named in the warning for a negative
 variance or boundary estimate</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>SEM MBCO: retaining a null likelihood requires a newer medfit</td>
 <td><code>SEM covariance retention requires medfit &gt;= 0.19.0</code></td>
 <td>upgrade medfit and check the null and dataset named in any
 subsequent warning</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MBCO with IPW</td>
 <td><code>MBCO inference for IPW is not yet implemented</code></td>
 <td>use <code>type = "mc"</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MBCO with a lavaan estimator other than ML</td>
 <td><code>must be "ML"</code></td>
 <td>use <code>type = "mc"</code>, or refit with ML</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MBCO with fewer than two imputations</td>
 <td><code>at least 2 imputations</code></td>
 <td>re-impute with <code>m &gt;= 2</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MBCO: missing values in a variable the constraint drops</td>
 <td><code>which the MBCO constraint drops</code></td>
 <td>impute every model variable</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/mbco_d4.html">mbco_d4()</a></code>: a dropped term such as <code>log(M)</code>
 is undefined in some rows</td>
@@ -377,26 +388,26 @@ is undefined in some rows</td>
 <td>impute on the log scale, or with <code>method = "pmm"</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MBCO: the constraint removes a different number of parameters across
 imputations</td>
 <td><code>Under ariv = "fixed"</code></td>
 <td>drop or merge the sparse factor level</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> with IPW</td>
 <td><code>not available for method = "ipw"</code></td>
 <td>use <code>method = "mi"</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>a failing MBCO refit inside a sensitivity sweep</td>
 <td><code>sensitivity rung</code></td>
 <td>narrow the <code>delta</code> grid; the message names the rung and
 delta</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>latent mediator and no <code>target</code> in
 <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code>
 </td>
