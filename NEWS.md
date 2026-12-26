@@ -23,6 +23,11 @@
 
 ## Bug fixes
 
+* `engine = "regmedint"` stops for a model with an `offset()`, a removed
+  intercept, a transformed outcome or a link other than the default when medfit
+  is older than 0.27.0. Those versions silently fitted another model, so
+  **earlier estimates from such models were wrong: refit them**
+  (Data-Wise/medfit#793). medfit 0.27.0 stops for them itself.
 * `mbco_d4()` stops when a term it drops is undefined in some rows, such as
   `log(M)` with a negative imputed `M`. The full model lost those rows and the
   constrained model kept them, so the p-value was wrong in either direction.
