@@ -1,3 +1,22 @@
+# missingmed (development version)
+
+## Bug fixes
+
+* With `engine = "regmedint"` and a treatment-by-mediator interaction, a nonlinear
+  `yreg` in `engine_args` (`"logistic"`, `"loglinear"`, `"poisson"`, `"negbin"`)
+  was treated as a linear outcome model (#143). So was `family_y = binomial()`
+  with `interaction = TRUE` in `engine_args`:
+    * `infer(type = "mc")` and `sensitivity_mnar()` gave an interval on the
+      log-odds or log scale without the usual warning. They now warn.
+    * `pool()` used finite complete-data degrees of freedom for the outcome model.
+      It now uses the infinite value, as for other models of these types, so its
+      `df`, `p_value` and intervals change slightly, and so does the default
+      interval of `infer(type = "mc")`. The estimates and standard errors do not
+      change. The same correction applies to `yreg = "negbin"` without an
+      interaction.
+
+  For a pooled result saved by 0.12.0 or earlier, run `pool()` on its fit again.
+
 # missingmed 0.12.0
 
 ## Changed results
