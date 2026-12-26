@@ -30,8 +30,8 @@ The **S4 API was removed in 0.6.0**: `set_sem`/`run_sem`/`pool_sem`/`fit_model`/
 
 ## Dependencies (gotchas)
 
-- Imports: `S7`, **`medfit (>= 0.3.1)`** (needs `weights=`/`se_type=`), **`RMediation (>= 1.5.0)`**, `mice`, **`lavaan (>= 0.7-3)`**, `sandwich`, `tibble`, `broom`, `rlang`.
-- **medfit and RMediation are on CRAN** (0.3.2 and 1.6.1, checked 2026-09-23), so `DESCRIPTION` has no `Remotes:` or `Additional_repositories:`, and pak resolves everything from CRAN. If an unreleased GitHub version is ever needed, `Remotes:` must **name-qualify RMediation**: `RMediation=data-wise/rmediation` (the repo is `rmediation`, the package `RMediation`, and the plain form breaks pak).
+- Imports: `S7`, **`medfit (>= 0.14.0)`** (the MBCO refits of structural equation models need it; CI pins 0.27.0), **`RMediation (>= 1.5.0)`**, `mice`, **`lavaan (>= 0.7-3)`**, `sandwich`, `tibble`, `broom`, `rlang`.
+- **medfit and RMediation are on CRAN** (0.21.3 and 1.11.3, checked 2026-12-25), so `DESCRIPTION` has no `Remotes:` or `Additional_repositories:`, and pak resolves everything from CRAN. If an unreleased GitHub version is ever needed, `Remotes:` must **name-qualify RMediation**: `RMediation=data-wise/rmediation` (the repo is `rmediation`, the package `RMediation`, and the plain form breaks pak).
 - Inference namespace is **`RMediation`** (capital), not `rmediation`.
 
 ## Build / test / check
@@ -39,7 +39,7 @@ The **S4 API was removed in 0.6.0**: `set_sem`/`run_sem`/`pool_sem`/`fit_model`/
 ```r
 devtools::load_all(); devtools::document(); devtools::test(); devtools::check()
 ```
-Needs medfit ≥ 0.3.1 + RMediation ≥ 1.5.0 installed (both from CRAN). **PRs are gated locally**: run `make ci` (`dev/local-ci.sh`: `R CMD check --as-cran`, lintr, `pkgdown::check_pkgdown()`) and quote the counts in the PR body; GitHub workflows run on push to `main`/`dev` only, not on pull requests. CI uses standard r-lib actions. **No renv** (removed 2026-09-23): the lockfile predated S7, medfit and sandwich and pinned RMediation 1.2.2, below the `>= 1.5.0` floor, so dependencies live in the normal R library, locally and in CI. pkgdown builds to **`pkgdown-site/`** (not `docs/`, which holds design specs) and deploys via the `gh-pages` branch. `_pkgdown.yml` carries an **explicit `reference:` index** — every new export must be added there or the pkgdown CI job fails; `R CMD check` does not read pkgdown config and will not catch it.
+Needs medfit ≥ 0.14.0 + RMediation ≥ 1.5.0 installed (both from CRAN). **PRs are gated locally**: run `make ci` (`dev/local-ci.sh`: `R CMD check --as-cran`, lintr, `pkgdown::check_pkgdown()`) and quote the counts in the PR body; GitHub runs the package check and the site build on PRs to `dev`, and all three workflows on pushes to `main`/`dev`; PRs to `main` start none. CI uses standard r-lib actions. **No renv** (removed 2026-09-23): the lockfile predated S7, medfit and sandwich and pinned RMediation 1.2.2, below the `>= 1.5.0` floor, so dependencies live in the normal R library, locally and in CI. pkgdown builds to **`pkgdown-site/`** (not `docs/`, which holds design specs) and deploys via the `gh-pages` branch. `_pkgdown.yml` carries an **explicit `reference:` index** — every new export must be added there or the pkgdown CI job fails; `R CMD check` does not read pkgdown config and will not catch it.
 
 ## Ecosystem & manuscript
 
@@ -55,3 +55,40 @@ is not a public SEMFit; D5 integration must use documented evidence, not private
 namespace recovery. Website source edits are not deployment evidence. P3 was met 2026-10-26 by the simulated seed-45 case (author ruling B; gate amended, see `tasks/plan.md` P3); `docs/PLAN-p3-raw-data-routes-2026-10-24.md` is the historical route plan.
 
 Multi-branch: `main` (protected — PR-required, no force-push/deletions) ← `dev` (integration) ← `feature/*`. Don't commit to `main` directly.
+
+<!-- rforge-harness:begin template=pointer version=1 region-sha256=762609f10df7e05df60eaa0e63fcc506306a05dda6c60b14b50fb73cb6b03db3 -->
+
+## Agent harness
+
+**Goal:** run plan-task work (a task from a plan in `docs/specs/`, or a bug fix) through one repeatable pipeline:
+implement test-first on a feature branch, verify, pass the gates, sync the docs, then hand the branch back for the PR.
+
+Entry point (advisory): for plan-task work, a bug fix or a re-run of one, invoke the `missingmed-orchestrator` skill first.
+
+The directive stays advisory because the harness is for plan-task work: a hard gate would fire on questions and one-line
+edits, which Phase 0 of the orchestrator answers directly.
+
+Authority: the harness files named here, not this summary, are the source of truth; if they disagree, the files win.
+
+<!-- claude-only:start -->
+
+- Agents in `.claude/agents/`: `missingmed-implementer`, `missingmed-gates`, `missingmed-docs`
+- Independent verification agent: `missingmed-oracle-qa`
+- Skills in `.claude/skills/`: `missingmed-orchestrator`, `missingmed-risk-tier`
+- Oracle skill: `missingmed-oracle-check`
+
+<!-- claude-only:end -->
+
+Task state lives in the plan file. Stage reports go to `_agents_workspace/` (git- and Rbuild-ignored). Each report
+ends with its `Source:` line before its `Verdict:` line, and the orchestrator refuses a stale one.
+
+### Change history
+
+<!-- rforge-harness:table:begin -->
+Change history, maintained by hand. rforge never parses or writes this text.
+<!-- rforge-harness:table:end -->
+
+Edit the change history between its markers only. Any other edit to this region makes `review` report it as edited; to
+refresh the region, delete it and run `/rforge:harness:setup`.
+
+<!-- rforge-harness:end -->

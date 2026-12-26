@@ -168,6 +168,10 @@ An example-first home page like medfit's stays out of this PR (decision 2).
 
 ### PR 3: agent harness
 
+Status: implemented on `feature/agent-harness`, 2026-12-25. `.gitignore` now tracks
+`.claude/agents/` and `.claude/skills/`. `AGENTS.md` stays untracked, because Codex
+regenerates it from `CLAUDE.md`.
+
 Separate from the site work, because it adds 13 files for coding agents,
 edits 4 existing ones, and changes nothing readers see.
 
@@ -212,8 +216,8 @@ not part of this plan, and none is proven safe to cut.
   differ in system and package versions, so this is not a pure repeat.
 - **A gap:** PRs into `main` start no CI, and `main` requires no checks. A
   release PR is first tested on GitHub after it is merged.
-- **Outdated text:** `CLAUDE.md` says the workflows do not run on pull requests.
-  They do, for PRs to `dev`.
+- **Outdated text (fixed in PR 3):** `CLAUDE.md` said the workflows do not run on
+  pull requests. The package check and site build do, for PRs to `dev`.
 
 ## Decisions
 

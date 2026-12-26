@@ -2,3 +2,24 @@
 # (/rforge:docs:check --standard).
 site:
   profile: mediationverse
+
+# Agent harness (/rforge:harness:setup). The package check is `make ci`
+# (dev/local-ci.sh); do not add another check script.
+# AGENTS.md is untracked here (.gitignore), so a fresh clone fails
+# /rforge:harness:review until `/rforge:harness:setup --write` recreates it.
+harness:
+  profile: stats
+  runtimes: [claude, codex]
+  base_branch: dev
+  plan_dir: docs/specs
+  workspace: _agents_workspace
+  commands:
+    test: "Rscript -e 'devtools::test(stop_on_failure = TRUE)'"
+    check: "make ci"
+    lint: "LINTR_ERROR_ON_LINT=true Rscript -e 'pkgload::load_all(quiet = TRUE); print(lintr::lint_package())'"
+  stale:
+    code: [R/, tests/, DESCRIPTION, NAMESPACE]
+    ignore_roxygen_lines: true
+  push_authority:
+    claude: ask
+    codex: ask
