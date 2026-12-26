@@ -832,17 +832,17 @@ knitr::kable(
 
 | delta (CSP) | msp (realized) | estimate |
 |------------:|---------------:|---------:|
-|         0.0 |          0.237 |    0.269 |
-|        -0.5 |         -0.310 |    0.182 |
-|        -1.0 |         -0.813 |    0.105 |
-|        -1.5 |         -1.318 |    0.037 |
-|        -2.0 |         -1.829 |   -0.010 |
+|         0.0 |          0.297 |    0.263 |
+|        -0.5 |         -0.218 |    0.188 |
+|        -1.0 |         -0.726 |    0.112 |
+|        -1.5 |         -1.236 |    0.051 |
+|        -2.0 |         -1.734 |    0.002 |
 
 Two things to read off that table. First, `msp` is **non-zero at delta =
-0** (here 0.237): under MAR, imputed values legitimately differ from
+0** (here 0.297): under MAR, imputed values legitimately differ from
 observed ones when missingness depends on covariates. Second, `msp` is
 not simply `delta` shifted: its increments differ from the grid’s by up
-to 0.047, a chained-equations effect. With a single incomplete variable
+to 0.016, a chained-equations effect. With a single incomplete variable
 the increments coincide exactly; with more, part of the shift circulates
 back through the other imputation models.
 
@@ -858,7 +858,7 @@ requires an implausible departure from MAR is *reassurance*, not a
 warning.
 
 The figure below plots the run from 5B.2. It shows why the resolution
-warning matters: the interval’s lower bound crosses zero near **-1.12**,
+warning matters: the interval’s lower bound crosses zero near **-1.23**,
 but the grid `c(0, -0.5, -1, -1.5, -2)` can only *report* **-1.5**.
 
 ![Sensitivity curve of the indirect effect against delta with its

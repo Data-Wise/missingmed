@@ -168,10 +168,10 @@ res <- pool(fit)
 res
 #> <MDMediationResult> (pooled, Rubin's rules; m = 10 )
 #>     term   estimate  std_error
-#>        a 0.28120272 0.09417501
-#>        b 0.33726970 0.04263808
-#>  c_prime 0.07610106 0.08133278
-#>   indirect effect a*b = 0.0948 
+#>        a 0.28160840 0.09454905
+#>        b 0.33907527 0.04128792
+#>  c_prime 0.07602792 0.08052534
+#>   indirect effect a*b = 0.0955 
 #>   -> infer(type = "mc") for the indirect-effect CI
 ```
 
@@ -191,7 +191,7 @@ the interval off the distribution of the products.
 set.seed(1)
 mc <- infer(fit, type = "mc")
 mc$CI
-#> [1] 0.03063534 0.16804564
+#> [1] 0.03229527 0.16258715
 ```
 
 The interval excludes zero and covers the true value 0.105. Note that
@@ -216,12 +216,12 @@ together, then corrects for the extra variance due to imputation.
 mbco <- infer(fit, type = "mbco", ariv = "fixed")
 mbco
 #> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 10 imputations)
-#>   D4 = 9.126 on F(1, 286.7), p = 0.002747
-#>   r4 = 0.2153 (ariv = "fixed") | d_S = 11.09 
+#>   D4 = 8.46 on F(1, 158.5), p = 0.004151
+#>   r4 = 0.3128 (ariv = "fixed") | d_S = 11.11 
 #>   stacked constrained fit: a = 0 branch
 #>   imputations on the a = 0 branch: 100% (not mixed)
 mbco[["p"]]
-#> [1] 0.002746585
+#> [1] 0.004151111
 ```
 
 The printout reports the D4 statistic and its F reference distribution,
@@ -249,7 +249,7 @@ fit_w <- run(set_md_mediation(imp_w,
 ))
 set.seed(2)
 infer(fit_w, type = "mc")$CI
-#> [1] -0.01331304  0.01124771
+#> [1] -0.01214184  0.01257402
 ```
 
 With both paths near zero, the imputations can disagree about which path
@@ -263,14 +263,14 @@ fixed <- infer(fit_w, type = "mbco", ariv = "fixed")
 own <- infer(fit_w, type = "mbco", ariv = "own")
 fixed
 #> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 10 imputations)
-#>   D4 = 0.1104 on F(1, 47.05), p = 0.7411
-#>   r4 = 0.7774 (ariv = "fixed") | d_S = 0.1963 
+#>   D4 = 0.1027 on F(1, 77.18), p = 0.7495
+#>   r4 = 0.5186 (ariv = "fixed") | d_S = 0.1559 
 #>   stacked constrained fit: a = 0 branch
-#>   imputations on the a = 0 branch: 30% (mixed)
+#>   imputations on the a = 0 branch: 60% (mixed)
 rbind(fixed = S7::S7_data(fixed), own = S7::S7_data(own))
-#>              D4         p        r4       nu       d_S
-#> fixed 0.1104414 0.7411183 0.7773637 47.04859 0.1962945
-#> own   0.1962945 0.6577286 0.0000000      Inf 0.1962945
+#>              D4         p        r4        nu       d_S
+#> fixed 0.1026559 0.7495314 0.5185825  77.17624 0.1558914
+#> own   0.1345937 0.7138768 0.1582366 482.19565 0.1558914
 ```
 
 - `ariv = "fixed"` (the default) takes the branch the **stacked**
@@ -305,14 +305,14 @@ summary(sens)
 #> # A tibble: 5 × 7
 #>       M    msp estimate conf_low conf_high mechanism scale
 #>   <dbl>  <dbl>    <dbl>    <dbl>     <dbl> <chr>     <chr>
-#> 1   0    0.138   0.0951  0.0313     0.168  post      raw  
-#> 2  -0.5 -0.362   0.0837  0.0226     0.155  post      raw  
-#> 3  -1   -0.862   0.0681  0.0121     0.134  post      raw  
-#> 4  -1.5 -1.36    0.0522  0.00290    0.111  post      raw  
-#> 5  -2   -1.86    0.0385 -0.00430    0.0899 post      raw  
+#> 1   0    0.195   0.0950  0.0325     0.163  post      raw  
+#> 2  -0.5 -0.305   0.0839  0.0240     0.150  post      raw  
+#> 3  -1   -0.805   0.0684  0.0129     0.129  post      raw  
+#> 4  -1.5 -1.31    0.0525  0.00299    0.107  post      raw  
+#> 5  -2   -1.81    0.0387 -0.00495    0.0874 post      raw  
 #> 
 #> Tipping point: the smallest departure at which the null is
-#>   retained is delta = -2 (realized msp = -1.8615 ).
+#>   retained is delta = -2 (realized msp = -1.8051 ).
 #> A CSP-scale tipping point has no direct clinical reading -- judge
 #> plausibility on the realized msp, and only call the result fragile if
 #> that departure from MAR is itself plausible.
@@ -418,11 +418,11 @@ fit_xm <- run(set_md_mediation(imp,
 set.seed(3)
 infer(fit_xm, type = "mc", treatment_level = 1)$CI
 #>      2.5 %     97.5 % 
-#> 0.03630311 0.19849593
+#> 0.03662423 0.18798649
 set.seed(3)
 infer(fit_xm, type = "mc", treatment_level = 0)$CI
 #>      2.5 %     97.5 % 
-#> 0.02329601 0.15239549
+#> 0.02544374 0.14993042
 ```
 
 For a 0/1 treatment, `treatment_level = 1` gives the total natural
@@ -452,9 +452,9 @@ sens_mbco
 #> # A tibble: 3 × 6
 #>       M    msp    D4 p_value mechanism scale
 #>   <dbl>  <dbl> <dbl>   <dbl> <chr>     <chr>
-#> 1     0  0.138  9.13 0.00275 post      raw  
-#> 2    -1 -0.862  5.78 0.0169  post      raw  
-#> 3    -2 -1.86   2.98 0.0852  post      raw  
+#> 1     0  0.195  8.46 0.00415 post      raw  
+#> 2    -1 -0.805  5.64 0.0185  post      raw  
+#> 3    -2 -1.81   3.00 0.0839  post      raw  
 #> 
 #>   delta is a CONDITIONAL sensitivity parameter; `msp` is the marginal
 #>   difference actually realized. Compare msp against what you intended.
@@ -466,12 +466,12 @@ summary(sens_mbco)
 #> # A tibble: 3 × 6
 #>       M    msp    D4 p_value mechanism scale
 #>   <dbl>  <dbl> <dbl>   <dbl> <chr>     <chr>
-#> 1     0  0.138  9.13 0.00275 post      raw  
-#> 2    -1 -0.862  5.78 0.0169  post      raw  
-#> 3    -2 -1.86   2.98 0.0852  post      raw  
+#> 1     0  0.195  8.46 0.00415 post      raw  
+#> 2    -1 -0.805  5.64 0.0185  post      raw  
+#> 3    -2 -1.81   3.00 0.0839  post      raw  
 #> 
 #> Tipping point: the smallest departure at which the null is
-#>   retained is delta = -2 (realized msp = -1.8615 ).
+#>   retained is delta = -2 (realized msp = -1.8051 ).
 #> A CSP-scale tipping point has no direct clinical reading -- judge
 #> plausibility on the realized msp, and only call the result fragile if
 #> that departure from MAR is itself plausible.

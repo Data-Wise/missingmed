@@ -77,24 +77,32 @@ the named numeric `c(D4, p, r4, nu, d_S)` (index it with `r["p"]` or
   see there for `ariv`, the branch diagnostics and the cost. Every
   imputation is refit with an unweighted
   [`stats::glm()`](https://rdrr.io/r/stats/glm.html), so `weights`,
-  `offset`, `subset` and `na.action` in `fit_args` are an error here;
-  use `type = "mc"` for such fits. At least two imputations are
-  required. It also works for `engine = "lavaan"` fits (including a
-  latent mediator), with medfit doing the refits: the tested paths are
-  the structural regressions `mediator ~ treatment` and
-  `outcome ~ mediator`. Only `estimator = "ML"` (the default) is
-  supported; `MLR`, `MLM`, `WLSMV`, `group`, `ordered`,
-  `sampling.weights` and `method = "ipw"` are refused, naming the
-  option. A refit that did not converge stops the test, naming the
-  dataset, the branch and the model. With medfit \>= 0.19.0, SEM MBCO
-  validates the version-1 outcome ledgers for the full fit and both
-  nulls before pooling. Missing, unknown, incomplete or mismatched
-  evidence stops inference. A validated retained null likelihood can be
-  pooled and the warning names the dataset and the affected null. An
-  escaping fit error stops inference. The guarded affine path on older
-  medfit builds requires an upgrade for typed covariance retention. An
-  unattributed improper-null warning still requires matching diagnostic
-  refits. SEM MBCO requires medfit \>= 0.14.0;
+  `offset`, `subset`, `na.action` and `method` in `fit_args` are an
+  error here; use `type = "mc"` for such fits. With
+  `engine = "regmedint"`, so is a `yreg`, `mreg`, `interaction` or
+  `cvar` in `engine_args` that disagrees with the families (including
+  the link) and formulas given to
+  [`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md).
+  Before medfit 0.27.0, the regmedint engine ignored a non-default link,
+  an [`offset()`](https://rdrr.io/r/stats/offset.html), a transformed
+  response and a removed intercept, which this test uses; later versions
+  stop for such models. At least two imputations are required. It also
+  works for `engine = "lavaan"` fits (including a latent mediator), with
+  medfit doing the refits: the tested paths are the structural
+  regressions `mediator ~ treatment` and `outcome ~ mediator`. Only
+  `estimator = "ML"` (the default) is supported; `MLR`, `MLM`, `WLSMV`,
+  `group`, `ordered`, `sampling.weights` and `method = "ipw"` are
+  refused, naming the option. A refit that did not converge stops the
+  test, naming the dataset, the branch and the model. With medfit \>=
+  0.19.0, SEM MBCO validates the version-1 outcome ledgers for the full
+  fit and both nulls before pooling. Missing, unknown, incomplete or
+  mismatched evidence stops inference. A validated retained null
+  likelihood can be pooled and the warning names the dataset and the
+  affected null. An escaping fit error stops inference. The guarded
+  affine path on older medfit builds requires an upgrade for typed
+  covariance retention. An unattributed improper-null warning still
+  requires matching diagnostic refits. SEM MBCO requires medfit \>=
+  0.14.0;
   [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
   still uses lavaan. MBCO ignores `std.lv`, `std.ov = FALSE`, `fixed.x`,
   `conditional.x`, `meanstructure`, `information`, `missing`, `se` and

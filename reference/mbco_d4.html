@@ -15,7 +15,7 @@ other packages can call it on a plain list of completed datasets."><meta propert
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -183,6 +183,12 @@ covariance retention. An unattributed improper-null warning still
 requires matching diagnostic refits. Conditions collected during SEM refits
 are reported in one warning that inherits their classes. A handler that
 muffles one of those classes muffles the entire combined warning.</p>
+<p><strong>Rows.</strong> A term that carries the treatment or mediator must be defined in
+every row the constrained model keeps. For example, <code>log(M)</code> in <code>formula_y</code>
+is <code>NaN</code> for a negative imputed <code>M</code>: the full model would lose that row and
+the <code>b = 0</code> model would keep it, so the test stops with an error. Impute on
+the log scale or with <code>method = "pmm"</code>. A covariate term such as <code>log(C)</code>
+drops the same rows from both models and is allowed.</p>
 <p>At least two imputations are required. For a single complete dataset, use a
 complete-data MBCO test such as <code><a href="https://data-wise.github.io/rmediation/reference/mbco.html" class="external-link">RMediation::mbco()</a></code>.</p>
     </div>

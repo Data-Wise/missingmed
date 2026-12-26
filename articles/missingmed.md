@@ -184,16 +184,16 @@ infer(pool(run(mdb)), type = "mc")
 #> ℹ See the FAQ, "Binary mediator or outcome?", and section 5A of vignette("technical").
 #> This warning is displayed once per session.
 #> $CI
-#> [1] 0.3040328 1.5766371
+#> [1] 0.3193113 1.4807899
 #> 
 #> $Estimate
-#> [1] 0.9009985
+#> [1] 0.8681375
 #> 
 #> $SE
-#> [1] 0.3253329
+#> [1] 0.2967787
 #> 
 #> $MC.Error
-#> [1] 0.001028793
+#> [1] 0.0009384967
 ```
 
 **Mind the scale.** With a non-identity link, `a` and `b` are link-scale

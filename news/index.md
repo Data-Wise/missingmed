@@ -1,9 +1,44 @@
 # Changelog
 
-## missingmed (development version)
+## missingmed 0.11.3
+
+Some MBCO analyses that returned a p-value now stop with an error,
+because that p-value was wrong or belonged to another model.
 
 ### Bug fixes
 
+- [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md)
+  stops when a term it drops is undefined in some rows, such as `log(M)`
+  with a negative imputed `M`. The full model lost those rows and the
+  constrained model kept them, so the p-value was wrong in either
+  direction. `infer(type = "mbco")` was not affected
+  ([\#142](https://github.com/Data-Wise/missingmed/issues/142)).
+- `infer(type = "mbco")` stops when arguments given to
+  [`run()`](https://data-wise.github.io/missingmed/reference/run.md) or
+  `fit_args` made
+  [`run()`](https://data-wise.github.io/missingmed/reference/run.md) fit
+  a model that the test would not refit
+  ([\#143](https://github.com/Data-Wise/missingmed/issues/143)). It used
+  to test the unweighted model after `run(md, weights = w)` or an
+  abbreviated `fit_args` name such as `wei`, and it ignored a custom glm
+  `method`. It also tested the stored families and formulas when `yreg`,
+  `mreg`, `interaction` or `cvar` in regmedint’s `engine_args` overrode
+  them. Settings that agree with the specification still work. For
+  `method = "mi"`, the `source` of an `MDMediationFit` now records
+  arguments given to `run(...)` in its `fit_args`. With
+  `engine = "regmedint"`, medfit before 0.27.0 can also fit another
+  model by itself, for example for `binomial("probit")` or an
+  [`offset()`](https://rdrr.io/r/stats/offset.html)
+  (Data-Wise/medfit#793). missingmed does not detect that: update
+  medfit.
+- [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+  clears medfit’s record of how each model was fitted (`equations`, in
+  medfit versions after 0.26.0) on the pooled object. The record
+  described one fit (the first imputation, or the single IPW fit), and
+  its row positions pointed into data that the pooled object does not
+  hold. After IPW the pooled object therefore no longer says that the
+  fit was weighted; the `MDMediationFit` still does. The per-imputation
+  fits keep their records. No pooled number changes.
 - Both SEM MBCO APIs preserve medfit warning classes in the combined
   warning. Improper solutions use the same dataset and branch format
   whether or not medfit emitted a warning

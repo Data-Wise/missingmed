@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1270,36 +1270,36 @@ depends on <code>X</code>:</p>
 <tbody>
 <tr class="odd">
 <td align="right">0.0</td>
-<td align="right">0.237</td>
-<td align="right">0.269</td>
+<td align="right">0.297</td>
+<td align="right">0.263</td>
 </tr>
 <tr class="even">
 <td align="right">-0.5</td>
-<td align="right">-0.310</td>
-<td align="right">0.182</td>
+<td align="right">-0.218</td>
+<td align="right">0.188</td>
 </tr>
 <tr class="odd">
 <td align="right">-1.0</td>
-<td align="right">-0.813</td>
-<td align="right">0.105</td>
+<td align="right">-0.726</td>
+<td align="right">0.112</td>
 </tr>
 <tr class="even">
 <td align="right">-1.5</td>
-<td align="right">-1.318</td>
-<td align="right">0.037</td>
+<td align="right">-1.236</td>
+<td align="right">0.051</td>
 </tr>
 <tr class="odd">
 <td align="right">-2.0</td>
-<td align="right">-1.829</td>
-<td align="right">-0.010</td>
+<td align="right">-1.734</td>
+<td align="right">0.002</td>
 </tr>
 </tbody>
 </table>
 <p>Two things to read off that table. First, <code>msp</code> is
-<strong>non-zero at delta = 0</strong> (here 0.237): under MAR, imputed
+<strong>non-zero at delta = 0</strong> (here 0.297): under MAR, imputed
 values legitimately differ from observed ones when missingness depends
 on covariates. Second, <code>msp</code> is not simply <code>delta</code>
-shifted: its increments differ from the grid’s by up to 0.047, a
+shifted: its increments differ from the grid’s by up to 0.016, a
 chained-equations effect. With a single incomplete variable the
 increments coincide exactly; with more, part of the shift circulates
 back through the other imputation models.</p>
@@ -1317,7 +1317,7 @@ evidences” — a tipping point that requires an implausible departure from
 MAR is <em>reassurance</em>, not a warning.</p>
 <p>The figure below plots the run from 5B.2. It shows why the resolution
 warning matters: the interval’s lower bound crosses zero near
-<strong>-1.12</strong>, but the grid
+<strong>-1.23</strong>, but the grid
 <code>c(0, -0.5, -1, -1.5, -2)</code> can only <em>report</em>
 <strong>-1.5</strong>.</p>
 <p><img src="technical_files/figure-html/sensitivity-curve-1.png" class="r-plt" alt="Sensitivity curve of the indirect effect against delta with its confidence band, from the run in section 5B.2; the reported tipping point on the grid is marked alongside the interpolated crossing between two grid points." width="672"></p>

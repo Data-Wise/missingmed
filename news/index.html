@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,10 +40,17 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="missingmed-development-version">missingmed (development version)<a class="anchor" aria-label="anchor" href="#missingmed-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.11.3" id="missingmed-0113">missingmed 0.11.3<a class="anchor" aria-label="anchor" href="#missingmed-0113"></a></h2>
+<p>Some MBCO analyses that returned a p-value now stop with an error, because that p-value was wrong or belonged to another model.</p>
 <div class="section level3">
-<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li>Both SEM MBCO APIs preserve medfit warning classes in the combined warning. Improper solutions use the same dataset and branch format whether or not medfit emitted a warning (<a href="https://github.com/Data-Wise/missingmed/issues/104" class="external-link">#104</a>, <a href="https://github.com/Data-Wise/missingmed/issues/109" class="external-link">#109</a>).</li>
+<h3 id="bug-fixes-0-11-3">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-11-3"></a></h3>
+<ul><li>
+<code><a href="../reference/mbco_d4.html">mbco_d4()</a></code> stops when a term it drops is undefined in some rows, such as <code>log(M)</code> with a negative imputed <code>M</code>. The full model lost those rows and the constrained model kept them, so the p-value was wrong in either direction. <code>infer(type = "mbco")</code> was not affected (<a href="https://github.com/Data-Wise/missingmed/issues/142" class="external-link">#142</a>).</li>
+<li>
+<code>infer(type = "mbco")</code> stops when arguments given to <code><a href="../reference/run.html">run()</a></code> or <code>fit_args</code> made <code><a href="../reference/run.html">run()</a></code> fit a model that the test would not refit (<a href="https://github.com/Data-Wise/missingmed/issues/143" class="external-link">#143</a>). It used to test the unweighted model after <code>run(md, weights = w)</code> or an abbreviated <code>fit_args</code> name such as <code>wei</code>, and it ignored a custom glm <code>method</code>. It also tested the stored families and formulas when <code>yreg</code>, <code>mreg</code>, <code>interaction</code> or <code>cvar</code> in regmedint’s <code>engine_args</code> overrode them. Settings that agree with the specification still work. For <code>method = "mi"</code>, the <code>source</code> of an <code>MDMediationFit</code> now records arguments given to <code>run(...)</code> in its <code>fit_args</code>. With <code>engine = "regmedint"</code>, medfit before 0.27.0 can also fit another model by itself, for example for <code>binomial("probit")</code> or an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> (Data-Wise/medfit#793). missingmed does not detect that: update medfit.</li>
+<li>
+<code><a href="../reference/pool.html">pool()</a></code> clears medfit’s record of how each model was fitted (<code>equations</code>, in medfit versions after 0.26.0) on the pooled object. The record described one fit (the first imputation, or the single IPW fit), and its row positions pointed into data that the pooled object does not hold. After IPW the pooled object therefore no longer says that the fit was weighted; the <code>MDMediationFit</code> still does. The per-imputation fits keep their records. No pooled number changes.</li>
+<li>Both SEM MBCO APIs preserve medfit warning classes in the combined warning. Improper solutions use the same dataset and branch format whether or not medfit emitted a warning (<a href="https://github.com/Data-Wise/missingmed/issues/104" class="external-link">#104</a>, <a href="https://github.com/Data-Wise/missingmed/issues/109" class="external-link">#109</a>).</li>
 </ul></div>
 </div>
     <div class="section level2">

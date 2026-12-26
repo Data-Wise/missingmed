@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -193,7 +193,9 @@ cross means it is refused with a message from the catalog below.</p>
 <code>regmedint</code> needs the regmedint package and
 <code>method = "mi"</code>. Its MBCO test refits with
 <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, which matches it for the Gaussian and binomial
-models it accepts.</li>
+models it accepts. MBCO stops if <code>yreg</code>, <code>mreg</code>,
+<code>interaction</code> or <code>cvar</code> in
+<code>engine_args</code> disagrees with the families and formulas.</li>
 <li>MBCO with <code>lavaan</code> is maximum likelihood only:
 <code>estimator = "MLR"</code>, <code>"MLM"</code>,
 <code>"WLSMV"</code>, and <code>group</code>, <code>ordered</code> and
@@ -355,25 +357,33 @@ subsequent warning</td>
 <td>impute every model variable</td>
 </tr>
 <tr class="odd">
+<td>
+<code><a href="../reference/mbco_d4.html">mbco_d4()</a></code>: a dropped term such as <code>log(M)</code>
+is undefined in some rows</td>
+<td><code>that the constrained model keeps</code></td>
+<td>impute on the log scale, or with <code>method = "pmm"</code>
+</td>
+</tr>
+<tr class="even">
 <td>MBCO: the constraint removes a different number of parameters across
 imputations</td>
 <td><code>Under ariv = "fixed"</code></td>
 <td>drop or merge the sparse factor level</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> with IPW</td>
 <td><code>not available for method = "ipw"</code></td>
 <td>use <code>method = "mi"</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>a failing MBCO refit inside a sensitivity sweep</td>
 <td><code>sensitivity rung</code></td>
 <td>narrow the <code>delta</code> grid; the message names the rung and
 delta</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>latent mediator and no <code>target</code> in
 <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code>
 </td>

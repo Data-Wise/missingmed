@@ -36,7 +36,9 @@ Notes:
 
 - `regmedint` needs the regmedint package and `method = "mi"`. Its MBCO
   test refits with [`glm()`](https://rdrr.io/r/stats/glm.html), which
-  matches it for the Gaussian and binomial models it accepts.
+  matches it for the Gaussian and binomial models it accepts. MBCO stops
+  if `yreg`, `mreg`, `interaction` or `cvar` in `engine_args` disagrees
+  with the families and formulas.
 - MBCO with `lavaan` is maximum likelihood only: `estimator = "MLR"`,
   `"MLM"`, `"WLSMV"`, and `group`, `ordered` and `sampling.weights` in
   `fit_args` are refused, naming the option. SEM MBCO refits use medfit
@@ -79,6 +81,7 @@ but warns (a lifecycle deprecation warning, class
 | MBCO with a lavaan estimator other than ML | `must be "ML"` | use `type = "mc"`, or refit with ML |
 | MBCO with fewer than two imputations | `at least 2 imputations` | re-impute with `m >= 2` |
 | MBCO: missing values in a variable the constraint drops | `which the MBCO constraint drops` | impute every model variable |
+| [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md): a dropped term such as `log(M)` is undefined in some rows | `that the constrained model keeps` | impute on the log scale, or with `method = "pmm"` |
 | MBCO: the constraint removes a different number of parameters across imputations | `Under ariv = "fixed"` | drop or merge the sparse factor level |
 | [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md) with IPW | `not available for method = "ipw"` | use `method = "mi"` |
 | a failing MBCO refit inside a sensitivity sweep | `sensitivity rung` | narrow the `delta` grid; the message names the rung and delta |

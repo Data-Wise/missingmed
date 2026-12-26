@@ -153,6 +153,14 @@ diagnostic refits. Conditions collected during SEM refits are reported
 in one warning that inherits their classes. A handler that muffles one
 of those classes muffles the entire combined warning.
 
+**Rows.** A term that carries the treatment or mediator must be defined
+in every row the constrained model keeps. For example, `log(M)` in
+`formula_y` is `NaN` for a negative imputed `M`: the full model would
+lose that row and the `b = 0` model would keep it, so the test stops
+with an error. Impute on the log scale or with `method = "pmm"`. A
+covariate term such as `log(C)` drops the same rows from both models and
+is allowed.
+
 At least two imputations are required. For a single complete dataset,
 use a complete-data MBCO test such as
 [`RMediation::mbco()`](https://data-wise.github.io/rmediation/reference/mbco.html).

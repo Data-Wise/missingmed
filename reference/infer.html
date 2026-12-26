@@ -9,7 +9,7 @@ missingmed pipeline, dispatching to one of two engines:"><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.11.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,8 +109,13 @@ the interval is on that link scale, and a warning of class
 commute with Rubin's rules; see <code><a href="per_imputation_list.html">per_imputation_list()</a></code>). The engine is
 <code><a href="mbco_d4.html">mbco_d4()</a></code>; see there for <code>ariv</code>, the branch diagnostics and the cost.
 Every imputation is refit with an unweighted <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code>, so <code>weights</code>,
-<code>offset</code>, <code>subset</code> and <code>na.action</code> in <code>fit_args</code> are an error here; use
-<code>type = "mc"</code> for such fits.
+<code>offset</code>, <code>subset</code>, <code>na.action</code> and <code>method</code> in <code>fit_args</code> are an error here; use
+<code>type = "mc"</code> for such fits. With <code>engine = "regmedint"</code>, so is a <code>yreg</code>,
+<code>mreg</code>, <code>interaction</code> or <code>cvar</code> in <code>engine_args</code> that disagrees with the
+families (including the link) and formulas given to <code><a href="set_md_mediation.html">set_md_mediation()</a></code>.
+Before medfit 0.27.0, the regmedint engine ignored a non-default link, an
+<code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code>, a transformed response and a removed intercept, which this test
+uses; later versions stop for such models.
 At least two imputations are required. It also works for
 <code>engine = "lavaan"</code> fits (including a latent mediator), with medfit doing
 the refits: the tested paths are the structural regressions <code>mediator ~ treatment</code> and <code>outcome ~ mediator</code>. Only <code>estimator = "ML"</code> (the default)
