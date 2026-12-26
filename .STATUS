@@ -3,7 +3,7 @@ priority: --
 progress: 100
 kind: package
 updated: 2026-12-25
-release_0114: 2026-12-25 - Published v0.11.4 at da9d3a5 (PR #154; ships #148, #150, #151, #152). Hosted R CMD check (2,898 passes, 12 skips), lint and pkgdown passed; Pages serves 0.11.4; R-universe build pending when written. See docs/PLAN-release-0.11.4.md.
+release_0114: 2026-12-25 - Published v0.11.4 at da9d3a5 (PR #154; ships #148, #150, #151, #152). Hosted R CMD check (2,898 passes, 12 skips), lint and pkgdown passed; Pages serves 0.11.4; R-universe published it on 2026-12-26 with all nine targets OK. See docs/PLAN-release-0.11.4.md.
 harness: 2026-12-25 - PR #153 (21d9536, on dev, not in 0.11.4): agent harness and an IPW standard-error test; no package code.
 release_0113: 2026-12-25 - Published v0.11.3 at 71529f8 (PRs #146 and #147). Hosted R CMD check (2,854 passes, 10 skips), lint and pkgdown passed there; Pages and R-universe serve 0.11.3. See docs/PLAN-release-0.11.3.md.
 dev_sync: 2026-12-25 - main (da9d3a5, v0.11.4) merged back into dev with a merge commit, on top of #153; dev is 0.11.4.9000.
