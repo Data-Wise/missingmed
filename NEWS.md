@@ -1,12 +1,14 @@
-# missingmed (development version)
+# missingmed 0.11.4
 
 ## Bug fixes
 
 * `engine = "regmedint"` stops for a model with an `offset()`, a removed
   intercept, a transformed outcome or a link other than the default when medfit
-  is older than 0.27.0. Those versions silently fitted another model, so
-  **earlier estimates from such models were wrong: refit them**
-  (Data-Wise/medfit#793). medfit 0.27.0 stops for them itself.
+  is older than 0.27.0. Those versions could silently fit another model, so
+  **earlier estimates from such models can be wrong: refit them**
+  (Data-Wise/medfit#793). A fit saved by missingmed 0.11.3 or earlier is not
+  checked again by `pool()` or `infer()`. medfit 0.27.0 stops for these models
+  itself.
 
 ## Documentation
 
