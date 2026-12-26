@@ -42,7 +42,8 @@
 #' * with `engine = "regmedint"`: an `offset()`, a removed intercept, a
 #'   transformed outcome such as `log(Y)`, or a link other than the default.
 #'   medfit older than 0.27.0 silently fitted another model for these, so
-#'   missingmed stops; newer versions stop on their own;
+#'   missingmed stops (for the link, in [run()]); newer versions stop on
+#'   their own;
 #' * a `weight_formula` that is not `NULL`, a formula or a named list of
 #'   formulas, or that uses a variable found neither in the data nor in its
 #'   environment.
@@ -211,15 +212,11 @@ set_md_mediation <- function(data, formula_y, formula_m,
   } else {
     .check_md_spec(formula_y, formula_m, treatment, mediator,
       family_y, family_m, original_data)
-    if (identical(engine, "regmedint")) {
-      .check_regmedint_medfit(formula_y, formula_m, family_y, family_m, fit_args,
-        original_data)
-    }
   }
   .check_ipw_args(weight_formula, weight_stabilize, weight_trim, original_data,
     method)
 
-  MDMediationData(
+  md <- MDMediationData(
     data = data,
     formula_y = if (lav) NULL else formula_y,
     formula_m = if (lav) NULL else formula_m,
@@ -242,6 +239,8 @@ set_md_mediation <- function(data, formula_y, formula_m,
     n_imputations = n_imputations,
     original_data = original_data
   )
+  .check_regmedint_medfit(md)
+  md
 }
 
 # Role checks shared by set_md_mediation() and mbco_d4(): two-sided formulas,

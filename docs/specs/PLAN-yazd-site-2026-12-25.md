@@ -1,7 +1,8 @@
 # Plan: move the missingmed site to the Yazd standard
 
 Status: approved by the owner on 2026-12-25, including publishing the missingmed
-mark. Nothing here is applied yet; PR 1 waits for the 0.11.3 release.
+mark. Nothing here is applied yet. 0.11.3, which PR 1 waited for, was released on
+2026-12-25.
 
 The standard is `yazd-standard v1`, owned by rforge
 (`docs/guides/site-standard.md` in that repo). This plan adopts it. It does not
@@ -137,7 +138,7 @@ gave 0.335. On 0.27.0 the regmedint call stops with an error.
 | Page | Change |
 |---|---|
 | `README.md` | shorten the SEM bullet and move its version details to the new article; turn the Ecosystem line into links; update the medfit version in the install command (decision 7) |
-| `articles/refcard`, `articles/supported-models` | the `regmedint` rows must say that 0.27.0 is needed for correct results in the cases above |
+| `articles/refcard`, `articles/supported-models` | done in PR #148: the `regmedint` rows list what it cannot fit |
 | `vignettes/worked-analysis.Rmd`, Part 2 | "New since missingmed 0.5.0" describes old versions; keep the examples and drop the comparisons with 0.5.0 |
 | `vignettes/missingmed.Rmd`, `articles/reading-results` | after pooling, one line on `nie()` and `pm()`, with a link to the new article |
 | `articles/faq` | two questions: "Can I use medfit functions on the result?" and "Which medfit version do I need?" |
@@ -227,15 +228,14 @@ done. The GitHub settings are for the owner to change.
 6. **GitHub repo page.** The description, website link and topics are empty.
    Recommended: fill them in; only the owner should change these settings.
 
-The items below were added after that approval and are still open.
+The items below were added after that approval and are open unless marked done.
 
 7. **Which medfit version to test and recommend.** CI and the README use 0.20.0;
    the current release is 0.27.0. missingmed's full test suite passes on 0.27.0
    (2,907 checks, none failed or skipped; run locally from medfit's source). Recommended: move CI and the README to
    0.27.0 in PR 2, and keep 0.14.0 as the minimum.
-8. **Guard the regmedint problem in code?** The documentation can only warn.
-   Recommended: a separate fix that makes `engine = "regmedint"` stop on medfit
-   older than 0.27.0 for the affected models.
+8. **Guard the regmedint problem in code?** Done in PR #148: with medfit older
+   than 0.27.0, missingmed stops for the affected models.
 9. **A link back from medfit.** medfit's missing-data page could point to
    missingmed. That is a change in the medfit repo and needs separate permission.
 
