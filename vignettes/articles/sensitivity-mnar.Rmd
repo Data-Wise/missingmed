@@ -165,6 +165,7 @@ summary(res)
   there is no error. See `vignette("imputation")`.
 
 `vignette("technical")` lists how the shift is applied for each imputation method.
+
 ## Reference
 
 Tompsett, D. M., Leacy, F., Moreno-Betancur, M., Heron, J., & White, I. R. (2018). On the
