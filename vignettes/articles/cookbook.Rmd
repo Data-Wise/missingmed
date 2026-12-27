@@ -136,24 +136,9 @@ a common number of restrictions `k` for the comparisons they pool.
 
 ## 7. Recover from a refit that did not converge
 
-An outcome that a predictor separates almost perfectly makes a logistic refit
-fail, and the test refuses to return a p-value computed from it. The message names
-the dataset, the branch and the model.
+This recipe is now in
+[*When something fails*](troubleshooting.html#the-test-stopped-with-model-did-not-converge).
 
-```{r nonconverged, error = TRUE}
-set.seed(2)
-bad <- lapply(1:3, function(k) {
-  x <- rnorm(100)
-  m <- 0.5 * x + rnorm(100)
-  data.frame(X = x, M = m, Y = as.integer(m > 0))   # Y is separated by M
-})
-mbco_d4(bad, Y ~ M + X, M ~ X,
-  family_y = binomial(), treatment = "X", mediator = "M"
-)
-```
-
-Rescale the variables, merge sparse factor levels, or simplify the outcome model,
-then rerun.
 
 ## 8. Run a large simulation on a cluster
 

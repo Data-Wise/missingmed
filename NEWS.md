@@ -11,6 +11,8 @@
   imputations you can defend, with checks that catch a bad one.
 * New article, *Writing up the results*: example paragraphs, a table, a checklist and
   short answers to reviewers' questions.
+* New article, *When something fails*: errors and warnings with their causes and fixes,
+  in one place. The messages in the FAQ, the cookbook and the reference card moved there.
 * Corrected and simplified the website articles. The technical reference was wrong
   about weight stabilization and about the model-based variance under
   `method = "ipw"`, and *Sensitivity analysis* now says that the shift for a binary

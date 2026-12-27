@@ -89,7 +89,7 @@ For the GitHub development branch, replace `"missingmed"` with
 | Check how much the answer depends on "missing at random" | [Sensitivity analysis](https://data-wise.github.io/missingmed/articles/sensitivity-mnar.html) |
 | Write up the results | [Writing up the results](https://data-wise.github.io/missingmed/articles/reporting.html) |
 | Use it with medfit, or find the medfit version you need | [Using missingmed with medfit](https://data-wise.github.io/missingmed/articles/medfit-integration.html) |
-| Understand an error or a warning | [Reference card](https://data-wise.github.io/missingmed/articles/refcard.html#errors-and-warnings) |
+| Understand an error or a warning | [When something fails](https://data-wise.github.io/missingmed/articles/troubleshooting.html) |
 
 ## Related packages
 
