@@ -236,7 +236,7 @@ are for the owner to change.
    Inside treatment as approved (D24), and PR 1 would be its first publication
    for this package.
 2. **Rewrite the home page?** Recommended: later, as its own change. The
-   standard does not check for it. Now step 3 of
+   standard does not check for it. Now step 2 of
    [the website content plan](PLAN-website-content-2026-12-26.md).
 3. **Add the harness now?** Recommended: after the site PRs, with profile
    `stats`.
