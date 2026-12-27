@@ -371,6 +371,14 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   )
 }
 
+# RMediation after 1.12.2 warns about the link scale too, on every call. It would
+# repeat .warn_link_scale(), so only that class is muffled.
+.ci_pooled <- function(...) {
+  withCallingHandlers(ci_mediation_data(...),
+    rmediation_link_scale_warning = function(w) invokeRestart("muffleWarning")
+  )
+}
+
 .mc_interval <- function(object, level, n.mc, treatment_level, draws) {
   pooled <- object@pooled
   # RMediation accepts level 0 and 1 (a zero-width interval, and the range of
@@ -407,11 +415,11 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
         "argument.", call. = FALSE)
     }
     if (draws == "normal") {
-      return(ci_mediation_data(pooled, level = level, type = "MC", n.mc = n.mc))
+      return(.ci_pooled(pooled, level = level, type = "MC", n.mc = n.mc))
     }
     .check_rmediation_df()
     .warn_few_imputations(object@m)
-    return(ci_mediation_data(pooled, level = level, type = "MC", n.mc = n.mc,
+    return(.ci_pooled(pooled, level = level, type = "MC", n.mc = n.mc,
       df = .mc_paths(object)$df))
   }
   if (is.null(treatment_level)) {

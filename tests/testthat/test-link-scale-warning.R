@@ -88,6 +88,49 @@ test_that("input errors still come before the warning", {
   expect_error(infer(bin_fit, type = "mc", level = 2), "`level` must be")
 })
 
+test_that("RMediation's own scale warning is not shown on top of ours", {
+  # RMediation after 1.12.2 warns on every call. The stand-in gives the same
+  # classed warning with any installed version, and an unrelated one that must
+  # still get through.
+  real <- RMediation::ci_mediation_data
+  calls <- 0
+  local_mocked_bindings(ci_mediation_data = function(...) {
+    calls <<- calls + 1
+    warning(structure(class = c("rmediation_link_scale_warning", "warning", "condition"),
+      list(message = "duplicate", call = NULL)))
+    warning("unrelated")
+    real(...)
+  })
+  rlang::local_options(rlib_warning_verbosity = "verbose")
+  for (draws in c("t", "normal")) {
+    classes <- character()
+    msgs <- character()
+    ci <- withCallingHandlers(
+      infer(bin_fit, type = "mc", n.mc = 1e3, draws = draws),
+      warning = function(w) {
+        classes <<- c(classes, class(w)[1])
+        msgs <<- c(msgs, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+    expect_false("rmediation_link_scale_warning" %in% classes)
+    expect_equal(sum(classes == "missingmed_link_scale_warning"), 1L)
+    expect_true("unrelated" %in% msgs)
+    expect_length(ci$CI, 2L)
+  }
+  expect_equal(calls, 2)
+})
+
+test_that("a binary model gives exactly one scale warning with the installed RMediation", {
+  rlang::local_options(rlib_warning_verbosity = "verbose")
+  classes <- character()
+  withCallingHandlers(infer(bin_fit, type = "mc", n.mc = 1e3), warning = function(w) {
+    classes <<- c(classes, class(w)[1])
+    invokeRestart("muffleWarning")
+  })
+  expect_equal(grep("link_scale", classes, value = TRUE), "missingmed_link_scale_warning")
+})
+
 test_that("the page and heading that the warning names exist", {
   page <- test_path("..", "..", "vignettes", "articles", "reading-results.Rmd")
   skip_if_not(file.exists(page), "the articles are not part of the built package")
