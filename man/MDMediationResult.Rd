@@ -30,8 +30,8 @@ and for a nonlinear \code{yreg} of \code{engine = "regmedint"}),
 information) and \code{p_value}. At \code{m = 1} (IPW, or a single imputation) this
 is the ordinary single-fit Wald test, with \code{riv = fmi = 0}. The rows \code{a},
 \code{b} and \code{c_prime} are aliases of \verb{m_<treatment>}, \verb{y_<mediator>} and
-\verb{y_<treatment>}, and repeat their values. \strong{These are tests of the
-individual paths, not of the indirect effect}: \code{a * b} is nonlinear and
+\verb{y_<treatment>}, and repeat their values. \strong{The rows of the coefficients
+test individual paths, not the indirect effect}: \code{a * b} is nonlinear and
 its null is non-regular, so test mediation with \code{\link[=infer]{infer()}} (Monte Carlo CI
 or MBCO) instead. A model with a treatment-by-mediator interaction has seven
 more rows, one per effect; see \code{\link[=pool]{pool()}}. For \code{int_med}, \code{pie} and \code{nie},
