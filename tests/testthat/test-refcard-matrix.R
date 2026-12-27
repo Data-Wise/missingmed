@@ -177,6 +177,10 @@ triggers <- list(
     b <- mids_of(transform(dm, M = as.numeric(M > 0)))
     msg_of(sensitivity_mnar(glm_md(b, family_m = binomial()), delta = c(0, 1), n.mc = 500))
   },
+  "was joined with mice::rbind()" = function() {
+    joined <- mice::rbind(mids_of(dm[dm$X == 0, ]), mids_of(dm[dm$X == 1, ]))
+    msg_of(sensitivity_mnar(glm_md(joined), delta = c(0, 1), n.mc = 500))
+  },
   "built with maxit = 0" = function() {
     msg_of(sensitivity_mnar(glm_md(mids_of(dm, maxit = 0)), delta = c(0, 1), n.mc = 500))
   },

@@ -56,9 +56,15 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   the full model. medfit 0.19.0 is required. See the
   [release checklist](PLAN-release-0.12.1.md).
 
-- v0.12.2 is a release candidate. It publishes the reorganized website and its
+- [v0.12.2](https://github.com/Data-Wise/missingmed/releases/tag/v0.12.2)
+  released 2026-12-27 from `main` at `f1a9b08` ([PR #189](https://github.com/Data-Wise/missingmed/pull/189)).
+  It corrects the imputation advice for models with `X:M`, publishes the reorganized website and its
   new pages, and hides RMediation's copy of the link-scale warning. Results do
   not change. See the [release checklist](PLAN-release-0.12.2.md).
+
+- v0.12.3 is a release candidate. `sensitivity_mnar()` stops on imputations joined
+  with `mice::rbind()`, where it could give wrong results without an error. See the
+  [release checklist](PLAN-release-0.12.3.md).
 
 ## R-universe verification for v0.11.2
 

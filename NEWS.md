@@ -1,3 +1,19 @@
+# missingmed 0.12.3
+
+## Bug fixes
+
+* `sensitivity_mnar()` stops on imputations joined with `mice::rbind()`, such as one
+  imputation per treatment arm. It imputes again, and a joined object stores the
+  settings of its first part only, so the results could be wrong without an error, also at
+  `delta = 0`. **Discard** curves made from joined imputations with 0.12.2 or earlier.
+  An object made with `mice::mice.mids(newdata = , maxit = 0)` is refused too, because
+  `mice` joins it in the same way. Results for other imputations do not change.
+
+## Documentation
+
+* `vignette("imputation")` says which sensitivity analysis is possible for a model with
+  an interaction, and warns that `mice::mice.mids()` damages joined imputations.
+
 # missingmed 0.12.2
 
 ## Changes

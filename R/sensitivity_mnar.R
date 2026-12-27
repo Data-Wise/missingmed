@@ -52,12 +52,16 @@
 #'   range that `pmm` otherwise guarantees. A message is emitted once.
 #' * The curve assumes the supplied imputation model is compatible with the
 #'   mediation model; missingmed cannot verify this.
-#' * Imputations made separately in each treatment arm and joined with
-#'   `mice::rbind()` are imputed again **without** the split and without the
-#'   treatment, which `mice` drops because it is constant within an arm. The
-#'   treatment effect on the mediator, the interaction and the indirect effect
-#'   are then wrong at every rung, also at `delta = 0`, and there is no error.
-#'   Do not use this function on them.
+#' * Imputations joined with `mice::rbind()`, such as one imputation per
+#'   treatment arm, are refused. Their stored settings are those of the first
+#'   part, so imputing again would lose the split and can give wrong results, also
+#'   at `delta = 0`. A join with a data frame is refused too, and so is an object
+#'   from `mice::mice.mids()` with `newdata` and `maxit = 0`, which `mice` joins in
+#'   the same way. The join is not recognized when the joined object was the second
+#'   argument of `mice::cbind()` or `mice::ibind()`, or was continued with
+#'   `mice::mice.mids()`: do not use this function then.
+#' * After `mice::filter()`, the rows that are left are imputed again on their
+#'   own. The result at `delta = 0` can then differ from the main analysis.
 #'
 #' @param object An [MDMediationData] with `method = "mi"`.
 #' @param delta Numeric vector (one rung per value, applied to `target`), or a
@@ -174,6 +178,17 @@ sensitivity_mnar <- function(object, delta, target = NULL,
     stop("The supplied `mids` was built with maxit = 0, so there is no ",
       "imputation chain for the delta to enter and every rung would be ",
       "identical. Re-impute with maxit >= 1.",
+      call. = FALSE
+    )
+  }
+  if (.mnar_is_joined(mids)) {
+    stop("The supplied `mids` was joined with mice::rbind(). ",
+      "sensitivity_mnar() imputes again and cannot repeat the separate ",
+      "imputations, so its results can be wrong, also at delta = 0. Impute all ",
+      "rows in one mice() call, with an imputation model that allows for the ",
+      "differences between the parts. If the outcome model has an X:M term and ",
+      "the mediator has missing values, missingmed has no valid way yet; see ",
+      "vignette(\"imputation\").",
       call. = FALSE
     )
   }
@@ -566,6 +581,19 @@ sensitivity_mnar <- function(object, delta, target = NULL,
 # A delta as a NARFCS `ums` string. Never scientific notation: parse.ums()
 # reads "1e-05" as two intercept terms and errors.
 .mnar_ums <- function(x) format(x, digits = 15, scientific = FALSE)
+
+# TRUE when `mids` was joined with mice::rbind(). It then stores the settings of
+# its first part only, so .mnar_reimpute() cannot repeat the separate
+# imputations. mice stores one call for an ordinary object and a list of steps
+# for a joined one. do.call(mice::mice, ...) stores the function itself instead
+# of its name, hence is.name().
+.mnar_is_joined <- function(mids) {
+  steps <- mids$call
+  is.list(steps) && any(vapply(steps, function(e) {
+    is.call(e) && is.name(e[[1L]]) &&
+      as.character(e[[1L]]) %in% c("rbind.mids.mids", "rbind.mids")
+  }, logical(1)))
+}
 
 # Re-impute from the mids object's STORED SETTINGS (never mids$call, which
 # references the caller's local symbols). A post-routed delta is composed into

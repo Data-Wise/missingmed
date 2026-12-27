@@ -36,3 +36,15 @@ described in *Using missingmed with medfit*:
 Check counts and the review outcome are in the release PR. Hosted workflows do
 not run on PRs to `main`, so the local gate runs on the exact release commit
 and the hosted checks follow the merge.
+
+## Publication
+
+Published 2026-12-27 on GitHub. CRAN submission is on hold.
+
+- [PR #189](https://github.com/Data-Wise/missingmed/pull/189) merged into `main`
+  at `f1a9b08`. R CMD check (3,015 passes, two skips, zero failures), lint and
+  pkgdown passed there.
+- `v0.12.2` tags `f1a9b08`. The attached `missingmed_0.12.2.tar.gz` has SHA-256
+  `b618e4cb7a868fbed54b59dea547ac4752b31fe97dfbcd1fd16fe57e7e2d4c3a`.
+- Pages serves the 0.12.2 site.
+- R-universe published 0.12.2 on the same day.
