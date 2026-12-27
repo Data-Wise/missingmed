@@ -41,8 +41,8 @@ without mitml. A skipped check is not a pass: report `Verdict: FAIL` and name th
 
 ## Planted defects
 
-Plant each defect in a scratch copy, never in the branch. Each was caught on
-2026-12-25 with medfit 0.27.0 by the tests named.
+Plant each defect in a scratch copy, never in the branch. Unless a row says
+otherwise, each was caught on 2026-12-25 with medfit 0.27.0 by the tests named.
 
 | Check | Defect | Caught by |
 |---|---|---|

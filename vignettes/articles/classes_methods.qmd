@@ -147,8 +147,8 @@ missingmed, so there is no cycle. What it needs from them is **names**:
 - **`pool()` copies and changes one fit.** The pooled `MediationData` keeps the roles,
   predictors and families of the first imputation's fit. What describes a single dataset
   (`@data`, `@sigma_m`, `@sigma_y`, `@equations`) is cleared. With an interaction and
-  covariates, `@data` is a frame without columns that carries only the covariate means,
-  which medfit needs for the standard errors of the direct and total effects.
+  covariates, `@data` is a frame without columns that carries only the covariate means and a
+  constant (an offset is part of it), which medfit needs for the standard errors of the direct and total effects.
 - **Weighting is a branch inside `run()`.** It gives one weighted fit, so `pool()` and
   `infer(type = "mc")` need no special case.
 - **Robust variances are computed in medfit.** `se_type` is passed on, so the named
