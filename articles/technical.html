@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Technical reference</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.3/vignettes/technical.Rmd" class="external-link"><code>vignettes/technical.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/technical.Rmd" class="external-link"><code>vignettes/technical.Rmd</code></a></small>
       <div class="d-none name"><code>technical.Rmd</code></div>
     </div>
 
@@ -191,8 +191,9 @@ build if the package disagrees:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">by_hand</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  estimate std_error        df       fmi </span></span>
 <span><span class="co">#&gt;     0.311     0.067   164.527     0.199</span></span></code></pre></div>
-<p>The p-values in the table test one path at a time. Two small ones are
-not a test of mediation, because the indirect effect is a product.</p>
+<p>The p-values of the coefficients test one path at a time. Two small
+ones are not a test of mediation, because the indirect effect is a
+product.</p>
 </div>
 <div class="section level2">
 <h2 id="the-monte-carlo-interval">The Monte Carlo interval<a class="anchor" aria-label="anchor" href="#the-monte-carlo-interval"></a>
@@ -304,10 +305,33 @@ m_{\text{ref},i}\)</span>. That is not <span class="math inline">\(\bar\theta_3 
 pooled object would then fail medfit’s own identities (for example <span class="math inline">\(\text{nde} = \text{cde} +
 \text{int\_ref}\)</span> built from pooled parts). Recomputing from one
 profile keeps every identity exact.</p>
+</div>
+<div class="section level3">
+<h3 id="standard-errors-of-the-effects">Standard errors of the effects<a class="anchor" aria-label="anchor" href="#standard-errors-of-the-effects"></a>
+</h3>
+<p>For the variances, <span class="math inline">\(m_{\text{ref}}\)</span> is pooled like a
+coefficient. In imputation <span class="math inline">\(i\)</span> it is
+<span class="math inline">\(w_i^\top Q_i\)</span>, where <span class="math inline">\(w_i\)</span> has 1 on <span class="math inline">\(\beta_0\)</span> and <span class="math inline">\(\bar C_{k,i}\)</span> on <span class="math inline">\(\beta_k\)</span>; the mean of an offset is added.
+Rubin’s rules are applied to <span class="math inline">\((Q,
+m_{\text{ref}})\)</span>, with within-imputation covariance</p>
+<p><span class="math display">\[
+\begin{pmatrix} U_i &amp; U_i w_i \\ w_i^\top U_i &amp; w_i^\top U_i w_i
+\end{pmatrix}.
+\]</span></p>
+<p>The delta method at the pooled values then gives the variances of the
+effects. So the between-imputation variance of <span class="math inline">\(m_{\text{ref}}\)</span> counts. The covariate
+means of each completed dataset are treated as known: the standard
+errors include the uncertainty from imputing the covariates, not the
+sampling variance of their means.</p>
+<p>With <code>engine = "regmedint"</code> the effects and their
+covariance come from regmedint, and Rubin’s rules are applied to them
+directly.</p>
 <p>In the tidy table, the <code>theta3</code> row takes the df of its
 source row (<code>y_X:M</code>), and <code>b0</code> that of
 <code>m_(Intercept)</code>, like the <code>a</code>, <code>b</code> and
-<code>c_prime</code> aliases.</p>
+<code>c_prime</code> aliases. The effect rows use the smaller <span class="math inline">\(\nu_{\text{com}}\)</span> of the two models.
+<code>int_med</code>, <code>pie</code> and <code>nie</code> are products
+of coefficients, so they have no Wald test or interval.</p>
 </div>
 </div>
 <div class="section level2">

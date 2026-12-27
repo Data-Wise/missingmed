@@ -133,7 +133,11 @@ them is **names**:
   copies and changes one fit.** The pooled `MediationData` keeps the
   roles, predictors and families of the first imputation’s fit. What
   describes a single dataset (`@data`, `@sigma_m`, `@sigma_y`,
-  `@equations`) is cleared.
+  `@equations`) is cleared. With an interaction, the effects are extra
+  rows of `@estimates`, `@vcov` and the table: their standard errors
+  need the mean of the mediator without treatment, which
+  [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+  pools with Rubin’s rules like a coefficient.
 - **Weighting is a branch inside
   [`run()`](https://data-wise.github.io/missingmed/reference/run.md).**
   It gives one weighted fit, so

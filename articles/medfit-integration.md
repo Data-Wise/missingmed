@@ -149,7 +149,7 @@ results*](https://data-wise.github.io/missingmed/articles/reading-results.html#b
 |----|----|----|
 | [`confint()`](https://rdrr.io/r/stats/confint.html), or `tidy(conf_int = TRUE)`, for a path | the table from [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md), with `conf_int = TRUE` in [`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md) | medfit uses a normal interval and ignores Rubin’s degrees of freedom |
 | `tidy(conf_int = TRUE)` for the indirect effect | `infer(res, type = "mc")` | the product of two paths is not normally distributed |
-| the standard error of `nde`, `te` or `int_ref` from [`tidy()`](https://generics.r-lib.org/reference/tidy.html), with `X:M` and covariates | nothing: missingmed gives no interval for these effects | the pooled object holds no data, so medfit 0.28.0 and earlier get the standard error wrong; see [below](#which-medfit-version-you-need) |
+| `tidy(conf_int = TRUE)` for `nde`, `te` or `int_ref`, with `X:M` | the rows `nde`, `total_effect` and `int_ref` of the table from [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md), with `conf_int = TRUE` in [`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md) | medfit uses a normal interval and ignores Rubin’s degrees of freedom. For the standard errors in older versions see [below](#which-medfit-version-you-need) |
 | a likelihood-ratio test | `infer(fit, type = "mbco")` | the test needs the fit to each imputation; it is not available with `method = "ipw"` |
 | [`medfit::bootstrap_mediation()`](https://data-wise.github.io/medfit/reference/bootstrap_mediation.html) with `method = "nonparametric"` | `infer(res, type = "mc")` | the pooled object holds no data to resample |
 
@@ -226,21 +226,25 @@ Two problems in versions before 0.27.0 can change your results:
   [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md)
   is not affected.
 
-Two problems are in every version up to 0.28.0. They are fixed in
-medfit’s development version:
+Two problems are in every version up to 0.28.0:
 
 - **[`tidy()`](https://generics.r-lib.org/reference/tidy.html) on a
   pooled result** with a treatment-by-mediator interaction *and*
-  covariates. The standard errors of the direct effect (`nde`), the
-  total effect (`te`) and `int_ref` are wrong, and there is no warning.
-  They can be far too large or too small. The estimates are right, and
-  so are the paths and the indirect effect. The fixed version gives `NA`
-  and a warning.
+  covariates or an [`offset()`](https://rdrr.io/r/stats/offset.html) in
+  the mediator model. With missingmed 0.12.3 and earlier, the standard
+  errors of the direct effect (`nde`), the total effect (`te`) and
+  `int_ref` are wrong, and there is no warning. They can be far too
+  large or too small. medfit 0.29.0 gives `NA` and a warning instead,
+  but not for a model with only an offset. The estimates are right, and
+  so are the paths and the indirect effect. missingmed 0.13.0 and later
+  give the right standard errors: update it and run
+  [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+  again.
 - **`engine = "regmedint"`** with `yreg = "loglinear"`. The standard
   errors of the outcome model are too large for a binary outcome,
   because they are not the robust ones that regmedint reports. The
-  estimates are right. Refit such an analysis when the fixed version is
-  released.
+  estimates are right. Refit such an analysis with medfit 0.29.0 or
+  later.
 
 Check your version with `packageVersion("medfit")`. medfit’s
 [changelog](https://data-wise.github.io/medfit/news/index.html) has the

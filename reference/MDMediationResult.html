@@ -21,7 +21,7 @@ resolve by name). It is the S7 successor of the removed S4 PooledSEMResults clas
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,7 @@ resolve by name). It is the S7 successor of the removed S4 PooledSEMResults clas
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>MDMediationResult: pooled mediation result (S7)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.3/R/MDMediationResult.R" class="external-link"><code>R/MDMediationResult.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/MDMediationResult.R" class="external-link"><code>R/MDMediationResult.R</code></a></small>
       <div class="d-none name"><code>MDMediationResult.Rd</code></div>
     </div>
 
@@ -122,15 +122,18 @@ and for a nonlinear <code>yreg</code> of <code>engine = "regmedint"</code>),
 information) and <code>p_value</code>. At <code>m = 1</code> (IPW, or a single imputation) this
 is the ordinary single-fit Wald test, with <code>riv = fmi = 0</code>. The rows <code>a</code>,
 <code>b</code> and <code>c_prime</code> are aliases of <code>m_&lt;treatment&gt;</code>, <code>y_&lt;mediator&gt;</code> and
-<code>y_&lt;treatment&gt;</code>, and repeat their values. <strong>These are tests of the
-individual paths, not of the indirect effect</strong>: <code>a * b</code> is nonlinear and
+<code>y_&lt;treatment&gt;</code>, and repeat their values. <strong>The rows of the coefficients
+test individual paths, not the indirect effect</strong>: <code>a * b</code> is nonlinear and
 its null is non-regular, so test mediation with <code><a href="infer.html">infer()</a></code> (Monte Carlo CI
-or MBCO) instead.</p></dd>
+or MBCO) instead. A model with a treatment-by-mediator interaction has seven
+more rows, one per effect; see <code><a href="pool.html">pool()</a></code>. For <code>int_med</code>, <code>pie</code> and <code>nie</code>,
+which are products of coefficients, <code>statistic</code>, <code>p_value</code> and the interval
+are <code>NA</code>.</p></dd>
 
 
 <dt id="arg-cov-total-cov-between-cov-within">cov_total, cov_between, cov_within<a class="anchor" aria-label="anchor" href="#arg-cov-total-cov-between-cov-within"></a></dt>
 <dd><p>The Rubin's-rules total, between-, and
-within-imputation covariance matrices.</p></dd>
+within-imputation covariance matrices, with the rows of <code>tidy_table</code>.</p></dd>
 
 
 <dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>

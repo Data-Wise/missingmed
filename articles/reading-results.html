@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Reading the pooled results</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.3/vignettes/articles/reading-results.Rmd" class="external-link"><code>vignettes/articles/reading-results.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/reading-results.Rmd" class="external-link"><code>vignettes/articles/reading-results.Rmd</code></a></small>
       <div class="d-none name"><code>reading-results.Rmd</code></div>
     </div>
 
@@ -150,7 +150,8 @@ tell you.</p>
 <td><code>term</code></td>
 <td>Coefficient. The mediator model’s terms start <code>m_</code>, the
 outcome model’s <code>y_</code>; <code>a</code>, <code>b</code>,
-<code>c_prime</code> are the three path aliases.</td>
+<code>c_prime</code> are the three path aliases. A model with an
+<code>X:M</code> term has more rows; see <a href="#with-a-treatment-by-mediator-interaction">below</a>.</td>
 </tr>
 <tr class="even">
 <td><code>estimate</code></td>
@@ -252,9 +253,88 @@ interval for the indirect effect, which is a product of two coefficients
 and is not normally distributed.</p>
 </div>
 <div class="section level2">
+<h2 id="with-a-treatment-by-mediator-interaction">With a treatment-by-mediator interaction<a class="anchor" aria-label="anchor" href="#with-a-treatment-by-mediator-interaction"></a>
+</h2>
+<p>A model with an <code>X:M</code> term has these extra rows.
+<code>theta3</code> is the interaction and <code>b0</code> the intercept
+of the mediator model. The others are effects of a one-unit increase in
+the treatment:</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th><code>term</code></th>
+<th>Effect</th>
+<th>Test and interval</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>nde</code></td>
+<td>natural direct effect</td>
+<td>in the table</td>
+</tr>
+<tr class="even">
+<td><code>nie</code></td>
+<td>total natural indirect effect</td>
+<td><code>infer(type = "mc", treatment_level = 1)</code></td>
+</tr>
+<tr class="odd">
+<td><code>total_effect</code></td>
+<td>total effect, <code>nde + nie</code>
+</td>
+<td>in the table</td>
+</tr>
+<tr class="even">
+<td><code>cde</code></td>
+<td>controlled direct effect, at the mediator level <code>m_star</code>
+(default 0)</td>
+<td>in the table</td>
+</tr>
+<tr class="odd">
+<td><code>int_ref</code></td>
+<td>reference interaction, <code>nde - cde</code>
+</td>
+<td>in the table</td>
+</tr>
+<tr class="even">
+<td><code>int_med</code></td>
+<td>mediated interaction, <code>nie - pie</code>
+</td>
+<td>not available</td>
+</tr>
+<tr class="odd">
+<td><code>pie</code></td>
+<td>pure natural indirect effect</td>
+<td><code>infer(type = "mc", treatment_level = 0)</code></td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_xm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run.html">run</a></span><span class="op">(</span><span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">*</span> <span class="va">M</span> <span class="op">+</span> <span class="va">C</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">C</span>,</span>
+<span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, conf_int <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">tab_xm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pool.html">pool</a></span><span class="op">(</span><span class="va">fit_xm</span><span class="op">)</span><span class="op">@</span><span class="va">tidy_table</span></span>
+<span><span class="va">tab_xm</span><span class="op">[</span><span class="va">tab_xm</span><span class="op">$</span><span class="va">term</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"nde"</span>, <span class="st">"nie"</span>, <span class="st">"total_effect"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"estimate"</span>, <span class="st">"std_error"</span>, <span class="st">"df"</span>, <span class="st">"p_value"</span>, <span class="st">"conf_low"</span>, <span class="st">"conf_high"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;            term  estimate  std_error       df     p_value   conf_low conf_high</span></span>
+<span><span class="co">#&gt; 18          nde 0.3044027 0.13863587 263.4980 0.028985454 0.03142754 0.5773778</span></span>
+<span><span class="co">#&gt; 19          nie 0.1006233 0.06202685 117.0890          NA         NA        NA</span></span>
+<span><span class="co">#&gt; 20 total_effect 0.4050259 0.12873527 292.9186 0.001824326 0.15166262 0.6583893</span></span></code></pre></div>
+<p><code>nie</code> and its parts <code>int_med</code> and
+<code>pie</code> are products of coefficients, like <code>a * b</code>.
+So their p-value and interval are <code>NA</code>. The <code>df</code>
+of the effects uses the smaller complete-data degrees of freedom of the
+two models. The standard errors describe the effects at the covariate
+means of your sample: they include the uncertainty from imputing the
+covariates, not that of drawing another sample of them.</p>
+</div>
+<div class="section level2">
 <h2 id="the-indirect-effect-infer">The indirect effect: <code>infer()</code><a class="anchor" aria-label="anchor" href="#the-indirect-effect-infer"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">mc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">res</span>, type <span class="op">=</span> <span class="st">"mc"</span>, n.mc <span class="op">=</span> <span class="fl">20000</span><span class="op">)</span></span>
 <span><span class="va">mc</span></span>
@@ -352,7 +432,7 @@ session. To silence it, wrap the call in
 </h2>
 <p>The D4-stacked MBCO test needs the per-imputation fits, so call it on
 the fit, not on the pooled result:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mbco"</span><span class="op">)</span></span>
 <span><span class="va">mb</span></span>
 <span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
@@ -369,8 +449,8 @@ data</em></a>.</p>
 <h2 id="what-is-not-in-the-table">What is not in the table<a class="anchor" aria-label="anchor" href="#what-is-not-in-the-table"></a>
 </h2>
 <ul>
-<li>A p-value for the <strong>indirect effect</strong> itself: use
-<code><a href="../reference/infer.html">infer()</a></code>.</li>
+<li>A p-value for the <strong>indirect effect</strong> itself, with or
+without an interaction: use <code><a href="../reference/infer.html">infer()</a></code>.</li>
 <li>A test of the missing-at-random assumption: none exists, and
 missingmed does not pretend to give one. <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code>
 shows how far a conclusion moves when MAR fails.</li>

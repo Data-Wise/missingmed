@@ -37,7 +37,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,7 +104,7 @@
 
 
 
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.3/vignettes/articles/classes_methods.qmd" class="external-link"><code>vignettes/articles/classes_methods.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/classes_methods.qmd" class="external-link"><code>vignettes/articles/classes_methods.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -303,7 +303,7 @@
 <li>
 <strong>The MBCO test for imputed data lives here</strong> (<code>R/mbco_mi.R</code>; issue #19), and RMediation keeps the test for complete data. The statistic, <code>r4</code> and the branch choice match the research prototype. The degrees of freedom follow Chan and Meng’s eq. 2.15, as <code>mitml::testModels(method = "D4")</code> does, and so differ slightly from the prototype’s.</li>
 <li>
-<strong><code><a href="../reference/pool.html">pool()</a></code> copies and changes one fit.</strong> The pooled <code>MediationData</code> keeps the roles, predictors and families of the first imputation’s fit. What describes a single dataset (<code>@data</code>, <code>@sigma_m</code>, <code>@sigma_y</code>, <code>@equations</code>) is cleared.</li>
+<strong><code><a href="../reference/pool.html">pool()</a></code> copies and changes one fit.</strong> The pooled <code>MediationData</code> keeps the roles, predictors and families of the first imputation’s fit. What describes a single dataset (<code>@data</code>, <code>@sigma_m</code>, <code>@sigma_y</code>, <code>@equations</code>) is cleared. With an interaction, the effects are extra rows of <code>@estimates</code>, <code>@vcov</code> and the table: their standard errors need the mean of the mediator without treatment, which <code><a href="../reference/pool.html">pool()</a></code> pools with Rubin’s rules like a coefficient.</li>
 <li>
 <strong>Weighting is a branch inside <code><a href="../reference/run.html">run()</a></code>.</strong> It gives one weighted fit, so <code><a href="../reference/pool.html">pool()</a></code> and <code>infer(type = "mc")</code> need no special case.</li>
 <li>

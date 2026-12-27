@@ -78,8 +78,8 @@ round(by_hand, 3)
 #>     0.311     0.067   164.527     0.199
 ```
 
-The p-values in the table test one path at a time. Two small ones are
-not a test of mediation, because the indirect effect is a product.
+The p-values of the coefficients test one path at a time. Two small ones
+are not a test of mediation, because the indirect effect is a product.
 
 ## The Monte Carlo interval
 
@@ -160,9 +160,31 @@ fail medfit’s own identities (for example \\\text{nde} = \text{cde} +
 \text{int\\ref}\\ built from pooled parts). Recomputing from one profile
 keeps every identity exact.
 
+### Standard errors of the effects
+
+For the variances, \\m\_{\text{ref}}\\ is pooled like a coefficient. In
+imputation \\i\\ it is \\w_i^\top Q_i\\, where \\w_i\\ has 1 on
+\\\beta_0\\ and \\\bar C\_{k,i}\\ on \\\beta_k\\; the mean of an offset
+is added. Rubin’s rules are applied to \\(Q, m\_{\text{ref}})\\, with
+within-imputation covariance
+
+\\ \begin{pmatrix} U_i & U_i w_i \\ w_i^\top U_i & w_i^\top U_i w_i
+\end{pmatrix}. \\
+
+The delta method at the pooled values then gives the variances of the
+effects. So the between-imputation variance of \\m\_{\text{ref}}\\
+counts. The covariate means of each completed dataset are treated as
+known: the standard errors include the uncertainty from imputing the
+covariates, not the sampling variance of their means.
+
+With `engine = "regmedint"` the effects and their covariance come from
+regmedint, and Rubin’s rules are applied to them directly.
+
 In the tidy table, the `theta3` row takes the df of its source row
 (`y_X:M`), and `b0` that of `m_(Intercept)`, like the `a`, `b` and
-`c_prime` aliases.
+`c_prime` aliases. The effect rows use the smaller \\\nu\_{\text{com}}\\
+of the two models. `int_med`, `pie` and `nie` are products of
+coefficients, so they have no Wald test or interval.
 
 ## The MBCO test
 

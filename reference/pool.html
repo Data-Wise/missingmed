@@ -29,7 +29,7 @@ functions use only \(a b\), the indirect effect at treatment level 0."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,7 @@ functions use only \(a b\), the indirect effect at treatment level 0."><meta pro
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Pool per-imputation mediation fits with Rubin's rules</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.3/R/pool.R" class="external-link"><code>R/pool.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/pool.R" class="external-link"><code>R/pool.R</code></a></small>
       <div class="d-none name"><code>pool.Rd</code></div>
     </div>
 
@@ -132,6 +132,14 @@ $$\bar Q = \frac{1}{m}\sum_i Q_i, \quad \bar U = \frac{1}{m}\sum_i U_i,
 set in <code><a href="set_md_mediation.html">set_md_mediation()</a></code>, per-coefficient <code>conf_low</code> and <code>conf_high</code> at
 <code>conf_level</code> on the same t reference; see <a href="MDMediationResult.html">MDMediationResult</a> for the columns
 and why they do not test or bound the indirect effect.</p>
+<p>For a model with a treatment-by-mediator interaction the table has seven more
+rows, the effects of the four-way decomposition (VanderWeele, 2014): <code>cde</code>,
+<code>int_ref</code>, <code>int_med</code>, <code>pie</code>, <code>nde</code>, <code>nie</code> and <code>total_effect</code>. Take the standard
+error and the interval of the direct effect (<code>nde</code>) and the total effect from
+them. <code>int_med</code>, <code>pie</code> and <code>nie</code> are products of coefficients, so their test and
+interval are <code>NA</code>. For <code>nie</code> and <code>pie</code> use <code><a href="infer.html">infer()</a></code> with <code>treatment_level = 1</code> and
+<code>0</code>; missingmed has no interval for <code>int_med</code> alone. The standard errors take the covariate means of
+each completed dataset as known.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -139,6 +147,8 @@ and why they do not test or bound the indirect effect.</p>
 Surveys</em>. Wiley.</p>
 <p>Barnard, J., &amp; Rubin, D. B. (1999). Small-sample degrees of freedom with
 multiple imputation. <em>Biometrika</em>, 86(4), 948–955.</p>
+<p>VanderWeele, T. J. (2014). A unification of mediation and interaction: a
+4-way decomposition. <em>Epidemiology</em>, 25(5), 749–761.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

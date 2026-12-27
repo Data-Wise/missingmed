@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Using missingmed with medfit</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.3/vignettes/articles/medfit-integration.Rmd" class="external-link"><code>vignettes/articles/medfit-integration.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/medfit-integration.Rmd" class="external-link"><code>vignettes/articles/medfit-integration.Rmd</code></a></small>
       <div class="d-none name"><code>medfit-integration.Rmd</code></div>
     </div>
 
@@ -360,12 +360,16 @@ freedom</td>
 <td>the product of two paths is not normally distributed</td>
 </tr>
 <tr class="odd">
-<td>the standard error of <code>nde</code>, <code>te</code> or
-<code>int_ref</code> from <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code>, with <code>X:M</code> and
-covariates</td>
-<td>nothing: missingmed gives no interval for these effects</td>
-<td>the pooled object holds no data, so medfit 0.28.0 and earlier get
-the standard error wrong; see <a href="#which-medfit-version-you-need">below</a>
+<td>
+<code>tidy(conf_int = TRUE)</code> for <code>nde</code>,
+<code>te</code> or <code>int_ref</code>, with <code>X:M</code>
+</td>
+<td>the rows <code>nde</code>, <code>total_effect</code> and
+<code>int_ref</code> of the table from <code><a href="../reference/pool.html">pool()</a></code>, with
+<code>conf_int = TRUE</code> in <code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code>
+</td>
+<td>medfit uses a normal interval and ignores Rubin’s degrees of
+freedom. For the standard errors in older versions see <a href="#which-medfit-version-you-need">below</a>
 </td>
 </tr>
 <tr class="even">
@@ -466,23 +470,25 @@ not, so refit any such analysis with medfit 0.27.0 or later. If you
 cannot update medfit and need only a test of the indirect effect,
 <code><a href="../reference/mbco_d4.html">mbco_d4()</a></code> is not affected.</li>
 </ul>
-<p>Two problems are in every version up to 0.28.0. They are fixed in
-medfit’s development version:</p>
+<p>Two problems are in every version up to 0.28.0:</p>
 <ul>
 <li>
 <strong><code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> on a pooled result</strong> with a
-treatment-by-mediator interaction <em>and</em> covariates. The standard
-errors of the direct effect (<code>nde</code>), the total effect
-(<code>te</code>) and <code>int_ref</code> are wrong, and there is no
-warning. They can be far too large or too small. The estimates are
-right, and so are the paths and the indirect effect. The fixed version
-gives <code>NA</code> and a warning.</li>
+treatment-by-mediator interaction <em>and</em> covariates or an
+<code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> in the mediator model. With missingmed 0.12.3 and
+earlier, the standard errors of the direct effect (<code>nde</code>),
+the total effect (<code>te</code>) and <code>int_ref</code> are wrong,
+and there is no warning. They can be far too large or too small. medfit
+0.29.0 gives <code>NA</code> and a warning instead, but not for a model
+with only an offset. The estimates are right, and so are the paths and
+the indirect effect. missingmed 0.13.0 and later give the right standard
+errors: update it and run <code><a href="../reference/pool.html">pool()</a></code> again.</li>
 <li>
 <strong><code>engine = "regmedint"</code></strong> with
 <code>yreg = "loglinear"</code>. The standard errors of the outcome
 model are too large for a binary outcome, because they are not the
 robust ones that regmedint reports. The estimates are right. Refit such
-an analysis when the fixed version is released.</li>
+an analysis with medfit 0.29.0 or later.</li>
 </ul>
 <p>Check your version with <code>packageVersion("medfit")</code>.
 medfit’s <a href="https://data-wise.github.io/medfit/news/index.html" class="external-link">changelog</a>

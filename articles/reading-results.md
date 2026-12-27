@@ -37,7 +37,7 @@ names(tab)
 
 | Column | Meaning |
 |----|----|
-| `term` | Coefficient. The mediator model’s terms start `m_`, the outcome model’s `y_`; `a`, `b`, `c_prime` are the three path aliases. |
+| `term` | Coefficient. The mediator model’s terms start `m_`, the outcome model’s `y_`; `a`, `b`, `c_prime` are the three path aliases. A model with an `X:M` term has more rows; see [below](#with-a-treatment-by-mediator-interaction). |
 | `estimate` | Rubin’s pooled point estimate: the mean over imputations. |
 | `std_error` | Square root of the total variance. |
 | `var_w`, `var_b`, `var_tot` | Within-imputation, between-imputation and total variance, with `var_tot = var_w + (1 + 1/m) var_b`. |
@@ -99,6 +99,43 @@ round(range(tab$fmi), 3)
 `conf_low` and `conf_high` bound **one coefficient** on Rubin’s *t*
 reference. They are not an interval for the indirect effect, which is a
 product of two coefficients and is not normally distributed.
+
+## With a treatment-by-mediator interaction
+
+A model with an `X:M` term has these extra rows. `theta3` is the
+interaction and `b0` the intercept of the mediator model. The others are
+effects of a one-unit increase in the treatment:
+
+| `term` | Effect | Test and interval |
+|----|----|----|
+| `nde` | natural direct effect | in the table |
+| `nie` | total natural indirect effect | `infer(type = "mc", treatment_level = 1)` |
+| `total_effect` | total effect, `nde + nie` | in the table |
+| `cde` | controlled direct effect, at the mediator level `m_star` (default 0) | in the table |
+| `int_ref` | reference interaction, `nde - cde` | in the table |
+| `int_med` | mediated interaction, `nie - pie` | not available |
+| `pie` | pure natural indirect effect | `infer(type = "mc", treatment_level = 0)` |
+
+``` r
+
+fit_xm <- run(set_md_mediation(imp, Y ~ X * M + C, M ~ X + C,
+  treatment = "X", mediator = "M", conf_int = TRUE
+))
+tab_xm <- pool(fit_xm)@tidy_table
+tab_xm[tab_xm$term %in% c("nde", "nie", "total_effect"),
+  c("term", "estimate", "std_error", "df", "p_value", "conf_low", "conf_high")]
+#>            term  estimate  std_error       df     p_value   conf_low conf_high
+#> 18          nde 0.3044027 0.13863587 263.4980 0.028985454 0.03142754 0.5773778
+#> 19          nie 0.1006233 0.06202685 117.0890          NA         NA        NA
+#> 20 total_effect 0.4050259 0.12873527 292.9186 0.001824326 0.15166262 0.6583893
+```
+
+`nie` and its parts `int_med` and `pie` are products of coefficients,
+like `a * b`. So their p-value and interval are `NA`. The `df` of the
+effects uses the smaller complete-data degrees of freedom of the two
+models. The standard errors describe the effects at the covariate means
+of your sample: they include the uncertainty from imputing the
+covariates, not that of drawing another sample of them.
 
 ## The indirect effect: `infer()`
 
@@ -191,7 +228,8 @@ data*](https://data-wise.github.io/missingmed/articles/mbco-mi.md).
 
 ## What is not in the table
 
-- A p-value for the **indirect effect** itself: use
+- A p-value for the **indirect effect** itself, with or without an
+  interaction: use
   [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md).
 - A test of the missing-at-random assumption: none exists, and
   missingmed does not pretend to give one.

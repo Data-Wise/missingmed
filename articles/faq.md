@@ -28,6 +28,14 @@ With an `X:M` term the indirect effect depends on the treatment level.
 See [*When something
 fails*](https://data-wise.github.io/missingmed/articles/troubleshooting.html#infer-asks-for-treatment_level).
 
+### Where are the direct and total effects of a model with `X:M`?
+
+In the rows `nde` and `total_effect` of the table from
+[`pool()`](https://data-wise.github.io/missingmed/reference/pool.md),
+with a standard error, a p-value and, with `conf_int = TRUE`, an
+interval. See [*Reading the pooled
+results*](https://data-wise.github.io/missingmed/articles/reading-results.html#with-a-treatment-by-mediator-interaction).
+
 ### What does `ariv` do?
 
 It is an option of the test, for the case where the imputations disagree

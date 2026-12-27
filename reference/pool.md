@@ -63,6 +63,18 @@ reference; see
 [MDMediationResult](https://data-wise.github.io/missingmed/reference/MDMediationResult.md)
 for the columns and why they do not test or bound the indirect effect.
 
+For a model with a treatment-by-mediator interaction the table has seven
+more rows, the effects of the four-way decomposition (VanderWeele,
+2014): `cde`, `int_ref`, `int_med`, `pie`, `nde`, `nie` and
+`total_effect`. Take the standard error and the interval of the direct
+effect (`nde`) and the total effect from them. `int_med`, `pie` and
+`nie` are products of coefficients, so their test and interval are `NA`.
+For `nie` and `pie` use
+[`infer()`](https://data-wise.github.io/missingmed/reference/infer.md)
+with `treatment_level = 1` and `0`; missingmed has no interval for
+`int_med` alone. The standard errors take the covariate means of each
+completed dataset as known.
+
 ## References
 
 Rubin, D. B. (1987). *Multiple Imputation for Nonresponse in Surveys*.
@@ -70,6 +82,9 @@ Wiley.
 
 Barnard, J., & Rubin, D. B. (1999). Small-sample degrees of freedom with
 multiple imputation. *Biometrika*, 86(4), 948–955.
+
+VanderWeele, T. J. (2014). A unification of mediation and interaction: a
+4-way decomposition. *Epidemiology*, 25(5), 749–761.
 
 ## See also
 

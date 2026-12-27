@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,9 +67,29 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.3/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.13.0" id="missingmed-0130">missingmed 0.13.0<a class="anchor" aria-label="anchor" href="#missingmed-0130"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-0-13-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-13-0"></a></h3>
+<ul><li>
+<code>tidy(res@pooled)</code>, for a pooled model with a treatment-by-mediator interaction <em>and</em> covariates or an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> in the mediator model, gives the right standard errors for the direct effect (<code>nde</code>), the total effect (<code>te</code>) and <code>int_ref</code>. Before, they could be wrong without a warning; medfit 0.29.0 gives <code>NA</code> with a warning for models with covariates. If you used one of these standard errors from missingmed 0.12.3 or earlier, run <code><a href="../reference/pool.html">pool()</a></code> again. <code>engine = "regmedint"</code> was not affected. The estimates, the paths and <code><a href="../reference/infer.html">infer()</a></code> do not change.</li>
+<li>
+<code><a href="../reference/pool.html">pool()</a></code> works when the interaction estimate of one imputation is exactly 0 and the mediator model has no intercept, and no longer loses the model’s offset there.</li>
+<li>
+<code><a href="../reference/pool.html">pool()</a></code> matches a named covariance matrix of an imputation to the estimates by name, and stops if the names do not match.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-0-13-0">Changes<a class="anchor" aria-label="anchor" href="#changes-0-13-0"></a></h3>
+<ul><li>The table from <code><a href="../reference/pool.html">pool()</a></code> has seven more rows for a model with an interaction, as it already had with <code>engine = "regmedint"</code>: the effects <code>cde</code>, <code>int_ref</code>, <code>int_med</code>, <code>pie</code>, <code>nde</code>, <code>nie</code> and <code>total_effect</code>. The direct and the total effect now have a standard error, a p-value and, with <code>conf_int = TRUE</code>, an interval. <code>@estimates</code> and <code>@vcov</code> of the pooled object and the three covariance matrices have the same rows. Select rows by name, not by position.</li>
+<li>
+<code>int_med</code>, <code>pie</code> and <code>nie</code> have <code>NA</code> for the statistic, the p-value and the interval, also with <code>engine = "regmedint"</code>, which showed them before. These effects are products of coefficients, for which that test is not valid. For <code>nie</code> and <code>pie</code> use <code><a href="../reference/infer.html">infer()</a></code> with <code>treatment_level = 1</code> and <code>0</code>. Their estimates and standard errors stay. <strong>Do not use</strong> the p-values and intervals of these three rows from missingmed 0.12.3 or earlier.</li>
+<li>A result saved with an earlier version keeps its old table. Run <code><a href="../reference/pool.html">pool()</a></code> on the fit again to update it.</li>
+<li>The install instructions and CI use medfit 0.29.0. The minimum stays 0.19.0.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.12.3" id="missingmed-0123">missingmed 0.12.3<a class="anchor" aria-label="anchor" href="#missingmed-0123"></a></h2>
 <div class="section level3">
