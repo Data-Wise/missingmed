@@ -82,6 +82,7 @@ For the GitHub development branch, replace `"missingmed"` with
 |---|---|
 | Learn the steps | [Getting started](https://data-wise.github.io/missingmed/articles/missingmed.html) |
 | Choose between imputation and weighting, or an interval and a test | [Choosing an analysis](https://data-wise.github.io/missingmed/articles/choosing-an-analysis.html) |
+| Prepare the imputations | [Preparing the imputations](https://data-wise.github.io/missingmed/articles/imputation.html) |
 | See a full analysis | [A worked analysis](https://data-wise.github.io/missingmed/articles/worked-analysis.html) |
 | Test for no indirect effect (the MBCO test) | [Testing an indirect effect](https://data-wise.github.io/missingmed/articles/mbco-mi.html) |
 | Use lavaan syntax or a latent mediator | [Structural equation models](https://data-wise.github.io/missingmed/articles/lavaan-sem.html) |

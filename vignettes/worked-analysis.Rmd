@@ -119,6 +119,8 @@ Two choices matter:
   Monte Carlo noise in the pooled results. With few of them the interval in
   step 4 can be very wide and unstable.
 
+`vignette("imputation")` covers the other choices and how to check the result.
+
 ```{r}
 imp <- mice::mice(obs, m = 20, method = "pmm", printFlag = FALSE, seed = 2718)
 ```

@@ -59,6 +59,7 @@ articles:
 - title: Set up the model
   navbar: Set up the model
   contents:
+  - imputation
   - articles/supported-models
   - articles/ipw-weighting
   - articles/lavaan-sem

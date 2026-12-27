@@ -48,8 +48,8 @@ The branch diagnostics are properties of the returned `MbcoMIResult`.
 Use at least 20. Use more when much information is missing: the `fmi` column of
 `pool(fit)@tidy_table` gives the share for each coefficient. A practical check is to
 rerun with a larger `m` and a different seed, and see whether the conclusions move.
-With 2 to 4 imputations the interval can be very wide, and `infer()` warns. `?infer`
-gives the simulation results behind this advice.
+With 2 to 4 imputations the interval can be very wide, and `infer()` warns. See
+[*Preparing the imputations*](imputation.html#how-many-imputations).
 
 ### My model has a moderator. Can I use it?
 

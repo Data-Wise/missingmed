@@ -21,8 +21,9 @@ picks among them. Each choice is one argument of `set_md_mediation()` or `infer(
 Default to **MI**: it uses all the data, supports the D4-MBCO test, and has the
 sensitivity analysis. Prefer **IPW** when an imputation model for the mediator is
 hard to defend but you can say what predicts who has missing values. Run both when you
-can; a large disagreement points to a misspecified model on one side. See *Inverse
-probability weighting, step by step*.
+can; a large disagreement points to a misspecified model on one side. See
+[*Preparing the imputations*](imputation.html) and
+[*Inverse probability weighting, step by step*](ipw-weighting.html).
 
 ### 2. What is the model? (`engine`)
 
