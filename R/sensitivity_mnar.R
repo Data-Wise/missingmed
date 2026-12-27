@@ -55,10 +55,11 @@
 #' * Imputations joined with `mice::rbind()`, such as one imputation per
 #'   treatment arm, are refused. Their stored settings are those of the first
 #'   part, so imputing again would lose the split and can give wrong results, also
-#'   at `delta = 0`. A join with a data frame is refused too. The join is not
-#'   recognized when the joined object was the second argument of
-#'   `mice::cbind()` or `mice::ibind()`, or went through `mice::mice.mids()`:
-#'   do not use this function then.
+#'   at `delta = 0`. A join with a data frame is refused too, and so is an object
+#'   from `mice::mice.mids()` with `newdata` and `maxit = 0`, which `mice` joins in
+#'   the same way. The join is not recognized when the joined object was the second
+#'   argument of `mice::cbind()` or `mice::ibind()`, or was continued with
+#'   `mice::mice.mids()`: do not use this function then.
 #' * After `mice::filter()`, the rows that are left are imputed again on their
 #'   own. The result at `delta = 0` can then differ from the main analysis.
 #'
@@ -186,7 +187,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
       "imputations, so its results can be wrong, also at delta = 0. Impute all ",
       "rows in one mice() call, with an imputation model that allows for the ",
       "differences between the parts. If the outcome model has an X:M term and ",
-      "the mediator has missing values, there is no valid way yet; see ",
+      "the mediator has missing values, missingmed has no valid way yet; see ",
       "vignette(\"imputation\").",
       call. = FALSE
     )
