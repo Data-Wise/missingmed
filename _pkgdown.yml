@@ -50,34 +50,37 @@ navbar:
     right: [search, github, lightswitch]
 
 articles:
-- title: Get started
+- title: First steps
   navbar: ~
   contents:
+  - articles/choosing-an-analysis
   - missingmed
   - worked-analysis
-  - mbco-mi
-- title: Tutorials
-  desc: Task-oriented walk-throughs, each run when the site builds.
+- title: Set up the model
+  navbar: Set up the model
   contents:
-  - articles/choosing-an-analysis
-  - articles/reading-results
-  - articles/ipw-weighting
-  - articles/sensitivity-mnar
-  - articles/lavaan-sem
-  - articles/cookbook
-- title: Guides
-  contents:
-  - articles/medfit-integration
   - articles/supported-models
-  - articles/refcard
+  - articles/ipw-weighting
+  - articles/lavaan-sem
+  - articles/medfit-integration
+- title: Read and test the results
+  navbar: Read and test the results
+  contents:
+  - articles/reading-results
+  - mbco-mi
+  - articles/sensitivity-mnar
+- title: Look something up
+  navbar: Look something up
+  contents:
   - articles/faq
-  - articles/s4-migration
-- title: Technical
+  - articles/cookbook
+  - articles/refcard
+- title: Background
+  desc: Methods, internals and moving from old versions.
   contents:
   - technical
-- title: Developer
-  contents:
   - articles/classes_methods
+  - articles/s4-migration
 
 reference:
 - title: Pipeline

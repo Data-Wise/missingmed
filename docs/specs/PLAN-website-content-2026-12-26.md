@@ -1,7 +1,7 @@
 # Plan: new pages and a top menu for the website
 
-Status: **second version, 2026-12-26, waiting for the owner's approval.** Nothing below
-is built. The corrections to the existing pages are merged (PR #181). This version
+Status: **approved by the owner on 2026-12-26 (second version).** Step 1 is done; steps
+2 to 5 are not started. The corrections to the existing pages are merged (PR #181). This version
 follows an adversarial review, summarized at the end; the menu and the order changed.
 
 It follows two independent audits of all 16 articles, the home page and the function
