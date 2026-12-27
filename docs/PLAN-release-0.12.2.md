@@ -18,8 +18,8 @@ one warning. No estimate, interval or test changes. It ships:
 
 ## Known limits
 
-`sensitivity_mnar()` imputes again without the split when the imputations were made
-separately in each arm. The help page and two website pages warn about it; there is no
+`sensitivity_mnar()` imputes again without the split and without the treatment when the
+imputations were made separately in each arm, so its results are wrong. The help page and two website pages warn about it; there is no
 error yet.
 
 Two more are in medfit 0.28.0 and earlier, are fixed on its `dev` branch, and are

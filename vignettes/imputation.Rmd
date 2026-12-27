@@ -161,13 +161,16 @@ the estimate is pulled toward zero.
 relation can then differ between the arms:
 
 ```{r by-arm, warning = FALSE}
+set.seed(2026)
 arms <- lapply(split(d, d$treat), mice::mice, m = 20, method = "norm",
-  printFlag = FALSE, seed = 2026)
+  printFlag = FALSE)
 imp_arms <- mice::rbind(arms[[1]], arms[[2]])
 ```
 
 `mice` warns about logged events, because the treatment is constant within an arm. That
-is expected here. Use the same `m` for both arms, and pass `imp_arms` to
+is expected here. Set the seed once, before both arms, as above. The same `seed` argument
+for each arm can give both arms the same random draws, and standard errors that are too
+small. Use the same `m` for both arms, and pass `imp_arms` to
 `set_md_mediation()` as usual.
 
 **Do not rely on a product column `XM`** when `M` has missing values. Passive imputation,
@@ -189,9 +192,10 @@ Two limits:
   be used to impute `Y`. If `M` has missing values, you need an imputation method that
   uses the outcome model itself, such as the one in the smcfcs package. We have not
   tested it with missingmed.
-- **`sensitivity_mnar()` imputes again, and does not keep the split by arm.** Its curve
-  would come from imputations without the interaction, so do not use it on imputations
-  joined this way.
+- **Do not use `sensitivity_mnar()` on imputations joined this way.** It imputes again
+  without the split, and with the treatment left out of the imputation model. The `a`
+  path, the interaction and the indirect effect are then all wrong, also at a shift of
+  0, and there is no error.
 
 `vignette("mbco-mi")` runs an example.
 

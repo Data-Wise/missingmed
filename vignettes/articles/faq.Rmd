@@ -9,13 +9,13 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 Got an error or a warning? Look it up in
 [*When something fails*](troubleshooting.html).
 
+<span id="pool-gives-an-error-about-mira-objects-or-does-the-wrong-thing"></span>
+
 ### `pool()` fails with "Argument 'object' not a list"
 
 R is using `mice::pool()` because mice was attached last. See
 [*When something fails*](troubleshooting.html#pool-fails-with-argument-object-not-a-list).
 
-
-<span id="pool-gives-an-error-about-mira-objects-or-does-the-wrong-thing"></span>
 
 ### Monte Carlo interval or MBCO test?
 

@@ -15,7 +15,8 @@
   missing values, and the estimated interaction is pulled toward zero (0.38 instead of
   0.50 in a simulation). For a 0/1 treatment, impute each arm separately and join the
   results with `mice::rbind()`. **Impute again** if you followed the old example. Do not
-  use `sensitivity_mnar()` on imputations joined this way; its help page says why.
+  use `sensitivity_mnar()` on imputations joined this way: it imputes again without the
+  treatment, and gives wrong results without an error.
 * New vignette, `vignette("imputation")`: from a data frame with missing values to
   imputations you can defend, with checks that catch a bad one.
 * New article, *Writing up the results*: example paragraphs, a table, a checklist and

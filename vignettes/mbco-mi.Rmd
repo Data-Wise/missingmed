@@ -226,8 +226,9 @@ impute each arm separately and join the results
 ([why](imputation.html#if-the-model-has-an-interaction)):
 
 ```{r interaction, warning = FALSE}
+set.seed(3053) # once, so that the arms get different random draws
 arms <- lapply(split(d, d$X), mice::mice,
-  m = 20, method = "norm", seed = 3053, printFlag = FALSE
+  m = 20, method = "norm", printFlag = FALSE
 )
 imp2 <- mice::rbind(arms[[1]], arms[[2]])
 
