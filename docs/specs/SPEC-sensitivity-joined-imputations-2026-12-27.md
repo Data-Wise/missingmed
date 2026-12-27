@@ -60,7 +60,7 @@ The supplied `mids` was joined with mice::rbind(). sensitivity_mnar() imputes ag
 cannot repeat the separate imputations, so its results can be wrong, also at delta = 0.
 Impute all rows in one mice() call, with an imputation model that allows for the
 differences between the parts. If the outcome model has an X:M term and the mediator has
-missing values, there is no valid way yet; see vignette("imputation").
+missing values, missingmed has no valid way yet; see vignette("imputation").
 ```
 
 The check is a small helper. `run()`, `pool()` and `infer()` do not use it.

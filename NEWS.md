@@ -1,4 +1,4 @@
-# missingmed (development version)
+# missingmed 0.12.3
 
 ## Bug fixes
 
@@ -6,7 +6,8 @@
   imputation per treatment arm. It imputes again, and a joined object stores the
   settings of its first part only, so the results could be wrong without an error, also at
   `delta = 0`. **Discard** curves made from joined imputations with 0.12.2 or earlier.
-  Results for other imputations do not change.
+  An object made with `mice::mice.mids(newdata = , maxit = 0)` is refused too, because
+  `mice` joins it in the same way. Results for other imputations do not change.
 
 ## Documentation
 
