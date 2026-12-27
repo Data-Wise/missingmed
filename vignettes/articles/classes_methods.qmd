@@ -146,7 +146,10 @@ missingmed, so there is no cycle. What it needs from them is **names**:
   `mitml::testModels(method = "D4")` does, and so differ slightly from the prototype's.
 - **`pool()` copies and changes one fit.** The pooled `MediationData` keeps the roles,
   predictors and families of the first imputation's fit. What describes a single dataset
-  (`@data`, `@sigma_m`, `@sigma_y`, `@equations`) is cleared.
+  (`@data`, `@sigma_m`, `@sigma_y`, `@equations`) is cleared. With an interaction, the
+  effects are extra rows of `@estimates`, `@vcov` and the table: their standard errors need the mean
+  of the mediator without treatment, which `pool()` pools with Rubin's rules like a
+  coefficient.
 - **Weighting is a branch inside `run()`.** It gives one weighted fit, so `pool()` and
   `infer(type = "mc")` need no special case.
 - **Robust variances are computed in medfit.** `se_type` is passed on, so the named
