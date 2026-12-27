@@ -87,6 +87,7 @@ For the GitHub development branch, replace `"missingmed"` with
 | Test for no indirect effect (the MBCO test) | [Testing an indirect effect](https://data-wise.github.io/missingmed/articles/mbco-mi.html) |
 | Use lavaan syntax or a latent mediator | [Structural equation models](https://data-wise.github.io/missingmed/articles/lavaan-sem.html) |
 | Check how much the answer depends on "missing at random" | [Sensitivity analysis](https://data-wise.github.io/missingmed/articles/sensitivity-mnar.html) |
+| Write up the results | [Writing up the results](https://data-wise.github.io/missingmed/articles/reporting.html) |
 | Use it with medfit, or find the medfit version you need | [Using missingmed with medfit](https://data-wise.github.io/missingmed/articles/medfit-integration.html) |
 | Understand an error or a warning | [Reference card](https://data-wise.github.io/missingmed/articles/refcard.html#errors-and-warnings) |
 

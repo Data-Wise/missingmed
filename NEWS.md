@@ -9,6 +9,8 @@
 
 * New vignette, `vignette("imputation")`: from a data frame with missing values to
   imputations you can defend, with checks that catch a bad one.
+* New article, *Writing up the results*: example paragraphs, a table, a checklist and
+  short answers to reviewers' questions.
 * Corrected and simplified the website articles. The technical reference was wrong
   about weight stabilization and about the model-based variance under
   `method = "ipw"`, and *Sensitivity analysis* now says that the shift for a binary
