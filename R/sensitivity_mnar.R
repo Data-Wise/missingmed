@@ -52,6 +52,12 @@
 #'   range that `pmm` otherwise guarantees. A message is emitted once.
 #' * The curve assumes the supplied imputation model is compatible with the
 #'   mediation model; missingmed cannot verify this.
+#' * Imputations made separately in each treatment arm and joined with
+#'   `mice::rbind()` are imputed again **without** the split and without the
+#'   treatment, which `mice` drops because it is constant within an arm. The
+#'   treatment effect on the mediator, the interaction and the indirect effect
+#'   are then wrong at every rung, also at `delta = 0`, and there is no error.
+#'   Do not use this function on them.
 #'
 #' @param object An [MDMediationData] with `method = "mi"`.
 #' @param delta Numeric vector (one rung per value, applied to `target`), or a

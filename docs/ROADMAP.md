@@ -56,6 +56,10 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   the full model. medfit 0.19.0 is required. See the
   [release checklist](PLAN-release-0.12.1.md).
 
+- v0.12.2 is a release candidate. It publishes the reorganized website and its
+  new pages, and hides RMediation's copy of the link-scale warning. Results do
+  not change. See the [release checklist](PLAN-release-0.12.2.md).
+
 ## R-universe verification for v0.11.2
 
 [Data-Wise R-universe](https://data-wise.r-universe.dev/missingmed) published

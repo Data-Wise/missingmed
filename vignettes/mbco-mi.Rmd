@@ -39,8 +39,7 @@ outcome too**, make at least 20 imputations, and set a seed.
 
 Two points matter for this test in particular:
 
-- If the outcome model has an `X:M` term, the imputation model must carry that product
-  too. The [interaction example](#models-with-an-xm-interaction) below does this.
+- If the outcome model has an `X:M` term, the imputation model must allow for it. The [interaction example](#models-with-an-xm-interaction) below does this.
 - D4 needs at least two imputations; `infer(type = "mbco")` refuses \(K = 1\).
 
 ## Worked example
@@ -222,21 +221,16 @@ infer(pool(fit), type = "mbco", ariv = "fixed")
 ## Models with an X:M interaction
 
 The outcome model may include a treatment-by-mediator interaction,
-`Y ~ X * M + C`. The imputation model must then carry the product; here it is
-imputed passively, and `XM` is removed as a predictor of `M`:
+`Y ~ X * M + C`. The imputation model must then allow for it. With a 0/1 treatment,
+impute each arm separately and join the results
+([why](imputation.html#if-the-model-has-an-interaction)):
 
-```{r interaction}
-d2 <- d
-d2$XM <- d2$X * d2$M
-meth <- mice::make.method(d2)
-meth[c("M", "Y")] <- "norm"
-meth["XM"] <- "~I(X * M)"
-pred <- mice::make.predictorMatrix(d2)
-pred["M", "XM"] <- 0
-imp2 <- mice::mice(d2,
-  m = 20, method = meth, predictorMatrix = pred,
-  seed = 3053, printFlag = FALSE
+```{r interaction, warning = FALSE}
+set.seed(3053) # once, so that the arms get different random draws
+arms <- lapply(split(d, d$X), mice::mice,
+  m = 20, method = "norm", printFlag = FALSE
 )
+imp2 <- mice::rbind(arms[[1]], arms[[2]])
 
 fit2 <- run(set_md_mediation(imp2, Y ~ X * M + C, M ~ X + C,
   treatment = "X", mediator = "M"

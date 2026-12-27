@@ -140,6 +140,12 @@ method for them -- and so is \code{logreg.boot}, which has no counterpart.
 range that \code{pmm} otherwise guarantees. A message is emitted once.
 \item The curve assumes the supplied imputation model is compatible with the
 mediation model; missingmed cannot verify this.
+\item Imputations made separately in each treatment arm and joined with
+\code{mice::rbind()} are imputed again \strong{without} the split and without the
+treatment, which \code{mice} drops because it is constant within an arm. The
+treatment effect on the mediator, the interaction and the indirect effect
+are then wrong at every rung, also at \code{delta = 0}, and there is no error.
+Do not use this function on them.
 }
 }
 
