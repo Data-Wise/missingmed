@@ -77,7 +77,8 @@ At least two imputations are required. It also works for
 the refits: the tested paths are the structural regressions \code{mediator ~ treatment} and \code{outcome ~ mediator}. Only \code{estimator = "ML"} (the default)
 is supported; \code{MLR}, \code{MLM}, \code{WLSMV}, \code{group}, \code{ordered}, \code{sampling.weights}
 and \code{method = "ipw"} are refused, naming the option. A refit that did not
-converge stops the test, naming the dataset, the branch and the model.
+converge stops the test, naming the dataset, the branch and the model. So
+does a null model with a higher likelihood than the full model.
 SEM MBCO validates medfit's version-1 outcome ledgers
 for the full fit and both nulls before pooling. Missing, unknown,
 incomplete or mismatched evidence stops inference. A validated retained
