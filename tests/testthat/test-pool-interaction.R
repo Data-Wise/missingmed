@@ -474,6 +474,23 @@ test_that("a covariance matrix in another order than the estimates is put in ord
   o@vcov <- o@vcov[back, back]
   fit@per_imputation[[2]] <- o
   expect_equal(missingmed::pool(fit)@tidy_table, ref)
+  # Without names the order is that of the estimates; other names are refused.
+  fits <- make_xm_fit_cov()@per_imputation
+  set_v <- function(f) {
+    lapply(fits, function(x) {
+      x@vcov <- f(x@vcov)
+      x
+    })
+  }
+  fit@per_imputation <- set_v(unname)
+  expect_equal(missingmed::pool(fit)@tidy_table, ref)
+  for (f in list(
+    function(v) `colnames<-`(v[back, back], NULL),
+    function(v) `colnames<-`(v[back, back], c(back[1], back[-2]))
+  )) {
+    fit@per_imputation <- set_v(f)
+    expect_error(missingmed::pool(fit), "no matching names")
+  }
 })
 
 test_that("m_ref of an exactly-zero interaction has the offset and needs no intercept", {

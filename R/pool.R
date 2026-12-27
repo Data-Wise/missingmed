@@ -33,7 +33,8 @@
 #' `int_ref`, `int_med`, `pie`, `nde`, `nie` and `total_effect`. Take the standard
 #' error and the interval of the direct effect (`nde`) and the total effect from
 #' them. `int_med`, `pie` and `nie` are products of coefficients, so their test and
-#' interval are `NA`: use [infer()]. The standard errors take the covariate means of
+#' interval are `NA`. For `nie` and `pie` use [infer()] with `treatment_level = 1` and
+#' `0`; missingmed has no interval for `int_med` alone. The standard errors take the covariate means of
 #' each completed dataset as known.
 #'
 #' @references Rubin, D. B. (1987). *Multiple Imputation for Nonresponse in
@@ -208,10 +209,11 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   lapply(seq_along(fits), function(i) {
     e <- fits[[i]]@estimates
     v <- fits[[i]]@vcov
-    if (identical(names(e), nms)) {
-      reordered <- !anyDuplicated(nms) && !identical(dimnames(v), list(nms, nms)) &&
-        setequal(rownames(v), nms) && setequal(colnames(v), nms)
-      return(list(est = e, vcov = if (reordered) v[nms, nms, drop = FALSE] else v))
+    same <- identical(names(e), nms)
+    # Without any names the covariance matrix is in the order of the estimates.
+    if (same && is.null(rownames(v)) && is.null(colnames(v))) dimnames(v) <- list(nms, nms)
+    if (same && (anyDuplicated(nms) || identical(unname(dimnames(v)), list(nms, nms)))) {
+      return(list(est = e, vcov = v))
     }
     if (length(e) != length(nms) || !setequal(names(e), nms)) {
       only <- function(x, y) paste(setdiff(x, y), collapse = ", ")
@@ -224,8 +226,9 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
       )
     }
     if (!setequal(rownames(v), nms) || !setequal(colnames(v), nms)) {
-      stop("Cannot pool: imputation ", i, " lists its coefficients in another ",
-        "order, and its covariance matrix has no matching names to reorder by.",
+      stop("Cannot pool: the covariance matrix of imputation ", i, " has no ",
+        "matching names, so its rows and columns cannot be put in the order of ",
+        "the coefficients.",
         call. = FALSE
       )
     }

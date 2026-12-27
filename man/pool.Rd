@@ -44,7 +44,8 @@ rows, the effects of the four-way decomposition (VanderWeele, 2014): \code{cde},
 \code{int_ref}, \code{int_med}, \code{pie}, \code{nde}, \code{nie} and \code{total_effect}. Take the standard
 error and the interval of the direct effect (\code{nde}) and the total effect from
 them. \code{int_med}, \code{pie} and \code{nie} are products of coefficients, so their test and
-interval are \code{NA}: use \code{\link[=infer]{infer()}}. The standard errors take the covariate means of
+interval are \code{NA}. For \code{nie} and \code{pie} use \code{\link[=infer]{infer()}} with \code{treatment_level = 1} and
+\code{0}; missingmed has no interval for \code{int_med} alone. The standard errors take the covariate means of
 each completed dataset as known.
 }
 \examples{

@@ -96,13 +96,13 @@ the treatment:
 
 | `term` | Effect | Test and interval |
 |---|---|---|
-| `nde` | natural direct effect | yes |
-| `nie` | total natural indirect effect | no: use `infer()` |
-| `total_effect` | total effect, `nde + nie` | yes |
-| `cde` | controlled direct effect, at the mediator level `m_star` (default 0) | yes |
-| `int_ref` | reference interaction, `nde - cde` | yes |
-| `int_med` | mediated interaction | no: use `infer()` |
-| `pie` | pure natural indirect effect | no: use `infer()` |
+| `nde` | natural direct effect | in the table |
+| `nie` | total natural indirect effect | `infer(type = "mc", treatment_level = 1)` |
+| `total_effect` | total effect, `nde + nie` | in the table |
+| `cde` | controlled direct effect, at the mediator level `m_star` (default 0) | in the table |
+| `int_ref` | reference interaction, `nde - cde` | in the table |
+| `int_med` | mediated interaction, `nie - pie` | not available |
+| `pie` | pure natural indirect effect | `infer(type = "mc", treatment_level = 0)` |
 
 ```{r interaction}
 fit_xm <- run(set_md_mediation(imp, Y ~ X * M + C, M ~ X + C,
@@ -114,7 +114,7 @@ tab_xm[tab_xm$term %in% c("nde", "nie", "total_effect"),
 ```
 
 `nie` and its parts `int_med` and `pie` are products of coefficients, like `a * b`. So
-their p-value and interval are `NA`; the next section shows what to use. The `df` of the
+their p-value and interval are `NA`. The `df` of the
 effects uses the smaller complete-data degrees of freedom of the two models. The standard
 errors describe the effects at the covariate means of your sample: they include the
 uncertainty from imputing the covariates, not that of drawing another sample of them.

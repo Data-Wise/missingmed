@@ -10,7 +10,8 @@
   "regmedint"` was not affected. The estimates, the paths and `infer()` do not change.
 * `pool()` works when the interaction estimate of one imputation is exactly 0 and the
   mediator model has no intercept, and no longer loses the model's offset there.
-* `pool()` matches the covariance matrix of each imputation to the estimates by name.
+* `pool()` matches a named covariance matrix of an imputation to the estimates by name, and
+  stops if the names do not match.
 
 ## Changes
 
@@ -21,8 +22,8 @@
   matrices have the same rows. Select rows by name, not by position.
 * `int_med`, `pie` and `nie` have `NA` for the statistic, the p-value and the interval,
   also with `engine = "regmedint"`, which showed them before. These effects are products
-  of coefficients, for which that test is not valid. Use `infer()`. Their estimates and
-  standard errors stay.
+  of coefficients, for which that test is not valid. For `nie` and `pie` use `infer()` with
+  `treatment_level = 1` and `0`. Their estimates and standard errors stay.
 * The install instructions and CI use medfit 0.29.0. The minimum stays 0.19.0.
 
 # missingmed 0.12.3
