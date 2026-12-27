@@ -32,35 +32,16 @@ Every MBCO call in this vignette names `ariv` explicitly; section
 
 ## Before you impute: the imputation model
 
-missingmed does not impute. It takes a `mice::mids` object, and the test and
-the interval are only as good as the imputation model behind it. Five points
-matter most for mediation:
+missingmed does not impute. It takes a `mice::mids` object, and the test is only as
+good as the imputations behind it. Include every variable of the analysis, **the
+outcome too**, make at least 20 imputations, and set a seed.
+`vignette("imputation")` shows how, and how to check the result.
 
-- **Congeniality.** The imputation model must include every variable in the
-  analysis: the treatment, the mediator, the **outcome** and every covariate.
-  An imputation model that leaves \(Y\) out imputes \(M\) as if it were
-  unrelated to \(Y\), which biases \(b\) toward 0.
-- **Interactions.** If the outcome model has an `X:M` term, the imputation
-  model must carry that product too. There are two ways to do it in `mice`:
-  - *Passive imputation*: add a column `XM` and give it the method
-    `"~I(X * M)"`, so it is recomputed from the imputed `X` and `M` at every
-    iteration and always equals their product. The mediator's own imputation
-    model should then not use `XM` as a predictor (it is a function of \(M\)).
-  - *Impute the product as its own variable*: give `XM` an ordinary method.
-    The imputed product is then free to differ from `X * M`. Note that
-    missingmed's formula `Y ~ X * M + C` recomputes the product from the
-    imputed `X` and `M`.
+Two points matter for this test in particular:
 
-  See the *Passive imputation* section of `?mice::mice` and van Buuren (2018)
-  for both. The [interaction example](#models-with-an-xm-interaction) below
-  uses passive imputation.
-- **Auxiliary variables.** Include variables that predict missingness, or that
-  predict the incomplete variables, even when they are not in the analysis
-  model.
-- **Number of imputations.** Use \(K \ge 20\), and more when the fraction of
-  missing information is high. D4 needs at least two imputations;
-  `infer(type = "mbco")` refuses \(K = 1\).
-- **Reproducibility.** Pass `seed =` to `mice::mice()`.
+- If the outcome model has an `X:M` term, the imputation model must carry that product
+  too. The [interaction example](#models-with-an-xm-interaction) below does this.
+- D4 needs at least two imputations; `infer(type = "mbco")` refuses \(K = 1\).
 
 ## Worked example
 
@@ -407,5 +388,3 @@ separate simulation; see `?infer`.
   Introducing the model-based constrained optimization procedure.
   *Psychological Methods*, *25*(4), 496--515.
   <https://doi.org/10.1037/met0000259>
-- van Buuren, S. (2018). *Flexible imputation of missing data* (2nd ed.).
-  Chapman and Hall/CRC. <https://doi.org/10.1201/9780429492259>
