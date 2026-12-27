@@ -38,7 +38,8 @@
 #'   treatment` and `outcome ~ mediator`. Only `estimator = "ML"` (the default)
 #'   is supported; `MLR`, `MLM`, `WLSMV`, `group`, `ordered`, `sampling.weights`
 #'   and `method = "ipw"` are refused, naming the option. A refit that did not
-#'   converge stops the test, naming the dataset, the branch and the model.
+#'   converge stops the test, naming the dataset, the branch and the model. So
+#'   does a null model with a higher likelihood than the full model.
 #'   SEM MBCO validates medfit's version-1 outcome ledgers
 #'   for the full fit and both nulls before pooling. Missing, unknown,
 #'   incomplete or mismatched evidence stops inference. A validated retained

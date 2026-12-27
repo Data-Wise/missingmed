@@ -571,6 +571,10 @@
 #' likelihood is finite and the warning reaches you unchanged), but the
 #' chi-square-type reference may be poor for such near-separated data.
 #'
+#' The test also stops when a null model has a higher likelihood than the full
+#' model, which is impossible for nested models. Either a refit went wrong, or
+#' the mediator or outcome is almost an exact function of the other variables.
+#'
 #' SEM MBCO validates medfit's version-1 outcome ledgers
 #' for the full fit and both nulls before pooling. Missing, unknown,
 #' incomplete or mismatched evidence stops inference. A validated retained
