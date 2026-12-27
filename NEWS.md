@@ -4,6 +4,9 @@
 
 * The install instructions and CI use medfit 0.28.0 and RMediation 1.12.2. The
   minimum versions and all results stay the same.
+* The next RMediation release will warn, on every call, about the scale of the indirect
+  effect in a binary or count model. `infer(type = "mc")` hides that warning, because
+  missingmed already gives its own once per session.
 
 ## Documentation
 
