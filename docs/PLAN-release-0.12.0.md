@@ -25,8 +25,8 @@ because default results change. It ships:
 
 - [x] R-universe serves RMediation 1.12.0 (confirmed 2026-12-26, before the
       merge).
-- [ ] The author of the Missing Effect manuscript knows that the default interval
-      changes.
+- [x] The author of the Missing Effect manuscript knows that the default interval
+      changes (told 2026-12-26, after the merge).
 
 ## Verification
 
