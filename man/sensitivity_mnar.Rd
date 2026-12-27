@@ -140,12 +140,15 @@ method for them -- and so is \code{logreg.boot}, which has no counterpart.
 range that \code{pmm} otherwise guarantees. A message is emitted once.
 \item The curve assumes the supplied imputation model is compatible with the
 mediation model; missingmed cannot verify this.
-\item Imputations made separately in each treatment arm and joined with
-\code{mice::rbind()} are imputed again \strong{without} the split and without the
-treatment, which \code{mice} drops because it is constant within an arm. The
-treatment effect on the mediator, the interaction and the indirect effect
-are then wrong at every rung, also at \code{delta = 0}, and there is no error.
-Do not use this function on them.
+\item Imputations joined with \code{mice::rbind()}, such as one imputation per
+treatment arm, are refused. Their stored settings are those of the first
+part, so imputing again would lose the split and can give wrong results, also
+at \code{delta = 0}. A join with a data frame is refused too. The join is not
+recognized when the joined object was the second argument of
+\code{mice::cbind()} or \code{mice::ibind()}, or went through \code{mice::mice.mids()}:
+do not use this function then.
+\item After \code{mice::filter()}, the rows that are left are imputed again on their
+own. The result at \code{delta = 0} can then differ from the main analysis.
 }
 }
 
