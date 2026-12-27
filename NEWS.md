@@ -11,7 +11,8 @@
   about weight stabilization and about the model-based variance under
   `method = "ipw"`, and *Sensitivity analysis* now says that the shift for a binary
   target is on the log-odds scale. The home page example runs as printed.
-* The website's Articles menu lists the articles by task.
+* The website's Articles menu lists the articles by task, and the home page starts
+  with an example and its result.
 
 # missingmed 0.12.1
 
