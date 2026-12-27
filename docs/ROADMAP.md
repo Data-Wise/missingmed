@@ -62,7 +62,9 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   new pages, and hides RMediation's copy of the link-scale warning. Results do
   not change. See the [release checklist](PLAN-release-0.12.2.md).
 
-- v0.12.3 is a release candidate. `sensitivity_mnar()` stops on imputations joined
+- [v0.12.3](https://github.com/Data-Wise/missingmed/releases/tag/v0.12.3)
+  released 2026-12-27 from `main` at `b1665d7` ([PR #192](https://github.com/Data-Wise/missingmed/pull/192)).
+  `sensitivity_mnar()` stops on imputations joined
   with `mice::rbind()`, where it could give wrong results without an error. See the
   [release checklist](PLAN-release-0.12.3.md).
 
