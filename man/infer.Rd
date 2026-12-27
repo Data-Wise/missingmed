@@ -55,8 +55,9 @@ set \code{treatment_level} to choose it. The interval then comes from
 \code{\link[RMediation:ci]{RMediation::ci()}} on the pooled estimates and pooled covariance of
 \eqn{a} and \eqn{b + \theta_3 x}, and the second path has the degrees of
 freedom of that sum.
-With a non-identity link (\code{family_m} or \code{family_y} binomial, poisson, ...)
-the interval is on that link scale, and a warning of class
+With a non-identity link (\code{family_m} or \code{family_y} binomial, poisson, ...,
+or a \code{yreg} such as \code{"logistic"} in \code{engine_args}) the interval is on that
+link scale, and a warning of class
 \code{missingmed_link_scale_warning} says so once per session.
 \item \code{type = "mbco"} — \strong{D4-stacked MBCO} likelihood-ratio test of
 \eqn{H_0: a b = 0}, computed from the per-imputation datasets (MBCO does not
@@ -76,16 +77,14 @@ At least two imputations are required. It also works for
 the refits: the tested paths are the structural regressions \code{mediator ~ treatment} and \code{outcome ~ mediator}. Only \code{estimator = "ML"} (the default)
 is supported; \code{MLR}, \code{MLM}, \code{WLSMV}, \code{group}, \code{ordered}, \code{sampling.weights}
 and \code{method = "ipw"} are refused, naming the option. A refit that did not
-converge stops the test, naming the dataset, the branch and the model.
-With medfit >= 0.19.0, SEM MBCO validates the version-1 outcome ledgers
+converge stops the test, naming the dataset, the branch and the model. So
+does a null model with a higher likelihood than the full model.
+SEM MBCO validates medfit's version-1 outcome ledgers
 for the full fit and both nulls before pooling. Missing, unknown,
 incomplete or mismatched evidence stops inference. A validated retained
 null likelihood can be pooled and the warning names the dataset and
-the affected null. An escaping fit error stops inference. The guarded
-affine path on older medfit builds requires an upgrade for typed
-covariance retention. An unattributed improper-null warning still
-requires matching diagnostic refits.
-SEM MBCO requires medfit >= 0.14.0; \code{\link[=run]{run()}} still uses lavaan. MBCO ignores
+the affected null. An escaping fit error stops inference.
+SEM MBCO refits with medfit; \code{\link[=run]{run()}} still uses lavaan. MBCO ignores
 \code{std.lv}, \code{std.ov = FALSE}, \code{fixed.x}, \code{conditional.x}, \code{meanstructure},
 \code{information}, \code{missing}, \code{se} and \code{test}, and always uses \code{fixed_x = FALSE}.
 \code{std.ov = TRUE} is refused because standardizing observed variables can
@@ -96,10 +95,7 @@ unsupported. Model columns must be numeric or two-level factors; the
 treatment must be numeric. The \code{c()} and \code{label()} modifiers and multi-lhs
 regressions are refused. SEM refit notices name the affected datasets in
 one warning that inherits their condition classes. A handler that muffles
-one of those classes muffles the entire combined warning. Unattributed
-improper null notices trigger separate diagnostic refits, which must match
-both reported likelihood ratios before assigning branch labels.
-Unresolved attribution stops inference rather than guessing warning order.
+one of those classes muffles the entire combined warning.
 }
 }
 \section{Draws for the Monte Carlo interval}{

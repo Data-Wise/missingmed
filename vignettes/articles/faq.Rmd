@@ -98,9 +98,8 @@ lavaan MI fits (MBCO with maximum likelihood only; it is refused for `MLR`, `MLM
 `WLSMV`, `group`, `ordered` and `sampling.weights`). See the *Structural equation
 models* article and the *Migrating from the S4 API* article.
 
-`run()` uses lavaan. SEM MBCO refits use medfit 0.14.0 or later and accept
-a narrower set of syntax and options. Keeping a null likelihood after a
-supported covariance failure requires medfit 0.19.0 or later. See
+`run()` uses lavaan. SEM MBCO refits use medfit and accept a narrower set of
+syntax and options. See
 [*The MBCO test with a lavaan fit*](lavaan-sem.html#the-mbco-test-with-a-lavaan-fit)
 for the allowed options and how to read the warning. Use `fit_args = list()`
 for defaults.
@@ -115,7 +114,7 @@ Yes. `pool(fit)@pooled` is a medfit object, so `medfit::nie()`, `medfit::pm()`,
 
 ### Which medfit version do I need?
 
-0.14.0 is the minimum. Use 0.27.0 or later with `engine = "regmedint"`, or with
+0.19.0 is the minimum. Use 0.27.0 or later with `engine = "regmedint"`, or with
 a treatment-by-mediator interaction and an `offset()` in the mediator model:
 older versions can give wrong results for some of these models, and missingmed
 stops for them. See

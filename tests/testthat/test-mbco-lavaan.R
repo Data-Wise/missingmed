@@ -1,5 +1,4 @@
 # Public SEM migration: stored complete observations, no stochastic imputation.
-skip_if_not_installed("medfit", "0.14.0")
 sem_public_data <- setNames(iris[1:4], c("X", "M", "Y", "C"))
 sem_public_model <- "M ~ X + C; Y ~ M + X + C"
 sem_public_imps <- list(sem_public_data, sem_public_data)
@@ -77,7 +76,7 @@ test_that("public SEM warnings and losing-branch failures name the dataset", {
   fit <- run(sem_public_md())
   local_mocked_bindings(.mm_sem_fit = function(model, d) {
     warning("starts disagree", call. = FALSE)
-    list(fit = NULL, n_obs = nrow(d), improper = FALSE)
+    list(fit = NULL, n_obs = nrow(d), improper = character())
   }, .mm_sem_mbco = function(fit, a, b) list(tests = data.frame(
     constraint = paste(c(a, b), "== 0"), f = c(1, 2),
     diff_ll = c(4, 9), converged = TRUE)))

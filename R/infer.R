@@ -15,8 +15,9 @@
 #'   [RMediation::ci()] on the pooled estimates and pooled covariance of
 #'   \eqn{a} and \eqn{b + \theta_3 x}, and the second path has the degrees of
 #'   freedom of that sum.
-#'   With a non-identity link (`family_m` or `family_y` binomial, poisson, ...)
-#'   the interval is on that link scale, and a warning of class
+#'   With a non-identity link (`family_m` or `family_y` binomial, poisson, ...,
+#'   or a `yreg` such as `"logistic"` in `engine_args`) the interval is on that
+#'   link scale, and a warning of class
 #'   `missingmed_link_scale_warning` says so once per session.
 #' * `type = "mbco"` — **D4-stacked MBCO** likelihood-ratio test of
 #'   \eqn{H_0: a b = 0}, computed from the per-imputation datasets (MBCO does not
@@ -37,16 +38,14 @@
 #'   treatment` and `outcome ~ mediator`. Only `estimator = "ML"` (the default)
 #'   is supported; `MLR`, `MLM`, `WLSMV`, `group`, `ordered`, `sampling.weights`
 #'   and `method = "ipw"` are refused, naming the option. A refit that did not
-#'   converge stops the test, naming the dataset, the branch and the model.
-#'   With medfit >= 0.19.0, SEM MBCO validates the version-1 outcome ledgers
+#'   converge stops the test, naming the dataset, the branch and the model. So
+#'   does a null model with a higher likelihood than the full model.
+#'   SEM MBCO validates medfit's version-1 outcome ledgers
 #'   for the full fit and both nulls before pooling. Missing, unknown,
 #'   incomplete or mismatched evidence stops inference. A validated retained
 #'   null likelihood can be pooled and the warning names the dataset and
-#'   the affected null. An escaping fit error stops inference. The guarded
-#'   affine path on older medfit builds requires an upgrade for typed
-#'   covariance retention. An unattributed improper-null warning still
-#'   requires matching diagnostic refits.
-#'   SEM MBCO requires medfit >= 0.14.0; [run()] still uses lavaan. MBCO ignores
+#'   the affected null. An escaping fit error stops inference.
+#'   SEM MBCO refits with medfit; [run()] still uses lavaan. MBCO ignores
 #'   `std.lv`, `std.ov = FALSE`, `fixed.x`, `conditional.x`, `meanstructure`,
 #'   `information`, `missing`, `se` and `test`, and always uses `fixed_x = FALSE`.
 #'   `std.ov = TRUE` is refused because standardizing observed variables can
@@ -57,10 +56,7 @@
 #'   treatment must be numeric. The `c()` and `label()` modifiers and multi-lhs
 #'   regressions are refused. SEM refit notices name the affected datasets in
 #'   one warning that inherits their condition classes. A handler that muffles
-#'   one of those classes muffles the entire combined warning. Unattributed
-#'   improper null notices trigger separate diagnostic refits, which must match
-#'   both reported likelihood ratios before assigning branch labels.
-#'   Unresolved attribution stops inference rather than guessing warning order.
+#'   one of those classes muffles the entire combined warning.
 #'
 #' @section Draws for the Monte Carlo interval:
 #' With few imputations and many missing values, the pooled standard errors are
@@ -347,18 +343,18 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
 # coefficients, so a*b and its Monte Carlo interval are on that scale too, not
 # a difference in probabilities or counts (#86). The docs say so; this makes it
 # visible once per session. The MBCO test is not flagged: its null a*b = 0
-# does not depend on the scale. A lavaan fit carries no family, and medfit's
-# InteractionMediationData (an X:M model) has no family slots, so both are
-# skipped. Skipping X:M misses nothing: run() refuses an X:M term unless both
-# models are Gaussian with an identity link, and medfit's four-way
-# decomposition requires the same.
-.warn_link_scale <- function(pooled) {
-  link_of <- function(slot) {
-    if (!S7::prop_exists(pooled, slot)) return("identity")
+# does not depend on the scale. A lavaan fit carries no family and is skipped.
+# medfit's InteractionMediationData (an X:M model) has no family slots either:
+# run() refuses an X:M term unless both families are Gaussian with an identity
+# link, but a regmedint `yreg` can still make the outcome model nonlinear
+# (#143), so `outcome_link` stands in for the missing slot.
+.warn_link_scale <- function(pooled, outcome_link = "identity") {
+  link_of <- function(slot, missing = "identity") {
+    if (!S7::prop_exists(pooled, slot)) return(missing)
     f <- S7::prop(pooled, slot)
-    if (inherits(f, "family")) f$link else "identity"
+    if (inherits(f, "family")) f$link else missing
   }
-  links <- c(mediator = link_of("family_m"), outcome = link_of("family_y"))
+  links <- c(mediator = link_of("family_m"), outcome = link_of("family_y", outcome_link))
   off <- links[links != "identity"]
   if (!length(off)) return(invisible(NULL))
   rlang::warn(
@@ -387,7 +383,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
     n.mc < 2 || n.mc != round(n.mc)) {
     stop("`n.mc` must be a single whole number of at least 2.", call. = FALSE)
   }
-  .warn_link_scale(pooled)
+  .warn_link_scale(pooled, .outcome_link(object))
   is_int <- .has_xm(pooled)
   # An aliased path coefficient (its predictor collinear with others, or
   # constant, in some imputation) pools to NA, and RMediation then fails
@@ -466,10 +462,13 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   form <- function(V) J %*% V[keep, keep, drop = FALSE] %*% t(J)
   vcov <- form(object@cov_total)
   if (!is.null(x)) {
-    # The complete-data df is n minus the number of outcome-model coefficients,
-    # as .pool_wald() uses for theta3. That is the Gaussian rule; for a logistic
-    # `yreg` (engine = "regmedint") it is conservative, the exact rule being Inf.
-    dfcom <- object@pooled@n_obs - sum(startsWith(names(est), "y_"))
+    # The complete-data df is the one .pool_wald() uses for theta3: n minus the
+    # number of outcome-model coefficients, or Inf for a nonlinear `yreg`.
+    dfcom <- if (.outcome_link(object) == "identity") {
+      object@pooled@n_obs - sum(startsWith(names(est), "y_"))
+    } else {
+      Inf
+    }
     m <- object@m
     lambda <- (1 + 1 / m) * form(object@cov_between)["b", "b"] / vcov["b", "b"]
     df[["b"]] <- if (m == 1) dfcom else .rubin_df(lambda, m, dfcom)
@@ -497,6 +496,13 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
       "and unstable. Impute at least 20 datasets."),
       class = "missingmed_few_imputations")
   }
+}
+
+# A result pooled by missingmed 0.12.0 or earlier has no `outcome_link`; its
+# table holds the df of that version, so it keeps that version's rule.
+.outcome_link <- function(object) {
+  link <- if (S7::prop_exists(object, "outcome_link")) object@outcome_link
+  link %||% "identity"
 }
 
 # RMediation versions without the `df` argument ignore it, which would return

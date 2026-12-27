@@ -13,7 +13,8 @@ MDMediationResult(
   m = integer(0),
   engine = "glm",
   conf_int = FALSE,
-  conf_level = 0.95
+  conf_level = 0.95,
+  outcome_link = "identity"
 )
 }
 \arguments{
@@ -23,7 +24,8 @@ and total vcov (path labels \code{a}, \code{b}, \code{c_prime}, ...).}
 \item{tidy_table}{A data frame of pooled estimates, one row per coefficient:
 \code{term}, \code{estimate}, \code{std_error}, \code{var_w}, \code{var_b}, \code{var_tot}, and the
 Rubin-pooled Wald test \code{statistic}, \code{df} (Barnard & Rubin, 1999, using each
-model's complete-data df; infinite for binomial and poisson models),
+model's complete-data df; infinite for binomial and poisson models
+and for a nonlinear \code{yreg} of \code{engine = "regmedint"}),
 \code{riv} (relative increase in variance), \code{fmi} (fraction of missing
 information) and \code{p_value}. At \code{m = 1} (IPW, or a single imputation) this
 is the ordinary single-fit Wald test, with \code{riv = fmi = 0}. The rows \code{a},
@@ -44,6 +46,11 @@ within-imputation covariance matrices.}
 \code{conf_low} and \code{conf_high} columns (set in \code{\link[=set_md_mediation]{set_md_mediation()}}).}
 
 \item{conf_level}{Numeric in (0, 1); confidence level.}
+
+\item{outcome_link}{Link of the outcome model of \code{engine = "regmedint"}
+(\code{"identity"}, \code{"logit"} or \code{"log"}), from \code{yreg} in \code{engine_args} or from
+\code{family_y}; \code{"identity"} for other engines. It is kept here because a
+treatment-by-mediator fit from medfit does not carry it.}
 }
 \value{
 An \code{MDMediationResult} S7 object.
