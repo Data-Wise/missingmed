@@ -58,6 +58,14 @@ plausibility on `msp`: a conditional shift of 0.5 does not make the marginal shi
 tidy(s)[, c("M", "msp")]
 ```
 
+So "the people with missing values average half a point lower" is a statement about
+`msp`, not about `delta`. Confusing the two is costly: in the simulations of Tompsett et
+al. (2018), using a marginal difference as `delta` cut coverage from 95% to 49%.
+
+`msp` is usually not zero at `delta = 0`. The people with missing values differ from the
+others in what you did observe, so their imputed values differ too. `delta = 0` promises
+only that the analysis is the one you already have.
+
 ## Choosing the range
 
 There is no data-driven range. Choose deltas from substantive knowledge: how
@@ -72,6 +80,23 @@ summary(s)
 
 Here no shift in the grid changes the conclusion, which is the reassuring
 outcome: the interval keeps its sign across the whole range tried.
+
+Two cautions about a tipping point:
+
+* **It is only as fine as your grid.** With shifts 0, -1 and -2, a reported -2 means that
+  the conclusion changes somewhere between -1 and -2. Add shifts there.
+* **It does not say whether the result is robust.** Only you can judge whether a
+  difference that large is believable in your study. If it is not, the tipping point is
+  good news.
+
+## Binary targets
+
+For a 0/1 target imputed with `"logreg"`, `delta` is a difference in log-odds, given the
+other variables, and `msp` is a difference in proportions. A `delta` of 1 multiplies the
+odds by about 2.7. That is a large effect: do not use it by default, but because
+something outside the data supports it, such as a follow-up of the people who dropped out.
+The same step also moves the proportion less when it is already near 0 or 1. Judge it on
+`msp` here too.
 
 ## Several variables at once
 
@@ -134,3 +159,11 @@ summary(res)
 * With `engine = "lavaan"`, use `type = "mc"` for intervals or `type = "mbco"`
   for models supported by [SEM MBCO](lavaan-sem.html#the-mbco-test-with-a-lavaan-fit).
   A latent mediator needs an explicit observed `target`.
+
+`vignette("technical")` lists how the shift is applied for each imputation method.
+
+## Reference
+
+Tompsett, D. M., Leacy, F., Moreno-Betancur, M., Heron, J., & White, I. R. (2018). On the
+use of the not-at-random fully conditional specification (NARFCS) procedure in practice.
+*Statistics in Medicine*, *37*(15), 2338--2353.

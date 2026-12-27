@@ -31,15 +31,10 @@ With an `X:M` term the indirect effect depends on the treatment level. See
 
 ### What does `ariv` do?
 
-It applies to `infer(type = "mbco")` and `mbco_d4()`. With `ariv = "fixed"`
-(the default), every imputation's likelihood ratio is taken on the branch the
-stacked constrained fit chose (\(a = 0\) or \(b = 0\)). With `ariv = "own"`,
-each imputation uses its own winning branch, which gives the statistic and `r4` of
-missingmed 0.4.0 but can be liberal at high missingness (up to 8.3% at a 5% level
-for a Gaussian model with 40% missing and n = 200; see *Operating characteristics*
-in `vignette("mbco-mi")`). Use `"fixed"` unless you need to reproduce an earlier
-analysis.
-The branch diagnostics are properties of the returned `MbcoMIResult`.
+It is an option of the test, for the case where the imputations disagree about which path
+is closer to zero. Keep the default, `"fixed"`, unless you must reproduce an analysis from
+missingmed 0.4.0 or earlier. See [*Testing an indirect effect*](mbco-mi.html#ariv-fixed-or-own).
+
 
 ### How many imputations do I need?
 
@@ -58,26 +53,22 @@ frames. The [cookbook](cookbook.html#test-a-moderated-model) shows an example.
 
 ### Binary mediator or outcome?
 
-Set `family_m = binomial()` or `family_y = binomial()`. The indirect effect is
-then a product of coefficients on the link scale, not a difference in
-probabilities; section 5A of `vignette("technical")` explains the caveat.
-`infer(type = "mc")` warns about this once per session (any non-identity link,
-including poisson). To silence it, wrap the call in
-`suppressWarnings(..., classes = "missingmed_link_scale_warning")`.
+Set `family_m = binomial()` or `family_y = binomial()`. The indirect effect is then on
+the log-odds scale, not a difference in probabilities. See
+[*Reading the pooled results*](reading-results.html#binary-and-count-models).
+
 
 ### MI or IPW?
 
-`method = "mi"` takes a `mids` object and pools across imputations. `method =
-"ipw"` takes the raw data frame and reweights the complete cases by the inverse
-probability of being complete, with sandwich standard errors by default. MBCO
-is not available for IPW fits.
+Use imputation unless you cannot defend an imputation model. See
+[*Choosing an analysis*](choosing-an-analysis.html).
+
 
 ### What scale is `delta` in `sensitivity_mnar()` on?
 
 The scale of the target variable's imputation model: an additive shift for a
-continuous target, a log-odds shift for a binary one. Section 5B.2 of
-`vignette("technical")` shows how to translate a delta into a statement about
-non-respondents.
+continuous target, a log-odds shift for a binary one. See
+[*Sensitivity analysis*](sensitivity-mnar.html#delta-is-conditional-msp-is-what-happened).
 
 ### Why does `infer()` warn that an argument was ignored?
 
@@ -90,16 +81,8 @@ The argument belongs to the other `type`. See
 Yes, since 0.6.0. The glm path fits regression models through medfit; for a
 structural equation model, including a latent mediator, use
 `set_md_mediation(engine = "lavaan")` with the lavaan syntax in `model` and the
-`outcome` named. `infer(type = "mc")` and `infer(type = "mbco")` both work for
-lavaan MI fits (MBCO with maximum likelihood only; it is refused for `MLR`, `MLM`,
-`WLSMV`, `group`, `ordered` and `sampling.weights`). See the *Structural equation
-models* article and the *Migrating from the S4 API* article.
-
-`run()` uses lavaan. SEM MBCO refits use medfit and accept a narrower set of
-syntax and options. See
-[*The MBCO test with a lavaan fit*](lavaan-sem.html#the-mbco-test-with-a-lavaan-fit)
-for the allowed options and how to read the warning. Use `fit_args = list()`
-for defaults.
+`outcome` named. The interval and the test both work; the test has
+[some limits](lavaan-sem.html#what-it-does-not-support). See [*Structural equation models*](lavaan-sem.html).
 
 ### Can I use medfit functions on the result?
 

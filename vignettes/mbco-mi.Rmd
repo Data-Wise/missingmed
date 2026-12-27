@@ -254,60 +254,21 @@ defined; `res2@k` reports it.
 Under `ariv = "own"`, imputations whose own winning branches differ remove
 different numbers of parameters, and the test refuses to pool.
 
-With an X:M term the indirect effect is \(a (b + \theta_3 x)\), where
-\(\theta_3\) is the X:M coefficient: the effect of a one-unit increase in
-`X` through `M`, with `X` held at \(x\) in the outcome model. It depends on
-\(x\), so the Monte Carlo interval needs `treatment_level`. For a 0/1
-treatment, `treatment_level = 1` gives the total natural indirect effect and
-`treatment_level = 0` the pure natural indirect effect:
-
-```{r interaction-mc}
-infer(fit2, type = "mc", treatment_level = 1)
-infer(fit2, type = "mc", treatment_level = 0)
-```
-
-Without `treatment_level`, `infer(type = "mc")` stops and asks for it. MBCO
-needs no such choice: its null, \(a = 0\) or \(b = \theta_3 = 0\), removes
-the indirect effect at every \(x\).
+For the interval of such a model, set `treatment_level`;
+[the worked analysis](worked-analysis.html#a-treatment-by-mediator-interaction) shows how.
+The test needs no such choice: its null, \(a = 0\) or \(b = \theta_3 = 0\), removes the
+indirect effect at every treatment level.
 
 ## Why MBCO does not commute with Rubin's rules
 
-The **model-based constrained optimization** (MBCO) test of mediation tests
-\(H_0: a b = 0\). Because \(a b = 0\) iff \(a = 0\) **or** \(b = 0\), the
-constrained log-likelihood is a **branch union**: the better of the
-"drop the a-path" and "drop the b-path" fits,
+The indirect effect \(a b\) is zero when \(a = 0\) **or** \(b = 0\). So the test fits
+the model twice more, once with each path set to zero, and keeps the better of the two.
+One imputation may favor \(a = 0\) and another \(b = 0\), and pooled estimates cannot
+show that. You cannot pool first and test second.
 
-\[
-T = 2\left[\ell_{\text{full}} - \max(\ell_{a=0},\, \ell_{b=0})\right].
-\]
-
-That `max()` is non-linear, so the MBCO statistic of the *pooled* estimate is
-**not** the pool of the per-imputation MBCO statistics. You cannot pool first
-and test second. Instead, missingmed keeps every per-imputation fit and
-combines the **likelihood-ratio statistics** with the **D4** rule (Chan &
-Meng, 2022; Grund, Lüdtke & Robitzsch, 2023):
-
-\[
-d_S = \frac{\text{LRT(stacked data)}}{K}, \quad
-r_4 = \max\!\left(0, \tfrac{K+1}{k(K-1)}(\bar d - d_S)\right), \quad
-D_4 = \frac{d_S}{k(1 + r_4)} \sim F_{k,\nu}, \quad
-\nu = k(K-1)\left(1 + \frac{1}{r_4}\right)^2,
-\]
-
-where \(\bar d = K^{-1} \sum_{i} d_{i}\) averages the per-imputation
-statistics. The two `ariv` options differ only in \(d_{i}\). Let \(B\) be the
-branch the stacked constrained fit chose, \(a = 0\) or \(b = 0\). Then
-
-\[
-d_{i}^{\text{fixed}} = 2\left[\ell_{\text{full}, i} - \ell_{B, i}\right],
-\qquad
-d_{i}^{\text{own}} = 2\left[\ell_{\text{full}, i}
-  - \max(\ell_{a=0, i},\, \ell_{b=0, i})\right],
-\]
-
-with \(\ell_{\cdot, i}\) the log-likelihood in imputation \(i\). `"fixed"`
-evaluates every imputation at the same constraint \(B\); `"own"` takes each
-imputation's maximum.
+missingmed therefore keeps every per-imputation fit and pools the likelihood-ratio
+statistics with the D4 rule (Chan & Meng, 2022; Grund, Lüdtke & Robitzsch, 2023).
+`vignette("technical")` has the formulas, also for the two `ariv` options.
 
 The per-imputation fits are available directly:
 

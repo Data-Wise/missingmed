@@ -363,7 +363,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
         paste0(names(off), " model link = \"", off, "\"", collapse = ", "), "."),
       i = paste("a*b and its interval are products of link-scale coefficients,",
         "not a difference in probabilities or means."),
-      i = "See the FAQ, \"Binary mediator or outcome?\", and section 5A of vignette(\"technical\")."
+      i = "See https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models"
     ),
     class = "missingmed_link_scale_warning",
     .frequency = "once",

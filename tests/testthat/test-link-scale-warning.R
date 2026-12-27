@@ -30,7 +30,7 @@ test_that("a binomial mediator warns on infer(type = 'mc'), naming the link", {
   w <- expect_warning(infer(bin_fit, type = "mc", n.mc = 1e3),
     class = "missingmed_link_scale_warning")
   expect_match(conditionMessage(w), "mediator model link = \"logit\"", fixed = TRUE)
-  expect_match(conditionMessage(w), "Binary mediator or outcome?", fixed = TRUE)
+  expect_match(conditionMessage(w), "reading-results.html#binary-and-count-models", fixed = TRUE)
   expect_no_match(conditionMessage(w), "outcome model link")
 })
 
@@ -86,4 +86,10 @@ test_that("the warning is throttled outside verbose mode", {
 test_that("input errors still come before the warning", {
   rlang::local_options(rlib_warning_verbosity = "verbose")
   expect_error(infer(bin_fit, type = "mc", level = 2), "`level` must be")
+})
+
+test_that("the page and heading that the warning names exist", {
+  page <- test_path("..", "..", "vignettes", "articles", "reading-results.Rmd")
+  skip_if_not(file.exists(page), "the articles are not part of the built package")
+  expect_true("## Binary and count models" %in% readLines(page, encoding = "UTF-8"))
 })

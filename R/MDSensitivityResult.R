@@ -9,7 +9,7 @@
 #' user supplied. `@msp` holds the **marginal** sensitivity parameter actually
 #' realized at each rung: the mean difference between imputed and observed values
 #' of the target. They are not the same quantity and can differ substantially;
-#' see `vignette("technical")` and [sensitivity_mnar()].
+#' see [sensitivity_mnar()].
 #'
 #' @param rungs List of inference results, one per row of `grid`. A rung that
 #'   failed under `sensitivity_mnar(on_error = "continue")` is `NULL`.
