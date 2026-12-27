@@ -6,14 +6,14 @@ title: "Frequently asked questions"
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 ```
 
+Got an error or a warning? Look it up in
+[*When something fails*](troubleshooting.html).
+
 ### `pool()` fails with "Argument 'object' not a list"
 
-`mice` also exports `pool()`. Whichever package is attached last masks the
-other, so `library(mice)` after `library(missingmed)` makes `pool()` mean
-`mice::pool()`. Call `mice::mice()` with the prefix instead of attaching
-`mice`, or call `missingmed::pool()`. The missingmed version forwards anything
-that is not a missingmed fit (a `mice::mira`, for example) to `mice::pool()`,
-so it is safe to keep missingmed's `pool()` in front.
+R is using `mice::pool()` because mice was attached last. See
+[*When something fails*](troubleshooting.html#pool-fails-with-argument-object-not-a-list).
+
 
 ### Monte Carlo interval or MBCO test?
 
@@ -25,11 +25,9 @@ per-imputation fits, so call it on the result of `run()`, not of `pool()`.
 
 ### Why does `infer()` ask for `treatment_level`?
 
-The outcome model has a treatment-by-mediator interaction, so the indirect
-effect is \(a (b + \theta_3 x)\) and depends on the treatment level \(x\).
-missingmed does not pick \(x\) for you. For a 0/1 treatment, `1` gives the total
-and `0` the pure natural indirect effect. Section 3A of
-`vignette("technical")` has the details.
+With an `X:M` term the indirect effect depends on the treatment level. See
+[*When something fails*](troubleshooting.html#infer-asks-for-treatment_level).
+
 
 ### What does `ariv` do?
 
@@ -83,10 +81,9 @@ non-respondents.
 
 ### Why does `infer()` warn that an argument was ignored?
 
-Some arguments apply to one inference type only: `level`, `n.mc`,
-`treatment_level` and `draws` for `"mc"`, and `ariv` for `"mbco"`. On a fit from
-`run()`, passing one to the other type warns. A misspelled argument, or `ariv` on a
-result from `pool()`, is an error.
+The argument belongs to the other `type`. See
+[*When something fails*](troubleshooting.html#an-argument-was-ignored).
+
 
 ### Structural equation models and latent mediators?
 
@@ -122,40 +119,15 @@ stops for them. See
 
 ### Why does `run()` or `sensitivity_mnar()` warn that passing arguments is deprecated?
 
-Since 0.7.0, fitting options belong in `set_md_mediation()`, where they are stored
-on the object and reused by every later refit (including the refits inside
-`sensitivity_mnar()`). Passing them through `run(...)` or `sensitivity_mnar(...)`
-still works but warns (a lifecycle deprecation warning, shown once per session; set
-`options(lifecycle_verbosity = "warning")` to see every one). For example, use `fit_args` to set the mediator reference value in a model
-with a treatment-by-mediator interaction. The [cookbook](cookbook.html#move-fitting-options-out-of-run)
-runs this example.
+Fitting options now go in `fit_args` of `set_md_mediation()`. See
+[*When something fails*](troubleshooting.html#passing-arguments-through-run-is-deprecated).
 
-```{r fit-args-before-after, eval = FALSE}
-md <- set_md_mediation(imp, Y ~ X * M + C, M ~ X + C,
-  treatment = "X", mediator = "M", fit_args = list(m_star = 0)
-)
-fit <- run(md)
-```
-
-A name that is already in `fit_args` cannot also be passed through `run(...)`; that
-is an error. For `engine = "lavaan"`, `fit_args` holds options for `lavaan::sem()`.
 
 ### `infer(type = "mbco")` stopped with "model did not converge"
 
-One of the refits behind the test did not converge, and a likelihood-ratio
-statistic from a non-converged fit is not a likelihood ratio, so the test stops
-rather than return a p-value. The message names the dataset (an imputation, or the
-stacked data), the branch (`full`, `a = 0` or `b = 0`) and the model (`mediator`
-or `outcome`). The usual causes are a binary outcome that a predictor separates
-almost perfectly, a sparse factor level, or variables on very different scales:
-rescale, merge sparse levels, or simplify the model. A fit that converged but
-carries glm's "fitted probabilities numerically 0 or 1" warning is not refused;
-treat its p-value with care. The *Reference card* lists the other messages.
+One of the refits behind the test failed. See
+[*When something fails*](troubleshooting.html#the-test-stopped-with-model-did-not-converge).
 
-In `sensitivity_mnar()` the same failure stops the sweep at that rung, and the
-message names the rung and its delta. To keep the rungs that worked, pass
-`on_error = "continue"`: the failed rungs read as `NA`, `tidy()` gains an `error`
-column with each message, and a warning names them.
 
 ### How do I cite missingmed?
 

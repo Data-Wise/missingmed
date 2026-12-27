@@ -74,6 +74,7 @@ articles:
 - title: Look something up
   navbar: Look something up
   contents:
+  - articles/troubleshooting
   - articles/faq
   - articles/cookbook
   - articles/refcard

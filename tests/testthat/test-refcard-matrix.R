@@ -1,14 +1,17 @@
-# The reference card (vignettes/articles/refcard.Rmd) is executed here: its
-# engine x method x inference matrix is compared with what the code does, and
-# every message in its error catalog is produced (or found in the source of the
-# function that raises it). Skipped when the article is absent (it is
-# .Rbuildignore'd, so R CMD check on the built package does not see it).
+# Two articles are executed here. The engine x method x inference matrix of the
+# reference card (vignettes/articles/refcard.Rmd) is compared with what the code
+# does, and every message in the tables of vignettes/articles/troubleshooting.Rmd
+# is produced (or found in the source of the function that raises it). Skipped
+# when the articles are absent (they are .Rbuildignore'd, so R CMD check on the
+# built package does not see them).
 
 skip_if_not_installed("mice")
 skip_if_not_installed("medfit")
 card_path <- test_path("..", "..", "vignettes", "articles", "refcard.Rmd")
 skip_if_not(file.exists(card_path), "refcard.Rmd is not part of the built package")
 card <- readLines(card_path, encoding = "UTF-8")
+trouble <- readLines(test_path("..", "..", "vignettes", "articles", "troubleshooting.Rmd"),
+  encoding = "UTF-8")
 
 # ---- parse the page ---------------------------------------------------------
 cells <- function(line) trimws(strsplit(sub("^\\|", "", sub("\\|$", "", line)), "|", fixed = TRUE)[[1]])
@@ -24,10 +27,12 @@ page_matrix <- do.call(rbind, lapply(matrix_rows, function(l) {
   x <- cells(l)
   data.frame(row = gsub("`", "", x[1]), t(ifelse(grepl("✔", x[-1]), "ok", "refused")))
 }))
-catalog <- do.call(rbind, lapply(section("Errors and warnings"), function(l) {
-  x <- cells(l)
-  data.frame(condition = x[1], msg = gsub("^`+ *| *`+$", "", x[2]), stringsAsFactors = FALSE)
-}))
+# Every table row of the page is a message; its first cell is the text to look for.
+rows <- trouble[grepl("^\\|", trouble)]
+rows <- rows[!grepl("^\\|(---| Message contains )", rows)]
+catalog <- vapply(rows, function(l) {
+  gsub("^`+ *| *`+$", "", sub(" *\\*\\(warning\\)\\*$", "", cells(l)[1]))
+}, "", USE.NAMES = FALSE)
 
 # ---- live behavior ----------------------------------------------------------
 set.seed(1)
@@ -96,6 +101,19 @@ sep <- local({
 })
 src <- function(f) gsub("\\\"", "\"", paste(deparse(f), collapse = "\n"), fixed = TRUE)
 msg_of <- function(expr) tryCatch({ suppressWarnings(expr); "NO ERROR" }, error = function(e) conditionMessage(e))
+warn_of <- function(expr) {
+  rlang::local_options(rlib_warning_verbosity = "verbose")
+  w <- "NO WARNING"
+  withCallingHandlers(expr, warning = function(x) {
+    w <<- c(w, conditionMessage(x))
+    invokeRestart("muffleWarning")
+  })
+  paste(w, collapse = "\n")
+}
+mids_of <- function(d, ...) suppressWarnings(mice::mice(d, m = 2, printFlag = FALSE, seed = 1, ...))
+glm_md <- function(data, formula_y = Y ~ X + M + C, formula_m = M ~ X + C, ...) {
+  set_md_mediation(data, formula_y, formula_m, treatment = "X", mediator = "M", ...)
+}
 lav_md <- function(fit_args = list()) {
   set_md_mediation(imp, model = LMOD, treatment = "X", mediator = "M", outcome = "Y",
     engine = "lavaan", fit_args = fit_args)
@@ -116,6 +134,52 @@ lat_md_of <- local({
   }
 })
 triggers <- list(
+  "must be a 'mids' object" = function() msg_of(glm_md(dm)),
+  "must be a numeric column" = function() {
+    msg_of(glm_md(mids_of(transform(dm, X = factor(X)))))
+  },
+  "is not a predictor in" = function() msg_of(glm_md(imp, Y ~ X + C)),
+  "as a main effect" = function() msg_of(glm_md(imp, Y ~ X + exp(M) + C)),
+  # mice's own message, met when mice masks missingmed's pool()
+  "Argument 'object' not a list" = function() msg_of(mice::pool(run(glm_md(imp)))),
+  "still has missing values after imputation" = function() {
+    meth <- mice::make.method(dm)
+    meth["M"] <- ""
+    warn_of(run(glm_md(mids_of(dm, method = meth))))
+  },
+  "No complete cases" = function() {
+    msg_of(run(glm_md(transform(dm, Y = ifelse(is.na(M), Y, NA)), method = "ipw")))
+  },
+  "non-integer #successes" = function() {
+    warn_of(run(glm_md(transform(dm, Y = as.numeric(Y > 0)), method = "ipw", family_y = binomial())))
+  },
+  "Unused argument in" = function() msg_of(infer(run(glm_md(imp)), type = "mc", conf.level = 0.9)),
+  "Ignored for type" = function() warn_of(infer(run(glm_md(imp)), type = "mbco", level = 0.9)),
+  "depends on the treatment level x" = function() {
+    msg_of(infer(run(glm_md(imp, Y ~ X * M + C)), type = "mc"))
+  },
+  "With fewer than 5" = function() warn_of(infer(run(glm_md(imp)), type = "mc", n.mc = 500)),
+  "is on the link scale" = function() {
+    b <- mids_of(transform(dm, Y = as.numeric(Y > 0)))
+    warn_of(infer(run(glm_md(b, family_y = binomial())), type = "mc", n.mc = 500))
+  },
+  "is NA, so the indirect effect has no interval" = function() {
+    a <- mids_of(transform(dm, X2 = X))
+    msg_of(infer(run(glm_md(a, Y ~ X2 + X + M, M ~ X2 + X)), type = "mc", n.mc = 500))
+  },
+  "MBCO does not commute with Rubin's rules" = function() {
+    msg_of(infer(pool(run(glm_md(imp))), type = "mbco"))
+  },
+  "has no missing values, so a delta" = function() {
+    msg_of(sensitivity_mnar(glm_md(imp), delta = c(0, 1), target = "C", n.mc = 500))
+  },
+  "is binary: its observed and imputed values are all 0/1" = function() {
+    b <- mids_of(transform(dm, M = as.numeric(M > 0)))
+    msg_of(sensitivity_mnar(glm_md(b, family_m = binomial()), delta = c(0, 1), n.mc = 500))
+  },
+  "built with maxit = 0" = function() {
+    msg_of(sensitivity_mnar(glm_md(mids_of(dm, maxit = 0)), delta = c(0, 1), n.mc = 500))
+  },
   "wrong for it with medfit" = function() src(missingmed:::.check_glm_offset_medfit),
   "was deprecated in missingmed" = function() {
     w <- NULL
@@ -171,12 +235,12 @@ triggers <- list(
   }
 )
 
-test_that("every catalog row on the page has a trigger, and every trigger a row", {
-  expect_setequal(catalog$msg, names(triggers))
+test_that("every message on the page has a trigger, and every trigger a message", {
+  expect_setequal(catalog, names(triggers))
 })
 
 test_that("every message in the catalog is what the code raises", {
-  for (m in intersect(catalog$msg, names(triggers))) {
+  for (m in intersect(catalog, names(triggers))) {
     got <- triggers[[m]]()
     expect_true(grepl(m, got, fixed = TRUE), info = m)
   }
