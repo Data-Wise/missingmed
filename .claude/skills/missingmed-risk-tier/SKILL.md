@@ -7,7 +7,8 @@ description: Risk tiers for missingmed changes - which changes can alter estimat
 # missingmed risk tier
 
 Read the tier off the diff, not off the task text. If a change fits two tiers, use the higher one. `make ci`
-(`dev/local-ci.sh`: `R CMD check --as-cran`, lintr, `pkgdown::check_pkgdown()`) is the one package check; do not add another
+(`dev/local-ci.sh`: `R CMD check --as-cran`, lintr, `pkgdown::check_pkgdown()`, and the
+planted-defect scripts `dev/check-sem-*-mutations.R`) is the one package check; do not add another
 script, hook or workflow that repeats it.
 
 ## Tiers
