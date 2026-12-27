@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Supported models</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.0/vignettes/articles/supported-models.Rmd" class="external-link"><code>vignettes/articles/supported-models.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/supported-models.Rmd" class="external-link"><code>vignettes/articles/supported-models.Rmd</code></a></small>
       <div class="d-none name"><code>supported-models.Rmd</code></div>
     </div>
 
@@ -265,6 +265,11 @@ The latter needs the regmedint package and
 <p><code><a href="../reference/set_md_mediation.html">?set_md_mediation</a></code> lists the same rules under
 <em>Details</em>, together with the checks on IPW’s
 <code>weight_formula</code>.</p>
+<p>The <code>X:M</code> rule reads the families. A <code>yreg</code>
+such as <code>"logistic"</code> in <code>engine_args</code> of
+<code>engine = "regmedint"</code> passes it and fits a nonlinear outcome
+model. <code><a href="../reference/infer.html">infer()</a></code> then warns that the interval is on the
+log-odds or log scale, not a difference in probabilities or means.</p>
 </div>
 <div class="section level2">
 <h2 id="extra-limits-of-engine-regmedint">Extra limits of <code>engine = "regmedint"</code><a class="anchor" aria-label="anchor" href="#extra-limits-of-engine-regmedint"></a>

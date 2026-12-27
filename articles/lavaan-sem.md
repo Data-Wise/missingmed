@@ -319,12 +319,6 @@ tidy(s)
 
 ## The MBCO test with a lavaan fit
 
-missingmed requires medfit 0.14.0 or later. For SEM MBCO, medfit
-versions below 0.19.0 use the guarded affine path. When a warning from
-that path lacks a null label, missingmed checks separate diagnostic
-refits against the original sample and both likelihood ratios before
-attributing it.
-
 `infer(type = "mbco")` runs the same D4-stacked likelihood-ratio test of
 H0: a·b = 0 as the glm engine.
 [`run()`](https://data-wise.github.io/missingmed/reference/run.md) fits
@@ -387,15 +381,12 @@ likelihood-ratio statistics, not for scaled ones, and no validated
 pooling exists yet. Use `type = "mc"` for those fits.
 
 A failed refit stops the test and identifies the imputation or stacked
-data. With medfit 0.19.0 or later, SEM MBCO checks the version-1 outcome
-ledgers for the full fit and both nulls before pooling. Missing,
-unknown, incomplete or mismatched ledgers stop inference. If medfit
-reports a supported covariance failure and supplies a valid retained
-null likelihood, the test can proceed. The warning names the imputation
-or stacked data and the affected null (`a = 0` or `b = 0`). Other fit
-errors stop inference. On supported medfit versions below 0.19.0, a
-covariance-retention notice stops the test with
-`SEM covariance retention requires medfit >= 0.19.0`.
+data. SEM MBCO checks medfit’s version-1 outcome ledgers for the full
+fit and both nulls before pooling. Missing, unknown, incomplete or
+mismatched ledgers stop inference. If medfit reports a supported
+covariance failure and supplies a valid retained null likelihood, the
+test can proceed. The warning names the imputation or stacked data and
+the affected null (`a = 0` or `b = 0`). Other fit errors stop inference.
 
 For MBCO, the allowed `fit_args` are `estimator = "ML"`, `std.lv`,
 `std.ov = FALSE`, `fixed.x`, `conditional.x`, `meanstructure`,
@@ -416,22 +407,17 @@ bounded parameters are refused, as are
 regressions. Nulls forcing unsupported variance domains are refused
 before fitting; numerically unresolved affine checks also stop
 inference. No absence of warnings or successful surviving branch is a
-completeness certificate. With medfit 0.19.0 or later, a null that fails
-to converge stops inference and the error names the imputation or
-stacked data and the failed null. Other unsupported medfit syntax fails
-explicitly rather than falling back to lavaan. Non-finite or materially
-negative raw likelihood-ratio summaries on either branch stop inference;
-roundoff-sized negatives within `1e-7` are reported and rounded to zero
-before pooling. SEM notices are collected into one dataset-labeled
-warning that inherits the original medfit warning classes. Muffling it
-by any of those classes suppresses the whole combined warning. Improper
-fits are reported by dataset and branch even if medfit emits no warning.
-Unattributed improper null notices trigger separate diagnostic refits
-through `fit_sem()`, using the original data and matching fitting
-options. Both reported likelihood ratios must match within `1e-7` raw LR
-units before assigning a/b labels; unresolved attribution stops
-inference. Warning order alone is never used to guess the affected
-branch.
+completeness certificate. A null that fails to converge stops inference
+and the error names the imputation or stacked data and the failed null.
+Other unsupported medfit syntax fails explicitly rather than falling
+back to lavaan. Non-finite or materially negative raw likelihood-ratio
+summaries on either branch stop inference; roundoff-sized negatives
+within `1e-7` are reported and rounded to zero before pooling. SEM
+notices are collected into one dataset-labeled warning that inherits the
+original medfit warning classes. Muffling it by any of those classes
+suppresses the whole combined warning. Improper fits are reported by
+dataset and branch from medfit’s outcome record, even if medfit emits no
+warning.
 
 MBCO model columns must be numeric or two-level factors; factors with
 more levels are refused even if a newer medfit can expand them. Binary

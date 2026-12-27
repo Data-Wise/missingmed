@@ -123,10 +123,8 @@ refused for `MLR`, `MLM`, `WLSMV`, `group`, `ordered` and
 the *Migrating from the S4 API* article.
 
 [`run()`](https://data-wise.github.io/missingmed/reference/run.md) uses
-lavaan. SEM MBCO refits use medfit 0.14.0 or later and accept a narrower
-set of syntax and options. Keeping a null likelihood after a supported
-covariance failure requires medfit 0.19.0 or later. See [*The MBCO test
-with a lavaan
+lavaan. SEM MBCO refits use medfit and accept a narrower set of syntax
+and options. See [*The MBCO test with a lavaan
 fit*](https://data-wise.github.io/missingmed/articles/lavaan-sem.html#the-mbco-test-with-a-lavaan-fit)
 for the allowed options and how to read the warning. Use
 `fit_args = list()` for defaults.
@@ -148,7 +146,7 @@ medfit*](https://data-wise.github.io/missingmed/articles/medfit-integration.md).
 
 ### Which medfit version do I need?
 
-0.14.0 is the minimum. Use 0.27.0 or later with `engine = "regmedint"`,
+0.19.0 is the minimum. Use 0.27.0 or later with `engine = "regmedint"`,
 or with a treatment-by-mediator interaction and an
 [`offset()`](https://rdrr.io/r/stats/offset.html) in the mediator model:
 older versions can give wrong results for some of these models, and

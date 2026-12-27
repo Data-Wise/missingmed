@@ -46,8 +46,8 @@ Notes:
   disagrees with the families and formulas.
 - MBCO with `lavaan` is maximum likelihood only: `estimator = "MLR"`,
   `"MLM"`, `"WLSMV"`, and `group`, `ordered` and `sampling.weights` in
-  `fit_args` are refused, naming the option. SEM MBCO refits use medfit
-  \>= 0.14.0, while
+  `fit_args` are refused, naming the option. SEM MBCO refits use medfit,
+  while
   [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
   uses lavaan; unlisted options (including `control`, `auto.*` and
   `likelihood`) are also refused.
@@ -82,7 +82,7 @@ but warns (a lifecycle deprecation warning, class
 | MBCO: a SEM full refit failed | `The full model did not converge or is unresolved` | simplify/check the model; lavaan controls are not medfit controls |
 | `sensitivity_mnar(on_error = "continue")`: a rung failed (warning) | `rung(s) failed` | [`tidy()`](https://generics.r-lib.org/reference/tidy.html) has an `error` column naming each failure; fix the cause and rerun the failed deltas |
 | MBCO: improper solution in a refit (warning) | `improper solution` | check the dataset and fit named in the warning for a negative variance or boundary estimate |
-| SEM MBCO: retaining a null likelihood requires a newer medfit | `SEM covariance retention requires medfit >= 0.19.0` | upgrade medfit and check the null and dataset named in any subsequent warning |
+| MBCO: a null model fits better than the full one | `has a higher likelihood than the full model` | in the dataset named, check whether the mediator or outcome is an exact function of the other variables; if not, rescale the variables or merge sparse factor levels |
 | MBCO with IPW | `MBCO inference for IPW is not yet implemented` | use `type = "mc"` |
 | MBCO with a lavaan estimator other than ML | `must be "ML"` | use `type = "mc"`, or refit with ML |
 | MBCO with fewer than two imputations | `at least 2 imputations` | re-impute with `m >= 2` |

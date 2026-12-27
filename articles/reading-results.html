@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Reading the pooled results</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.0/vignettes/articles/reading-results.Rmd" class="external-link"><code>vignettes/articles/reading-results.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/reading-results.Rmd" class="external-link"><code>vignettes/articles/reading-results.Rmd</code></a></small>
       <div class="d-none name"><code>reading-results.Rmd</code></div>
     </div>
 
@@ -198,9 +198,11 @@ with the Barnard–Rubin degrees of freedom. It uses the complete-data
 degrees of freedom of the model the coefficient belongs to
 (<code>n_obs</code> minus the number of that model’s terms), so a small
 sample is not treated as an infinite one. For binomial and Poisson
-models, and for lavaan fits, the complete-data degrees of freedom are
-infinite and the reference is a large-sample <em>t</em> (with
-<code>m &gt; 1</code>) or a normal (with <code>m = 1</code>).</p>
+models, for a nonlinear regmedint <code>yreg</code> (such as
+<code>"logistic"</code> or <code>"negbin"</code>), and for lavaan fits,
+the complete-data degrees of freedom are infinite and the reference is a
+large-sample <em>t</em> (with <code>m &gt; 1</code>) or a normal (with
+<code>m = 1</code>).</p>
 <p>With a single fit (<code>m = 1</code>) there is no between-imputation
 variance: <code>riv</code> and <code>fmi</code> are zero and
 <code>df</code> is the complete-data value, so the table is the ordinary

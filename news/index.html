@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,9 +48,27 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.12.1" id="missingmed-0121">missingmed 0.12.1<a class="anchor" aria-label="anchor" href="#missingmed-0121"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-0-12-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-12-1"></a></h3>
+<ul><li>With <code>engine = "regmedint"</code> and a treatment-by-mediator interaction, a nonlinear <code>yreg</code> in <code>engine_args</code> (<code>"logistic"</code>, <code>"loglinear"</code>, <code>"poisson"</code>, <code>"negbin"</code>) was treated as a linear outcome model (<a href="https://github.com/Data-Wise/missingmed/issues/143" class="external-link">#143</a>). So was <code>family_y = binomial()</code> with <code>interaction = TRUE</code> in <code>engine_args</code>:
+<ul><li>
+<code>infer(type = "mc")</code> and <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> gave an interval on the log-odds or log scale without the usual warning. They now warn.</li>
+<li>
+<code><a href="../reference/pool.html">pool()</a></code> used finite complete-data degrees of freedom for the outcome model. It now uses the infinite value, as for other models of these types, so its <code>df</code> can be much larger, and its <code>p_value</code> and intervals change slightly. So do the default intervals of <code>infer(type = "mc")</code> and <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code>. The estimates and standard errors do not change. The same correction applies to <code>yreg = "negbin"</code> without an interaction.</li>
+</ul>
+For a pooled result saved by 0.12.0 or earlier, run <code><a href="../reference/pool.html">pool()</a></code> on its fit again. If the fit was saved by 0.11.2 or earlier and <code>yreg</code> was given to <code><a href="../reference/run.html">run()</a></code>, run <code><a href="../reference/run.html">run()</a></code> again: those versions did not record it.</li>
+<li>The MBCO test (<code><a href="../reference/mbco_d4.html">mbco_d4()</a></code> and <code>infer(type = "mbco")</code>) stops when a null model has a higher likelihood than the full model (<a href="https://github.com/Data-Wise/missingmed/issues/101" class="external-link">#101</a>). That happens when a refit goes wrong, or when the mediator or outcome is almost an exact function of the other variables. The test returned a meaningless p-value for such data.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-0-12-1">Changes<a class="anchor" aria-label="anchor" href="#changes-0-12-1"></a></h3>
+<ul><li>medfit 0.19.0 or later is now required (CRAN has 0.21.3). The MBCO test for structural equation models relied on workarounds with older versions; they are gone (<a href="https://github.com/Data-Wise/missingmed/issues/103" class="external-link">#103</a>, <a href="https://github.com/Data-Wise/missingmed/issues/105" class="external-link">#105</a>, <a href="https://github.com/Data-Wise/missingmed/issues/106" class="external-link">#106</a>). Results do not change.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.12.0" id="missingmed-0120">missingmed 0.12.0<a class="anchor" aria-label="anchor" href="#missingmed-0120"></a></h2>
 <div class="section level3">

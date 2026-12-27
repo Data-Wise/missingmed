@@ -23,7 +23,8 @@ MDMediationResult(
   m = integer(0),
   engine = "glm",
   conf_int = FALSE,
-  conf_level = 0.95
+  conf_level = 0.95,
+  outcome_link = "identity"
 )
 ```
 
@@ -42,14 +43,15 @@ MDMediationResult(
   `estimate`, `std_error`, `var_w`, `var_b`, `var_tot`, and the
   Rubin-pooled Wald test `statistic`, `df` (Barnard & Rubin, 1999, using
   each model's complete-data df; infinite for binomial and poisson
-  models), `riv` (relative increase in variance), `fmi` (fraction of
-  missing information) and `p_value`. At `m = 1` (IPW, or a single
-  imputation) this is the ordinary single-fit Wald test, with
-  `riv = fmi = 0`. The rows `a`, `b` and `c_prime` are aliases of
-  `m_<treatment>`, `y_<mediator>` and `y_<treatment>`, and repeat their
-  values. **These are tests of the individual paths, not of the indirect
-  effect**: `a * b` is nonlinear and its null is non-regular, so test
-  mediation with
+  models and for a nonlinear `yreg` of `engine = "regmedint"`), `riv`
+  (relative increase in variance), `fmi` (fraction of missing
+  information) and `p_value`. At `m = 1` (IPW, or a single imputation)
+  this is the ordinary single-fit Wald test, with `riv = fmi = 0`. The
+  rows `a`, `b` and `c_prime` are aliases of `m_<treatment>`,
+  `y_<mediator>` and `y_<treatment>`, and repeat their values. **These
+  are tests of the individual paths, not of the indirect effect**:
+  `a * b` is nonlinear and its null is non-regular, so test mediation
+  with
   [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md)
   (Monte Carlo CI or MBCO) instead.
 
@@ -75,6 +77,13 @@ MDMediationResult(
 - conf_level:
 
   Numeric in (0, 1); confidence level.
+
+- outcome_link:
+
+  Link of the outcome model of `engine = "regmedint"` (`"identity"`,
+  `"logit"` or `"log"`), from `yreg` in `engine_args` or from
+  `family_y`; `"identity"` for other engines. It is kept here because a
+  treatment-by-mediator fit from medfit does not carry it.
 
 ## Value
 

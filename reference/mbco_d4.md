@@ -68,8 +68,8 @@ mbco_d4(
   and its measurement model and any direct effects of its indicators on
   the outcome stay free. Only `estimator = "ML"` (the default) is
   supported, with no `group`, `ordered` or `sampling.weights`. Refitting
-  uses medfit \>= 0.14.0, not lavaan's optimizer. The ignored options
-  and syntax restrictions are described in
+  uses medfit, not lavaan's optimizer. The ignored options and syntax
+  restrictions are described in
   [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md).
   `fit_args` must be a list: use
   [`list()`](https://rdrr.io/r/base/list.html), not `NULL`.
@@ -142,16 +142,19 @@ probabilities numerically 0 or 1" warning is not refused (its likelihood
 is finite and the warning reaches you unchanged), but the
 chi-square-type reference may be poor for such near-separated data.
 
-With medfit \>= 0.19.0, SEM MBCO validates the version-1 outcome ledgers
-for the full fit and both nulls before pooling. Missing, unknown,
-incomplete or mismatched evidence stops inference. A validated retained
-null likelihood can be pooled and the warning names the dataset and the
-affected null. An escaping fit error stops inference. The guarded affine
-path on older medfit builds requires an upgrade for typed covariance
-retention. An unattributed improper-null warning still requires matching
-diagnostic refits. Conditions collected during SEM refits are reported
-in one warning that inherits their classes. A handler that muffles one
-of those classes muffles the entire combined warning.
+The test also stops when a null model has a higher likelihood than the
+full model, which is impossible for nested models. Either a refit went
+wrong, or the mediator or outcome is almost an exact function of the
+other variables.
+
+SEM MBCO validates medfit's version-1 outcome ledgers for the full fit
+and both nulls before pooling. Missing, unknown, incomplete or
+mismatched evidence stops inference. A validated retained null
+likelihood can be pooled and the warning names the dataset and the
+affected null. An escaping fit error stops inference. Conditions
+collected during SEM refits are reported in one warning that inherits
+their classes. A handler that muffles one of those classes muffles the
+entire combined warning.
 
 **Rows.** A term that carries the treatment or mediator must be defined
 in every row the constrained model keeps. For example, `log(M)` in

@@ -68,7 +68,8 @@ With more than one imputation the reference is Student’s *t* with the
 Barnard–Rubin degrees of freedom. It uses the complete-data degrees of
 freedom of the model the coefficient belongs to (`n_obs` minus the
 number of that model’s terms), so a small sample is not treated as an
-infinite one. For binomial and Poisson models, and for lavaan fits, the
+infinite one. For binomial and Poisson models, for a nonlinear regmedint
+`yreg` (such as `"logistic"` or `"negbin"`), and for lavaan fits, the
 complete-data degrees of freedom are infinite and the reference is a
 large-sample *t* (with `m > 1`) or a normal (with `m = 1`).
 

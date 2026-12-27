@@ -1,5 +1,54 @@
 # Changelog
 
+## missingmed 0.12.1
+
+### Bug fixes
+
+- With `engine = "regmedint"` and a treatment-by-mediator interaction, a
+  nonlinear `yreg` in `engine_args` (`"logistic"`, `"loglinear"`,
+  `"poisson"`, `"negbin"`) was treated as a linear outcome model
+  ([\#143](https://github.com/Data-Wise/missingmed/issues/143)). So was
+  `family_y = binomial()` with `interaction = TRUE` in `engine_args`:
+  - `infer(type = "mc")` and
+    [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
+    gave an interval on the log-odds or log scale without the usual
+    warning. They now warn.
+  - [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+    used finite complete-data degrees of freedom for the outcome model.
+    It now uses the infinite value, as for other models of these types,
+    so its `df` can be much larger, and its `p_value` and intervals
+    change slightly. So do the default intervals of `infer(type = "mc")`
+    and
+    [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md).
+    The estimates and standard errors do not change. The same correction
+    applies to `yreg = "negbin"` without an interaction.
+
+  For a pooled result saved by 0.12.0 or earlier, run
+  [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+  on its fit again. If the fit was saved by 0.11.2 or earlier and `yreg`
+  was given to
+  [`run()`](https://data-wise.github.io/missingmed/reference/run.md),
+  run [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
+  again: those versions did not record it.
+- The MBCO test
+  ([`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md)
+  and `infer(type = "mbco")`) stops when a null model has a higher
+  likelihood than the full model
+  ([\#101](https://github.com/Data-Wise/missingmed/issues/101)). That
+  happens when a refit goes wrong, or when the mediator or outcome is
+  almost an exact function of the other variables. The test returned a
+  meaningless p-value for such data.
+
+### Changes
+
+- medfit 0.19.0 or later is now required (CRAN has 0.21.3). The MBCO
+  test for structural equation models relied on workarounds with older
+  versions; they are gone
+  ([\#103](https://github.com/Data-Wise/missingmed/issues/103),
+  [\#105](https://github.com/Data-Wise/missingmed/issues/105),
+  [\#106](https://github.com/Data-Wise/missingmed/issues/106)). Results
+  do not change.
+
 ## missingmed 0.12.0
 
 ### Changed results

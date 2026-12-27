@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Using missingmed with medfit</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.0/vignettes/articles/medfit-integration.Rmd" class="external-link"><code>vignettes/articles/medfit-integration.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/medfit-integration.Rmd" class="external-link"><code>vignettes/articles/medfit-integration.Rmd</code></a></small>
       <div class="d-none name"><code>medfit-integration.Rmd</code></div>
     </div>
 
@@ -406,18 +406,11 @@ values as observed.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>0.14.0</td>
-<td>The minimum, including for the MBCO refits of structural equation
-models.</td>
+<td>0.19.0</td>
+<td>The minimum. The MBCO test for a structural equation model reads
+medfit’s record of each refit, which older versions do not have.</td>
 </tr>
 <tr class="even">
-<td>0.19.0</td>
-<td>After a supported covariance failure, the MBCO test for a structural
-equation model can keep a null likelihood instead of stopping. The
-warning names the dataset and the null (<code>a = 0</code> or
-<code>b = 0</code>).</td>
-</tr>
-<tr class="odd">
 <td>0.27.0</td>
 <td>Stops for models that <code>engine = "regmedint"</code> cannot fit.
 Older versions silently fitted another model. Also corrects the direct

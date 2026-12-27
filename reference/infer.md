@@ -72,8 +72,9 @@ the named numeric `c(D4, p, r4, nu, d_S)` (index it with `r["p"]` or
   on the pooled estimates and pooled covariance of \\a\\ and \\b +
   \theta_3 x\\, and the second path has the degrees of freedom of that
   sum. With a non-identity link (`family_m` or `family_y` binomial,
-  poisson, ...) the interval is on that link scale, and a warning of
-  class `missingmed_link_scale_warning` says so once per session.
+  poisson, ..., or a `yreg` such as `"logistic"` in `engine_args`) the
+  interval is on that link scale, and a warning of class
+  `missingmed_link_scale_warning` says so once per session.
 
 - `type = "mbco"` — **D4-stacked MBCO** likelihood-ratio test of \\H_0:
   a b = 0\\, computed from the per-imputation datasets (MBCO does not
@@ -105,16 +106,13 @@ the named numeric `c(D4, p, r4, nu, d_S)` (index it with `r["p"]` or
   `estimator = "ML"` (the default) is supported; `MLR`, `MLM`, `WLSMV`,
   `group`, `ordered`, `sampling.weights` and `method = "ipw"` are
   refused, naming the option. A refit that did not converge stops the
-  test, naming the dataset, the branch and the model. With medfit \>=
-  0.19.0, SEM MBCO validates the version-1 outcome ledgers for the full
-  fit and both nulls before pooling. Missing, unknown, incomplete or
-  mismatched evidence stops inference. A validated retained null
-  likelihood can be pooled and the warning names the dataset and the
-  affected null. An escaping fit error stops inference. The guarded
-  affine path on older medfit builds requires an upgrade for typed
-  covariance retention. An unattributed improper-null warning still
-  requires matching diagnostic refits. SEM MBCO requires medfit \>=
-  0.14.0;
+  test, naming the dataset, the branch and the model. So does a null
+  model with a higher likelihood than the full model. SEM MBCO validates
+  medfit's version-1 outcome ledgers for the full fit and both nulls
+  before pooling. Missing, unknown, incomplete or mismatched evidence
+  stops inference. A validated retained null likelihood can be pooled
+  and the warning names the dataset and the affected null. An escaping
+  fit error stops inference. SEM MBCO refits with medfit;
   [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
   still uses lavaan. MBCO ignores `std.lv`, `std.ov = FALSE`, `fixed.x`,
   `conditional.x`, `meanstructure`, `information`, `missing`, `se` and
@@ -128,10 +126,7 @@ the named numeric `c(D4, p, r4, nu, d_S)` (index it with `r["p"]` or
   and `label()` modifiers and multi-lhs regressions are refused. SEM
   refit notices name the affected datasets in one warning that inherits
   their condition classes. A handler that muffles one of those classes
-  muffles the entire combined warning. Unattributed improper null
-  notices trigger separate diagnostic refits, which must match both
-  reported likelihood ratios before assigning branch labels. Unresolved
-  attribution stops inference rather than guessing warning order.
+  muffles the entire combined warning.
 
 ## Draws for the Monte Carlo interval
 

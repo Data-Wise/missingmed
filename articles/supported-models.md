@@ -132,6 +132,13 @@ stopifnot(!accepts(imp_f, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = 
 lists the same rules under *Details*, together with the checks on IPW’s
 `weight_formula`.
 
+The `X:M` rule reads the families. A `yreg` such as `"logistic"` in
+`engine_args` of `engine = "regmedint"` passes it and fits a nonlinear
+outcome model.
+[`infer()`](https://data-wise.github.io/missingmed/reference/infer.md)
+then warns that the interval is on the log-odds or log scale, not a
+difference in probabilities or means.
+
 ## Extra limits of `engine = "regmedint"`
 
 regmedint always fits an intercept and the default link, and it fits

@@ -21,7 +21,7 @@ resolve by name). It is the S7 successor of the removed S4 PooledSEMResults clas
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,7 +56,7 @@ resolve by name). It is the S7 successor of the removed S4 PooledSEMResults clas
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>MDMediationResult: pooled mediation result (S7)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.0/R/MDMediationResult.R" class="external-link"><code>R/MDMediationResult.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/MDMediationResult.R" class="external-link"><code>R/MDMediationResult.R</code></a></small>
       <div class="d-none name"><code>MDMediationResult.Rd</code></div>
     </div>
 
@@ -79,7 +79,8 @@ resolve by name). It is the S7 successor of the removed S4 <code>PooledSEMResult
 <span>  m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  engine <span class="op">=</span> <span class="st">"glm"</span>,</span>
 <span>  conf_int <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span></span>
+<span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  outcome_link <span class="op">=</span> <span class="st">"identity"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -96,7 +97,8 @@ and total vcov (path labels <code>a</code>, <code>b</code>, <code>c_prime</code>
 <dd><p>A data frame of pooled estimates, one row per coefficient:
 <code>term</code>, <code>estimate</code>, <code>std_error</code>, <code>var_w</code>, <code>var_b</code>, <code>var_tot</code>, and the
 Rubin-pooled Wald test <code>statistic</code>, <code>df</code> (Barnard &amp; Rubin, 1999, using each
-model's complete-data df; infinite for binomial and poisson models),
+model's complete-data df; infinite for binomial and poisson models
+and for a nonlinear <code>yreg</code> of <code>engine = "regmedint"</code>),
 <code>riv</code> (relative increase in variance), <code>fmi</code> (fraction of missing
 information) and <code>p_value</code>. At <code>m = 1</code> (IPW, or a single imputation) this
 is the ordinary single-fit Wald test, with <code>riv = fmi = 0</code>. The rows <code>a</code>,
@@ -127,6 +129,13 @@ within-imputation covariance matrices.</p></dd>
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
 <dd><p>Numeric in (0, 1); confidence level.</p></dd>
+
+
+<dt id="arg-outcome-link">outcome_link<a class="anchor" aria-label="anchor" href="#arg-outcome-link"></a></dt>
+<dd><p>Link of the outcome model of <code>engine = "regmedint"</code>
+(<code>"identity"</code>, <code>"logit"</code> or <code>"log"</code>), from <code>yreg</code> in <code>engine_args</code> or from
+<code>family_y</code>; <code>"identity"</code> for other engines. It is kept here because a
+treatment-by-mediator fit from medfit does not carry it.</p></dd>
 
 </dl></div>
     <div class="section level2">

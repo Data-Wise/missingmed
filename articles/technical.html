@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Technical reference: design, contracts, and methodology</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.0/vignettes/technical.Rmd" class="external-link"><code>vignettes/technical.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/technical.Rmd" class="external-link"><code>vignettes/technical.Rmd</code></a></small>
       <div class="d-none name"><code>technical.Rmd</code></div>
     </div>
 
@@ -423,13 +423,14 @@ as steps 2, 3 and 4 of the arithmetic above.</p>
 Barnard–Rubin (1999) small-sample df, using each model’s complete-data
 df. The mediator model’s df applies to the <code>m_*</code> rows and the
 outcome model’s to the <code>y_*</code> rows, and it is infinite for a
-binomial or poisson model. With a single fit (<code>m = 1</code>, as
-under IPW) the test is the ordinary one, with
-<code>riv = fmi = 0</code>. <strong>These p-values test one path at a
-time.</strong> A small <code>p_value</code> on <code>a</code> and on
-<code>b</code> is not a test of mediation: <span class="math inline">\(ab\)</span> is nonlinear and its null is
-non-regular, which is the reason <code><a href="../reference/infer.html">infer()</a></code> exists (Section
-4).</p>
+binomial or poisson model and for a nonlinear regmedint
+<code>yreg</code>. With a single fit (<code>m = 1</code>, as under IPW)
+the test is the ordinary one, with <code>riv = fmi = 0</code>.
+<strong>These p-values test one path at a time.</strong> A small
+<code>p_value</code> on <code>a</code> and on <code>b</code> is not a
+test of mediation: <span class="math inline">\(ab\)</span> is nonlinear
+and its null is non-regular, which is the reason <code><a href="../reference/infer.html">infer()</a></code>
+exists (Section 4).</p>
 <p>The pooled <code>MediationData</code> is built by
 <strong>copy-modifying</strong> a per-imputation one (S7 is
 copy-on-write), replacing only <code>@estimates =</code><span class="math inline">\(\bar Q\)</span> and <code>@vcov =</code><span class="math inline">\(T\)</span> — so all medfit metadata (roles,

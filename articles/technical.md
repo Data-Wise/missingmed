@@ -221,11 +221,12 @@ The table also carries a Rubin-pooled Wald test for each coefficient:
 `statistic`, `df`, `riv`, `fmi` and `p_value`. `df` is the Barnard–Rubin
 (1999) small-sample df, using each model’s complete-data df. The
 mediator model’s df applies to the `m_*` rows and the outcome model’s to
-the `y_*` rows, and it is infinite for a binomial or poisson model. With
-a single fit (`m = 1`, as under IPW) the test is the ordinary one, with
-`riv = fmi = 0`. **These p-values test one path at a time.** A small
-`p_value` on `a` and on `b` is not a test of mediation: \\ab\\ is
-nonlinear and its null is non-regular, which is the reason
+the `y_*` rows, and it is infinite for a binomial or poisson model and
+for a nonlinear regmedint `yreg`. With a single fit (`m = 1`, as under
+IPW) the test is the ordinary one, with `riv = fmi = 0`. **These
+p-values test one path at a time.** A small `p_value` on `a` and on `b`
+is not a test of mediation: \\ab\\ is nonlinear and its null is
+non-regular, which is the reason
 [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md)
 exists (Section 4).
 
