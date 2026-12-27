@@ -230,3 +230,98 @@ test_that("the printed a*b equals the hand formula without X:M (#89)", {
   ab <- vapply(f@per_imputation, function(d) d@a_path * d@b_path, numeric(1))
   expect_output(print(f), paste("mean =", round(mean(ab), 4)), fixed = TRUE)
 })
+
+# ---- Standard errors of INTref, the NDE and the total effect ------------------
+#
+# medfit rebuilds the mediator's reference mean m_ref from the covariate means on
+# @data. Without them medfit 0.28.0 and earlier gave wrong standard errors and
+# 0.29.0 gives NA with a warning.
+
+ref_se <- function(object) {
+  tt <- broom::tidy(object)
+  stats::setNames(tt$std_error, tt$term)[c("int_ref", "nde", "te", "nie")]
+}
+
+# Delta method written out here: the effects as functions of the pooled
+# coefficients, differentiated numerically. `means` are the covariate values.
+numeric_ref_se <- function(p, means, constant) {
+  effects <- function(b) {
+    m_ref <- constant + b[["b0"]] + sum(b[paste0("m_", names(means))] * means)
+    int_ref <- b[["theta3"]] * (m_ref - p@m_star)
+    nde <- b[["c_prime"]] + b[["theta3"]] * m_ref
+    nie <- b[["a"]] * (b[["b"]] + b[["theta3"]])
+    c(int_ref = int_ref, nde = nde, te = nde + nie, nie = nie)
+  }
+  b <- p@estimates
+  expect_equal(unname(effects(b)[c("int_ref", "nde", "te")]),
+    c(p@int_ref, p@nde, p@total_effect), tolerance = 1e-10)
+  jac <- vapply(seq_along(b), function(j) {
+    h <- replace(numeric(length(b)), j, 1e-4)
+    (effects(b + h) - effects(b - h)) / 2e-4
+  }, numeric(4))
+  sqrt(diag(jac %*% unname(p@vcov) %*% t(jac)))
+}
+
+test_that("a pooled X:M fit with covariates has the delta-method standard errors", {
+  fit <- make_xm_fit_cov()
+  p <- missingmed::pool(fit)@pooled
+  # Means of the completed covariates, a factor level included, not read from medfit
+  imp <- mice::complete(fit@source@data, "all")
+  means <- rowMeans(vapply(imp, function(d) {
+    colMeans(stats::model.matrix(~ C + G, d))[-1]
+  }, numeric(nlevels(imp[[1]]$G))))
+  m_ref <- p@m_star + p@int_ref / p@interaction
+  constant <- m_ref - p@estimates[["b0"]] - sum(p@estimates[paste0("m_", names(means))] * means)
+  expect_lt(abs(constant), 0.01)
+  se <- expect_no_warning(ref_se(p))
+  expect_equal(se, numeric_ref_se(p, means, constant), tolerance = 1e-6)
+})
+
+test_that("with nothing missing the pooled standard errors are those of the fit", {
+  set.seed(11)
+  n <- 150
+  d <- data.frame(X = rbinom(n, 1, 0.5), C = rnorm(n, 3), G = factor(sample(letters[1:3], n, TRUE)))
+  d$M <- 0.4 * d$X + 0.5 * d$C + rnorm(n)
+  d$Y <- 0.2 * d$X + 0.4 * d$M + 0.3 * d$X * d$M + 0.2 * d$C + rnorm(n)
+  fit <- run(set_md_mediation(suppressWarnings(mice::mice(d, m = 2, maxit = 0, printFlag = FALSE)),
+    Y ~ X * M + C + G, M ~ X + C + G,
+    treatment = "X", mediator = "M"
+  ))
+  one <- medfit::fit_mediation(Y ~ X * M + C + G, M ~ X + C + G,
+    data = d, treatment = "X", mediator = "M"
+  )
+  expect_equal(ref_se(missingmed::pool(fit)@pooled), ref_se(one), tolerance = 1e-8)
+})
+
+test_that("a pooled X:M fit carries the covariate means and no data", {
+  fit <- make_xm_fit_cov()
+  dat <- missingmed::pool(fit)@pooled@data
+  expect_identical(dim(dat), c(fit@per_imputation[[1]]@n_obs, 0L))
+  expect_setequal(names(attributes(dat)),
+    c("names", "row.names", "class", "medfit_covariate_means", "medfit_mean_offset"))
+  # Without covariates there is nothing to carry, and the standard errors are there.
+  no_cov <- run(set_md_mediation(fit@source@data, Y ~ X * M, M ~ X, treatment = "X", mediator = "M"))
+  p0 <- missingmed::pool(no_cov)@pooled
+  expect_null(p0@data)
+  expect_false(anyNA(expect_no_warning(ref_se(p0))))
+  # Without the means in every imputation, none are made up.
+  o <- fit@per_imputation[[2]]
+  d2 <- o@data
+  attr(d2, "medfit_covariate_means") <- NULL
+  o@data <- d2
+  fit@per_imputation[[2]] <- o
+  expect_null(missingmed::pool(fit)@pooled@data)
+})
+
+test_that("an offset in the mediator model is part of the reference mean", {
+  fit <- make_xm_fit_cov()
+  off <- run(set_md_mediation(fit@source@data, Y ~ X * M, M ~ X + offset(C),
+    treatment = "X", mediator = "M"
+  ))
+  p <- missingmed::pool(off)@pooled
+  constant <- mean(vapply(
+    mice::complete(fit@source@data, "all"), function(d) mean(d$C), numeric(1)
+  ))
+  expect_equal(attr(p@data, "medfit_mean_offset"), constant, tolerance = 1e-8)
+  expect_equal(ref_se(p), numeric_ref_se(p, numeric(0), constant), tolerance = 1e-6)
+})

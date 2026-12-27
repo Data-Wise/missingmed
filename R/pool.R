@@ -128,8 +128,9 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   # parameters (averaging sigma-hat is not pooling sigma-hat-squared, and neither
   # is the Rubin estimate), so carry nothing rather than something misread.
   # NULL, not NA: medfit's validator does an unguarded `sigma_m < 0`, and its
-  # data/n_obs consistency check forbids a zero-row frame.
-  pooled@data <- NULL
+  # data/n_obs consistency check forbids a zero-row frame. An X:M fit with
+  # covariates keeps an empty frame with their means; see .pooled_reference_data().
+  pooled@data <- .pooled_reference_data(object@per_imputation, pooled)
   pooled@sigma_m <- NULL
   pooled@sigma_y <- NULL
   # medfit after 0.26.0 also records how each regression was fitted (weights,
@@ -277,6 +278,43 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   m_ref <- est[["b0"]]
   for (v in covs) m_ref <- m_ref + est[[paste0("m_", v)]] * cbar[[v]]
   unname(m_ref)
+}
+
+# What medfit needs on @data for the standard errors of int_ref, nde and te of a
+# pooled X:M fit: the covariate means, in the attributes its extractors write,
+# on a frame that has n_obs rows and no columns. NULL when there is nothing to
+# carry, or when an imputation lacks its means; medfit (>= 0.29.0) then gives NA
+# with a warning, and older versions a wrong number.
+#
+# medfit rebuilds m_ref as b0 + sum_k beta_k cbar_k + offset and (>= 0.29.0)
+# refuses means that do not give the object's own int_ref. With the pooled
+# coefficients and the averaged means that sum misses the pooled m_ref, the
+# average of the per-imputation values, by the between-imputation covariance of
+# beta_k and cbar_k. The difference goes into the offset, a constant, so no
+# estimate changes and no covariate value has to be adjusted. An offset() in the
+# mediator model is part of it. As in medfit, the means count as known.
+.pooled_reference_data <- function(fits, pooled) {
+  if (!S7::S7_inherits(pooled, medfit::InteractionMediationData)) return(NULL)
+  est <- pooled@estimates
+  # regmedint reports the covariance of the effects themselves.
+  if ("int_ref" %in% names(est)) return(NULL)
+  covs <- setdiff(
+    sub("^m_", "", grep("^m_", names(est), value = TRUE)),
+    c("(Intercept)", pooled@treatment)
+  )
+  means <- lapply(fits, function(x) attr(x@data, "medfit_covariate_means"))
+  if (!all(vapply(means, function(x) all(covs %in% names(x)), logical(1)))) return(NULL)
+  cbar <- Reduce(`+`, lapply(means, function(x) x[covs])) / length(fits)
+
+  m_ref <- mean(vapply(fits, .interaction_m_ref, numeric(1)))
+  parts <- c(if ("b0" %in% names(est)) est[["b0"]], est[paste0("m_", covs, recycle0 = TRUE)] * cbar)
+  constant <- m_ref - sum(parts)
+  if (length(covs) == 0L && abs(constant) <= 1e-12 * max(abs(c(m_ref, parts)))) return(NULL)
+
+  out <- data.frame(row.names = seq_len(pooled@n_obs))
+  attr(out, "medfit_covariate_means") <- stats::setNames(as.numeric(cbar), covs)
+  attr(out, "medfit_mean_offset") <- constant
+  out
 }
 
 # Per-coefficient interval at `level` on the Rubin t reference already in the

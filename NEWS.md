@@ -1,3 +1,19 @@
+# missingmed (development version)
+
+## Bug fixes
+
+* `tidy()` on a pooled model with a treatment-by-mediator interaction *and* covariates
+  gives the right standard errors for the direct effect (`nde`), the total effect (`te`)
+  and `int_ref`. `pool()` now keeps the covariate means that medfit needs for them.
+  Before, medfit 0.28.0 and earlier returned a wrong number without a warning, and
+  medfit 0.29.0 returns `NA`. If you used one of these three standard errors, run
+  `pool()` again. The estimates, the paths, the indirect effect and `infer()` do not
+  change.
+
+## Changes
+
+* The install instructions and CI use medfit 0.29.0. The minimum stays 0.19.0.
+
 # missingmed 0.12.3
 
 ## Bug fixes

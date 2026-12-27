@@ -29,6 +29,7 @@ or lavaan. A stored result of missingmed or of its prototype shows that nothing 
 - D4: the statistic, `r4`, `nu` and p-value from `.mm_d4_from_stats()` equal `mitml::testModels(method = "D4")`, tolerance 1e-8 (`test-mbco-df.R`).
 - SEM MBCO: the likelihoods for `a = 0` and `b = 0` equal lavaan fits with that path fixed at 0 (`test-mbco-sem-provider.R`, "stored observed and latent data agree with the lavaan branch oracle", which sets the tolerance).
 - `X:M` estimand: `infer(type = "mc", treatment_level = x)` targets a(b + theta3 x), and the results at 1 and 0 differ by a theta3, within the Monte Carlo tolerance in the tests (`test-pool-interaction.R`, `test-e2e-pipeline.R`).
+- Standard errors of `nde`, `te` and `int_ref` of a pooled `X:M` fit: `tidy()` equals a numerical delta method on the pooled coefficients, with the covariate means computed from the completed data, and equals the complete-data fit when nothing is missing (`test-pool-interaction.R`).
 - IPW weights: they equal values computed in the test from refitted missingness models: `1 / p`, or numerator over `p` when stabilized (`test-ipw-sequential.R`, `test-ipw-stack.R`).
 - IPW standard errors: `pool(run())` equals `sandwich::vcovHC(type = "HC3")` of the weighted `glm()` fits, or their `vcov()` with `se_type = "model"`, tolerance 1e-8 (`test-ipw.R`).
 - IPW stacked variance, not used by `run()`: the internal `.ipw_stacked_vcov()` equals the brute-force sandwich, and `sandwich::vcovHC()` once the weight terms are removed (`test-ipw-stack.R`).
@@ -49,6 +50,7 @@ Plant each defect in a scratch copy, never in the branch. Each was caught on
 | Rubin df | `dfcom + 3` becomes `dfcom + 1` (`R/pool.R`) | the same two files |
 | D4 | drop the square in `nu` (`R/mbco_mi.R`) | `test-mbco-df.R` |
 | `X:M` estimand | `b + theta3 * x` becomes `b - theta3 * x` (`R/infer.R`) | `test-pool-interaction.R`, `test-e2e-pipeline.R` |
+| `X:M` standard errors | store 0 as `medfit_mean_offset`, or use the covariate means of imputation 1 only (`R/pool.R`; 2026-12-27, medfit 0.29.0) | `test-pool-interaction.R` |
 | IPW weights | use `p` instead of `1 / p` (`R/ipw_run.R`) | `test-ipw-sequential.R`, `test-ipw-stack.R` |
 | IPW standard errors | multiply the fitted variance by 1.2 (`R/ipw_run.R`) | `test-ipw.R` |
 | IPW stacked variance | flip the sign of the weight-score term (`R/ipw_stack.R`) | `test-ipw-stack.R` |
