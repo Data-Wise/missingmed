@@ -118,6 +118,9 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   )
   if (S7::S7_inherits(pooled, medfit::InteractionMediationData)) {
     new_props <- c(new_props, .pool_interaction_effects(object, Qbar))
+    # Without @data medfit cannot rebuild the variances of int_ref, nde and te.
+    fx <- .pool_effect_rows(object@per_imputation, aligned, new_props)
+    if (!is.null(fx)) new_props[c("estimates", "vcov")] <- fx
   }
   S7::props(pooled) <- new_props
   # Everything not overwritten above is still imputation 1's. Carrying one
@@ -128,9 +131,8 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   # parameters (averaging sigma-hat is not pooling sigma-hat-squared, and neither
   # is the Rubin estimate), so carry nothing rather than something misread.
   # NULL, not NA: medfit's validator does an unguarded `sigma_m < 0`, and its
-  # data/n_obs consistency check forbids a zero-row frame. An X:M fit with
-  # covariates keeps an empty frame with their means; see .pooled_reference_data().
-  pooled@data <- .pooled_reference_data(object@per_imputation, pooled)
+  # data/n_obs consistency check forbids a zero-row frame.
+  pooled@data <- NULL
   pooled@sigma_m <- NULL
   pooled@sigma_y <- NULL
   # medfit after 0.26.0 also records how each regression was fitted (weights,
@@ -282,43 +284,73 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   unname(m_ref)
 }
 
-# What medfit needs on @data for the standard errors of int_ref, nde and te of a
-# pooled X:M fit: the covariate means, in the attributes its extractors write,
-# on a frame that has n_obs rows and no columns. NULL when there is nothing to
-# carry, or when an imputation lacks its means; medfit (>= 0.29.0) then gives NA
-# with a warning, and older versions a wrong number.
+# The pooled estimates and covariance of an X:M fit with the seven effects as
+# extra rows, the form regmedint fits have and medfit reads (all seven or none).
 #
-# medfit rebuilds m_ref as b0 + sum_k beta_k cbar_k + offset and (>= 0.29.0)
-# refuses means that do not give the object's own int_ref. With the pooled
-# coefficients and the averaged means that sum misses the pooled m_ref, the
-# average of the per-imputation values, by the between-imputation covariance of
-# beta_k and cbar_k. The difference goes into the offset, a constant, so no
-# estimate changes and no covariate value has to be adjusted. An offset() in the
-# mediator model is part of it. medfit before 0.27.0 ignores the constant, which
-# moves the standard errors slightly; missingmed refuses an offset() there. As in
-# medfit, the means count as known.
-.pooled_reference_data <- function(fits, pooled) {
-  if (!S7::S7_inherits(pooled, medfit::InteractionMediationData)) return(NULL)
-  est <- pooled@estimates
-  # regmedint reports the covariance of the effects themselves.
-  if ("int_ref" %in% names(est)) return(NULL)
-  covs <- setdiff(
-    sub("^m_", "", grep("^m_", names(est), value = TRUE)),
-    c("(Intercept)", pooled@treatment)
+# m_ref is one more quantity to pool: in imputation i it is w_i' q_i (plus the
+# mean of an offset), with w_i = 1 on b0 and the mean of each covariate on its
+# coefficient. Rubin's rules on (q, m_ref) keep the between-imputation variance
+# of m_ref, which differs between completed datasets when a covariate is imputed,
+# and its covariance with the coefficients. The delta method then gives the
+# effects. Averaging the covariate means instead loses both. As in medfit, the
+# covariate means of a completed dataset count as known.
+#
+# `props` holds the pooled values that go on the object. NULL (no rows) for
+# regmedint, which pools its own rows, and when an imputation does not carry its
+# covariate means: medfit (>= 0.29.0) then gives NA with a warning.
+.pool_effect_rows <- function(fits, aligned, props) {
+  effects <- c("cde", "int_ref", "int_med", "pie", "nde", "nie", "total_effect")
+  nms <- names(props$estimates)
+  if (any(effects %in% nms)) return(NULL)
+  weights <- lapply(fits, .m_ref_weights, nms = nms)
+  if (any(vapply(weights, is.null, logical(1)))) return(NULL)
+
+  m <- length(fits)
+  Q <- cbind(
+    do.call(rbind, lapply(aligned, `[[`, "est")),
+    vapply(fits, .interaction_m_ref, numeric(1))
   )
-  means <- lapply(fits, function(x) attr(x@data, "medfit_covariate_means"))
-  if (!all(vapply(means, function(x) all(covs %in% names(x)), logical(1)))) return(NULL)
-  cbar <- Reduce(`+`, lapply(means, function(x) x[covs])) / length(fits)
+  U <- Reduce(`+`, Map(function(x, w) {
+    A <- rbind(diag(length(w)), w)
+    A %*% x$vcov %*% t(A)
+  }, aligned, weights)) / m
+  B <- if (m > 1) stats::cov(Q) else 0 * U
+  total <- unname(U + (1 + 1 / m) * B)
 
-  m_ref <- mean(vapply(fits, .interaction_m_ref, numeric(1)))
-  parts <- c(if ("b0" %in% names(est)) est[["b0"]], est[paste0("m_", covs, recycle0 = TRUE)] * cbar)
-  constant <- m_ref - sum(parts)
-  if (length(covs) == 0L && abs(constant) <= 1e-12 * max(abs(c(m_ref, parts)))) return(NULL)
+  k <- length(nms) + 1L # the row of m_ref
+  m_star <- fits[[1]]@m_star
+  gradient <- function(...) {
+    g <- c(...)
+    replace(numeric(k), match(names(g), nms), g)
+  }
+  cde <- gradient(c_prime = 1, theta3 = m_star)
+  int_ref <- replace(gradient(theta3 = mean(Q[, k]) - m_star), k, props$interaction)
+  int_med <- gradient(theta3 = props$a_path, a = props$interaction)
+  pie <- gradient(b = props$a_path, a = props$b_path)
+  jac <- rbind(
+    diag(k)[-k, ], cde, int_ref, int_med, pie,
+    cde + int_ref, int_med + pie, cde + int_ref + int_med + pie
+  )
+  rows <- c(nms, effects)
+  vcov <- jac %*% total %*% t(jac)
+  # The coefficients keep their covariance to the last bit.
+  vcov[-seq(k, length(rows)), -seq(k, length(rows))] <- props$vcov
+  dimnames(vcov) <- list(rows, rows)
+  list(estimates = c(props$estimates, unlist(props[effects])), vcov = vcov)
+}
 
-  out <- data.frame(row.names = seq_len(pooled@n_obs))
-  attr(out, "medfit_covariate_means") <- stats::setNames(as.numeric(cbar), covs)
-  attr(out, "medfit_mean_offset") <- constant
-  out
+# Weights of the mediator's reference mean on the estimates `nms` of one fit, or
+# NULL when the fit does not carry its covariate means.
+.m_ref_weights <- function(fit, nms) {
+  covs <- setdiff(
+    sub("^m_", "", grep("^m_", nms, value = TRUE)), c("(Intercept)", fit@treatment)
+  )
+  cbar <- attr(fit@data, "medfit_covariate_means")
+  if (!all(covs %in% names(cbar))) return(NULL)
+  w <- stats::setNames(numeric(length(nms)), nms)
+  if ("b0" %in% nms) w[["b0"]] <- 1
+  w[paste0("m_", covs, recycle0 = TRUE)] <- cbar[covs]
+  w
 }
 
 # Per-coefficient interval at `level` on the Rubin t reference already in the
