@@ -49,7 +49,9 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   The Monte Carlo interval draws the paths from t distributions with Rubin's degrees of freedom, and RMediation 1.12.0 is
   required. See the [release checklist](PLAN-release-0.12.0.md).
 
-- v0.12.1 is a release candidate. It fixes two bugs: nonlinear `regmedint`
+- [v0.12.1](https://github.com/Data-Wise/missingmed/releases/tag/v0.12.1)
+  released 2026-12-26 from `main` at `258546c` ([PR #176](https://github.com/Data-Wise/missingmed/pull/176)).
+  It fixes two bugs: nonlinear `regmedint`
   outcomes with an `X:M` term, and MBCO tests whose null model fits better than
   the full model. medfit 0.19.0 is required. See the
   [release checklist](PLAN-release-0.12.1.md).
