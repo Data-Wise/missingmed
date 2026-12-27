@@ -110,6 +110,30 @@ functions that work on a pooled result.
 `level` defaults to the `conf_level` you set on the data object; an explicit
 `level =` in `infer()` wins.
 
+## Binary and count models
+
+With `family_m = binomial()`, `family_y = binomial()` or `family_y = poisson()`, the
+paths are coefficients on the log-odds or log scale. The indirect effect and its interval
+are products of them, so they are on that scale too:
+
+| Model | `a` | `b` | `a * b` is |
+|---|---|---|---|
+| both Gaussian | difference in means | difference in means | a difference in means |
+| binary mediator | log-odds | difference in means | the change in `Y` per log-odds of `M` |
+| binary outcome | difference in means | log-odds | in log-odds |
+| count outcome | difference in means | log-rate | in log-rate |
+
+It is **not** a difference in probabilities, a risk ratio or an odds ratio, and
+`exp(a * b)` does not make it one. The same holds for `medfit::nie()` and
+`medfit::pm()` on such a result. missingmed does not compute effects on the probability
+scale.
+
+The test does not have this problem: whether the indirect effect is zero does not depend
+on the scale.
+
+`infer(type = "mc")` warns about the scale once per session. To silence it, wrap the call
+in `suppressWarnings(..., classes = "missingmed_link_scale_warning")`.
+
 ## A test instead of an interval
 
 The D4-stacked MBCO test needs the per-imputation fits, so call it on the fit, not

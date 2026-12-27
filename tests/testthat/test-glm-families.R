@@ -9,7 +9,7 @@
 # SCALE: for a non-identity link, a and b are link-scale coefficients, so the
 # product a*b and its Monte-Carlo CI are on the link scale too -- log-odds for
 # binomial, log-rate for poisson. They are NOT risk differences or odds ratios,
-# and exponentiating a*b does not produce one. See vignette("technical").
+# and exponentiating a*b does not produce one. See the article "Reading the pooled results".
 
 skip_if_not_installed("medfit")
 skip_if_not_installed("RMediation")

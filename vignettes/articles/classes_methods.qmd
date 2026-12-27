@@ -126,6 +126,35 @@ Output methods are S7 methods on external generics:
 | `broom::tidy()` (re-exported) | `MDMediationResult`, `MbcoMIResult`, `MDSensitivityResult` |
 | `[`, `[[` | `MbcoMIResult` (index the underlying vector) |
 
+# Contracts with medfit and RMediation
+
+missingmed fits with medfit and computes intervals with RMediation. Neither depends on
+missingmed, so there is no cycle. What it needs from them is **names**:
+
+- medfit returns a `MediationData` whose `@estimates` is a named vector and whose `@vcov`
+  has the same names: `m_(Intercept)`, `m_X`, ..., `y_(Intercept)`, `y_X`, `y_M`, ...,
+  and the aliases `a` (`m_X`), `b` (`y_M`) and `c_prime` (`y_X`).
+- `RMediation::ci_mediation_data(mu, level, type, n.mc, df)` finds `a` and `b` by name and
+  fails on an unnamed object. Models with an `X:M` term use `RMediation::ci()`.
+- `RMediation::mbco()` tests complete data only.
+
+# Design decisions
+
+- **The MBCO test for imputed data lives here** (`R/mbco_mi.R`; issue #19), and RMediation
+  keeps the test for complete data. The statistic, `r4` and the branch choice match the
+  research prototype. The degrees of freedom follow Chan and Meng's eq. 2.15, as
+  `mitml::testModels(method = "D4")` does, and so differ slightly from the prototype's.
+- **`pool()` copies and changes one fit.** The pooled `MediationData` keeps the roles,
+  predictors and families of the first imputation's fit. What describes a single dataset
+  (`@data`, `@sigma_m`, `@sigma_y`, `@equations`) is cleared.
+- **Weighting is a branch inside `run()`.** It gives one weighted fit, so `pool()` and
+  `infer(type = "mc")` need no special case.
+- **Robust variances are computed in medfit.** `se_type` is passed on, so the named
+  covariance matrix is built in one place.
+- **Weights reach `glm()` by value.** `glm()` looks up `weights` in the formula's
+  environment, where the name could find `stats::weights()`. medfit therefore calls it
+  with the vector itself, and only when there are weights.
+
 # Working with an `MbcoMIResult`
 
 S7 objects are not subsettable by default, so `MbcoMIResult` defines `[` and

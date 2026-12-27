@@ -41,11 +41,8 @@ Notes:
   with `glm()`, which matches it for the Gaussian and binomial models it accepts.
   MBCO stops if `yreg`, `mreg`, `interaction` or `cvar` in `engine_args` disagrees
   with the families and formulas.
-* MBCO with `lavaan` is maximum likelihood only: `estimator = "MLR"`, `"MLM"`,
-  `"WLSMV"`, and `group`, `ordered` and `sampling.weights` in `fit_args` are
-  refused, naming the option.
-  SEM MBCO refits use medfit, while `run()` uses lavaan; unlisted
-  options (including `control`, `auto.*` and `likelihood`) are also refused.
+* MBCO with `lavaan` is maximum likelihood only, and it refuses
+  [some options](lavaan-sem.html#what-it-does-not-support).
 * IPW has no imputations, so it has no MBCO test and no delta sensitivity analysis.
 
 ## Setting up a model

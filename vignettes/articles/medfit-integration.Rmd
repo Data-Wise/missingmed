@@ -160,10 +160,9 @@ stopifnot(all.equal(
 ))
 ```
 
-**Mind the scale.** With a logit, probit or log link, these functions still
-return numbers, but the numbers combine link-scale coefficients. Do not read
-`nie()`, `nde()`, `te()` or `pm()` as effects on probabilities or means. See
-section 5A of `vignette("technical")`.
+**Mind the scale.** For a binary or count model, do not read `nie()`, `nde()`, `te()` or
+`pm()` as effects on probabilities or means. See
+[*Reading the pooled results*](reading-results.html#binary-and-count-models).
 
 ## What to take from missingmed instead
 

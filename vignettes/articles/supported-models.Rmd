@@ -43,8 +43,7 @@ checks on IPW's `weight_formula`.
 
 The `X:M` rule reads the families. A `yreg` such as `"logistic"` in `engine_args`
 of `engine = "regmedint"` passes it and fits a nonlinear outcome model. `infer()`
-then warns that the interval is on the log-odds or log scale, not a difference in
-probabilities or means.
+then warns about the [scale of the interval](reading-results.html#binary-and-count-models).
 
 ## Examples
 

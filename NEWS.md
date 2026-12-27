@@ -13,6 +13,11 @@
   short answers to reviewers' questions.
 * New article, *When something fails*: errors and warnings with their causes and fixes,
   in one place. The messages in the FAQ, the cookbook and the reference card moved there.
+* `vignette("technical")` is a third of its former length and holds only the formulas.
+  Each topic is now explained on one page; the vignette lists where its other sections
+  went.
+* The once-per-session warning about the scale of the indirect effect in binary and
+  count models now gives the address of the page that explains it.
 * Corrected and simplified the website articles. The technical reference was wrong
   about weight stabilization and about the model-based variance under
   `method = "ipw"`, and *Sensitivity analysis* now says that the shift for a binary

@@ -223,15 +223,9 @@ fixed
 rbind(fixed = S7::S7_data(fixed), own = S7::S7_data(own))
 ```
 
-- `ariv = "fixed"` (the default) takes the branch the **stacked** constrained
-  fit chose and tests every imputation on that same branch.
-- `ariv = "own"` lets each imputation use its own better branch when computing
-  the variance correction `r4`.
-
-When the branches are mixed, as here (the printout says `mixed`),
-the two choices give different `r4` and p-values. When they are not mixed, as
-in step 5, they agree exactly. Report which one you used; `mbco_d4()`
-documents both.
+When the branches are mixed, as here (the printout says `mixed`), the two choices give
+different p-values. When they are not, as in step 5, they agree exactly. Keep the
+default, `"fixed"`, and report it. `vignette("mbco-mi")` explains both.
 
 ## Step 7: how much does the conclusion depend on MAR?
 
@@ -363,4 +357,4 @@ the tipping point.
 To put these results in a paper, see [*Writing up the
 results*](https://data-wise.github.io/missingmed/articles/reporting.html).
 See `vignette("mbco-mi")` for more on the D4-MBCO test and
-`vignette("technical")` for the pooling details.
+`vignette("technical")` for the formulas.
