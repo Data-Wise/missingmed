@@ -1,4 +1,4 @@
-# missingmed (development version)
+# missingmed 0.13.0
 
 ## Bug fixes
 
@@ -6,8 +6,9 @@
   covariates or an `offset()` in the mediator model, gives the right standard errors for
   the direct effect (`nde`), the total effect (`te`) and `int_ref`. Before, they could be
   wrong without a warning; medfit 0.29.0 gives `NA` with a warning for models with
-  covariates. If you used one of these standard errors, run `pool()` again. `engine =
-  "regmedint"` was not affected. The estimates, the paths and `infer()` do not change.
+  covariates. If you used one of these standard errors from missingmed 0.12.3 or
+  earlier, run `pool()` again. `engine = "regmedint"` was not affected. The estimates,
+  the paths and `infer()` do not change.
 * `pool()` works when the interaction estimate of one imputation is exactly 0 and the
   mediator model has no intercept, and no longer loses the model's offset there.
 * `pool()` matches a named covariance matrix of an imputation to the estimates by name, and
