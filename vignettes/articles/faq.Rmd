@@ -6,7 +6,7 @@ title: "Frequently asked questions"
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 ```
 
-### `pool()` gives an error about `mira` objects, or does the wrong thing
+### `pool()` fails with "Argument 'object' not a list"
 
 `mice` also exports `pool()`. Whichever package is attached last masks the
 other, so `library(mice)` after `library(missingmed)` makes `pool()` mean
@@ -45,12 +45,11 @@ The branch diagnostics are properties of the returned `MbcoMIResult`.
 
 ### How many imputations do I need?
 
-The pooled variance adds \((1 + 1/m)B\) to the within-imputation variance, and
-the Monte Carlo error of everything computed across imputations shrinks as
-\(m\) grows. A practical check: rerun with a larger `m` and a different seed,
-and see whether the conclusions move. The `fmi` column of
-`pool(fit)@tidy_table` reports the fraction of missing information per
-coefficient.
+Use at least 20. Use more when much information is missing: the `fmi` column of
+`pool(fit)@tidy_table` gives the share for each coefficient. A practical check is to
+rerun with a larger `m` and a different seed, and see whether the conclusions move.
+With 2 to 4 imputations the interval can be very wide, and `infer()` warns. `?infer`
+gives the simulation results behind this advice.
 
 ### My model has a moderator. Can I use it?
 
@@ -84,9 +83,10 @@ non-respondents.
 
 ### Why does `infer()` warn that an argument was ignored?
 
-Some arguments apply to one inference type only, such as `level`, `n.mc`
-and `treatment_level` for `"mc"` and `ariv` for `"mbco"`. Passing one to the other
-type warns, so a typo or a mismatched argument is not silently dropped.
+Some arguments apply to one inference type only: `level`, `n.mc`,
+`treatment_level` and `draws` for `"mc"`, and `ariv` for `"mbco"`. On a fit from
+`run()`, passing one to the other type warns. A misspelled argument, or `ariv` on a
+result from `pool()`, is an error.
 
 ### Structural equation models and latent mediators?
 

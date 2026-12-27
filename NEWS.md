@@ -5,6 +5,13 @@
 * The install instructions and CI use medfit 0.28.0 and RMediation 1.12.2. The
   minimum versions and all results stay the same.
 
+## Documentation
+
+* Corrected and simplified the website articles. The technical reference was wrong
+  about weight stabilization and about the model-based variance under
+  `method = "ipw"`, and *Sensitivity analysis* now says that the shift for a binary
+  target is on the log-odds scale. The home page example runs as printed.
+
 # missingmed 0.12.1
 
 ## Bug fixes

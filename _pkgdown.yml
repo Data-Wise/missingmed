@@ -107,6 +107,6 @@ reference:
   - MDSensitivityResult
   - MbcoMIResult
 - title: Low-level helpers
-  desc: Fitting and validation utilities used by the pipeline.
+  desc: Count the imputations in a `mids` object.
   contents:
   - n_imp

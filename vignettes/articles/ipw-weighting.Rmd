@@ -129,8 +129,8 @@ form.
 
 ## Stabilizing and trimming
 
-`weight_stabilize = TRUE` (the default) multiplies by the marginal probability
-of being observed. When the outcome regression is correctly specified this
+`weight_stabilize = TRUE` (the default) multiplies by the probability of
+being observed given the treatment alone. When the outcome regression is correctly specified this
 leaves the estimate's target unchanged, and it shrinks the weights' spread. `weight_trim` is an upper quantile: `0.95` caps the largest 5% of
 weights at the 95th percentile. `1` (default) means no trimming.
 

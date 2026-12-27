@@ -29,7 +29,7 @@ md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
 fit <- run(md)
 ```
 
-(Three imputations keep the page fast; use 20 or more for a real analysis.)
+(Three to five imputations keep the page fast; use 20 or more for a real analysis.)
 
 ## 1. Test a latent mediator with MBCO
 
