@@ -54,8 +54,8 @@
 #'   mediation model; missingmed cannot verify this.
 #' * Imputations joined with `mice::rbind()`, such as one imputation per
 #'   treatment arm, are refused. Their stored settings are those of the first
-#'   part, so imputing again would lose the split and give wrong results, also at
-#'   `delta = 0`. A join with a data frame is refused too. The join is not
+#'   part, so imputing again would lose the split and can give wrong results, also
+#'   at `delta = 0`. A join with a data frame is refused too. The join is not
 #'   recognized when the joined object was the second argument of
 #'   `mice::cbind()` or `mice::ibind()`, or went through `mice::mice.mids()`:
 #'   do not use this function then.

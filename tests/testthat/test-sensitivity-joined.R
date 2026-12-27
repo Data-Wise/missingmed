@@ -69,6 +69,10 @@ test_that("other joins are refused too", {
   filtered <- mice::filter(join_by(d, d$X), C > -1)
   expect_error(sens(filtered), joined_msg)
 
+  # cbind() adds a step after the join, so the join is not the last step.
+  widened <- suppressWarnings(mice::cbind(join_by(d, d$X), V = rnorm(nrow(d))))
+  expect_error(sens(widened), joined_msg)
+
   # The treated arm is imputed; the control arm is complete and joined as a data frame.
   complete_m <- d
   complete_m$M[is.na(d$M) & d$X == 0] <- 0
@@ -142,13 +146,16 @@ test_that("a joined object still works in run(), pool() and infer()", {
   expect_true(is.finite(infer(fit, type = "mbco")[["p"]]))
 })
 
-test_that("with a complete mediator, a product column lets the replay keep the interaction", {
+test_that("with a complete mediator, a product column keeps the interaction in the replay", {
   # The route that vignette("imputation") recommends for a missing outcome.
   d <- joined_data()
   d$M[is.na(d$M)] <- 0
-  d$Y[seq(1, nrow(d), 4)] <- NA
-  d$XM <- d$X * d$M
-  md <- md_xm(quiet_mice(d, seed = 17))
+  d$Y[seq_len(nrow(d)) %% 4 < 2] <- NA # half of each arm
+  theta3 <- function(d) pool(run(md_xm(quiet_mice(d, m = 20, seed = 17))))@pooled@estimates[["theta3"]]
+  with_xm <- transform(d, XM = X * M)
+  expect_gt(theta3(with_xm), theta3(d) + 0.1)
+
+  md <- md_xm(quiet_mice(with_xm, seed = 17))
   sens <- sensitivity_mnar(md, delta = 0, target = "Y", type = "mbco")
   expect_equal(unname(sens@rungs[[1]][["D4"]]), unname(infer(run(md), type = "mbco")[["D4"]]))
 })

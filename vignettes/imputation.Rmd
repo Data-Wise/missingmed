@@ -200,7 +200,7 @@ Two limits:
 
 Run enough iterations (`maxit`) in each arm before you join. Do not continue a joined
 object with `mice::mice.mids()`: the extra iterations impute all rows without the split,
-and every later result is wrong, without an error.
+and every later result can be wrong, without an error.
 
 `vignette("mbco-mi")` runs an example.
 
