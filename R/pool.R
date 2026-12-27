@@ -212,7 +212,7 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     same <- identical(names(e), nms)
     # Without any names the covariance matrix is in the order of the estimates.
     if (same && is.null(rownames(v)) && is.null(colnames(v))) dimnames(v) <- list(nms, nms)
-    if (same && (anyDuplicated(nms) || identical(unname(dimnames(v)), list(nms, nms)))) {
+    if (same && identical(unname(dimnames(v)), list(nms, nms))) {
       return(list(est = e, vcov = v))
     }
     if (length(e) != length(nms) || !setequal(names(e), nms)) {
@@ -225,7 +225,8 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
         call. = FALSE
       )
     }
-    if (!setequal(rownames(v), nms) || !setequal(colnames(v), nms)) {
+    # A repeated name (one lavaan label on two paths) cannot be matched either.
+    if (anyDuplicated(nms) || !setequal(rownames(v), nms) || !setequal(colnames(v), nms)) {
       stop("Cannot pool: the covariance matrix of imputation ", i, " has no ",
         "matching names, so its rows and columns cannot be put in the order of ",
         "the coefficients.",

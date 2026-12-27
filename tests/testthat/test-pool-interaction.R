@@ -504,3 +504,24 @@ test_that("m_ref of an exactly-zero interaction has the offset and needs no inte
     expect_equal(.interaction_m_ref(x), m_ref, tolerance = 1e-10)
   }
 })
+
+test_that("a repeated lavaan label is pooled, and refused when the order is unclear", {
+  skip_if_not_installed("lavaan")
+  set.seed(5)
+  d <- data.frame(X = rnorm(200), C = rnorm(200))
+  d$M <- 0.4 * d$X + 0.3 * d$C + rnorm(200)
+  d$Y <- 0.3 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(200)
+  d$M[1:40] <- NA
+  imp <- mice::mice(d, m = 3, method = "norm", printFlag = FALSE, seed = 1)
+  fit <- run(set_md_mediation(imp, model = "M ~ am*X + ac*C\nY ~ b*M + cp*X + ac*C",
+    treatment = "X", mediator = "M", outcome = "Y", engine = "lavaan"
+  ))
+  nms <- names(fit@per_imputation[[1]]@estimates)
+  expect_gt(anyDuplicated(nms), 0)
+  expect_identical(missingmed::pool(fit)@tidy_table$term, nms)
+  o <- fit@per_imputation[[2]]
+  back <- rev(seq_along(nms))
+  o@vcov <- o@vcov[back, back]
+  fit@per_imputation[[2]] <- o
+  expect_error(missingmed::pool(fit), "no matching names")
+})
