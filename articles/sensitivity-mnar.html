@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Sensitivity analysis for departures from MAR</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.2/vignettes/articles/sensitivity-mnar.Rmd" class="external-link"><code>vignettes/articles/sensitivity-mnar.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/sensitivity-mnar.Rmd" class="external-link"><code>vignettes/articles/sensitivity-mnar.Rmd</code></a></small>
       <div class="d-none name"><code>sensitivity-mnar.Rmd</code></div>
     </div>
 
@@ -314,12 +314,13 @@ shift.</li>
 for intervals or <code>type = "mbco"</code> for models supported by <a href="lavaan-sem.html#the-mbco-test-with-a-lavaan-fit">SEM MBCO</a>. A
 latent mediator needs an explicit observed <code>target</code>.</li>
 <li>
-<strong>Imputations made separately in each arm.</strong> Do not use
-<code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> on imputations joined with
-<code><a href="https://amices.org/mice/reference/cbind.html" class="external-link">mice::rbind()</a></code>. It imputes again without the split and
-without the treatment, so the <code>a</code> path, the interaction and
-the indirect effect are wrong in every row, also at a shift of 0. There
-is no error. See <code><a href="../articles/imputation.html">vignette("imputation")</a></code>.</li>
+<strong>Imputations joined with <code><a href="https://amices.org/mice/reference/cbind.html" class="external-link">mice::rbind()</a></code></strong>,
+such as one imputation per arm, are refused.
+<code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> imputes again and cannot repeat the
+separate imputations. See <a href="imputation.html#if-the-model-has-an-interaction"><em>Preparing the
+imputations</em></a> for what to do instead. It does not notice the join
+after some further steps; see the Limitations in
+<code><a href="../reference/sensitivity_mnar.html">?sensitivity_mnar</a></code>.</li>
 </ul>
 <p><code><a href="../articles/technical.html">vignette("technical")</a></code> lists how the shift is applied for
 each imputation method.</p>

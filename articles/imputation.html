@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Preparing the imputations</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.2/vignettes/imputation.Rmd" class="external-link"><code>vignettes/imputation.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/imputation.Rmd" class="external-link"><code>vignettes/imputation.Rmd</code></a></small>
       <div class="d-none name"><code>imputation.Rmd</code></div>
     </div>
 
@@ -377,12 +377,19 @@ impute <code>Y</code>. If <code>M</code> has missing values, you need an
 imputation method that uses the outcome model itself, such as the one in
 the smcfcs package. We have not tested it with missingmed.</li>
 <li>
-<strong>Do not use <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> on imputations
-joined this way.</strong> It imputes again without the split, and with
-the treatment left out of the imputation model. The <code>a</code> path,
-the interaction and the indirect effect are then all wrong, also at a
-shift of 0, and there is no error.</li>
+<strong><code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> stops on imputations joined
+this way.</strong> It imputes again, and the joined object stores the
+settings of its first part only. If only <code>Y</code> has missing
+values, use an <code>XM</code> column in one <code>mice()</code> call
+instead, and <code>sensitivity_mnar(target = "Y")</code>. If
+<code>M</code> has missing values and the model has an interaction,
+missingmed has no valid sensitivity analysis yet.</li>
 </ul>
+<p>Run enough iterations (<code>maxit</code>) in each arm before you
+join. Do not continue a joined object with
+<code><a href="https://amices.org/mice/reference/mice.mids.html" class="external-link">mice::mice.mids()</a></code>: the extra iterations impute all rows
+without the split, and every later result can be wrong, without an
+error.</p>
 <p><code><a href="../articles/mbco-mi.html">vignette("mbco-mi")</a></code> runs an example.</p>
 </div>
 <div class="section level2">

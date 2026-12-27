@@ -185,13 +185,26 @@ meant.
 - The curve assumes the supplied imputation model is compatible with the
   mediation model; missingmed cannot verify this.
 
-- Imputations made separately in each treatment arm and joined with
-  [`mice::rbind()`](https://amices.org/mice/reference/cbind.html) are
-  imputed again **without** the split and without the treatment, which
-  `mice` drops because it is constant within an arm. The treatment
-  effect on the mediator, the interaction and the indirect effect are
-  then wrong at every rung, also at `delta = 0`, and there is no error.
-  Do not use this function on them.
+- Imputations joined with
+  [`mice::rbind()`](https://amices.org/mice/reference/cbind.html), such
+  as one imputation per treatment arm, are refused. Their stored
+  settings are those of the first part, so imputing again would lose the
+  split and can give wrong results, also at `delta = 0`. A join with a
+  data frame is refused too, and so is an object from
+  [`mice::mice.mids()`](https://amices.org/mice/reference/mice.mids.html)
+  with `newdata` and `maxit = 0`, which `mice` joins in the same way.
+  The join is not recognized when the joined object was the second
+  argument of
+  [`mice::cbind()`](https://amices.org/mice/reference/cbind.html) or
+  [`mice::ibind()`](https://amices.org/mice/reference/ibind.html), or
+  was continued with
+  [`mice::mice.mids()`](https://amices.org/mice/reference/mice.mids.html):
+  do not use this function then.
+
+- After
+  [`mice::filter()`](https://dplyr.tidyverse.org/reference/filter.html),
+  the rows that are left are imputed again on their own. The result at
+  `delta = 0` can then differ from the main analysis.
 
 ## See also
 

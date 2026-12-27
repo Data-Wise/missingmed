@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,9 +67,22 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.2/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.12.3" id="missingmed-0123">missingmed 0.12.3<a class="anchor" aria-label="anchor" href="#missingmed-0123"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-0-12-3">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-12-3"></a></h3>
+<ul><li>
+<code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> stops on imputations joined with <code><a href="https://amices.org/mice/reference/cbind.html" class="external-link">mice::rbind()</a></code>, such as one imputation per treatment arm. It imputes again, and a joined object stores the settings of its first part only, so the results could be wrong without an error, also at <code>delta = 0</code>. <strong>Discard</strong> curves made from joined imputations with 0.12.2 or earlier. An object made with <code>mice::mice.mids(newdata = , maxit = 0)</code> is refused too, because <code>mice</code> joins it in the same way. Results for other imputations do not change.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-0-12-3">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-12-3"></a></h3>
+<ul><li>
+<code><a href="../articles/imputation.html">vignette("imputation")</a></code> says which sensitivity analysis is possible for a model with an interaction, and warns that <code><a href="https://amices.org/mice/reference/mice.mids.html" class="external-link">mice::mice.mids()</a></code> damages joined imputations.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.12.2" id="missingmed-0122">missingmed 0.12.2<a class="anchor" aria-label="anchor" href="#missingmed-0122"></a></h2>
 <div class="section level3">

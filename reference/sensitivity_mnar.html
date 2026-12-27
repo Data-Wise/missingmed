@@ -23,7 +23,7 @@ indirect effect is X&quot;."><meta property="og:image" content="https://data-wis
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,7 @@ indirect effect is X&quot;."><meta property="og:image" content="https://data-wis
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>MNAR sensitivity analysis by delta-adjusted imputation</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.2/R/sensitivity_mnar.R" class="external-link"><code>R/sensitivity_mnar.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/sensitivity_mnar.R" class="external-link"><code>R/sensitivity_mnar.R</code></a></small>
       <div class="d-none name"><code>sensitivity_mnar.Rd</code></div>
     </div>
 
@@ -246,12 +246,16 @@ method for them – and so is <code>logreg.boot</code>, which has no counterpart
 range that <code>pmm</code> otherwise guarantees. A message is emitted once.</p></li>
 <li><p>The curve assumes the supplied imputation model is compatible with the
 mediation model; missingmed cannot verify this.</p></li>
-<li><p>Imputations made separately in each treatment arm and joined with
-<code><a href="https://amices.org/mice/reference/cbind.html" class="external-link">mice::rbind()</a></code> are imputed again <strong>without</strong> the split and without the
-treatment, which <code>mice</code> drops because it is constant within an arm. The
-treatment effect on the mediator, the interaction and the indirect effect
-are then wrong at every rung, also at <code>delta = 0</code>, and there is no error.
-Do not use this function on them.</p></li>
+<li><p>Imputations joined with <code><a href="https://amices.org/mice/reference/cbind.html" class="external-link">mice::rbind()</a></code>, such as one imputation per
+treatment arm, are refused. Their stored settings are those of the first
+part, so imputing again would lose the split and can give wrong results, also
+at <code>delta = 0</code>. A join with a data frame is refused too, and so is an object
+from <code><a href="https://amices.org/mice/reference/mice.mids.html" class="external-link">mice::mice.mids()</a></code> with <code>newdata</code> and <code>maxit = 0</code>, which <code>mice</code> joins in
+the same way. The join is not recognized when the joined object was the second
+argument of <code><a href="https://amices.org/mice/reference/cbind.html" class="external-link">mice::cbind()</a></code> or <code><a href="https://amices.org/mice/reference/ibind.html" class="external-link">mice::ibind()</a></code>, or was continued with
+<code><a href="https://amices.org/mice/reference/mice.mids.html" class="external-link">mice::mice.mids()</a></code>: do not use this function then.</p></li>
+<li><p>After <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">mice::filter()</a></code>, the rows that are left are imputed again on their
+own. The result at <code>delta = 0</code> can then differ from the main analysis.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

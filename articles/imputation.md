@@ -208,12 +208,19 @@ Two limits:
   column and can be used to impute `Y`. If `M` has missing values, you
   need an imputation method that uses the outcome model itself, such as
   the one in the smcfcs package. We have not tested it with missingmed.
-- **Do not use
-  [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
-  on imputations joined this way.** It imputes again without the split,
-  and with the treatment left out of the imputation model. The `a` path,
-  the interaction and the indirect effect are then all wrong, also at a
-  shift of 0, and there is no error.
+- **[`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
+  stops on imputations joined this way.** It imputes again, and the
+  joined object stores the settings of its first part only. If only `Y`
+  has missing values, use an `XM` column in one `mice()` call instead,
+  and `sensitivity_mnar(target = "Y")`. If `M` has missing values and
+  the model has an interaction, missingmed has no valid sensitivity
+  analysis yet.
+
+Run enough iterations (`maxit`) in each arm before you join. Do not
+continue a joined object with
+[`mice::mice.mids()`](https://amices.org/mice/reference/mice.mids.html):
+the extra iterations impute all rows without the split, and every later
+result can be wrong, without an error.
 
 [`vignette("mbco-mi")`](https://data-wise.github.io/missingmed/articles/mbco-mi.md)
 runs an example.

@@ -65,6 +65,7 @@ with the message and a small example.
 | `not available for method = "ipw"` | weighting has no imputed values to shift | use `method = "mi"` |
 | `has no missing values, so a delta` | the target was fully observed | name a variable that had missing values in `target` |
 | `is binary: its observed and imputed values are all 0/1` | a 0/1 target was not imputed with `"logreg"` | impute it with `"logreg"`; see [how](https://data-wise.github.io/missingmed/articles/imputation.html#choose-a-method-for-each-variable) |
+| `was joined with mice::rbind()` | the parts were imputed separately, and imputing again cannot repeat that | see [*Preparing the imputations*](https://data-wise.github.io/missingmed/articles/imputation.html#if-the-model-has-an-interaction) |
 | `built with maxit = 0` | mice was set up but never ran | impute again without `maxit = 0` |
 | `` `target` is required `` | the mediator is latent | name an observed indicator in `target` |
 | `sensitivity rung` | a refit failed at one shift | use smaller shifts; the message names the rung and the shift |

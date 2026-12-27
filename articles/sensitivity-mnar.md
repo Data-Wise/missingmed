@@ -212,14 +212,16 @@ summary(res)
   `type = "mbco"` for models supported by [SEM
   MBCO](https://data-wise.github.io/missingmed/articles/lavaan-sem.html#the-mbco-test-with-a-lavaan-fit).
   A latent mediator needs an explicit observed `target`.
-- **Imputations made separately in each arm.** Do not use
+- **Imputations joined with
+  [`mice::rbind()`](https://amices.org/mice/reference/cbind.html)**,
+  such as one imputation per arm, are refused.
   [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
-  on imputations joined with
-  [`mice::rbind()`](https://amices.org/mice/reference/cbind.html). It
-  imputes again without the split and without the treatment, so the `a`
-  path, the interaction and the indirect effect are wrong in every row,
-  also at a shift of 0. There is no error. See
-  [`vignette("imputation")`](https://data-wise.github.io/missingmed/articles/imputation.md).
+  imputes again and cannot repeat the separate imputations. See
+  [*Preparing the
+  imputations*](https://data-wise.github.io/missingmed/articles/imputation.html#if-the-model-has-an-interaction)
+  for what to do instead. It does not notice the join after some further
+  steps; see the Limitations in
+  [`?sensitivity_mnar`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md).
 
 [`vignette("technical")`](https://data-wise.github.io/missingmed/articles/technical.md)
 lists how the shift is applied for each imputation method.

@@ -299,6 +299,9 @@ res2@k
 #> [1] 1
 ```
 
+[`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
+stops on imputations joined this way.
+
 For the \\b = 0\\ branch, the null drops **every** term that contains
 `M`: here `M` and `X:M`, so that branch removes \\k = 2\\ parameters,
 while the \\a = 0\\ branch removes 1. Under `ariv = "fixed"` all
