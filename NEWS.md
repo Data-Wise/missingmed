@@ -1,3 +1,10 @@
+# missingmed (development version)
+
+## Changes
+
+* The install instructions and CI use medfit 0.28.0 and RMediation 1.12.2. The
+  minimum versions and all results stay the same.
+
 # missingmed 0.12.1
 
 ## Bug fixes
