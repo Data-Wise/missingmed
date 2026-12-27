@@ -202,7 +202,7 @@ No new script, hook or workflow is needed.
 | Yazd identity | `/rforge:docs:check --standard` | by hand, for PRs that touch `_pkgdown.yml`, `pkgdown/`, `README.md` or `man/figures/`, and before a release | **new use of an existing tool** |
 | Badges | `/rforge:badges` | the same check already reports them | none |
 | Agent files | `/rforge:harness:review` | by hand, when those files change | after PR 3 |
-| The minimum medfit version (0.14.0) | the full test suite, run with it | by hand, before each release; CI tests only 0.27.0 | none |
+| The minimum medfit version (0.19.0) | the full test suite, run with it | by hand, before each release; CI tests only 0.28.0 | none |
 | Repeated or unneeded checks | `/devops-audit` | when the owner asks | none |
 
 The standard check stays out of `make ci` and GitHub Actions. It needs rforge,
@@ -252,6 +252,8 @@ The items below were added after that approval and are open unless marked done.
 7. **Which medfit version to test and recommend.** Decided 2026-12-25: CI and the
    README move from 0.20.0 to 0.27.0, and 0.14.0 stays the minimum. missingmed's
    full test suite passes on 0.27.0 (2,963 checks, none failed or skipped).
+   Later changes, both 2026-12-26: 0.19.0 is the minimum (PR #173), and CI and the
+   README use 0.28.0 (PR #179).
 8. **Guard the medfit problems in code?** Done for `regmedint` in PR #148, and
    for the `glm` offset case (medfit #794) after 0.11.4. With medfit older than
    0.27.0, missingmed stops for the affected models.
