@@ -15,14 +15,11 @@
 
 ## Overview
 
-**missingmed** runs regression (GLM)-based mediation analysis across incomplete data and
-pools with Rubin's rules. It is the *missing-data middle* of the
-[mediationverse](https://github.com/Data-Wise/mediationverse): a thin
-orchestration layer that **fits** each analysis with
-[medfit](https://data-wise.github.io/medfit/) and delegates **inference** to
-[RMediation](https://data-wise.github.io/rmediation/).
+Do you have a mediation model and missing values? **missingmed** fits the model to
+every imputed dataset, combines the fits with Rubin's rules, and gives an interval or
+a test for the indirect effect.
 
-Two estimators share one S7 pipeline:
+It offers:
 
 * **Multiple imputation** (`method = "mi"`) — pools per-imputation fits with
   Rubin's rules.
@@ -40,9 +37,9 @@ Already use medfit? See
 [*Using missingmed with medfit*](https://data-wise.github.io/missingmed/articles/medfit-integration.html),
 which also says which medfit version you need.
 
-For the indirect effect it provides both a **Monte-Carlo confidence interval**
-and a **D4-stacked MBCO** likelihood-ratio test (which, unlike pooling, respects
-the union-null geometry of `H0: ab = 0`).
+For the indirect effect it gives a **Monte Carlo confidence interval** and the
+**MBCO test**, a likelihood-ratio test of no indirect effect. The indirect effect is
+zero when either path is zero, and the test allows for both.
 
 ## Installation
 
@@ -81,19 +78,28 @@ set_md_mediation()  ->  run()          ->  pool()             ->  infer()
 ```r
 library(missingmed)
 
-# `imp` is a mice::mids object; X -> M -> Y with confounder C
+# Simulated data: X -> M -> Y with a confounder C, and missing values in M
+set.seed(1)
+n <- 300
+d <- data.frame(X = rbinom(n, 1, 0.5), C = rnorm(n))
+d$M <- 0.5 * d$X + 0.3 * d$C + rnorm(n)
+d$Y <- 0.4 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(n)
+d$M[sample(n, 60)] <- NA
+
+imp <- mice::mice(d, m = 20, printFlag = FALSE, seed = 1)
+
 md  <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
                         treatment = "X", mediator = "M")  # method = "mi" (default)
 res <- pool(run(md))
 
-infer(res, type = "mc")    # Monte-Carlo CI for the indirect effect
+infer(res, type = "mc")    # Monte Carlo interval for the indirect effect
 infer(run(md), type = "mbco", ariv = "fixed")  # D4-stacked MBCO test of H0: ab = 0
 ```
 
-Inverse-probability weighting takes a raw `data.frame`:
+Inverse probability weighting takes the incomplete data frame itself:
 
 ```r
-md_ipw <- set_md_mediation(df, Y ~ X + M + C, M ~ X + C,
+md_ipw <- set_md_mediation(d, Y ~ X + M + C, M ~ X + C,
                            treatment = "X", mediator = "M", method = "ipw")
 infer(pool(run(md_ipw)), type = "mc")
 ```

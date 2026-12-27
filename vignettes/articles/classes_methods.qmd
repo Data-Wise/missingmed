@@ -77,8 +77,8 @@ knitr::kable(props)
   `method = "ipw"`), the two model formulas and families, the treatment and
   mediator names, and the IPW weight settings.
 - **`MDMediationFit`**, returned by `run()`, holds one named
-  `medfit::MediationData` per imputation in `per_imputation`, plus the raw fits
-  and, for IPW, the weights. `source` points back to the `MDMediationData`,
+  `medfit::MediationData` per imputation in `per_imputation` and, for
+  IPW, the weights in `weights`. `source` points back to the `MDMediationData`,
   which is how `infer(type = "mbco")` reaches the imputed datasets.
 - **`MDMediationResult`**, returned by `pool()`, holds the Rubin's-rules pooled
   `medfit::MediationData` in `pooled`, its tidy table with per-coefficient Wald
@@ -115,7 +115,7 @@ knitr::kable(dispatch)
 The methods on the wrong class are refusals with a pointer to the right step:
 `pool(<MDMediationData>)` asks for `run()` first, and `pool(<MDMediationResult>)`
 says the object is already pooled. `pool()` on any other object falls through
-to `mice::pool()`.
+to `mice::pool()`, except `NULL` and a data frame, which are refused.
 
 Output methods are S7 methods on external generics:
 
@@ -176,7 +176,7 @@ S7::S7_data(r)
 
 The S4 API (`set_sem()`, `run_sem()`, `pool_sem()` with the classes
 `SemImputedData`, `SemResults` and `PooledSEMResults`) was removed in 0.6.0; the
-functions were `.Defunct()` stubs in 0.6.0 and were deleted in 0.7.0. Each S7 class above replaced one
+functions were `.Defunct()` stubs in 0.6.0 and were deleted in 0.7.0. Three of the S7 classes above each replaced one
 of the classes:
 
 | S7 class | Replaces |

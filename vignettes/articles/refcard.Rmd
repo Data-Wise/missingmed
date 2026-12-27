@@ -6,10 +6,6 @@ title: "Reference card"
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-The source test suite checks the support matrix against live calls and
-checks the catalog messages against live conditions or their source. The matrix
-test is skipped when the article is absent from the built package.
-
 ## The pipeline
 
 | Verb | Takes | Returns |

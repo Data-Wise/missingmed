@@ -110,9 +110,9 @@ same interval up to Monte Carlo error.
 infer(fit, type = "mc", level = 0.95, n.mc = 1e5)
 ```
 
-`Estimate` is the mean of the Monte Carlo draws of \(a b\) (it differs from
-\(\hat a \hat b\) by the pooled covariance of \(\hat a\) and \(\hat b\)),
-and `CI` is the 95% interval.
+`CI` is the 95% interval, from t draws. `Estimate` is the mean of \(a b\) over
+normal draws (it differs from \(\hat a \hat b\) by the pooled covariance of
+\(\hat a\) and \(\hat b\)).
 `MC.Error` is the Monte Carlo error of the estimate; raise `n.mc` if it
 matters at the precision you report.
 
@@ -339,7 +339,9 @@ length(acc$per_imputation)
 ## Operating characteristics
 
 The test is the smaller of two likelihood-ratio statistics, so it is **conservative**
-rather than exact when the null is true on a boundary. In a simulation of the
+rather than exact when the null is true on a boundary: with two weak paths it
+rejects less often than 5%, so a nonsignificant result there is not evidence of no
+mediation. In a simulation of the
 lavaan models (40 settings, 1000 replications each, \(n\) = 200 and 500, 25% and 40%
 of the mediator or its indicators missing, 20 imputations, normal data, 5% level):
 
@@ -387,8 +389,9 @@ separate simulation; see `?infer`.
 ## Not covered here
 
 - Models with a latent variable or a lavaan model string: the same test runs with
-  `engine = "lavaan"` (maximum likelihood only); see
-  `vignette("lavaan-sem")` (the *Structural equation models* article).
+  `engine = "lavaan"` (maximum likelihood only); see the
+  [*Structural equation models*](https://data-wise.github.io/missingmed/articles/lavaan-sem.html)
+  article.
 - FIML-based MBCO.
 - IPW: `method = "ipw"` has no MBCO test.
 

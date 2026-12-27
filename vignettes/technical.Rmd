@@ -14,8 +14,9 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 This vignette is the single technical reference for **missingmed**: the
 architecture, the cross-package contracts it depends on, the statistical
 methodology of every estimator and inference path, and the engineering decisions
-(and their rationale) made along the way. Code blocks are illustrative
-(`eval = FALSE`); runnable walkthroughs live in `vignette("missingmed")` and
+(and their rationale) made along the way. Most code blocks are illustrative
+(`eval = FALSE`); those in sections 3A.2 and 5B run when the page is built.
+Shorter runnable walkthroughs live in `vignette("missingmed")` and
 `vignette("mbco-mi")`.
 
 ---
@@ -135,16 +136,16 @@ matching `@vcov` dimnames are the interface every downstream consumer resolves
 - `ci_mediation_data(mu, level, type, n.mc, df)` — Monte-Carlo / distribution-of-the-
   product CI from a **single named** `MediationData`. Resolves `a`/`b` strictly
   by name (errors if unnamed). This is the `type = "mc"` path.
-- `mbco(h0, h1, ...)` — likelihood-ratio MBCO, currently **OpenMx-only**; it has
-  no per-imputation / MI entry point (see §4).
+- `mbco(h0, h1, ...)` — likelihood-ratio MBCO for complete data, from two
+  fitted OpenMx models or two medfit `SEMFit` objects; it has no per-imputation /
+  MI entry point (see §4).
 
 ## 2.3 Dependency direction (no cycle)
 
 ```
 missingmed  ->  medfit       (fit_mediation, MediationData)
-missingmed  ->  RMediation   (ci_mediation_data, medci; ci for X:M models)
+missingmed  ->  RMediation   (ci_mediation_data; ci for X:M models)
 RMediation  ->  medfit       (consumes MediationData)
-medsim          (Suggests, later phases)
 ```
 
 missingmed imports both medfit and RMediation; neither depends back on
@@ -213,6 +214,9 @@ Two more numbers fall straight out:
 - **Fraction of missing information**
   \(\gamma = (1+\tfrac1m)B/T = 0.01\overline{3}/0.023\overline{3} =
   \mathbf{0.571}\). Over half the information about \(a\) is missing.
+  The `fmi` column of the pooled table adds a small-sample correction,
+  \((r + 2/(\nu+3))/(r+1)\) with \(r = (1+\tfrac1m)B/\bar U\), so it would be
+  larger here, 0.665.
 - **Degrees of freedom**
   \(\nu = (m-1)\big(1 + \bar U/[(1+\tfrac1m)B]\big)^2\)
   \(= 2(1+0.75)^2 = \mathbf{6.125}\). Three imputations buy about six df, not three.
@@ -239,11 +243,11 @@ make that correction *smaller*?
 <details>
 <summary>Answer</summary>
 
-\(B\) is itself estimated, from only \(m\) numbers, so it carries sampling
-error of its own. The \((1+\tfrac1m)\) factor inflates it to account for that.
-With \(m = 3\) the factor is \(4/3\); with \(m = 100\) it is \(1.01\).
-The more imputations you draw, the better you know the between-imputation
-variance, and the less you must pad it.
+\(\bar Q\) is an average over only \(m\) imputations, so it has simulation
+error of its own, with variance \(B/m\). Adding it to \(B\) gives
+\((1+\tfrac1m)B\). With \(m = 3\) the factor is \(4/3\); with \(m = 100\) it is
+\(1.01\). That \(B\) is itself estimated from only \(m\) numbers is a separate
+matter, which the degrees of freedom handle.
 
 </details>
 
@@ -252,13 +256,13 @@ ms <- 2:50
 par(mar = c(4.2, 4.2, 2.6, 1), mgp = c(2.4, 0.7, 0))
 plot(ms, 1 + 1/ms, type = "l", lwd = 2.6, col = "#c98a3c", ylim = c(0.98, 1.55),
   xlab = "number of imputations  m", ylab = "correction factor  (1 + 1/m)",
-  main = "More imputations => B better estimated => less padding")
+  main = "More imputations => less simulation error in the pooled estimate")
 for (k in c(3, 10, 20)) {
   points(k, 1 + 1/k, pch = 19, col = "#4a76a8", cex = 1.2)
   text(k, 1 + 1/k, sprintf("  m=%d: %.3f", k, 1 + 1/k), pos = 4, cex = 0.8)
 }
 abline(h = 1, lty = 3, col = "grey50")
-text(42, 1.012, "limit: no padding", cex = 0.78, col = "grey30")
+text(42, 1.012, "limit: no simulation error", cex = 0.78, col = "grey30")
 ```
 
 **Your turn -- same four steps, one line blanked.** Now
@@ -298,9 +302,11 @@ test of mediation: \(ab\) is nonlinear and its null is non-regular, which is the
 reason `infer()` exists (Section 4).
 
 The pooled `MediationData` is built by **copy-modifying** a per-imputation one
-(S7 is copy-on-write), replacing only `@estimates = `\(\bar Q\) and
-`@vcov = `\(T\) — so all medfit metadata (roles, predictors, families) is
-inherited and the aliases stay name-addressable for `ci_mediation_data()`.
+(S7 is copy-on-write), replacing `@estimates` with \(\bar Q\), `@vcov` with
+\(T\) and the path and effect properties, and clearing what describes a single
+dataset (`@data`, `@sigma_m`, `@sigma_y`, `@equations`). The roles, predictors and
+families are inherited, and the aliases stay name-addressable for
+`ci_mediation_data()`.
 
 ```{r, eval = FALSE}
 fit <- run(md_mi)            # m named MediationData
@@ -629,12 +635,15 @@ w_i = \frac{\hat P(R=1\mid X_i)}{\hat P(R=1\mid Z_i)} .
 
 *Time: about 2 minutes.*
 
-**After this you can** predict what stabilization does to a point estimate
-(nothing) and what trimming does to it (moves it).
+**After this you can** predict what stabilization and trimming do to a point
+estimate.
 
-**The punchline first.** Stabilization rescales every weight by the same factor,
-so it **cannot move the point estimate**. Trimming *does* move it -- and it moves
-it by cutting exactly the case that needed the most correction.
+**The punchline first.** With the constant numerator used here, stabilization
+rescales every weight by the same factor, so it does not move the point estimate.
+In missingmed the numerator depends on the treatment, so the estimate can move a
+little; what it estimates does not change when the outcome regression is correct.
+Trimming *does* move the estimate -- and it moves it by cutting exactly the case that
+needed the most correction.
 
 Four complete cases, denominator model \(\hat P(R=1\mid Z_i)\), constant
 numerator \(\hat P(R=1\mid X_i) = 0.5\):
@@ -654,9 +663,10 @@ numerator \(\hat P(R=1\mid X_i) = 0.5\):
 **Two things to notice.**
 
 1. Every stabilized weight is exactly \(0.5\times\) its unstabilized
-   counterpart. A weighted regression is invariant to a common rescaling of the
-   weights, so **the point estimate is identical either way**; stabilization
-   buys variance, never consistency.
+   counterpart, because the numerator is constant here. A weighted regression is
+   invariant to a common rescaling of the weights, so in this example **the point
+   estimate is identical either way**. With missingmed's treatment-dependent
+   numerator the two can differ slightly.
 2. `weight_trim = 0.75` caps at the 0.75 quantile of the stabilized weights,
    \(1.25 + 0.25(2.00-1.25) = \mathbf{1.4375}\), pulling case 4 from 2.000
    down to 1.4375.
@@ -701,9 +711,10 @@ complete-case weights; `1` disables it.
 
 ## 5.3 Variance: sandwich vs model
 
-IPW's weighted-GLM model-based vcov is optimistic (it ignores that weights were
-estimated). `se_type = "sandwich"` (the IPW default) uses
-heteroskedasticity-consistent `sandwich::vcovHC` instead. This is implemented
+The model-based vcov of a weighted GLM is not valid under IPW: it reads the weights
+as known inverse error variances, which they are not. `se_type = "sandwich"` (the
+IPW default) uses heteroskedasticity-consistent `sandwich::vcovHC` instead. Neither
+accounts for having estimated the weights (see section 7A.1). This is implemented
 **in medfit** via an injectable `vcov_fun` threaded through `extract_mediation()`
 (so the named-vcov assembly stays in one place); missingmed just passes
 `se_type` through.
@@ -990,10 +1001,10 @@ These changes were made upstream to satisfy missingmed's contracts; each is the
 |---|---|---|
 | `fit_mediation(weights=)` via `do.call` (value inlined), added only when non-NULL | medfit | `glm` evaluates `weights` by NSE in the **formula's** environment; passing it through `...` resolves to `stats::weights` (a function). `do.call` inlines the vector; gating on non-NULL keeps the unweighted path byte-identical. |
 | `se_type` -> injectable `vcov_fun` in `extract_mediation` | medfit | Keeps named-vcov assembly in one place; `sandwich::vcovHC` swaps in for `stats::vcov` without missingmed re-implementing medfit's alias expansion. |
-| Tidiers exported with `@exportS3Method broom::tidy` | missingmed | Plain `@export` registers `S3method(tidy, *)` against the wrong generic; the package-qualified form binds to broom's generic so `tidy()`/`broom::tidy()` dispatch. |
-| `S7::S4_register()` per S7 class | missingmed | The legacy S4 generics (`print`/`summary`) require S7 classes to be S4-registered before S7 methods can attach. |
+| Tidiers are S7 methods on `broom::tidy` | missingmed | `S7::methods_register()` in `.onLoad()` registers them, so `tidy()` and `broom::tidy()` both dispatch. |
+| `S7::S4_register()` for every S7 class except `MbcoMIResult` | missingmed | Lets S4 code dispatch on them; a class with parent `class_double` cannot be registered. |
 | `namespace` roclet enabled | missingmed | Lets roxygen regenerate NAMESPACE for the many new S7 exports (surfaced + fixed a latent `generics`/`broom` `tidy` import clash). |
-| Pooled `MediationData` via copy-modify | missingmed | Inherits all medfit metadata; only estimates/vcov/paths change, so names stay intact for RMediation. |
+| Pooled `MediationData` via copy-modify | missingmed | Inherits the roles, predictors and families, and keeps the names RMediation needs. |
 
 ---
 
@@ -1123,7 +1134,7 @@ No. Under MAR, imputed values legitimately differ from observed ones whenever
 missingness depends on covariates, because the imputed subgroup has a different
 covariate mix. What \(\delta = 0\) guarantees is that the *analysis*
 reproduces the MAR result exactly -- not that the marginal shift is zero. The
-table in section 5B.2 shows `msp = 0.244` at `delta = 0`.
+table in section 5B.2 shows a nonzero `msp` at `delta = 0`.
 
 **"`se_type = "sandwich"` corrects for having estimated the weights."**
 No. The sandwich is heteroskedasticity-consistent and treats \(\hat\pi\) as
