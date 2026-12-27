@@ -1,0 +1,169 @@
+# When something fails
+
+Search this page for a few words of your message (Ctrl-F, or Cmd-F on a
+Mac). Leave out the names of your variables. Rows marked *(warning)*
+still give a result; the others are errors, and stop.
+
+If your message is not here, first check that you did not attach mice
+after missingmed ([why](#pool-fails-with-argument-object-not-a-list)).
+Then [open an issue](https://github.com/Data-Wise/missingmed/issues)
+with the message and a small example.
+
+## Describing the model: `set_md_mediation()`
+
+| Message contains | Cause | Fix |
+|----|----|----|
+| `must be a 'mids' object` | the data are not imputed yet | impute first with [`mice::mice()`](https://amices.org/mice/reference/mice.html), or use `method = "ipw"` with a data frame; see [*Preparing the imputations*](https://data-wise.github.io/missingmed/articles/imputation.md) |
+| `must be a numeric column` | the treatment is a factor, text or logical | recode it to 0 and 1 **before** you impute |
+| `is not a predictor in` | the treatment is missing from a formula, or the mediator from `formula_y`; often a spelling difference | use the same names in the formulas and in `treatment` and `mediator` |
+| `as a main effect` | the treatment or mediator enters only as a transform or a product, such as `log(M)` | make the transformed variable a column before you impute, or write `X * M`, which includes both main effects |
+
+## Fitting and pooling: `run()` and `pool()`
+
+| Message contains | Cause | Fix |
+|----|----|----|
+| `Argument 'object' not a list` | [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md) is the one from mice | see [below](#pool-fails-with-argument-object-not-a-list) |
+| `still has missing values after imputation` *(warning)* | mice did not impute a variable of the model, so each fit drops rows | look at `imp$loggedEvents` and `imp$method`; impute the variable |
+| `No complete cases` | with `method = "ipw"`, every row has a missing value in the model | use `method = "mi"` |
+| `non-integer #successes` *(warning)* | `method = "ipw"` with a binomial model | nothing: [`glm()`](https://rdrr.io/r/stats/glm.html) expects counts, and weights are not whole numbers. The estimates and robust standard errors are not affected |
+| `did not converge on imputation` | a lavaan fit did not converge | simplify the model, or `fit_args = list(control = list(iter.max = 5000))` |
+| `wrong for it with medfit` | `glm` with `X:M` and an offset in the mediator model, medfit before 0.27.0 | install medfit 0.27.0 or later |
+| `was deprecated in missingmed` *(warning)* | arguments passed through `run(...)` | set them with `fit_args` in [`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md); see [below](#passing-arguments-through-run-is-deprecated) |
+
+## The interval and the test: `infer()`
+
+| Message contains | Cause | Fix |
+|----|----|----|
+| `Unused argument in` | a misspelled argument, or one that [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md) does not have | use a name from the list in the message; the confidence level is `level` |
+| `Ignored for type` *(warning)* | the argument belongs to the other type | see [below](#an-argument-was-ignored) |
+| `depends on the treatment level x` | the outcome model has a treatment-by-mediator interaction | set `treatment_level`; see [below](#infer-asks-for-treatment_level) |
+| `With fewer than 5` *(warning)* | 2 to 4 imputations: the interval can be very wide and unstable | impute at least 20 datasets |
+| `is on the link scale` *(warning)* | a binary or count model | the result is right, but it is not a difference in probabilities or counts; see [the scale of the effect](https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models) |
+| `is NA, so the indirect effect has no interval` | the treatment or mediator is an exact function of other predictors, or constant, in some imputation | remove the duplicate predictor; look at `pool(fit)@tidy_table` |
+
+## The test only: `infer(type = "mbco")` and `mbco_d4()`
+
+| Message contains | Cause | Fix |
+|----|----|----|
+| `MBCO does not commute with Rubin's rules` | the test was called on the result of [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md) | call it on the result of [`run()`](https://data-wise.github.io/missingmed/reference/run.md) |
+| `MBCO inference for IPW is not yet implemented` | the fit used `method = "ipw"` | use `type = "mc"` |
+| `at least 2 imputations` | only one imputation | impute again with `m = 20` |
+| `which the MBCO constraint drops` | a variable of the model still has missing values | impute every model variable |
+| `that the constrained model keeps` | [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md): a dropped term such as `log(M)` is undefined in some rows | impute on the log scale, or with `method = "pmm"` |
+| `model did not converge` | a [`glm()`](https://rdrr.io/r/stats/glm.html) refit did not converge | see [below](#the-test-stopped-with-model-did-not-converge) |
+| `non-finite log-likelihood` | a [`glm()`](https://rdrr.io/r/stats/glm.html) refit broke down | check the data for degenerate columns |
+| `has a higher likelihood than the full model` | a refit is numerically unreliable | in the dataset named, check whether the mediator or outcome is an exact function of the other variables; if not, rescale the variables or merge sparse factor levels |
+| `Under ariv = "fixed"` | the constraint removes a different number of parameters in some imputation | drop or merge the sparse factor level |
+| `must be "ML"` | a lavaan estimator other than maximum likelihood | use `type = "mc"`, or refit with ML |
+| `The full model did not converge or is unresolved` | a structural equation refit failed | simplify or check the model; lavaan’s control settings do not apply here |
+| `improper solution` *(warning)* | a negative variance or a boundary estimate in a refit | check the dataset and fit that the warning names |
+
+## Sensitivity analysis: `sensitivity_mnar()`
+
+| Message contains | Cause | Fix |
+|----|----|----|
+| `not available for method = "ipw"` | weighting has no imputed values to shift | use `method = "mi"` |
+| `has no missing values, so a delta` | the target was fully observed | name a variable that had missing values in `target` |
+| `is binary: its observed and imputed values are all 0/1` | a 0/1 target was not imputed with `"logreg"` | impute it with `"logreg"`; see [how](https://data-wise.github.io/missingmed/articles/imputation.html#choose-a-method-for-each-variable) |
+| `built with maxit = 0` | mice was set up but never ran | impute again without `maxit = 0` |
+| `` `target` is required `` | the mediator is latent | name an observed indicator in `target` |
+| `sensitivity rung` | a refit failed at one shift | use smaller shifts; the message names the rung and the shift |
+| `rung(s) failed` *(warning)* | some shifts failed with `on_error = "continue"` | [`tidy()`](https://generics.r-lib.org/reference/tidy.html) has an `error` column naming each failure; fix the cause and rerun those shifts |
+
+## Some of these in more detail
+
+### `pool()` fails with “Argument ‘object’ not a list”
+
+`mice` also has a function called
+[`pool()`](https://data-wise.github.io/missingmed/reference/pool.md),
+and R uses the one from the package you attached last. After
+[`library(missingmed)`](https://github.com/Data-Wise/missingmed) and
+then [`library(mice)`](https://github.com/amices/mice), `pool(fit)`
+calls [`mice::pool()`](https://amices.org/mice/reference/pool.html),
+which does not know a missingmed fit. Either write
+[`mice::mice()`](https://amices.org/mice/reference/mice.html) and do not
+attach mice, or attach mice first, or write `missingmed::pool(fit)`.
+missingmed’s own
+[`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+passes mice’s objects on to
+[`mice::pool()`](https://amices.org/mice/reference/pool.html), so it is
+safe to have it in front.
+
+### `infer()` asks for `treatment_level`
+
+With an `X:M` term the indirect effect depends on the treatment level,
+so you must choose one, for example `treatment_level = 1`. [*A worked
+analysis*](https://data-wise.github.io/missingmed/articles/worked-analysis.html#a-treatment-by-mediator-interaction)
+explains the choice.
+
+### An argument was ignored
+
+`level`, `n.mc`, `treatment_level` and `draws` belong to the interval,
+`type = "mc"`. `ariv` belongs to the test, `type = "mbco"`. On a fit
+from [`run()`](https://data-wise.github.io/missingmed/reference/run.md),
+giving one to the other type warns, and the result is as if you had left
+it out. On a result from
+[`pool()`](https://data-wise.github.io/missingmed/reference/pool.md),
+`ariv` is an error.
+
+### Passing arguments through `run()` is deprecated
+
+Since 0.7.0, fitting options belong in
+[`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md),
+which stores them and uses them again in every later refit, also inside
+[`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md):
+
+``` r
+
+md <- set_md_mediation(imp, Y ~ X * M + C, M ~ X + C,
+  treatment = "X", mediator = "M", fit_args = list(m_star = 0)
+)
+fit <- run(md)
+```
+
+`run(...)` and `sensitivity_mnar(...)` still accept them, with a warning
+once per session. An option given in both places is an error. The
+[cookbook](https://data-wise.github.io/missingmed/articles/cookbook.html#move-fitting-options-out-of-run)
+runs this example. For `engine = "lavaan"`, `fit_args` holds options for
+[`lavaan::sem()`](https://rdrr.io/pkg/lavaan/man/sem.html).
+
+### The test stopped with “model did not converge”
+
+The test compares the likelihoods of several refits. If one did not
+converge, the comparison means nothing, so the test stops instead of
+returning a p-value. The message names the dataset (an imputation, or
+all of them stacked), the branch (`full`, `a = 0` or `b = 0`) and the
+model. A common cause is a binary outcome that a predictor separates
+almost perfectly:
+
+``` r
+
+library(missingmed)
+set.seed(2)
+bad <- lapply(1:3, function(k) {
+  x <- rnorm(100)
+  m <- 0.5 * x + rnorm(100)
+  data.frame(X = x, M = m, Y = as.integer(m > 0))   # Y is separated by M
+})
+mbco_d4(bad, Y ~ M + X, M ~ X,
+  family_y = binomial(), treatment = "X", mediator = "M"
+)
+#> Warning: glm.fit: algorithm did not converge
+#> Warning: glm.fit: fitted probabilities numerically 0 or 1 occurred
+#> Error:
+#> ! Fitting the MBCO models failed in imputation 1: the full outcome model did not converge. Rescale the variables or merge sparse factor levels; the data may be separated.
+```
+
+Sparse factor levels and variables on very different scales are the
+other usual causes. Rescale the variables, merge sparse levels or
+simplify the model, then rerun. If
+[`glm()`](https://rdrr.io/r/stats/glm.html) only warned about “fitted
+probabilities numerically 0 or 1”, the test still runs; treat its
+p-value with care.
+
+In
+[`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
+the same failure stops the whole curve. To keep the shifts that worked,
+use `on_error = "continue"`: the failed ones read as `NA`, and
+[`tidy()`](https://generics.r-lib.org/reference/tidy.html) gains an
+`error` column with each message.

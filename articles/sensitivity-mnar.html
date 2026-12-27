@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,8 +47,27 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+<li><a class="dropdown-item" href="../articles/choosing-an-analysis.html">Choosing an analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Set up the model</h6></li>
+    <li><a class="dropdown-item" href="../articles/imputation.html">Preparing the imputations</a></li>
+    <li><a class="dropdown-item" href="../articles/supported-models.html">Supported models</a></li>
+    <li><a class="dropdown-item" href="../articles/ipw-weighting.html">Inverse probability weighting, step by step</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan-sem.html">Structural equation models: the lavaan engine</a></li>
+    <li><a class="dropdown-item" href="../articles/medfit-integration.html">Using missingmed with medfit</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Read and test the results</h6></li>
+    <li><a class="dropdown-item" href="../articles/reading-results.html">Reading the pooled results</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-mi.html">Testing an indirect effect with incomplete data</a></li>
+    <li><a class="dropdown-item" href="../articles/sensitivity-mnar.html">Sensitivity analysis for departures from MAR</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Writing up the results</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Look something up</h6></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">When something fails</a></li>
+    <li><a class="dropdown-item" href="../articles/faq.html">Frequently asked questions</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html">Cookbook</a></li>
+    <li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -83,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Sensitivity analysis for departures from MAR</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.1/vignettes/articles/sensitivity-mnar.Rmd" class="external-link"><code>vignettes/articles/sensitivity-mnar.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/sensitivity-mnar.Rmd" class="external-link"><code>vignettes/articles/sensitivity-mnar.Rmd</code></a></small>
       <div class="d-none name"><code>sensitivity-mnar.Rmd</code></div>
     </div>
 
@@ -95,8 +114,8 @@ depend on the value that is missing. That assumption cannot be tested
 from the data. <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> asks a different
 question: <em>if the missing values were systematically higher or lower
 than MAR implies, how much would the conclusion change?</em> It produces
-a sensitivity curve, not an estimate. Nothing it reports is
-identified.</p>
+a sensitivity curve, not an estimate: the data cannot tell you which
+shift is right.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Data-Wise/missingmed" class="external-link">missingmed</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
@@ -115,9 +134,11 @@ analysis.)</p>
 <h2 id="one-shift">One shift<a class="anchor" aria-label="anchor" href="#one-shift"></a>
 </h2>
 <p>A shift <code>delta</code> is added to the imputed values of the
-<code>target</code> (the mediator by default), in the variable’s own
-units, and the analysis is repeated. A grid of shifts gives a curve;
-<code>delta = 0</code> is the MAR analysis.</p>
+<code>target</code> (the mediator by default), and the analysis is
+repeated. A grid of shifts gives a curve; <code>delta = 0</code> is the
+MAR analysis. The shift is in the variable’s own units, or in log-odds
+for a binary target imputed with <code>"logreg"</code>. A 0/1 target
+imputed by mice’s default <code>"pmm"</code> is refused.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sensitivity_mnar.html">sensitivity_mnar</a></span><span class="op">(</span><span class="va">md</span>, delta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span>, n.mc <span class="op">=</span> <span class="fl">2000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span>
@@ -140,9 +161,11 @@ happened<a class="anchor" aria-label="anchor" href="#delta-is-conditional-msp-is
 </h2>
 <p><code>delta</code> is a <strong>conditional</strong> shift (given the
 observed predictors). The column <code>msp</code> is the
-<em>marginal</em> difference actually realized between imputed and
-observed values. Compare <code>msp</code> with what you meant: a
-conditional shift of 0.5 does not make the marginal shift 0.5.</p>
+<em>marginal</em> difference between the means of the imputed and
+observed values. In short, <code>delta</code> is what you asked for and
+<code>msp</code> is what you got. Judge plausibility on
+<code>msp</code>: a conditional shift of 0.5 does not make the marginal
+shift 0.5.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"M"</span>, <span class="st">"msp"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 2</span></span></span>
@@ -151,6 +174,15 @@ conditional shift of 0.5 does not make the marginal shift 0.5.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  -<span style="color: #BB0000;">0.5</span> -<span style="color: #BB0000;">0.309</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>   0    0.191</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>   0.5  0.691</span></span></code></pre></div>
+<p>So “the people with missing values average half a point lower” is a
+statement about <code>msp</code>, not about <code>delta</code>.
+Confusing the two is costly: in the simulations of Tompsett et
+al. (2018), using a marginal difference as <code>delta</code> cut
+coverage from 95% to 49%.</p>
+<p><code>msp</code> is usually not zero at <code>delta = 0</code>. The
+people with missing values differ from the others in what you did
+observe, so their imputed values differ too. <code>delta = 0</code>
+promises only that the analysis is the one you already have.</p>
 </div>
 <div class="section level2">
 <h2 id="choosing-the-range">Choosing the range<a class="anchor" aria-label="anchor" href="#choosing-the-range"></a>
@@ -176,6 +208,29 @@ conclusion changes.</p>
 <p>Here no shift in the grid changes the conclusion, which is the
 reassuring outcome: the interval keeps its sign across the whole range
 tried.</p>
+<p>Two cautions about a tipping point:</p>
+<ul>
+<li>
+<strong>It is only as fine as your grid.</strong> With shifts 0, -1
+and -2, a reported -2 means that the conclusion changes somewhere
+between -1 and -2. Add shifts there.</li>
+<li>
+<strong>It does not say whether the result is robust.</strong> Only
+you can judge whether a difference that large is believable in your
+study. If it is not, the tipping point is good news.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="binary-targets">Binary targets<a class="anchor" aria-label="anchor" href="#binary-targets"></a>
+</h2>
+<p>For a 0/1 target imputed with <code>"logreg"</code>,
+<code>delta</code> is a difference in log-odds, given the other
+variables, and <code>msp</code> is a difference in proportions. A
+<code>delta</code> of 1 multiplies the odds by about 2.7. That is a
+large effect: do not use it by default, but because something outside
+the data supports it, such as a follow-up of the people who dropped out.
+The same step also moves the proportion less when it is already near 0
+or 1. Judge it on <code>msp</code> here too.</p>
 </div>
 <div class="section level2">
 <h2 id="several-variables-at-once">Several variables at once<a class="anchor" aria-label="anchor" href="#several-variables-at-once"></a>
@@ -207,7 +262,9 @@ variable.)</p>
 <h2 id="a-shift-that-depends-on-a-covariate">A shift that depends on a covariate<a class="anchor" aria-label="anchor" href="#a-shift-that-depends-on-a-covariate"></a>
 </h2>
 <p><code>ums</code> replaces <code>delta</code> with a covariate-varying
-offset, passed to <code>mice</code>’s NARFCS imputation methods. Each
+offset, passed to <code>mice</code>’s NARFCS imputation methods. The
+target must be imputed with <code>"norm"</code> or
+<code>"logreg"</code>, not mice’s default <code>"pmm"</code>. Each
 string is one rung and needs exactly one intercept term, for example
 <code>"0.5 + 0.2*C"</code>: the offset is <code>0.5 + 0.2 C</code> for
 each row. A <code>ums</code> grid has no numeric order, so
@@ -256,7 +313,24 @@ shift.</li>
 <li>With <code>engine = "lavaan"</code>, use <code>type = "mc"</code>
 for intervals or <code>type = "mbco"</code> for models supported by <a href="lavaan-sem.html#the-mbco-test-with-a-lavaan-fit">SEM MBCO</a>. A
 latent mediator needs an explicit observed <code>target</code>.</li>
+<li>
+<strong>Imputations made separately in each arm.</strong> Do not use
+<code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> on imputations joined with
+<code><a href="https://amices.org/mice/reference/cbind.html" class="external-link">mice::rbind()</a></code>. It imputes again without the split and
+without the treatment, so the <code>a</code> path, the interaction and
+the indirect effect are wrong in every row, also at a shift of 0. There
+is no error. See <code><a href="../articles/imputation.html">vignette("imputation")</a></code>.</li>
 </ul>
+<p><code><a href="../articles/technical.html">vignette("technical")</a></code> lists how the shift is applied for
+each imputation method.</p>
+</div>
+<div class="section level2">
+<h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>
+</h2>
+<p>Tompsett, D. M., Leacy, F., Moreno-Betancur, M., Heron, J., &amp;
+White, I. R. (2018). On the use of the not-at-random fully conditional
+specification (NARFCS) procedure in practice. <em>Statistics in
+Medicine</em>, <em>37</em>(15), 2338–2353.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

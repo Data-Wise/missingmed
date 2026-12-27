@@ -54,9 +54,9 @@ class objects when this page is built.
   [`run()`](https://data-wise.github.io/missingmed/reference/run.md),
   holds one named
   [`medfit::MediationData`](https://data-wise.github.io/medfit/reference/MediationData.html)
-  per imputation in `per_imputation`, plus the raw fits and, for IPW,
-  the weights. `source` points back to the `MDMediationData`, which is
-  how `infer(type = "mbco")` reaches the imputed datasets.
+  per imputation in `per_imputation` and, for IPW, the weights in
+  `weights`. `source` points back to the `MDMediationData`, which is how
+  `infer(type = "mbco")` reaches the imputed datasets.
 - **`MDMediationResult`**, returned by
   [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md),
   holds the Rubin’s-rules pooled
@@ -92,7 +92,8 @@ first, and `pool(<MDMediationResult>)` says the object is already
 pooled.
 [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md) on
 any other object falls through to
-[`mice::pool()`](https://amices.org/mice/reference/pool.html).
+[`mice::pool()`](https://amices.org/mice/reference/pool.html), except
+`NULL` and a data frame, which are refused.
 
 Output methods are S7 methods on external generics:
 
@@ -102,6 +103,50 @@ Output methods are S7 methods on external generics:
 | [`summary()`](https://rdrr.io/r/base/summary.html) | `MDMediationResult`, `MDSensitivityResult` |
 | [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html) (re-exported) | `MDMediationResult`, `MbcoMIResult`, `MDSensitivityResult` |
 | `[`, `[[` | `MbcoMIResult` (index the underlying vector) |
+
+## Contracts with medfit and RMediation
+
+missingmed fits with medfit and computes intervals with RMediation.
+Neither depends on missingmed, so there is no cycle. What it needs from
+them is **names**:
+
+- medfit returns a `MediationData` whose `@estimates` is a named vector
+  and whose `@vcov` has the same names: `m_(Intercept)`, `m_X`, …,
+  `y_(Intercept)`, `y_X`, `y_M`, …, and the aliases `a` (`m_X`), `b`
+  (`y_M`) and `c_prime` (`y_X`).
+- `RMediation::ci_mediation_data(mu, level, type, n.mc, df)` finds `a`
+  and `b` by name and fails on an unnamed object. Models with an `X:M`
+  term use
+  [`RMediation::ci()`](https://data-wise.github.io/rmediation/reference/ci.html).
+- [`RMediation::mbco()`](https://data-wise.github.io/rmediation/reference/mbco.html)
+  tests complete data only.
+
+## Design decisions
+
+- **The MBCO test for imputed data lives here** (`R/mbco_mi.R`; issue
+  \#19), and RMediation keeps the test for complete data. The statistic,
+  `r4` and the branch choice match the research prototype. The degrees
+  of freedom follow Chan and Meng’s eq. 2.15, as
+  `mitml::testModels(method = "D4")` does, and so differ slightly from
+  the prototype’s.
+- **[`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+  copies and changes one fit.** The pooled `MediationData` keeps the
+  roles, predictors and families of the first imputation’s fit. What
+  describes a single dataset (`@data`, `@sigma_m`, `@sigma_y`,
+  `@equations`) is cleared.
+- **Weighting is a branch inside
+  [`run()`](https://data-wise.github.io/missingmed/reference/run.md).**
+  It gives one weighted fit, so
+  [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+  and `infer(type = "mc")` need no special case.
+- **Robust variances are computed in medfit.** `se_type` is passed on,
+  so the named covariance matrix is built in one place.
+- **Weights reach [`glm()`](https://rdrr.io/r/stats/glm.html) by
+  value.** [`glm()`](https://rdrr.io/r/stats/glm.html) looks up
+  `weights` in the formula’s environment, where the name could find
+  [`stats::weights()`](https://rdrr.io/r/stats/weights.html). medfit
+  therefore calls it with the vector itself, and only when there are
+  weights.
 
 ## Working with an `MbcoMIResult`
 
@@ -168,7 +213,8 @@ The S4 API (`set_sem()`, `run_sem()`, `pool_sem()` with the classes
 `SemImputedData`, `SemResults` and `PooledSEMResults`) was removed in
 0.6.0; the functions were
 [`.Defunct()`](https://rdrr.io/r/base/Defunct.html) stubs in 0.6.0 and
-were deleted in 0.7.0. Each S7 class above replaced one of the classes:
+were deleted in 0.7.0. Three of the S7 classes above each replaced one
+of the classes:
 
 | S7 class            | Replaces           |
 |---------------------|--------------------|

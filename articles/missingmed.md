@@ -1,14 +1,15 @@
 # Getting started with missingmed
 
-**missingmed** runs regression-based mediation across multiply imputed
-datasets and pools with Rubin’s rules. It is a thin orchestration layer:
-it **fits** each imputation with
-[medfit](https://data-wise.github.io/medfit/) and delegates
-**inference** to [RMediation](https://data-wise.github.io/rmediation/).
-The S7 pipeline is four verbs:
+**missingmed** estimates an indirect effect when some values are
+missing. You describe the model, fit it to each imputed dataset, pool
+the fits, and ask for an interval or a test. Each step is one function:
 
     set_md_mediation()  ->  run()  ->  pool()  ->  infer()
        MDMediationData    MDMediationFit  MDMediationResult   CI / MBCO
+
+It fits the models with [medfit](https://data-wise.github.io/medfit/)
+and computes the interval with
+[RMediation](https://data-wise.github.io/rmediation/).
 
 ## A worked example
 
@@ -17,13 +18,14 @@ instructions](https://data-wise.github.io/missingmed/index.html#installation)
 for missingmed and its tested dependency versions.
 
 We simulate a simple mediation model `X -> M -> Y` with a confounder
-`C`, impose some MAR missingness, and impute with `mice`.
+`C`, delete some values completely at random (the simplest case), and
+impute with `mice`. The true indirect effect is `0.5 * 0.4 = 0.20`.
 
 ``` r
 
 library(missingmed)
 
-set.seed(2026)
+set.seed(1)
 n <- 300
 C <- rnorm(n)
 X <- rbinom(n, 1, plogis(0.3 * C))
@@ -33,7 +35,7 @@ d <- data.frame(X = X, M = M, Y = Y, C = C)
 d$M[sample(n, 45)] <- NA
 d$Y[sample(n, 30)] <- NA
 
-imp <- mice::mice(d, m = 20, method = "norm", printFlag = FALSE)
+imp <- mice::mice(d, m = 20, method = "norm", printFlag = FALSE, seed = 1)
 ```
 
 ### 1. Specify the mediation model
@@ -64,11 +66,7 @@ md
 ### 2. Fit each imputation
 
 [`run()`](https://data-wise.github.io/missingmed/reference/run.md) fits
-every imputed dataset with
-[`medfit::fit_mediation()`](https://data-wise.github.io/medfit/reference/fit_mediation.html),
-yielding a list of **named**
-[`medfit::MediationData`](https://data-wise.github.io/medfit/reference/MediationData.html)
-objects.
+both regressions in every imputed dataset.
 
 ``` r
 
@@ -77,16 +75,16 @@ fit
 #> <MDMediationFit>
 #>   per-imputation fits: 20 named medfit::MediationData
 #>   engine: glm 
-#>   per-imputation a*b: mean = 0.3469 (range 0.2684 to 0.4085 )
+#>   per-imputation a*b: mean = 0.2071 (range 0.164 to 0.2499 )
 #>   -> pool() for Rubin's-rules estimates; infer() for CIs / MBCO
 ```
 
 ### 3. Pool with Rubin’s rules
 
 [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
-combines the per-imputation estimates and variance-covariance into a
-single **named** pooled
-[`medfit::MediationData`](https://data-wise.github.io/medfit/reference/MediationData.html).
+combines the fits into one set of estimates and standard errors. In the
+table, `a` is the effect of the treatment on the mediator, `b` the
+effect of the mediator on the outcome, and `c_prime` the direct effect.
 
 ``` r
 
@@ -96,29 +94,29 @@ summary(res)
 #>   imputations (m): 20 | engine: glm 
 #> 
 #>           term    estimate  std_error       var_w        var_b     var_tot
-#>  m_(Intercept) -0.16522317 0.08238139 0.005746617 0.0009905497 0.006786694
-#>            m_X  0.93925967 0.11601493 0.012281822 0.0011215648 0.013459465
-#>            m_C  0.28887608 0.06017413 0.003393052 0.0002170228 0.003620926
-#>  y_(Intercept) -0.06574674 0.08649197 0.006525312 0.0009100461 0.007480860
-#>            y_X  0.25996102 0.14419632 0.017044636 0.0035694682 0.020792577
-#>            y_M  0.36924532 0.06955480 0.003766726 0.0010201381 0.004837871
-#>            y_C  0.34579037 0.06714072 0.004105318 0.0003833889 0.004507877
-#>              a  0.93925967 0.11601493 0.012281822 0.0011215648 0.013459465
-#>              b  0.36924532 0.06955480 0.003766726 0.0010201381 0.004837871
-#>        c_prime  0.25996102 0.14419632 0.017044636 0.0035694682 0.020792577
+#>  m_(Intercept) -0.08489317 0.09192646 0.007519051 0.0008870696 0.008450474
+#>            m_X  0.53915419 0.13533394 0.016003050 0.0022021193 0.018315275
+#>            m_C  0.28697559 0.07080565 0.004315363 0.0006648342 0.005013439
+#>  y_(Intercept)  0.10726203 0.08713187 0.007244133 0.0003312671 0.007591963
+#>            y_X -0.03313733 0.13197127 0.016308574 0.0010550866 0.017416415
+#>            y_M  0.38473214 0.06679737 0.003235823 0.0011676816 0.004461889
+#>            y_C  0.31858147 0.07284818 0.004411376 0.0008528395 0.005306857
+#>              a  0.53915419 0.13533394 0.016003050 0.0022021193 0.018315275
+#>              b  0.38473214 0.06679737 0.003235823 0.0011676816 0.004461889
+#>        c_prime -0.03313733 0.13197127 0.016308574 0.0010550866 0.017416415
 #>   statistic       df        riv        fmi      p_value
-#>  -2.0055884 190.8687 0.18098947 0.16198767 4.631251e-02
-#>   8.0960239 242.8639 0.09588505 0.09491838 2.744109e-14
-#>   4.8006690 261.3907 0.06715899 0.07002101 2.663939e-06
-#>  -0.7601485 210.1770 0.14643720 0.13591593 4.480177e-01
-#>   1.8028271 170.6753 0.21988981 0.18969381 7.317953e-02
-#>   5.3086960 143.9181 0.28437031 0.23200734 4.094163e-07
-#>   5.1502330 240.7112 0.09805776 0.09677469 5.412586e-07
-#>   8.0960239 242.8639 0.09588505 0.09491838 2.744109e-14
-#>   5.3086960 143.9181 0.28437031 0.23200734 4.094163e-07
-#>   1.8028271 170.6753 0.21988981 0.18969381 7.317953e-02
+#>  -0.9234901 224.7749 0.12387508 0.11803419 3.567421e-01
+#>   3.9838802 211.9455 0.14448654 0.13437574 9.321948e-05
+#>   4.0530044 201.6803 0.16176527 0.14765169 7.216358e-05
+#>   1.2310310 272.1153 0.04801546 0.05275222 2.193742e-01
+#>  -0.2510951 260.0699 0.06792997 0.07072796 8.019389e-01
+#>   5.7596897 115.4214 0.37890377 0.28703425 7.103121e-08
+#>   4.3732248 178.8866 0.20299369 0.17788086 2.074176e-05
+#>   3.9838802 211.9455 0.14448654 0.13437574 9.321948e-05
+#>   5.7596897 115.4214 0.37890377 0.28703425 7.103121e-08
+#>  -0.2510951 260.0699 0.06792997 0.07072796 8.019389e-01
 #> 
-#>   indirect effect a*b = 0.3468
+#>   indirect effect a*b = 0.2074
 ```
 
 `res@pooled` is a medfit object, so medfit functions such as `nie()`
@@ -128,39 +126,46 @@ what works and what to take from missingmed instead.
 
 ### 4. Inference on the indirect effect
 
-The Monte-Carlo / distribution-of-the-product CI is computed by
-RMediation on the pooled object:
+The Monte Carlo interval for the indirect effect `a * b`:
 
 ``` r
 
 infer(res, type = "mc")
 #> $CI
-#> [1] 0.2029879 0.5116680
+#> [1] 0.09489627 0.34193148
 #> 
 #> $Estimate
-#> [1] 0.34706
+#> [1] 0.2070435
 #> 
 #> $SE
-#> [1] 0.07851401
+#> [1] 0.06275147
 #> 
 #> $MC.Error
-#> [1] 0.0002482831
+#> [1] 0.0001984376
 ```
 
-For the **MBCO** likelihood-ratio test of `H0: a*b = 0`, use the fit
-object (see
-[`vignette("mbco-mi")`](https://data-wise.github.io/missingmed/articles/mbco-mi.md)
-for why pooling does not commute with MBCO):
+`CI` is the 95% interval. If it excludes zero, the data support an
+indirect effect.
+
+For a test of no indirect effect, use the MBCO test. It needs the fits,
+not the pooled result
+([`vignette("mbco-mi")`](https://data-wise.github.io/missingmed/articles/mbco-mi.md)
+explains why):
 
 ``` r
 
 infer(fit, type = "mbco", ariv = "fixed")
 #> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)
-#>   D4 = 24.97 on F(1, 248.8), p = 1.101e-06
-#>   r4 = 0.3818 (ariv = "fixed") | d_S = 34.5 
-#>   stacked constrained fit: b = 0 branch
-#>   imputations on the a = 0 branch: 0% (not mixed)
+#>   D4 = 15.69 on F(1, 1361), p = 7.864e-05
+#>   r4 = 0.134 (ariv = "fixed") | d_S = 17.79 
+#>   stacked constrained fit: a = 0 branch
+#>   imputations on the a = 0 branch: 100% (not mixed)
 ```
+
+`p` is the p-value of the test: a small one is evidence of an indirect
+effect.
+[`vignette("worked-analysis")`](https://data-wise.github.io/missingmed/articles/worked-analysis.md)
+goes through a full analysis.
 
 ## A binary mediator (or outcome)
 
@@ -186,27 +191,24 @@ mdb <- set_md_mediation(impb, Y ~ X + M + C, M ~ X + C,
 infer(pool(run(mdb)), type = "mc")
 #> Warning: The indirect effect is on the link scale: mediator model link = "logit".
 #> ℹ a*b and its interval are products of link-scale coefficients, not a difference in probabilities or means.
-#> ℹ See the FAQ, "Binary mediator or outcome?", and section 5A of vignette("technical").
+#> ℹ See https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models
 #> This warning is displayed once per session.
 #> $CI
-#> [1] 0.3538779 1.4974422
+#> [1] 0.4297815 1.8486130
 #> 
 #> $Estimate
-#> [1] 0.8944666
+#> [1] 1.102428
 #> 
 #> $SE
-#> [1] 0.2916343
+#> [1] 0.361669
 #> 
 #> $MC.Error
-#> [1] 0.0009222285
+#> [1] 0.001143698
 ```
 
-**Mind the scale.** With a non-identity link, `a` and `b` are link-scale
-coefficients, so `a * b` and its interval are on the link scale as well
-– here, a change in `Y` per log-odds of `M`. It is not a risk difference
-or an odds ratio, and exponentiating it does not make one.
-[`vignette("technical")`](https://data-wise.github.io/missingmed/articles/technical.md)
-has the full table and the reasoning.
+**Mind the scale.** The effect is now a change in `Y` per log-odds of
+`M`, not a difference in probabilities. See [*Reading the pooled
+results*](https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models).
 
 ## Structural equation models and latent mediators
 

@@ -7,8 +7,8 @@ data.
 [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
 asks a different question: *if the missing values were systematically
 higher or lower than MAR implies, how much would the conclusion change?*
-It produces a sensitivity curve, not an estimate. Nothing it reports is
-identified.
+It produces a sensitivity curve, not an estimate: the data cannot tell
+you which shift is right.
 
 ``` r
 
@@ -31,9 +31,10 @@ analysis.)
 ## One shift
 
 A shift `delta` is added to the imputed values of the `target` (the
-mediator by default), in the variable’s own units, and the analysis is
-repeated. A grid of shifts gives a curve; `delta = 0` is the MAR
-analysis.
+mediator by default), and the analysis is repeated. A grid of shifts
+gives a curve; `delta = 0` is the MAR analysis. The shift is in the
+variable’s own units, or in log-odds for a binary target imputed with
+`"logreg"`. A 0/1 target imputed by mice’s default `"pmm"` is refused.
 
 ``` r
 
@@ -55,9 +56,10 @@ that departure.
 ## `delta` is conditional; `msp` is what happened
 
 `delta` is a **conditional** shift (given the observed predictors). The
-column `msp` is the *marginal* difference actually realized between
-imputed and observed values. Compare `msp` with what you meant: a
-conditional shift of 0.5 does not make the marginal shift 0.5.
+column `msp` is the *marginal* difference between the means of the
+imputed and observed values. In short, `delta` is what you asked for and
+`msp` is what you got. Judge plausibility on `msp`: a conditional shift
+of 0.5 does not make the marginal shift 0.5.
 
 ``` r
 
@@ -69,6 +71,16 @@ tidy(s)[, c("M", "msp")]
 #> 2   0    0.191
 #> 3   0.5  0.691
 ```
+
+So “the people with missing values average half a point lower” is a
+statement about `msp`, not about `delta`. Confusing the two is costly:
+in the simulations of Tompsett et al. (2018), using a marginal
+difference as `delta` cut coverage from 95% to 49%.
+
+`msp` is usually not zero at `delta = 0`. The people with missing values
+differ from the others in what you did observe, so their imputed values
+differ too. `delta = 0` promises only that the analysis is the one you
+already have.
 
 ## Choosing the range
 
@@ -96,6 +108,25 @@ summary(s)
 Here no shift in the grid changes the conclusion, which is the
 reassuring outcome: the interval keeps its sign across the whole range
 tried.
+
+Two cautions about a tipping point:
+
+- **It is only as fine as your grid.** With shifts 0, -1 and -2, a
+  reported -2 means that the conclusion changes somewhere between -1 and
+  -2. Add shifts there.
+- **It does not say whether the result is robust.** Only you can judge
+  whether a difference that large is believable in your study. If it is
+  not, the tipping point is good news.
+
+## Binary targets
+
+For a 0/1 target imputed with `"logreg"`, `delta` is a difference in
+log-odds, given the other variables, and `msp` is a difference in
+proportions. A `delta` of 1 multiplies the odds by about 2.7. That is a
+large effect: do not use it by default, but because something outside
+the data supports it, such as a follow-up of the people who dropped out.
+The same step also moves the proportion less when it is already near 0
+or 1. Judge it on `msp` here too.
 
 ## Several variables at once
 
@@ -127,11 +158,12 @@ with several incomplete variables, add one column per variable.)
 ## A shift that depends on a covariate
 
 `ums` replaces `delta` with a covariate-varying offset, passed to
-`mice`’s NARFCS imputation methods. Each string is one rung and needs
-exactly one intercept term, for example `"0.5 + 0.2*C"`: the offset is
-`0.5 + 0.2 C` for each row. A `ums` grid has no numeric order, so
-[`summary()`](https://rdrr.io/r/base/summary.html) computes no tipping
-point for it.
+`mice`’s NARFCS imputation methods. The target must be imputed with
+`"norm"` or `"logreg"`, not mice’s default `"pmm"`. Each string is one
+rung and needs exactly one intercept term, for example `"0.5 + 0.2*C"`:
+the offset is `0.5 + 0.2 C` for each row. A `ums` grid has no numeric
+order, so [`summary()`](https://rdrr.io/r/base/summary.html) computes no
+tipping point for it.
 
 ``` r
 
@@ -180,3 +212,21 @@ summary(res)
   `type = "mbco"` for models supported by [SEM
   MBCO](https://data-wise.github.io/missingmed/articles/lavaan-sem.html#the-mbco-test-with-a-lavaan-fit).
   A latent mediator needs an explicit observed `target`.
+- **Imputations made separately in each arm.** Do not use
+  [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
+  on imputations joined with
+  [`mice::rbind()`](https://amices.org/mice/reference/cbind.html). It
+  imputes again without the split and without the treatment, so the `a`
+  path, the interaction and the indirect effect are wrong in every row,
+  also at a shift of 0. There is no error. See
+  [`vignette("imputation")`](https://data-wise.github.io/missingmed/articles/imputation.md).
+
+[`vignette("technical")`](https://data-wise.github.io/missingmed/articles/technical.md)
+lists how the shift is applied for each imputation method.
+
+## Reference
+
+Tompsett, D. M., Leacy, F., Moreno-Betancur, M., Heron, J., & White, I.
+R. (2018). On the use of the not-at-random fully conditional
+specification (NARFCS) procedure in practice. *Statistics in Medicine*,
+*37*(15), 2338–2353.

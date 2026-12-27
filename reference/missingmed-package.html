@@ -17,7 +17,7 @@ each imputation with medfit and delegates inference to RMediation."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,8 +29,27 @@ each imputation with medfit and delegates inference to RMediation."><meta proper
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/choosing-an-analysis.html">Choosing an analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Set up the model</h6></li>
+    <li><a class="dropdown-item" href="../articles/imputation.html">Preparing the imputations</a></li>
+    <li><a class="dropdown-item" href="../articles/supported-models.html">Supported models</a></li>
+    <li><a class="dropdown-item" href="../articles/ipw-weighting.html">Inverse probability weighting, step by step</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan-sem.html">Structural equation models: the lavaan engine</a></li>
+    <li><a class="dropdown-item" href="../articles/medfit-integration.html">Using missingmed with medfit</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Read and test the results</h6></li>
+    <li><a class="dropdown-item" href="../articles/reading-results.html">Reading the pooled results</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-mi.html">Testing an indirect effect with incomplete data</a></li>
+    <li><a class="dropdown-item" href="../articles/sensitivity-mnar.html">Sensitivity analysis for departures from MAR</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Writing up the results</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Look something up</h6></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">When something fails</a></li>
+    <li><a class="dropdown-item" href="../articles/faq.html">Frequently asked questions</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html">Cookbook</a></li>
+    <li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -52,7 +71,7 @@ each imputation with medfit and delegates inference to RMediation."><meta proper
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>missingmed: Mediation Analysis with Multiple Imputation for Missing Data</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.1/R/missingmed-package.R" class="external-link"><code>R/missingmed-package.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/missingmed-package.R" class="external-link"><code>R/missingmed-package.R</code></a></small>
       <div class="d-none name"><code>missingmed-package.Rd</code></div>
     </div>
 
@@ -80,7 +99,8 @@ each imputation with <a href="https://data-wise.github.io/medfit/reference/medfi
 <p>The S4 functions <code>set_sem()</code>, <code>run_sem()</code>, <code>pool_sem()</code>, <code>fit_model()</code>,
 <code>lav_mice()</code> and <code>mx_mice()</code> were deprecated in 0.5.0, turned into
 <code><a href="https://rdrr.io/r/base/Defunct.html" class="external-link">.Defunct()</a></code> stubs in 0.6.0 and removed in 0.7.0. See
-<code>vignette("s4-migration", package = "missingmed")</code> for the replacements.</p>
+<a href="https://data-wise.github.io/missingmed/articles/s4-migration.html">Migrating from the S4 API</a>
+for the replacements.</p>
     </div>
     <div class="section level2">
     <h2 id="lifecycle">Lifecycle<a class="anchor" aria-label="anchor" href="#lifecycle"></a></h2>

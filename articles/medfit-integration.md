@@ -138,11 +138,10 @@ round(medfit::decompose(res_xm@pooled), 3)
 `nie()` on such a result is the total natural indirect effect. It
 corresponds to `infer(type = "mc", treatment_level = 1)`.
 
-**Mind the scale.** With a logit, probit or log link, these functions
-still return numbers, but the numbers combine link-scale coefficients.
-Do not read `nie()`, `nde()`, `te()` or `pm()` as effects on
-probabilities or means. See section 5A of
-[`vignette("technical")`](https://data-wise.github.io/missingmed/articles/technical.md).
+**Mind the scale.** For a binary or count model, do not read `nie()`,
+`nde()`, `te()` or `pm()` as effects on probabilities or means. See
+[*Reading the pooled
+results*](https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models).
 
 ## What to take from missingmed instead
 
@@ -150,6 +149,7 @@ probabilities or means. See section 5A of
 |----|----|----|
 | [`confint()`](https://rdrr.io/r/stats/confint.html), or `tidy(conf_int = TRUE)`, for a path | the table from [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md), with `conf_int = TRUE` in [`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md) | medfit uses a normal interval and ignores Rubin’s degrees of freedom |
 | `tidy(conf_int = TRUE)` for the indirect effect | `infer(res, type = "mc")` | the product of two paths is not normally distributed |
+| the standard error of `nde`, `te` or `int_ref` from [`tidy()`](https://generics.r-lib.org/reference/tidy.html), with `X:M` and covariates | nothing: missingmed gives no interval for these effects | the pooled object holds no data, so medfit 0.28.0 and earlier get the standard error wrong; see [below](#which-medfit-version-you-need) |
 | a likelihood-ratio test | `infer(fit, type = "mbco")` | the test needs the fit to each imputation; it is not available with `method = "ipw"` |
 | [`medfit::bootstrap_mediation()`](https://data-wise.github.io/medfit/reference/bootstrap_mediation.html) with `method = "nonparametric"` | `infer(res, type = "mc")` | the pooled object holds no data to resample |
 
@@ -225,6 +225,22 @@ Two problems in versions before 0.27.0 can change your results:
   test of the indirect effect,
   [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md)
   is not affected.
+
+Two problems are in every version up to 0.28.0. They are fixed in
+medfit’s development version:
+
+- **[`tidy()`](https://generics.r-lib.org/reference/tidy.html) on a
+  pooled result** with a treatment-by-mediator interaction *and*
+  covariates. The standard errors of the direct effect (`nde`), the
+  total effect (`te`) and `int_ref` are wrong, and there is no warning.
+  They can be far too large or too small. The estimates are right, and
+  so are the paths and the indirect effect. The fixed version gives `NA`
+  and a warning.
+- **`engine = "regmedint"`** with `yreg = "loglinear"`. The standard
+  errors of the outcome model are too large for a binary outcome,
+  because they are not the robust ones that regmedint reports. The
+  estimates are right. Refit such an analysis when the fixed version is
+  released.
 
 Check your version with `packageVersion("medfit")`. medfit’s
 [changelog](https://data-wise.github.io/medfit/news/index.html) has the

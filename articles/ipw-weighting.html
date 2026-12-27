@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,8 +47,27 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+<li><a class="dropdown-item" href="../articles/choosing-an-analysis.html">Choosing an analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Set up the model</h6></li>
+    <li><a class="dropdown-item" href="../articles/imputation.html">Preparing the imputations</a></li>
+    <li><a class="dropdown-item" href="../articles/supported-models.html">Supported models</a></li>
+    <li><a class="dropdown-item" href="../articles/ipw-weighting.html">Inverse probability weighting, step by step</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan-sem.html">Structural equation models: the lavaan engine</a></li>
+    <li><a class="dropdown-item" href="../articles/medfit-integration.html">Using missingmed with medfit</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Read and test the results</h6></li>
+    <li><a class="dropdown-item" href="../articles/reading-results.html">Reading the pooled results</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-mi.html">Testing an indirect effect with incomplete data</a></li>
+    <li><a class="dropdown-item" href="../articles/sensitivity-mnar.html">Sensitivity analysis for departures from MAR</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Writing up the results</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Look something up</h6></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">When something fails</a></li>
+    <li><a class="dropdown-item" href="../articles/faq.html">Frequently asked questions</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html">Cookbook</a></li>
+    <li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -83,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Inverse probability weighting, step by step</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.1/vignettes/articles/ipw-weighting.Rmd" class="external-link"><code>vignettes/articles/ipw-weighting.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/ipw-weighting.Rmd" class="external-link"><code>vignettes/articles/ipw-weighting.Rmd</code></a></small>
       <div class="d-none name"><code>ipw-weighting.Rmd</code></div>
     </div>
 
@@ -245,7 +264,8 @@ variable).</p>
 the variables that are fully observed. The probability of being complete
 is then assumed to depend on those only, not on the observed values of
 the other incomplete variables. For non-monotone data that is stricter
-than general missing at random (technical vignette, section 5.2).</p>
+than general missing at random; see <a href="technical.html#inverse-probability-weights"><em>Inverse
+probability weights</em></a>.</p>
 <p>In a simulation with known weights (162 settings, n up to 5,000, 25%
 and 40% missing in each variable), the largest bias in <code>b</code> at
 n = 5,000 was 0.004 for the sequential model, 0.024 for a single formula
@@ -261,11 +281,12 @@ by every form.</p>
 <h2 id="stabilizing-and-trimming">Stabilizing and trimming<a class="anchor" aria-label="anchor" href="#stabilizing-and-trimming"></a>
 </h2>
 <p><code>weight_stabilize = TRUE</code> (the default) multiplies by the
-marginal probability of being observed. When the outcome regression is
-correctly specified this leaves the estimate’s target unchanged, and it
-shrinks the weights’ spread. <code>weight_trim</code> is an upper
-quantile: <code>0.95</code> caps the largest 5% of weights at the 95th
-percentile. <code>1</code> (default) means no trimming.</p>
+probability of being observed given the treatment alone. When the
+outcome regression is correctly specified this leaves the estimate’s
+target unchanged, and it shrinks the weights’ spread.
+<code>weight_trim</code> is an upper quantile: <code>0.95</code> caps
+the largest 5% of weights at the 95th percentile. <code>1</code>
+(default) means no trimming.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">md3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">M</span> <span class="op">+</span> <span class="va">C</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">C</span>,</span>
 <span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, method <span class="op">=</span> <span class="st">"ipw"</span>, weight_trim <span class="op">=</span> <span class="fl">0.95</span></span>
@@ -296,6 +317,14 @@ uncertainty from estimating them is not propagated. A variance that does
 propagate it exists internally but is not enabled: in a 48-setting
 simulation (2,000 replications each) it was no better than the current
 one.</p>
+<p>Treating them as known does not make the intervals too narrow when
+the weight model is right. The variance of each coefficient is then too
+large, if anything (Robins, Rotnitzky and Zhao, 1994, section 6.1;
+Lunceford and Davidian, 2004, section 3.1; Seaman and White, 2013,
+section 8). That result is for large samples and for one coefficient,
+not for the product <code>a * b</code>. In our simulations the variance
+that accounts for the estimated weights was 1% to 3% smaller, and it
+never repaired an interval that covered too little.</p>
 <p>Two things limit how far the intervals can be trusted, whatever the
 variance:</p>
 <ul>
@@ -332,12 +361,12 @@ cases with heavy weights as approximate, and look at
 <span><span class="co">#&gt;         a     b c_prime</span></span>
 <span><span class="co">#&gt; MI  0.324 0.301   0.049</span></span>
 <span><span class="co">#&gt; IPW 0.320 0.300   0.015</span></span></code></pre></div>
-<p>Both rely on the missing-at-random assumption. Imputation uses every
-row and usually has smaller standard errors; IPW is simpler to describe
-and does not need an imputation model for the mediator, but depends on
-the missingness model and discards incomplete rows. When they disagree
-by more than their standard errors, suspect a misspecified model on one
-side.</p>
+<p>The two need not agree exactly: imputation also uses the incomplete
+rows. When they disagree by more than their standard errors, it is not a
+bug but a hint. Usually the weight model lacks a variable that predicts
+missing values, or the imputation model does not fit the analysis. For
+which to use, see <a href="choosing-an-analysis.html"><em>Choosing an
+analysis</em></a>.</p>
 </div>
 <div class="section level2">
 <h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a>
@@ -353,6 +382,25 @@ IPW has none.</li>
 <li>
 <code>engine = "lavaan"</code> works with IPW, with robust standard
 errors only; see the <em>Structural equation models</em> article.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<ul>
+<li>Lunceford, J. K., &amp; Davidian, M. (2004). Stratification and
+weighting via the propensity score in estimation of causal treatment
+effects: a comparative study. <em>Statistics in Medicine</em>,
+<em>23</em>(19), 2937–2960. <a href="https://doi.org/10.1002/sim.1903" class="external-link uri">https://doi.org/10.1002/sim.1903</a>
+</li>
+<li>Robins, J. M., Rotnitzky, A., &amp; Zhao, L. P. (1994). Estimation
+of regression coefficients when some regressors are not always observed.
+<em>Journal of the American Statistical Association</em>,
+<em>89</em>(427), 846–866. <a href="https://doi.org/10.1080/01621459.1994.10476818" class="external-link uri">https://doi.org/10.1080/01621459.1994.10476818</a>
+</li>
+<li>Seaman, S. R., &amp; White, I. R. (2013). Review of inverse
+probability weighting for dealing with missing data. <em>Statistical
+Methods in Medical Research</em>, <em>22</em>(3), 278–295.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

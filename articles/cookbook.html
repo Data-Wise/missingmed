@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,8 +47,27 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+<li><a class="dropdown-item" href="../articles/choosing-an-analysis.html">Choosing an analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Set up the model</h6></li>
+    <li><a class="dropdown-item" href="../articles/imputation.html">Preparing the imputations</a></li>
+    <li><a class="dropdown-item" href="../articles/supported-models.html">Supported models</a></li>
+    <li><a class="dropdown-item" href="../articles/ipw-weighting.html">Inverse probability weighting, step by step</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan-sem.html">Structural equation models: the lavaan engine</a></li>
+    <li><a class="dropdown-item" href="../articles/medfit-integration.html">Using missingmed with medfit</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Read and test the results</h6></li>
+    <li><a class="dropdown-item" href="../articles/reading-results.html">Reading the pooled results</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-mi.html">Testing an indirect effect with incomplete data</a></li>
+    <li><a class="dropdown-item" href="../articles/sensitivity-mnar.html">Sensitivity analysis for departures from MAR</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Writing up the results</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Look something up</h6></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">When something fails</a></li>
+    <li><a class="dropdown-item" href="../articles/faq.html">Frequently asked questions</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html">Cookbook</a></li>
+    <li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -83,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Cookbook</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.1/vignettes/articles/cookbook.Rmd" class="external-link"><code>vignettes/articles/cookbook.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/cookbook.Rmd" class="external-link"><code>vignettes/articles/cookbook.Rmd</code></a></small>
       <div class="d-none name"><code>cookbook.Rmd</code></div>
     </div>
 
@@ -111,8 +130,8 @@ card</em></a>.</p>
 <span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run.html">run</a></span><span class="op">(</span><span class="va">md</span><span class="op">)</span></span></code></pre></div>
-<p>(Three imputations keep the page fast; use 20 or more for a real
-analysis.)</p>
+<p>(Three to five imputations keep the page fast; use 20 or more for a
+real analysis.)</p>
 </div>
 <div class="section level2">
 <h2 id="test-a-latent-mediator-with-mbco">1. Test a latent mediator with MBCO<a class="anchor" aria-label="anchor" href="#test-a-latent-mediator-with-mbco"></a>
@@ -182,8 +201,9 @@ dropped together with the mediator under the null.</p>
 <div class="section level2">
 <h2 id="put-mi-and-ipw-side-by-side">4. Put MI and IPW side by side<a class="anchor" aria-label="anchor" href="#put-mi-and-ipw-side-by-side"></a>
 </h2>
-<p>Both give a Monte Carlo interval for the indirect effect. IPW keeps
-the complete cases and weights them; MI fills in the missing values.</p>
+<p>Both give a Monte Carlo interval for the indirect effect. For which
+to use, see <a href="choosing-an-analysis.html"><em>Choosing an
+analysis</em></a>.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">md_ipw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">dm</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">M</span> <span class="op">+</span> <span class="va">C</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">C</span>,</span>
 <span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, method <span class="op">=</span> <span class="st">"ipw"</span></span>
@@ -196,8 +216,6 @@ the complete cases and weights them; MI fills in the missing values.</p>
 <span><span class="co">#&gt;      Estimate        CI1       CI2</span></span>
 <span><span class="co">#&gt; MI  0.1123104 0.02107355 0.2403565</span></span>
 <span><span class="co">#&gt; IPW 0.1198516 0.02302033 0.2548101</span></span></code></pre></div>
-<p>IPW has no MBCO test and no delta sensitivity analysis: it has no
-imputations.</p>
 </div>
 <div class="section level2">
 <h2 id="move-fitting-options-out-of-run">5. Move fitting options out of <code>run()</code><a class="anchor" aria-label="anchor" href="#move-fitting-options-out-of-run"></a>
@@ -222,9 +240,8 @@ model.</p>
 <p>The test is the smaller of two likelihood-ratio statistics (the
 <code>a = 0</code> and the <code>b = 0</code> branch).
 <code>branch_mix</code> says whether the imputations disagreed about
-which branch was smaller. <code>ariv = "fixed"</code> tests every
-imputation on the stacked data’s branch; <code>ariv = "own"</code> lets
-each choose.</p>
+which branch was smaller. That is when <code>ariv</code> matters; see <a href="mbco-mi.html#ariv-fixed-or-own"><em>Testing an indirect
+effect</em></a>.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mbco"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span><span class="op">)</span></span>
 <span><span class="va">own</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mbco"</span>, ariv <span class="op">=</span> <span class="st">"own"</span><span class="op">)</span></span>
@@ -234,33 +251,14 @@ each choose.</p>
 <span><span class="co">#&gt; fixed 7.668811 0.006829313     1</span></span>
 <span><span class="co">#&gt; own   9.724156 0.001818618     1</span></span></code></pre></div>
 <p><code>branch_mix</code> compares the imputation winners with each
-other. Check the stack’s choice with <code>fixed@stacked_branch</code>.
-The modes use the same branch in every imputation when every imputation
-agrees with the stack. Both modes require a common number of
-restrictions <code>k</code> for the comparisons they pool.</p>
+other. Check the stack’s choice with
+<code>fixed@stacked_branch</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="recover-from-a-refit-that-did-not-converge">7. Recover from a refit that did not converge<a class="anchor" aria-label="anchor" href="#recover-from-a-refit-that-did-not-converge"></a>
 </h2>
-<p>An outcome that a predictor separates almost perfectly makes a
-logistic refit fail, and the test refuses to return a p-value computed
-from it. The message names the dataset, the branch and the model.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">bad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span></span>
-<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>X <span class="op">=</span> <span class="va">x</span>, M <span class="op">=</span> <span class="va">m</span>, Y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">m</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span>   <span class="co"># Y is separated by M</span></span>
-<span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/mbco_d4.html">mbco_d4</a></span><span class="op">(</span><span class="va">bad</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">M</span> <span class="op">+</span> <span class="va">X</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span>,</span>
-<span>  family_y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial</a></span><span class="op">(</span><span class="op">)</span>, treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: glm.fit: algorithm did not converge</span></span>
-<span><span class="co">#&gt; Warning: glm.fit: fitted probabilities numerically 0 or 1 occurred</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Fitting the MBCO models failed in imputation 1: the full outcome model did not converge. Rescale the variables or merge sparse factor levels; the data may be separated.</span></span></code></pre></div>
-<p>Rescale the variables, merge sparse factor levels, or simplify the
-outcome model, then rerun.</p>
+<p>This recipe is now in <a href="troubleshooting.html#the-test-stopped-with-model-did-not-converge"><em>When
+something fails</em></a>.</p>
 </div>
 <div class="section level2">
 <h2 id="run-a-large-simulation-on-a-cluster">8. Run a large simulation on a cluster<a class="anchor" aria-label="anchor" href="#run-a-large-simulation-on-a-cluster"></a>
@@ -271,15 +269,15 @@ cell. The batch script assumes a particular cluster account, R module,
 library, and checkout path. Adapt those settings before submitting.
 Pilot through the scheduler and use separate output directories so pilot
 results cannot enter the full summary.</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="va">pilot_out</span><span class="op">=</span><span class="st">"</span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span><span class="st">/calibration-pilot"</span></span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="va">full_out</span><span class="op">=</span><span class="st">"</span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span><span class="st">/calibration-full"</span></span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="ex">sbatch</span> <span class="at">--array</span><span class="op">=</span>1 <span class="at">--export</span><span class="op">=</span>ALL,REPS=8,SIM_OUT=<span class="st">"</span><span class="va">$pilot_out</span><span class="st">"</span> dev/sim-sem-mbco-calibration.sbatch</span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a></span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co"># After checking the pilot, submit 20 cells x 4 chunks.</span></span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="ex">sbatch</span> <span class="at">--array</span><span class="op">=</span>1-80%20 <span class="at">--export</span><span class="op">=</span>ALL,SIM_OUT=<span class="st">"</span><span class="va">$full_out</span><span class="st">"</span> dev/sim-sem-mbco-calibration.sbatch</span>
-<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a></span>
-<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co"># After all array tasks complete, combine their files.</span></span>
-<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="ex">Rscript</span> dev/sim-sem-mbco-combine.R <span class="st">"</span><span class="va">$full_out</span><span class="st">"</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="va">pilot_out</span><span class="op">=</span><span class="st">"</span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span><span class="st">/calibration-pilot"</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="va">full_out</span><span class="op">=</span><span class="st">"</span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span><span class="st">/calibration-full"</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="ex">sbatch</span> <span class="at">--array</span><span class="op">=</span>1 <span class="at">--export</span><span class="op">=</span>ALL,REPS=8,SIM_OUT=<span class="st">"</span><span class="va">$pilot_out</span><span class="st">"</span> dev/sim-sem-mbco-calibration.sbatch</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co"># After checking the pilot, submit 20 cells x 4 chunks.</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="ex">sbatch</span> <span class="at">--array</span><span class="op">=</span>1-80%20 <span class="at">--export</span><span class="op">=</span>ALL,SIM_OUT=<span class="st">"</span><span class="va">$full_out</span><span class="st">"</span> dev/sim-sem-mbco-calibration.sbatch</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co"># After all array tasks complete, combine their files.</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="ex">Rscript</span> dev/sim-sem-mbco-combine.R <span class="st">"</span><span class="va">$full_out</span><span class="st">"</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

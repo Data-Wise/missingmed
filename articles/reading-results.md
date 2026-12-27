@@ -64,6 +64,9 @@ tab[tab$term %in% c("a", "b", "c_prime"),
 
 ## Degrees of freedom
 
+More imputations and less missing information give more degrees of
+freedom, and so narrower intervals.
+
 With more than one imputation the reference is Student’s *t* with the
 Barnard–Rubin degrees of freedom. It uses the complete-data degrees of
 freedom of the model the coefficient belongs to (`n_obs` minus the
@@ -119,11 +122,11 @@ mc
 
 `type = "mc"` draws `a` and `b` from t distributions with the pooled
 estimates, covariance and `df` of the table above, and reports the
-percentile interval of `a * b` (via RMediation). `$CI` is the interval,
-`$Estimate` the point estimate, `$SE` its standard error, and
-`$MC.Error` the Monte Carlo error. Those three come from normal draws,
-because a t distribution with 2 or fewer degrees of freedom has no
-variance. Increasing `n.mc` reduces simulation error.
+percentile interval of `a * b` (via RMediation). Report `$CI`, the
+interval. `$Estimate` is the point estimate and `$SE` its standard
+error. `$MC.Error` is simulation error only; raise `n.mc` to shrink it.
+Those three describe normal draws (see
+[`?infer`](https://data-wise.github.io/missingmed/reference/infer.md)).
 
 For the point estimates alone, `medfit::nie(res@pooled)` and
 `medfit::pm(res@pooled)` give the indirect effect and the proportion
@@ -135,6 +138,35 @@ lists the medfit functions that work on a pooled result.
 explicit `level =` in
 [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md)
 wins.
+
+## Binary and count models
+
+With `family_m = binomial()`, `family_y = binomial()` or
+`family_y = poisson()`, the paths are coefficients on the log-odds or
+log scale. The indirect effect and its interval are products of them, so
+they are on that scale too:
+
+| Model | `a` | `b` | `a * b` is |
+|----|----|----|----|
+| both Gaussian | difference in means | difference in means | a difference in means |
+| binary mediator | log-odds | difference in means | the change in `Y` per log-odds of `M` |
+| binary outcome | difference in means | log-odds | in log-odds |
+| count outcome | difference in means | log-rate | in log-rate |
+
+It is **not** a difference in probabilities, a risk ratio or an odds
+ratio, and `exp(a * b)` does not make it one. The same holds for
+[`medfit::nie()`](https://data-wise.github.io/medfit/reference/nie.html)
+and
+[`medfit::pm()`](https://data-wise.github.io/medfit/reference/pm.html)
+on such a result. missingmed does not compute effects on the probability
+scale.
+
+The test does not have this problem: whether the indirect effect is zero
+does not depend on the scale.
+
+`infer(type = "mc")` warns about the scale once per session. To silence
+it, wrap the call in
+`suppressWarnings(..., classes = "missingmed_link_scale_warning")`.
 
 ## A test instead of an interval
 
@@ -168,3 +200,6 @@ data*](https://data-wise.github.io/missingmed/articles/mbco-mi.md).
 - For lavaan fits, the variance rows (`M~~M`) have `NA` statistic and
   p-value by design (covariances between different variables keep their
   test); see the *Structural equation models* article.
+
+Next: [*Writing up the
+results*](https://data-wise.github.io/missingmed/articles/reporting.md).

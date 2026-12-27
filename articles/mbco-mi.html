@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,8 +47,27 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+<li><a class="dropdown-item" href="../articles/choosing-an-analysis.html">Choosing an analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Set up the model</h6></li>
+    <li><a class="dropdown-item" href="../articles/imputation.html">Preparing the imputations</a></li>
+    <li><a class="dropdown-item" href="../articles/supported-models.html">Supported models</a></li>
+    <li><a class="dropdown-item" href="../articles/ipw-weighting.html">Inverse probability weighting, step by step</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan-sem.html">Structural equation models: the lavaan engine</a></li>
+    <li><a class="dropdown-item" href="../articles/medfit-integration.html">Using missingmed with medfit</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Read and test the results</h6></li>
+    <li><a class="dropdown-item" href="../articles/reading-results.html">Reading the pooled results</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-mi.html">Testing an indirect effect with incomplete data</a></li>
+    <li><a class="dropdown-item" href="../articles/sensitivity-mnar.html">Sensitivity analysis for departures from MAR</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Writing up the results</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Look something up</h6></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">When something fails</a></li>
+    <li><a class="dropdown-item" href="../articles/faq.html">Frequently asked questions</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html">Cookbook</a></li>
+    <li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -83,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Testing an indirect effect with incomplete data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.1/vignettes/mbco-mi.Rmd" class="external-link"><code>vignettes/mbco-mi.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/mbco-mi.Rmd" class="external-link"><code>vignettes/mbco-mi.Rmd</code></a></small>
       <div class="d-none name"><code>mbco-mi.Rmd</code></div>
     </div>
 
@@ -115,47 +134,18 @@ cases</a> says what it does.</p>
 <h2 id="before-you-impute-the-imputation-model">Before you impute: the imputation model<a class="anchor" aria-label="anchor" href="#before-you-impute-the-imputation-model"></a>
 </h2>
 <p>missingmed does not impute. It takes a <code><a href="https://amices.org/mice/reference/mids.html" class="external-link">mice::mids</a></code>
-object, and the test and the interval are only as good as the imputation
-model behind it. Five points matter most for mediation:</p>
+object, and the test is only as good as the imputations behind it.
+Include every variable of the analysis, <strong>the outcome
+too</strong>, make at least 20 imputations, and set a seed.
+<code><a href="../articles/imputation.html">vignette("imputation")</a></code> shows how, and how to check the
+result.</p>
+<p>Two points matter for this test in particular:</p>
 <ul>
-<li>
-<strong>Congeniality.</strong> The imputation model must include
-every variable in the analysis: the treatment, the mediator, the
-<strong>outcome</strong> and every covariate. An imputation model that
-leaves <span class="math inline">\(Y\)</span> out imputes <span class="math inline">\(M\)</span> as if it were unrelated to <span class="math inline">\(Y\)</span>, which biases <span class="math inline">\(b\)</span> toward 0.</li>
-<li>
-<strong>Interactions.</strong> If the outcome model has an
-<code>X:M</code> term, the imputation model must carry that product too.
-There are two ways to do it in <code>mice</code>:
-<ul>
-<li>
-<em>Passive imputation</em>: add a column <code>XM</code> and give
-it the method <code>"~I(X * M)"</code>, so it is recomputed from the
-imputed <code>X</code> and <code>M</code> at every iteration and always
-equals their product. The mediator’s own imputation model should then
-not use <code>XM</code> as a predictor (it is a function of <span class="math inline">\(M\)</span>).</li>
-<li>
-<em>Impute the product as its own variable</em>: give
-<code>XM</code> an ordinary method. The imputed product is then free to
-differ from <code>X * M</code>. Note that missingmed’s formula
-<code>Y ~ X * M + C</code> recomputes the product from the imputed
-<code>X</code> and <code>M</code>.</li>
-</ul>
-See the <em>Passive imputation</em> section of <code><a href="https://amices.org/mice/reference/mice.html" class="external-link">?mice::mice</a></code>
-and van Buuren (2018) for both. The <a href="#models-with-an-xm-interaction">interaction example</a> below uses
-passive imputation.</li>
-<li>
-<strong>Auxiliary variables.</strong> Include variables that predict
-missingness, or that predict the incomplete variables, even when they
-are not in the analysis model.</li>
-<li>
-<strong>Number of imputations.</strong> Use <span class="math inline">\(K \ge 20\)</span>, and more when the fraction of
-missing information is high. D4 needs at least two imputations;
-<code>infer(type = "mbco")</code> refuses <span class="math inline">\(K
-= 1\)</span>.</li>
-<li>
-<strong>Reproducibility.</strong> Pass <code>seed =</code> to
-<code><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice::mice()</a></code>.</li>
+<li>If the outcome model has an <code>X:M</code> term, the imputation
+model must allow for it. The <a href="#models-with-an-xm-interaction">interaction example</a> below does
+this.</li>
+<li>D4 needs at least two imputations; <code>infer(type = "mbco")</code>
+refuses <span class="math inline">\(K = 1\)</span>.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -215,11 +205,12 @@ gives the same interval up to Monte Carlo error.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $MC.Error</span></span>
 <span><span class="co">#&gt; [1] 0.0001585333</span></span></code></pre></div>
-<p><code>Estimate</code> is the mean of the Monte Carlo draws of <span class="math inline">\(a b\)</span> (it differs from <span class="math inline">\(\hat a \hat b\)</span> by the pooled covariance of
-<span class="math inline">\(\hat a\)</span> and <span class="math inline">\(\hat b\)</span>), and <code>CI</code> is the 95%
-interval. <code>MC.Error</code> is the Monte Carlo error of the
-estimate; raise <code>n.mc</code> if it matters at the precision you
-report.</p>
+<p><code>CI</code> is the 95% interval, from t draws.
+<code>Estimate</code> is the mean of <span class="math inline">\(a
+b\)</span> over normal draws (it differs from <span class="math inline">\(\hat a \hat b\)</span> by the pooled covariance of
+<span class="math inline">\(\hat a\)</span> and <span class="math inline">\(\hat b\)</span>). <code>MC.Error</code> is the
+Monte Carlo error of the estimate; raise <code>n.mc</code> if it matters
+at the precision you report.</p>
 </div>
 <div class="section level2">
 <h2 id="the-test">The test<a class="anchor" aria-label="anchor" href="#the-test"></a>
@@ -391,21 +382,15 @@ level.</p>
 <h2 id="models-with-an-xm-interaction">Models with an X:M interaction<a class="anchor" aria-label="anchor" href="#models-with-an-xm-interaction"></a>
 </h2>
 <p>The outcome model may include a treatment-by-mediator interaction,
-<code>Y ~ X * M + C</code>. The imputation model must then carry the
-product; here it is imputed passively, and <code>XM</code> is removed as
-a predictor of <code>M</code>:</p>
+<code>Y ~ X * M + C</code>. The imputation model must then allow for it.
+With a 0/1 treatment, impute each arm separately and join the results
+(<a href="imputation.html#if-the-model-has-an-interaction">why</a>):</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">d2</span> <span class="op">&lt;-</span> <span class="va">d</span></span>
-<span><span class="va">d2</span><span class="op">$</span><span class="va">XM</span> <span class="op">&lt;-</span> <span class="va">d2</span><span class="op">$</span><span class="va">X</span> <span class="op">*</span> <span class="va">d2</span><span class="op">$</span><span class="va">M</span></span>
-<span><span class="va">meth</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/make.method.html" class="external-link">make.method</a></span><span class="op">(</span><span class="va">d2</span><span class="op">)</span></span>
-<span><span class="va">meth</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"M"</span>, <span class="st">"Y"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"norm"</span></span>
-<span><span class="va">meth</span><span class="op">[</span><span class="st">"XM"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"~I(X * M)"</span></span>
-<span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/make.predictorMatrix.html" class="external-link">make.predictorMatrix</a></span><span class="op">(</span><span class="va">d2</span><span class="op">)</span></span>
-<span><span class="va">pred</span><span class="op">[</span><span class="st">"M"</span>, <span class="st">"XM"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
-<span><span class="va">imp2</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="va">d2</span>,</span>
-<span>  m <span class="op">=</span> <span class="fl">20</span>, method <span class="op">=</span> <span class="va">meth</span>, predictorMatrix <span class="op">=</span> <span class="va">pred</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">3053</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3053</span><span class="op">)</span> <span class="co"># once, so that the arms get different random draws</span></span>
+<span><span class="va">arms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">d</span>, <span class="va">d</span><span class="op">$</span><span class="va">X</span><span class="op">)</span>, <span class="fu">mice</span><span class="fu">::</span><span class="va"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span>,</span>
+<span>  m <span class="op">=</span> <span class="fl">20</span>, method <span class="op">=</span> <span class="st">"norm"</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
+<span><span class="va">imp2</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">arms</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="va">arms</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run.html">run</a></span><span class="op">(</span><span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp2</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">*</span> <span class="va">M</span> <span class="op">+</span> <span class="va">C</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">C</span>,</span>
 <span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span></span>
@@ -413,12 +398,12 @@ a predictor of <code>M</code>:</p>
 <span><span class="va">res2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit2</span>, type <span class="op">=</span> <span class="st">"mbco"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span><span class="op">)</span></span>
 <span><span class="va">res2</span></span>
 <span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
-<span><span class="co">#&gt;   D4 = 10.46 on F(2, 336.3), p = 3.929e-05</span></span>
-<span><span class="co">#&gt;   r4 = 0.5064 (ariv = "fixed") | d_S = 31.5 </span></span>
-<span><span class="co">#&gt;   stacked constrained fit: b = 0 branch</span></span>
-<span><span class="co">#&gt;   imputations on the a = 0 branch: 70% (mixed)</span></span>
+<span><span class="co">#&gt;   D4 = 22.98 on F(1, 252.2), p = 2.795e-06</span></span>
+<span><span class="co">#&gt;   r4 = 0.3784 (ariv = "fixed") | d_S = 31.68 </span></span>
+<span><span class="co">#&gt;   stacked constrained fit: a = 0 branch</span></span>
+<span><span class="co">#&gt;   imputations on the a = 0 branch: 65% (mixed)</span></span>
 <span><span class="va">res2</span><span class="op">@</span><span class="va">k</span></span>
-<span><span class="co">#&gt; [1] 2</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
 <p>For the <span class="math inline">\(b = 0\)</span> branch, the null
 drops <strong>every</strong> term that contains <code>M</code>: here
 <code>M</code> and <code>X:M</code>, so that branch removes <span class="math inline">\(k = 2\)</span> parameters, while the <span class="math inline">\(a = 0\)</span> branch removes 1. Under
@@ -428,94 +413,28 @@ the test is well defined; <code>res2@k</code> reports it. Under
 <code>ariv = "own"</code>, imputations whose own winning branches differ
 remove different numbers of parameters, and the test refuses to
 pool.</p>
-<p>With an X:M term the indirect effect is <span class="math inline">\(a
-(b + \theta_3 x)\)</span>, where <span class="math inline">\(\theta_3\)</span> is the X:M coefficient: the
-effect of a one-unit increase in <code>X</code> through <code>M</code>,
-with <code>X</code> held at <span class="math inline">\(x\)</span> in
-the outcome model. It depends on <span class="math inline">\(x\)</span>,
-so the Monte Carlo interval needs <code>treatment_level</code>. For a
-0/1 treatment, <code>treatment_level = 1</code> gives the total natural
-indirect effect and <code>treatment_level = 0</code> the pure natural
-indirect effect:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit2</span>, type <span class="op">=</span> <span class="st">"mc"</span>, treatment_level <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; $CI</span></span>
-<span><span class="co">#&gt;      2.5 %     97.5 % </span></span>
-<span><span class="co">#&gt; 0.03223659 0.25819480 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $Estimate</span></span>
-<span><span class="co">#&gt; [1] 0.1361834</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $SE</span></span>
-<span><span class="co">#&gt; [1] 0.05692093</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $MC.Error</span></span>
-<span><span class="co">#&gt; [1] 0.0001799998</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $Estimand</span></span>
-<span><span class="co">#&gt; [1] "a * (b + theta3 * 1)"</span></span>
-<span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit2</span>, type <span class="op">=</span> <span class="st">"mc"</span>, treatment_level <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="co">#&gt; $CI</span></span>
-<span><span class="co">#&gt;      2.5 %     97.5 % </span></span>
-<span><span class="co">#&gt; 0.08636464 0.31796251 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $Estimate</span></span>
-<span><span class="co">#&gt; [1] 0.1906156</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $SE</span></span>
-<span><span class="co">#&gt; [1] 0.05886557</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $MC.Error</span></span>
-<span><span class="co">#&gt; [1] 0.0001861493</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $Estimand</span></span>
-<span><span class="co">#&gt; [1] "a * (b + theta3 * 0)"</span></span></code></pre></div>
-<p>Without <code>treatment_level</code>, <code>infer(type = "mc")</code>
-stops and asks for it. MBCO needs no such choice: its null, <span class="math inline">\(a = 0\)</span> or <span class="math inline">\(b =
-\theta_3 = 0\)</span>, removes the indirect effect at every <span class="math inline">\(x\)</span>.</p>
+<p>For the interval of such a model, set <code>treatment_level</code>;
+<a href="worked-analysis.html#a-treatment-by-mediator-interaction">the
+worked analysis</a> shows how. The test needs no such choice: its null,
+<span class="math inline">\(a = 0\)</span> or <span class="math inline">\(b = \theta_3 = 0\)</span>, removes the indirect
+effect at every treatment level.</p>
 </div>
 <div class="section level2">
 <h2 id="why-mbco-does-not-commute-with-rubins-rules">Why MBCO does not commute with Rubin’s rules<a class="anchor" aria-label="anchor" href="#why-mbco-does-not-commute-with-rubins-rules"></a>
 </h2>
-<p>The <strong>model-based constrained optimization</strong> (MBCO) test
-of mediation tests <span class="math inline">\(H_0: a b = 0\)</span>.
-Because <span class="math inline">\(a b = 0\)</span> iff <span class="math inline">\(a = 0\)</span> <strong>or</strong> <span class="math inline">\(b = 0\)</span>, the constrained log-likelihood is
-a <strong>branch union</strong>: the better of the “drop the a-path” and
-“drop the b-path” fits,</p>
-<p><span class="math display">\[
-T = 2\left[\ell_{\text{full}} - \max(\ell_{a=0},\, \ell_{b=0})\right].
-\]</span></p>
-<p>That <code><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max()</a></code> is non-linear, so the MBCO statistic of the
-<em>pooled</em> estimate is <strong>not</strong> the pool of the
-per-imputation MBCO statistics. You cannot pool first and test second.
-Instead, missingmed keeps every per-imputation fit and combines the
-<strong>likelihood-ratio statistics</strong> with the
-<strong>D4</strong> rule (Chan &amp; Meng, 2022; Grund, Lüdtke &amp;
-Robitzsch, 2023):</p>
-<p><span class="math display">\[
-d_S = \frac{\text{LRT(stacked data)}}{K}, \quad
-r_4 = \max\!\left(0, \tfrac{K+1}{k(K-1)}(\bar d - d_S)\right), \quad
-D_4 = \frac{d_S}{k(1 + r_4)} \sim F_{k,\nu}, \quad
-\nu = k(K-1)\left(1 + \frac{1}{r_4}\right)^2,
-\]</span></p>
-<p>where <span class="math inline">\(\bar d = K^{-1} \sum_{i}
-d_{i}\)</span> averages the per-imputation statistics. The two
-<code>ariv</code> options differ only in <span class="math inline">\(d_{i}\)</span>. Let <span class="math inline">\(B\)</span> be the branch the stacked constrained
-fit chose, <span class="math inline">\(a = 0\)</span> or <span class="math inline">\(b = 0\)</span>. Then</p>
-<p><span class="math display">\[
-d_{i}^{\text{fixed}} = 2\left[\ell_{\text{full}, i} - \ell_{B,
-i}\right],
-\qquad
-d_{i}^{\text{own}} = 2\left[\ell_{\text{full}, i}
-  - \max(\ell_{a=0, i},\, \ell_{b=0, i})\right],
-\]</span></p>
-<p>with <span class="math inline">\(\ell_{\cdot, i}\)</span> the
-log-likelihood in imputation <span class="math inline">\(i\)</span>.
-<code>"fixed"</code> evaluates every imputation at the same constraint
-<span class="math inline">\(B\)</span>; <code>"own"</code> takes each
-imputation’s maximum.</p>
+<p>The indirect effect <span class="math inline">\(a b\)</span> is zero
+when <span class="math inline">\(a = 0\)</span> <strong>or</strong>
+<span class="math inline">\(b = 0\)</span>. So the test fits the model
+twice more, once with each path set to zero, and keeps the better of the
+two. One imputation may favor <span class="math inline">\(a = 0\)</span>
+and another <span class="math inline">\(b = 0\)</span>, and pooled
+estimates cannot show that. You cannot pool first and test second.</p>
+<p>missingmed therefore keeps every per-imputation fit and pools the
+likelihood-ratio statistics with the D4 rule (Chan &amp; Meng, 2022;
+Grund, Lüdtke &amp; Robitzsch, 2023). <code><a href="../articles/technical.html">vignette("technical")</a></code>
+has the formulas, also for the two <code>ariv</code> options.</p>
 <p>The per-imputation fits are available directly:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">acc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/per_imputation_list.html">per_imputation_list</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="va">acc</span><span class="op">$</span><span class="va">m</span></span>
 <span><span class="co">#&gt; [1] 20</span></span>
@@ -527,10 +446,12 @@ imputation’s maximum.</p>
 </h2>
 <p>The test is the smaller of two likelihood-ratio statistics, so it is
 <strong>conservative</strong> rather than exact when the null is true on
-a boundary. In a simulation of the lavaan models (40 settings, 1000
-replications each, <span class="math inline">\(n\)</span> = 200 and 500,
-25% and 40% of the mediator or its indicators missing, 20 imputations,
-normal data, 5% level):</p>
+a boundary: with two weak paths it rejects less often than 5%, so a
+nonsignificant result there is not evidence of no mediation. In a
+simulation of the lavaan models (40 settings, 1000 replications each,
+<span class="math inline">\(n\)</span> = 200 and 500, 25% and 40% of the
+mediator or its indicators missing, 20 imputations, normal data, 5%
+level):</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -617,8 +538,8 @@ in a separate simulation; see <code><a href="../reference/infer.html">?infer</a>
 <ul>
 <li>Models with a latent variable or a lavaan model string: the same
 test runs with <code>engine = "lavaan"</code> (maximum likelihood only);
-see <code>vignette("lavaan-sem")</code> (the <em>Structural equation
-models</em> article).</li>
+see the <a href="https://data-wise.github.io/missingmed/articles/lavaan-sem.html"><em>Structural
+equation models</em></a> article.</li>
 <li>FIML-based MBCO.</li>
 <li>IPW: <code>method = "ipw"</code> has no MBCO test.</li>
 </ul>
@@ -638,9 +559,6 @@ for likelihood ratio tests in multiply imputed data sets.
 <li>Tofighi, D., &amp; Kelley, K. (2020). Improved inference in
 mediation analysis: Introducing the model-based constrained optimization
 procedure. <em>Psychological Methods</em>, <em>25</em>(4), 496–515. <a href="https://doi.org/10.1037/met0000259" class="external-link uri">https://doi.org/10.1037/met0000259</a>
-</li>
-<li>van Buuren, S. (2018). <em>Flexible imputation of missing data</em>
-(2nd ed.). Chapman and Hall/CRC. <a href="https://doi.org/10.1201/9780429492259" class="external-link uri">https://doi.org/10.1201/9780429492259</a>
 </li>
 </ul>
 </div>

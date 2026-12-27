@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,8 +47,27 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+<li><a class="dropdown-item" href="../articles/choosing-an-analysis.html">Choosing an analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Set up the model</h6></li>
+    <li><a class="dropdown-item" href="../articles/imputation.html">Preparing the imputations</a></li>
+    <li><a class="dropdown-item" href="../articles/supported-models.html">Supported models</a></li>
+    <li><a class="dropdown-item" href="../articles/ipw-weighting.html">Inverse probability weighting, step by step</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan-sem.html">Structural equation models: the lavaan engine</a></li>
+    <li><a class="dropdown-item" href="../articles/medfit-integration.html">Using missingmed with medfit</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Read and test the results</h6></li>
+    <li><a class="dropdown-item" href="../articles/reading-results.html">Reading the pooled results</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-mi.html">Testing an indirect effect with incomplete data</a></li>
+    <li><a class="dropdown-item" href="../articles/sensitivity-mnar.html">Sensitivity analysis for departures from MAR</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Writing up the results</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Look something up</h6></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">When something fails</a></li>
+    <li><a class="dropdown-item" href="../articles/faq.html">Frequently asked questions</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html">Cookbook</a></li>
+    <li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -83,31 +102,33 @@
       <img src="../logo.png" class="logo" alt=""><h1>Getting started with missingmed</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.1/vignettes/missingmed.Rmd" class="external-link"><code>vignettes/missingmed.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/missingmed.Rmd" class="external-link"><code>vignettes/missingmed.Rmd</code></a></small>
       <div class="d-none name"><code>missingmed.Rmd</code></div>
     </div>
 
     
     
-<p><strong>missingmed</strong> runs regression-based mediation across
-multiply imputed datasets and pools with Rubin’s rules. It is a thin
-orchestration layer: it <strong>fits</strong> each imputation with <a href="https://data-wise.github.io/medfit/" class="external-link">medfit</a> and delegates
-<strong>inference</strong> to <a href="https://data-wise.github.io/rmediation/" class="external-link">RMediation</a>. The S7
-pipeline is four verbs:</p>
+<p><strong>missingmed</strong> estimates an indirect effect when some
+values are missing. You describe the model, fit it to each imputed
+dataset, pool the fits, and ask for an interval or a test. Each step is
+one function:</p>
 <pre><code>set_md_mediation()  -&gt;  run()  -&gt;  pool()  -&gt;  infer()
    MDMediationData    MDMediationFit  MDMediationResult   CI / MBCO</code></pre>
+<p>It fits the models with <a href="https://data-wise.github.io/medfit/" class="external-link">medfit</a> and computes the
+interval with <a href="https://data-wise.github.io/rmediation/" class="external-link">RMediation</a>.</p>
 <div class="section level2">
 <h2 id="a-worked-example">A worked example<a class="anchor" aria-label="anchor" href="#a-worked-example"></a>
 </h2>
 <p>Before running the example, follow the <a href="https://data-wise.github.io/missingmed/index.html#installation">installation
 instructions</a> for missingmed and its tested dependency versions.</p>
 <p>We simulate a simple mediation model <code>X -&gt; M -&gt; Y</code>
-with a confounder <code>C</code>, impose some MAR missingness, and
-impute with <code>mice</code>.</p>
+with a confounder <code>C</code>, delete some values completely at
+random (the simplest case), and impute with <code>mice</code>. The true
+indirect effect is <code>0.5 * 0.4 = 0.20</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Data-Wise/missingmed" class="external-link">missingmed</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300</span></span>
 <span><span class="va">C</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
 <span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="fl">0.3</span> <span class="op">*</span> <span class="va">C</span><span class="op">)</span><span class="op">)</span></span>
@@ -117,7 +138,7 @@ impute with <code>mice</code>.</p>
 <span><span class="va">d</span><span class="op">$</span><span class="va">M</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">45</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span><span class="va">d</span><span class="op">$</span><span class="va">Y</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">30</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span></span>
-<span><span class="va">imp</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="va">d</span>, m <span class="op">=</span> <span class="fl">20</span>, method <span class="op">=</span> <span class="st">"norm"</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">imp</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span><span class="op">(</span><span class="va">d</span>, m <span class="op">=</span> <span class="fl">20</span>, method <span class="op">=</span> <span class="st">"norm"</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="specify-the-mediation-model">1. Specify the mediation model<a class="anchor" aria-label="anchor" href="#specify-the-mediation-model"></a>
 </h3>
@@ -143,24 +164,24 @@ formulas plus the treatment/mediator roles.</p>
 <div class="section level3">
 <h3 id="fit-each-imputation">2. Fit each imputation<a class="anchor" aria-label="anchor" href="#fit-each-imputation"></a>
 </h3>
-<p><code><a href="../reference/run.html">run()</a></code> fits every imputed dataset with
-<code><a href="https://data-wise.github.io/medfit/reference/fit_mediation.html" class="external-link">medfit::fit_mediation()</a></code>, yielding a list of
-<strong>named</strong> <code><a href="https://data-wise.github.io/medfit/reference/MediationData.html" class="external-link">medfit::MediationData</a></code> objects.</p>
+<p><code><a href="../reference/run.html">run()</a></code> fits both regressions in every imputed
+dataset.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run.html">run</a></span><span class="op">(</span><span class="va">md</span><span class="op">)</span></span>
 <span><span class="va">fit</span></span>
 <span><span class="co">#&gt; &lt;MDMediationFit&gt;</span></span>
 <span><span class="co">#&gt;   per-imputation fits: 20 named medfit::MediationData</span></span>
 <span><span class="co">#&gt;   engine: glm </span></span>
-<span><span class="co">#&gt;   per-imputation a*b: mean = 0.3469 (range 0.2684 to 0.4085 )</span></span>
+<span><span class="co">#&gt;   per-imputation a*b: mean = 0.2071 (range 0.164 to 0.2499 )</span></span>
 <span><span class="co">#&gt;   -&gt; pool() for Rubin's-rules estimates; infer() for CIs / MBCO</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="pool-with-rubins-rules">3. Pool with Rubin’s rules<a class="anchor" aria-label="anchor" href="#pool-with-rubins-rules"></a>
 </h3>
-<p><code><a href="../reference/pool.html">pool()</a></code> combines the per-imputation estimates and
-variance-covariance into a single <strong>named</strong> pooled
-<code><a href="https://data-wise.github.io/medfit/reference/MediationData.html" class="external-link">medfit::MediationData</a></code>.</p>
+<p><code><a href="../reference/pool.html">pool()</a></code> combines the fits into one set of estimates and
+standard errors. In the table, <code>a</code> is the effect of the
+treatment on the mediator, <code>b</code> the effect of the mediator on
+the outcome, and <code>c_prime</code> the direct effect.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pool.html">pool</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
@@ -168,29 +189,29 @@ variance-covariance into a single <strong>named</strong> pooled
 <span><span class="co">#&gt;   imputations (m): 20 | engine: glm </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;           term    estimate  std_error       var_w        var_b     var_tot</span></span>
-<span><span class="co">#&gt;  m_(Intercept) -0.16522317 0.08238139 0.005746617 0.0009905497 0.006786694</span></span>
-<span><span class="co">#&gt;            m_X  0.93925967 0.11601493 0.012281822 0.0011215648 0.013459465</span></span>
-<span><span class="co">#&gt;            m_C  0.28887608 0.06017413 0.003393052 0.0002170228 0.003620926</span></span>
-<span><span class="co">#&gt;  y_(Intercept) -0.06574674 0.08649197 0.006525312 0.0009100461 0.007480860</span></span>
-<span><span class="co">#&gt;            y_X  0.25996102 0.14419632 0.017044636 0.0035694682 0.020792577</span></span>
-<span><span class="co">#&gt;            y_M  0.36924532 0.06955480 0.003766726 0.0010201381 0.004837871</span></span>
-<span><span class="co">#&gt;            y_C  0.34579037 0.06714072 0.004105318 0.0003833889 0.004507877</span></span>
-<span><span class="co">#&gt;              a  0.93925967 0.11601493 0.012281822 0.0011215648 0.013459465</span></span>
-<span><span class="co">#&gt;              b  0.36924532 0.06955480 0.003766726 0.0010201381 0.004837871</span></span>
-<span><span class="co">#&gt;        c_prime  0.25996102 0.14419632 0.017044636 0.0035694682 0.020792577</span></span>
+<span><span class="co">#&gt;  m_(Intercept) -0.08489317 0.09192646 0.007519051 0.0008870696 0.008450474</span></span>
+<span><span class="co">#&gt;            m_X  0.53915419 0.13533394 0.016003050 0.0022021193 0.018315275</span></span>
+<span><span class="co">#&gt;            m_C  0.28697559 0.07080565 0.004315363 0.0006648342 0.005013439</span></span>
+<span><span class="co">#&gt;  y_(Intercept)  0.10726203 0.08713187 0.007244133 0.0003312671 0.007591963</span></span>
+<span><span class="co">#&gt;            y_X -0.03313733 0.13197127 0.016308574 0.0010550866 0.017416415</span></span>
+<span><span class="co">#&gt;            y_M  0.38473214 0.06679737 0.003235823 0.0011676816 0.004461889</span></span>
+<span><span class="co">#&gt;            y_C  0.31858147 0.07284818 0.004411376 0.0008528395 0.005306857</span></span>
+<span><span class="co">#&gt;              a  0.53915419 0.13533394 0.016003050 0.0022021193 0.018315275</span></span>
+<span><span class="co">#&gt;              b  0.38473214 0.06679737 0.003235823 0.0011676816 0.004461889</span></span>
+<span><span class="co">#&gt;        c_prime -0.03313733 0.13197127 0.016308574 0.0010550866 0.017416415</span></span>
 <span><span class="co">#&gt;   statistic       df        riv        fmi      p_value</span></span>
-<span><span class="co">#&gt;  -2.0055884 190.8687 0.18098947 0.16198767 4.631251e-02</span></span>
-<span><span class="co">#&gt;   8.0960239 242.8639 0.09588505 0.09491838 2.744109e-14</span></span>
-<span><span class="co">#&gt;   4.8006690 261.3907 0.06715899 0.07002101 2.663939e-06</span></span>
-<span><span class="co">#&gt;  -0.7601485 210.1770 0.14643720 0.13591593 4.480177e-01</span></span>
-<span><span class="co">#&gt;   1.8028271 170.6753 0.21988981 0.18969381 7.317953e-02</span></span>
-<span><span class="co">#&gt;   5.3086960 143.9181 0.28437031 0.23200734 4.094163e-07</span></span>
-<span><span class="co">#&gt;   5.1502330 240.7112 0.09805776 0.09677469 5.412586e-07</span></span>
-<span><span class="co">#&gt;   8.0960239 242.8639 0.09588505 0.09491838 2.744109e-14</span></span>
-<span><span class="co">#&gt;   5.3086960 143.9181 0.28437031 0.23200734 4.094163e-07</span></span>
-<span><span class="co">#&gt;   1.8028271 170.6753 0.21988981 0.18969381 7.317953e-02</span></span>
+<span><span class="co">#&gt;  -0.9234901 224.7749 0.12387508 0.11803419 3.567421e-01</span></span>
+<span><span class="co">#&gt;   3.9838802 211.9455 0.14448654 0.13437574 9.321948e-05</span></span>
+<span><span class="co">#&gt;   4.0530044 201.6803 0.16176527 0.14765169 7.216358e-05</span></span>
+<span><span class="co">#&gt;   1.2310310 272.1153 0.04801546 0.05275222 2.193742e-01</span></span>
+<span><span class="co">#&gt;  -0.2510951 260.0699 0.06792997 0.07072796 8.019389e-01</span></span>
+<span><span class="co">#&gt;   5.7596897 115.4214 0.37890377 0.28703425 7.103121e-08</span></span>
+<span><span class="co">#&gt;   4.3732248 178.8866 0.20299369 0.17788086 2.074176e-05</span></span>
+<span><span class="co">#&gt;   3.9838802 211.9455 0.14448654 0.13437574 9.321948e-05</span></span>
+<span><span class="co">#&gt;   5.7596897 115.4214 0.37890377 0.28703425 7.103121e-08</span></span>
+<span><span class="co">#&gt;  -0.2510951 260.0699 0.06792997 0.07072796 8.019389e-01</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   indirect effect a*b = 0.3468</span></span></code></pre></div>
+<span><span class="co">#&gt;   indirect effect a*b = 0.2074</span></span></code></pre></div>
 <p><code>res@pooled</code> is a medfit object, so medfit functions such
 as <code>nie()</code> (the indirect effect) and <code>pm()</code> (the
 proportion mediated) work on it. The <em>Using missingmed with
@@ -200,32 +221,36 @@ take from missingmed instead.</p>
 <div class="section level3">
 <h3 id="inference-on-the-indirect-effect">4. Inference on the indirect effect<a class="anchor" aria-label="anchor" href="#inference-on-the-indirect-effect"></a>
 </h3>
-<p>The Monte-Carlo / distribution-of-the-product CI is computed by
-RMediation on the pooled object:</p>
+<p>The Monte Carlo interval for the indirect effect
+<code>a * b</code>:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">res</span>, type <span class="op">=</span> <span class="st">"mc"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $CI</span></span>
-<span><span class="co">#&gt; [1] 0.2029879 0.5116680</span></span>
+<span><span class="co">#&gt; [1] 0.09489627 0.34193148</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $Estimate</span></span>
-<span><span class="co">#&gt; [1] 0.34706</span></span>
+<span><span class="co">#&gt; [1] 0.2070435</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $SE</span></span>
-<span><span class="co">#&gt; [1] 0.07851401</span></span>
+<span><span class="co">#&gt; [1] 0.06275147</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $MC.Error</span></span>
-<span><span class="co">#&gt; [1] 0.0002482831</span></span></code></pre></div>
-<p>For the <strong>MBCO</strong> likelihood-ratio test of
-<code>H0: a*b = 0</code>, use the fit object (see
-<code><a href="../articles/mbco-mi.html">vignette("mbco-mi")</a></code> for why pooling does not commute with
-MBCO):</p>
+<span><span class="co">#&gt; [1] 0.0001984376</span></span></code></pre></div>
+<p><code>CI</code> is the 95% interval. If it excludes zero, the data
+support an indirect effect.</p>
+<p>For a test of no indirect effect, use the MBCO test. It needs the
+fits, not the pooled result (<code><a href="../articles/mbco-mi.html">vignette("mbco-mi")</a></code> explains
+why):</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mbco"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
-<span><span class="co">#&gt;   D4 = 24.97 on F(1, 248.8), p = 1.101e-06</span></span>
-<span><span class="co">#&gt;   r4 = 0.3818 (ariv = "fixed") | d_S = 34.5 </span></span>
-<span><span class="co">#&gt;   stacked constrained fit: b = 0 branch</span></span>
-<span><span class="co">#&gt;   imputations on the a = 0 branch: 0% (not mixed)</span></span></code></pre></div>
+<span><span class="co">#&gt;   D4 = 15.69 on F(1, 1361), p = 7.864e-05</span></span>
+<span><span class="co">#&gt;   r4 = 0.134 (ariv = "fixed") | d_S = 17.79 </span></span>
+<span><span class="co">#&gt;   stacked constrained fit: a = 0 branch</span></span>
+<span><span class="co">#&gt;   imputations on the a = 0 branch: 100% (not mixed)</span></span></code></pre></div>
+<p><code>p</code> is the p-value of the test: a small one is evidence of
+an indirect effect. <code><a href="../articles/worked-analysis.html">vignette("worked-analysis")</a></code> goes
+through a full analysis.</p>
 </div>
 </div>
 <div class="section level2">
@@ -251,26 +276,23 @@ mediator:</p>
 <span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="fu"><a href="../reference/pool.html">pool</a></span><span class="op">(</span><span class="fu"><a href="../reference/run.html">run</a></span><span class="op">(</span><span class="va">mdb</span><span class="op">)</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"mc"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: The indirect effect is on the link scale: mediator model link = "logit".</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> a*b and its interval are products of link-scale coefficients, not a difference in probabilities or means.</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> See the FAQ, "Binary mediator or outcome?", and section 5A of vignette("technical").</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> See https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models</span></span>
 <span><span class="co">#&gt; <span style="color: #555555;">This warning is displayed once per session.</span></span></span>
 <span><span class="co">#&gt; $CI</span></span>
-<span><span class="co">#&gt; [1] 0.3538779 1.4974422</span></span>
+<span><span class="co">#&gt; [1] 0.4297815 1.8486130</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $Estimate</span></span>
-<span><span class="co">#&gt; [1] 0.8944666</span></span>
+<span><span class="co">#&gt; [1] 1.102428</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $SE</span></span>
-<span><span class="co">#&gt; [1] 0.2916343</span></span>
+<span><span class="co">#&gt; [1] 0.361669</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $MC.Error</span></span>
-<span><span class="co">#&gt; [1] 0.0009222285</span></span></code></pre></div>
-<p><strong>Mind the scale.</strong> With a non-identity link,
-<code>a</code> and <code>b</code> are link-scale coefficients, so
-<code>a * b</code> and its interval are on the link scale as well –
-here, a change in <code>Y</code> per log-odds of <code>M</code>. It is
-not a risk difference or an odds ratio, and exponentiating it does not
-make one. <code><a href="../articles/technical.html">vignette("technical")</a></code> has the full table and the
-reasoning.</p>
+<span><span class="co">#&gt; [1] 0.001143698</span></span></code></pre></div>
+<p><strong>Mind the scale.</strong> The effect is now a change in
+<code>Y</code> per log-odds of <code>M</code>, not a difference in
+probabilities. See <a href="https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models"><em>Reading
+the pooled results</em></a>.</p>
 </div>
 <div class="section level2">
 <h2 id="structural-equation-models-and-latent-mediators">Structural equation models and latent mediators<a class="anchor" aria-label="anchor" href="#structural-equation-models-and-latent-mediators"></a>

@@ -26,7 +26,7 @@ md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
 fit <- run(md)
 ```
 
-(Three imputations keep the page fast; use 20 or more for a real
+(Three to five imputations keep the page fast; use 20 or more for a real
 analysis.)
 
 ## 1. Test a latent mediator with MBCO
@@ -105,8 +105,9 @@ mbco_d4(mice::complete(imp, "all"), Y ~ X + M * W, M ~ X + W,
 
 ## 4. Put MI and IPW side by side
 
-Both give a Monte Carlo interval for the indirect effect. IPW keeps the
-complete cases and weights them; MI fills in the missing values.
+Both give a Monte Carlo interval for the indirect effect. For which to
+use, see [*Choosing an
+analysis*](https://data-wise.github.io/missingmed/articles/choosing-an-analysis.md).
 
 ``` r
 
@@ -122,9 +123,6 @@ rbind(
 #> MI  0.1123104 0.02107355 0.2403565
 #> IPW 0.1198516 0.02302033 0.2548101
 ```
-
-IPW has no MBCO test and no delta sensitivity analysis: it has no
-imputations.
 
 ## 5. Move fitting options out of `run()`
 
@@ -149,9 +147,9 @@ fit_opts <- run(md_opts)
 
 The test is the smaller of two likelihood-ratio statistics (the `a = 0`
 and the `b = 0` branch). `branch_mix` says whether the imputations
-disagreed about which branch was smaller. `ariv = "fixed"` tests every
-imputation on the stacked data’s branch; `ariv = "own"` lets each
-choose.
+disagreed about which branch was smaller. That is when `ariv` matters;
+see [*Testing an indirect
+effect*](https://data-wise.github.io/missingmed/articles/mbco-mi.html#ariv-fixed-or-own).
 
 ``` r
 
@@ -165,36 +163,12 @@ rbind(fixed = summ(fixed), own = summ(own))
 ```
 
 `branch_mix` compares the imputation winners with each other. Check the
-stack’s choice with `fixed@stacked_branch`. The modes use the same
-branch in every imputation when every imputation agrees with the stack.
-Both modes require a common number of restrictions `k` for the
-comparisons they pool.
+stack’s choice with `fixed@stacked_branch`.
 
 ## 7. Recover from a refit that did not converge
 
-An outcome that a predictor separates almost perfectly makes a logistic
-refit fail, and the test refuses to return a p-value computed from it.
-The message names the dataset, the branch and the model.
-
-``` r
-
-set.seed(2)
-bad <- lapply(1:3, function(k) {
-  x <- rnorm(100)
-  m <- 0.5 * x + rnorm(100)
-  data.frame(X = x, M = m, Y = as.integer(m > 0))   # Y is separated by M
-})
-mbco_d4(bad, Y ~ M + X, M ~ X,
-  family_y = binomial(), treatment = "X", mediator = "M"
-)
-#> Warning: glm.fit: algorithm did not converge
-#> Warning: glm.fit: fitted probabilities numerically 0 or 1 occurred
-#> Error:
-#> ! Fitting the MBCO models failed in imputation 1: the full outcome model did not converge. Rescale the variables or merge sparse factor levels; the data may be separated.
-```
-
-Rescale the variables, merge sparse factor levels, or simplify the
-outcome model, then rerun.
+This recipe is now in [*When something
+fails*](https://data-wise.github.io/missingmed/articles/troubleshooting.html#the-test-stopped-with-model-did-not-converge).
 
 ## 8. Run a large simulation on a cluster
 

@@ -125,8 +125,11 @@ ones. Two choices matter:
   Leaving it out would make the imputation model assume no relation
   between `M` and `Y`, and pull the `b` path toward zero.
 - **Use enough imputations.** We use `m = 20`. More imputations reduce
-  the Monte Carlo noise in the pooled results, and with few of them the
-  interval in step 4 can be too narrow.
+  the Monte Carlo noise in the pooled results. With few of them the
+  interval in step 4 can be very wide and unstable.
+
+[`vignette("imputation")`](https://data-wise.github.io/missingmed/articles/imputation.md)
+covers the other choices and how to check the result.
 
 ``` r
 
@@ -202,10 +205,11 @@ pooled `a` and `b`.
 ### Step 5: test the indirect effect with D4-MBCO
 
 The Monte Carlo interval answers “which values of `a * b` are
-plausible”. A test answers “is `a * b` zero”. The model-based
-constrained optimization (MBCO) test compares the fit of the full model
-with the best fit in which the indirect effect is zero, that is, with
-`a = 0` or with `b = 0`.
+plausible”. A test answers “is `a * b` zero”: a small p-value is
+evidence of an indirect effect. The model-based constrained optimization
+(MBCO) test compares the fit of the full model with the best fit in
+which the indirect effect is zero, that is, with `a = 0` or with
+`b = 0`.
 
 Under multiple imputation, MBCO cannot simply be averaged across
 imputations. `infer(type = "mbco")` uses the D4 statistic instead: it
@@ -274,17 +278,11 @@ rbind(fixed = S7::S7_data(fixed), own = S7::S7_data(own))
 #> own   0.11733977 0.731954 0.06993843 4446.7168 0.1255463
 ```
 
-- `ariv = "fixed"` (the default) takes the branch the **stacked**
-  constrained fit chose and tests every imputation on that same branch.
-- `ariv = "own"` lets each imputation use its own better branch when
-  computing the variance correction `r4`.
-
-When the branches are mixed, as here (`branch_mix` is `TRUE` in the
-printout), the two choices give different `r4` and p-values. When they
-are not mixed, as in step 5, they agree exactly. Report which one you
-used;
-[`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md)
-documents both.
+When the branches are mixed, as here (the printout says `mixed`), the
+two choices give different p-values. When they are not, as in step 5,
+they agree exactly. Keep the default, `"fixed"`, and report it.
+[`vignette("mbco-mi")`](https://data-wise.github.io/missingmed/articles/mbco-mi.md)
+explains both.
 
 ### Step 7: how much does the conclusion depend on MAR?
 
@@ -389,9 +387,9 @@ r <- infer(fit, type = "mbco", level = 0.90)
 #> Warning: Ignored for type = "mbco": `level`.
 ```
 
-MBCO is a test, so it has no confidence level: `level`, `n.mc` and
-`treatment_level` are ignored with a warning under `type = "mbco"`. A
-misspelled argument is an error:
+MBCO is a test, so it has no confidence level: `level`, `n.mc`,
+`treatment_level` and `draws` are ignored with a warning under
+`type = "mbco"`. A misspelled argument is an error:
 
 ``` r
 
@@ -406,6 +404,11 @@ If the effect of the mediator on the outcome differs between arms, add
 `treat:M` to the outcome model. The indirect effect is then
 `a * (b + theta3 * x)`: it depends on the treatment level `x` at which
 the mediator’s effect is evaluated.
+
+This example reuses `imp`, whose imputation model has no interaction, to
+show the commands. In your own analysis, allow for the interaction when
+you impute; see
+[`vignette("imputation")`](https://data-wise.github.io/missingmed/articles/imputation.md).
 
 ``` r
 
@@ -474,11 +477,9 @@ summary(sens_mbco)
 ```
 
 For an MBCO curve the null is retained at a shift when `p > 1 - level`.
-If a rung fails to produce a result (an `NA` row),
-[`summary()`](https://rdrr.io/r/base/summary.html) still reports the
-tipping point when every such rung lies farther from MAR than it,
-because those rungs cannot change the answer; otherwise it says the
-tipping point is undetermined and names the rungs.
+If the test fails at some shift (an `NA` row),
+[`summary()`](https://rdrr.io/r/base/summary.html) says whether that
+could change the tipping point.
 
 ## Summary
 
@@ -491,8 +492,10 @@ tipping point is undetermined and names the rungs.
 | Test | `infer(type = "mbco")` | D4-MBCO test of `a * b = 0` |
 | Departures from MAR | [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md) | a sensitivity curve and tipping point |
 
+To put these results in a paper, see [*Writing up the
+results*](https://data-wise.github.io/missingmed/articles/reporting.html).
 See
 [`vignette("mbco-mi")`](https://data-wise.github.io/missingmed/articles/mbco-mi.md)
 for more on the D4-MBCO test and
 [`vignette("technical")`](https://data-wise.github.io/missingmed/articles/technical.md)
-for the pooling details.
+for the formulas.

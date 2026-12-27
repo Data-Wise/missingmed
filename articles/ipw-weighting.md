@@ -146,7 +146,8 @@ With the default predictors, these models predict missingness from the
 variables that are fully observed. The probability of being complete is
 then assumed to depend on those only, not on the observed values of the
 other incomplete variables. For non-monotone data that is stricter than
-general missing at random (technical vignette, section 5.2).
+general missing at random; see [*Inverse probability
+weights*](https://data-wise.github.io/missingmed/articles/technical.html#inverse-probability-weights).
 
 In a simulation with known weights (162 settings, n up to 5,000, 25% and
 40% missing in each variable), the largest bias in `b` at n = 5,000 was
@@ -160,12 +161,12 @@ a few hundred complete cases (below) is shared by every form.
 
 ## Stabilizing and trimming
 
-`weight_stabilize = TRUE` (the default) multiplies by the marginal
-probability of being observed. When the outcome regression is correctly
-specified this leaves the estimate’s target unchanged, and it shrinks
-the weights’ spread. `weight_trim` is an upper quantile: `0.95` caps the
-largest 5% of weights at the 95th percentile. `1` (default) means no
-trimming.
+`weight_stabilize = TRUE` (the default) multiplies by the probability of
+being observed given the treatment alone. When the outcome regression is
+correctly specified this leaves the estimate’s target unchanged, and it
+shrinks the weights’ spread. `weight_trim` is an upper quantile: `0.95`
+caps the largest 5% of weights at the 95th percentile. `1` (default)
+means no trimming.
 
 ``` r
 
@@ -198,6 +199,15 @@ as **known**: the uncertainty from estimating them is not propagated. A
 variance that does propagate it exists internally but is not enabled: in
 a 48-setting simulation (2,000 replications each) it was no better than
 the current one.
+
+Treating them as known does not make the intervals too narrow when the
+weight model is right. The variance of each coefficient is then too
+large, if anything (Robins, Rotnitzky and Zhao, 1994, section 6.1;
+Lunceford and Davidian, 2004, section 3.1; Seaman and White, 2013,
+section 8). That result is for large samples and for one coefficient,
+not for the product `a * b`. In our simulations the variance that
+accounts for the estimated weights was 1% to 3% smaller, and it never
+repaired an interval that covered too little.
 
 Two things limit how far the intervals can be trusted, whatever the
 variance:
@@ -234,12 +244,12 @@ round(rbind(MI = cmp(mi), IPW = cmp(ipw)), 3)
 #> IPW 0.320 0.300   0.015
 ```
 
-Both rely on the missing-at-random assumption. Imputation uses every row
-and usually has smaller standard errors; IPW is simpler to describe and
-does not need an imputation model for the mediator, but depends on the
-missingness model and discards incomplete rows. When they disagree by
-more than their standard errors, suspect a misspecified model on one
-side.
+The two need not agree exactly: imputation also uses the incomplete
+rows. When they disagree by more than their standard errors, it is not a
+bug but a hint. Usually the weight model lacks a variable that predicts
+missing values, or the imputation model does not fit the analysis. For
+which to use, see [*Choosing an
+analysis*](https://data-wise.github.io/missingmed/articles/choosing-an-analysis.md).
 
 ## Limits
 
@@ -249,3 +259,17 @@ side.
 - `infer(type = "mbco")` is not implemented for IPW. Use `type = "mc"`.
 - `engine = "lavaan"` works with IPW, with robust standard errors only;
   see the *Structural equation models* article.
+
+## References
+
+- Lunceford, J. K., & Davidian, M. (2004). Stratification and weighting
+  via the propensity score in estimation of causal treatment effects: a
+  comparative study. *Statistics in Medicine*, *23*(19), 2937–2960.
+  <https://doi.org/10.1002/sim.1903>
+- Robins, J. M., Rotnitzky, A., & Zhao, L. P. (1994). Estimation of
+  regression coefficients when some regressors are not always observed.
+  *Journal of the American Statistical Association*, *89*(427), 846–866.
+  <https://doi.org/10.1080/01621459.1994.10476818>
+- Seaman, S. R., & White, I. R. (2013). Review of inverse probability
+  weighting for dealing with missing data. *Statistical Methods in
+  Medical Research*, *22*(3), 278–295.

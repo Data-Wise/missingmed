@@ -1,11 +1,54 @@
 # Supported models
 
 [`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md)
-checks the model before fitting. The examples below exercise the formula
-interface for `engine = "glm"`. Each refusal in the code is asserted, so
-the page fails to build if one of those rules changes. The lavaan
-interface takes a model string and has its own
+checks the model before fitting. This page covers the formula interface.
+The lavaan interface takes a model string and has its own
 [requirements](https://data-wise.github.io/missingmed/articles/lavaan-sem.md).
+
+## The model
+
+Two regressions with named roles:
+
+- the **mediator model** `formula_m`, whose response is the mediator and
+  which contains the treatment as a main effect;
+- the **outcome model** `formula_y`, which contains the treatment and
+  the mediator as main effects.
+
+Covariates enter either model freely. Formulas are expanded against the
+data first, so `Y ~ .` is checked as the model that
+[`run()`](https://data-wise.github.io/missingmed/reference/run.md) fits.
+
+Each analysis estimates the effect through **one mediator**.
+
+## Summary of the rules
+
+| Rule | Example refused |
+|----|----|
+| `formula_m`’s response is the bare mediator column | `C ~ X`, `log(M) ~ X` |
+| `formula_y`’s response does not involve the mediator | `M ~ X + C` as the outcome model |
+| the treatment is a main effect of both models | `Y ~ M + C` |
+| the mediator is a main effect of the outcome model | `Y ~ X + C` |
+| treatment and mediator appear only as main effects, plus one `X:M` in the outcome model | `X:C`, `M:W`, `X:M:W`, `I(X^2)`, `poly(X, 2)` |
+| `X:M` only with Gaussian identity-link models | `X:M` with `family_y = binomial()` |
+| the treatment column is numeric | factor, character, logical |
+| `treatment` and `mediator` are syntactic R names | `"my M"` |
+| Formula engines are `"glm"` and `"regmedint"`. The latter needs the regmedint package and `method = "mi"`. | `engine = "regmedint"` with `method = "ipw"` |
+
+[`?set_md_mediation`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md)
+lists the same rules under *Details*, together with the checks on IPW’s
+`weight_formula`.
+
+The `X:M` rule reads the families. A `yreg` such as `"logistic"` in
+`engine_args` of `engine = "regmedint"` passes it and fits a nonlinear
+outcome model.
+[`infer()`](https://data-wise.github.io/missingmed/reference/infer.md)
+then warns about the [scale of the
+interval](https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models).
+
+## Examples
+
+The examples use this data and a small helper that reports whether a
+model is accepted.
 
 ``` r
 
@@ -34,20 +77,7 @@ accepts <- function(...) {
 (Three imputations keep the page fast; use 20 or more for a real
 analysis.)
 
-## The model
-
-Two regressions with named roles:
-
-- the **mediator model** `formula_m`, whose response is the mediator and
-  which contains the treatment as a main effect;
-- the **outcome model** `formula_y`, which contains the treatment and
-  the mediator as main effects.
-
-Covariates enter either model freely. Formulas are expanded against the
-data first, so `Y ~ .` is checked as the model that
-[`run()`](https://data-wise.github.io/missingmed/reference/run.md) fits.
-
-## Accepted
+### Accepted
 
 ``` r
 
@@ -69,9 +99,9 @@ The treatment may be binary or continuous, as long as the column is
 numeric. The outcome’s response may be a transform (`I(Y > 0)` above);
 the mediator’s may not, as shown next.
 
-## Refused
+### Refused
 
-Each rule below names the term or argument at fault.
+Each message names the term or argument at fault.
 
 ``` r
 
@@ -113,31 +143,6 @@ imp_f <- mice::mice(d_f, m = 2, method = meth, printFlag = FALSE, seed = 1)
 stopifnot(!accepts(imp_f, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M"))
 #> Refused: `treatment` 'X' must be a numeric column (0/1 for a binary treatment, or continuous), not factor. Recode it to numeric before calling set_md_mediation().
 ```
-
-## Summary of the rules
-
-| Rule | Example refused |
-|----|----|
-| `formula_m`’s response is the bare mediator column | `C ~ X`, `log(M) ~ X` |
-| `formula_y`’s response does not involve the mediator | `M ~ X + C` as the outcome model |
-| the treatment is a main effect of both models | `Y ~ M + C` |
-| the mediator is a main effect of the outcome model | `Y ~ X + C` |
-| treatment and mediator appear only as main effects, plus one `X:M` in the outcome model | `X:C`, `M:W`, `X:M:W`, `I(X^2)`, `poly(X, 2)` |
-| `X:M` only with Gaussian identity-link models | `X:M` with `family_y = binomial()` |
-| the treatment column is numeric | factor, character, logical |
-| `treatment` and `mediator` are syntactic R names | `"my M"` |
-| Formula engines are `"glm"` and `"regmedint"`. The latter needs the regmedint package and `method = "mi"`. | `engine = "regmedint"` with `method = "ipw"` |
-
-[`?set_md_mediation`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md)
-lists the same rules under *Details*, together with the checks on IPW’s
-`weight_formula`.
-
-The `X:M` rule reads the families. A `yreg` such as `"logistic"` in
-`engine_args` of `engine = "regmedint"` passes it and fits a nonlinear
-outcome model.
-[`infer()`](https://data-wise.github.io/missingmed/reference/infer.md)
-then warns that the interval is on the log-odds or log scale, not a
-difference in probabilities or means.
 
 ## Extra limits of `engine = "regmedint"`
 

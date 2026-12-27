@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,8 +47,27 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+<li><a class="dropdown-item" href="../articles/choosing-an-analysis.html">Choosing an analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Set up the model</h6></li>
+    <li><a class="dropdown-item" href="../articles/imputation.html">Preparing the imputations</a></li>
+    <li><a class="dropdown-item" href="../articles/supported-models.html">Supported models</a></li>
+    <li><a class="dropdown-item" href="../articles/ipw-weighting.html">Inverse probability weighting, step by step</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan-sem.html">Structural equation models: the lavaan engine</a></li>
+    <li><a class="dropdown-item" href="../articles/medfit-integration.html">Using missingmed with medfit</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Read and test the results</h6></li>
+    <li><a class="dropdown-item" href="../articles/reading-results.html">Reading the pooled results</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-mi.html">Testing an indirect effect with incomplete data</a></li>
+    <li><a class="dropdown-item" href="../articles/sensitivity-mnar.html">Sensitivity analysis for departures from MAR</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Writing up the results</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Look something up</h6></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">When something fails</a></li>
+    <li><a class="dropdown-item" href="../articles/faq.html">Frequently asked questions</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html">Cookbook</a></li>
+    <li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -83,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Using missingmed with medfit</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.1/vignettes/articles/medfit-integration.Rmd" class="external-link"><code>vignettes/articles/medfit-integration.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/medfit-integration.Rmd" class="external-link"><code>vignettes/articles/medfit-integration.Rmd</code></a></small>
       <div class="d-none name"><code>medfit-integration.Rmd</code></div>
     </div>
 
@@ -304,11 +323,10 @@ gives the four-way decomposition of the pooled effect:</p>
 <p><code>nie()</code> on such a result is the total natural indirect
 effect. It corresponds to
 <code>infer(type = "mc", treatment_level = 1)</code>.</p>
-<p><strong>Mind the scale.</strong> With a logit, probit or log link,
-these functions still return numbers, but the numbers combine link-scale
-coefficients. Do not read <code>nie()</code>, <code>nde()</code>,
-<code>te()</code> or <code>pm()</code> as effects on probabilities or
-means. See section 5A of <code><a href="../articles/technical.html">vignette("technical")</a></code>.</p>
+<p><strong>Mind the scale.</strong> For a binary or count model, do not
+read <code>nie()</code>, <code>nde()</code>, <code>te()</code> or
+<code>pm()</code> as effects on probabilities or means. See <a href="reading-results.html#binary-and-count-models"><em>Reading the
+pooled results</em></a>.</p>
 </div>
 <div class="section level2">
 <h2 id="what-to-take-from-missingmed-instead">What to take from missingmed instead<a class="anchor" aria-label="anchor" href="#what-to-take-from-missingmed-instead"></a>
@@ -342,13 +360,22 @@ freedom</td>
 <td>the product of two paths is not normally distributed</td>
 </tr>
 <tr class="odd">
+<td>the standard error of <code>nde</code>, <code>te</code> or
+<code>int_ref</code> from <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code>, with <code>X:M</code> and
+covariates</td>
+<td>nothing: missingmed gives no interval for these effects</td>
+<td>the pooled object holds no data, so medfit 0.28.0 and earlier get
+the standard error wrong; see <a href="#which-medfit-version-you-need">below</a>
+</td>
+</tr>
+<tr class="even">
 <td>a likelihood-ratio test</td>
 <td><code>infer(fit, type = "mbco")</code></td>
 <td>the test needs the fit to each imputation; it is not available with
 <code>method = "ipw"</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code><a href="https://data-wise.github.io/medfit/reference/bootstrap_mediation.html" class="external-link">medfit::bootstrap_mediation()</a></code> with
 <code>method = "nonparametric"</code>
@@ -438,6 +465,24 @@ for these models on an older medfit. missingmed 0.11.4 and earlier did
 not, so refit any such analysis with medfit 0.27.0 or later. If you
 cannot update medfit and need only a test of the indirect effect,
 <code><a href="../reference/mbco_d4.html">mbco_d4()</a></code> is not affected.</li>
+</ul>
+<p>Two problems are in every version up to 0.28.0. They are fixed in
+medfit’s development version:</p>
+<ul>
+<li>
+<strong><code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> on a pooled result</strong> with a
+treatment-by-mediator interaction <em>and</em> covariates. The standard
+errors of the direct effect (<code>nde</code>), the total effect
+(<code>te</code>) and <code>int_ref</code> are wrong, and there is no
+warning. They can be far too large or too small. The estimates are
+right, and so are the paths and the indirect effect. The fixed version
+gives <code>NA</code> and a warning.</li>
+<li>
+<strong><code>engine = "regmedint"</code></strong> with
+<code>yreg = "loglinear"</code>. The standard errors of the outcome
+model are too large for a binary outcome, because they are not the
+robust ones that regmedint reports. The estimates are right. Refit such
+an analysis when the fixed version is released.</li>
 </ul>
 <p>Check your version with <code>packageVersion("medfit")</code>.
 medfit’s <a href="https://data-wise.github.io/medfit/news/index.html" class="external-link">changelog</a>

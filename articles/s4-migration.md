@@ -92,10 +92,8 @@ in the pooled estimates. `res@tidy_table` is the pooled table.
 
 - **MBCO** works for lavaan fits with maximum likelihood
   (`infer(fit, type = "mbco")`, `mbco_d4(model = )`, and
-  `sensitivity_mnar(type = "mbco")`). It is refused, naming the option,
-  for `estimator` other than `"ML"` (`MLR`, `MLM`, `WLSMV`, …), `group`,
-  `ordered` and `sampling.weights`. See the *Structural equation models*
-  article.
+  `sensitivity_mnar(type = "mbco")`), with [some
+  limits](https://data-wise.github.io/missingmed/articles/lavaan-sem.html#what-it-does-not-support).
 - **IPW** works with `engine = "lavaan"`, with robust (sandwich)
   standard errors only.
 - **[`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)**

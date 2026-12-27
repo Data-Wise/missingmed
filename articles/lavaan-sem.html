@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,8 +47,27 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+<li><a class="dropdown-item" href="../articles/choosing-an-analysis.html">Choosing an analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Set up the model</h6></li>
+    <li><a class="dropdown-item" href="../articles/imputation.html">Preparing the imputations</a></li>
+    <li><a class="dropdown-item" href="../articles/supported-models.html">Supported models</a></li>
+    <li><a class="dropdown-item" href="../articles/ipw-weighting.html">Inverse probability weighting, step by step</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan-sem.html">Structural equation models: the lavaan engine</a></li>
+    <li><a class="dropdown-item" href="../articles/medfit-integration.html">Using missingmed with medfit</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Read and test the results</h6></li>
+    <li><a class="dropdown-item" href="../articles/reading-results.html">Reading the pooled results</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-mi.html">Testing an indirect effect with incomplete data</a></li>
+    <li><a class="dropdown-item" href="../articles/sensitivity-mnar.html">Sensitivity analysis for departures from MAR</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Writing up the results</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Look something up</h6></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">When something fails</a></li>
+    <li><a class="dropdown-item" href="../articles/faq.html">Frequently asked questions</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html">Cookbook</a></li>
+    <li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -83,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Structural equation models: the lavaan engine</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.1/vignettes/articles/lavaan-sem.Rmd" class="external-link"><code>vignettes/articles/lavaan-sem.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/lavaan-sem.Rmd" class="external-link"><code>vignettes/articles/lavaan-sem.Rmd</code></a></small>
       <div class="d-none name"><code>lavaan-sem.Rmd</code></div>
     </div>
 
@@ -172,7 +191,8 @@ the data.</p>
 <span><span class="co">#&gt;   -&gt; infer(type = "mc") for the indirect-effect CI</span></span></code></pre></div>
 <p>The pooled <code>a</code>, <code>b</code> and <code>c_prime</code>
 equal what <code>engine = "glm"</code> gives on the same imputations;
-see the <em>Reading the results</em> article for the columns.</p>
+see <a href="reading-results.html"><em>Reading the pooled
+results</em></a> for the columns.</p>
 </div>
 <div class="section level2">
 <h2 id="a-latent-mediator">A latent mediator<a class="anchor" aria-label="anchor" href="#a-latent-mediator"></a>
@@ -355,8 +375,8 @@ message:</p>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> engine "lavaan" failed on the IPW fit: lavaan-&gt;lav_hc_model_scores():  </span></span>
 <span><span class="co">#&gt;    information_meat_hc = "HC3" is not available with sampling weights.</span></span></code></pre></div>
 <p>In these examples the corrections raise the standard errors by about
-2%. This tutorial does not calibrate them: the package’s Monte-Carlo and
-MBCO checks were not run with these options.
+1% to 2%. This tutorial does not calibrate them: the package’s
+Monte-Carlo and MBCO checks were not run with these options.
 <code>information_bread = "observed"</code> left the standard errors
 unchanged for the models in this tutorial.</p>
 </div>
@@ -444,50 +464,19 @@ Robust (scaled) test statistics are excluded because the D4 pooling is
 justified for likelihood-ratio statistics, not for scaled ones, and no
 validated pooling exists yet. Use <code>type = "mc"</code> for those
 fits.</p>
-<p>A failed refit stops the test and identifies the imputation or
-stacked data. SEM MBCO checks medfit’s version-1 outcome ledgers for the
-full fit and both nulls before pooling. Missing, unknown, incomplete or
-mismatched ledgers stop inference. If medfit reports a supported
-covariance failure and supplies a valid retained null likelihood, the
-test can proceed. The warning names the imputation or stacked data and
-the affected null (<code>a = 0</code> or <code>b = 0</code>). Other fit
-errors stop inference.</p>
-<p>For MBCO, the allowed <code>fit_args</code> are
-<code>estimator = "ML"</code>, <code>std.lv</code>,
-<code>std.ov = FALSE</code>, <code>fixed.x</code>,
-<code>conditional.x</code>, <code>meanstructure</code>,
-<code>information</code>, <code>missing</code>, <code>se</code> and
-<code>test</code>. These statistic-invariant options are ignored; medfit
-always receives <code>fixed_x = FALSE</code>. Every other option is
-refused by name, including <code>auto.*</code>,
-<code>orthogonal*</code>, <code>int.*.free</code>, <code>control</code>
-and <code>likelihood = "wishart"</code>. Thus the iteration-limit advice
-for <code><a href="../reference/run.html">run()</a></code> above does not apply to MBCO. Use
-<code>fit_args = list()</code> for defaults; <code>NULL</code> remains
-invalid. <code>std.ov = TRUE</code> is refused because standardization
-can change equality-constrained models.</p>
-<p>MBCO syntax is narrower than lavaan syntax. Fixed tested paths,
-multigroup modifiers, nonlinear/product equalities, inequalities and
-bounded parameters are refused, as are
-<code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code>/<code>label()</code> modifiers and multi-lhs
-regressions. Nulls forcing unsupported variance domains are refused
-before fitting; numerically unresolved affine checks also stop
-inference. No absence of warnings or successful surviving branch is a
-completeness certificate. A null that fails to converge stops inference
-and the error names the imputation or stacked data and the failed null.
-Other unsupported medfit syntax fails explicitly rather than falling
-back to lavaan. Non-finite or materially negative raw likelihood-ratio
-summaries on either branch stop inference; roundoff-sized negatives
-within <code>1e-7</code> are reported and rounded to zero before
-pooling. SEM notices are collected into one dataset-labeled warning that
-inherits the original medfit warning classes. Muffling it by any of
-those classes suppresses the whole combined warning. Improper fits are
-reported by dataset and branch from medfit’s outcome record, even if
-medfit emits no warning.</p>
-<p>MBCO model columns must be numeric or two-level factors; factors with
-more levels are refused even if a newer medfit can expand them. Binary
-factor covariates use the factor-level order for 0/1 coding. The
-treatment must still be numeric under the public data specification.</p>
+<p>The test stops if a refit does not converge or fails, and the message
+names the dataset and the model. A <em>warning</em> that names a null
+model (<code>a = 0</code> or <code>b = 0</code>) means the test went
+ahead; check the dataset it names.</p>
+<p>Write the model in plain lavaan syntax: no bounds, inequalities,
+nonlinear constraints, <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> or <code>label()</code>
+modifiers, or several variables on the left of one regression. The
+tested paths must be free. Columns must be numeric or two-level factors,
+and the treatment numeric.</p>
+<p>The test refits with medfit, so lavaan options such as
+<code>control</code> do not reach it, and most are refused by name.
+<code><a href="../reference/infer.html">?infer</a></code> lists the options that are ignored and those that
+are refused.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

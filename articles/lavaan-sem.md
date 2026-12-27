@@ -91,8 +91,9 @@ res_obs
 ```
 
 The pooled `a`, `b` and `c_prime` equal what `engine = "glm"` gives on
-the same imputations; see the *Reading the results* article for the
-columns.
+the same imputations; see [*Reading the pooled
+results*](https://data-wise.github.io/missingmed/articles/reading-results.md)
+for the columns.
 
 ## A latent mediator
 
@@ -282,9 +283,9 @@ run(ipw_hc("HC3"))
 #>    information_meat_hc = "HC3" is not available with sampling weights.
 ```
 
-In these examples the corrections raise the standard errors by about 2%.
-This tutorial does not calibrate them: the package’s Monte-Carlo and
-MBCO checks were not run with these options.
+In these examples the corrections raise the standard errors by about 1%
+to 2%. This tutorial does not calibrate them: the package’s Monte-Carlo
+and MBCO checks were not run with these options.
 `information_bread = "observed"` left the standard errors unchanged for
 the models in this tutorial.
 
@@ -380,46 +381,18 @@ statistics are excluded because the D4 pooling is justified for
 likelihood-ratio statistics, not for scaled ones, and no validated
 pooling exists yet. Use `type = "mc"` for those fits.
 
-A failed refit stops the test and identifies the imputation or stacked
-data. SEM MBCO checks medfit’s version-1 outcome ledgers for the full
-fit and both nulls before pooling. Missing, unknown, incomplete or
-mismatched ledgers stop inference. If medfit reports a supported
-covariance failure and supplies a valid retained null likelihood, the
-test can proceed. The warning names the imputation or stacked data and
-the affected null (`a = 0` or `b = 0`). Other fit errors stop inference.
+The test stops if a refit does not converge or fails, and the message
+names the dataset and the model. A *warning* that names a null model
+(`a = 0` or `b = 0`) means the test went ahead; check the dataset it
+names.
 
-For MBCO, the allowed `fit_args` are `estimator = "ML"`, `std.lv`,
-`std.ov = FALSE`, `fixed.x`, `conditional.x`, `meanstructure`,
-`information`, `missing`, `se` and `test`. These statistic-invariant
-options are ignored; medfit always receives `fixed_x = FALSE`. Every
-other option is refused by name, including `auto.*`, `orthogonal*`,
-`int.*.free`, `control` and `likelihood = "wishart"`. Thus the
-iteration-limit advice for
-[`run()`](https://data-wise.github.io/missingmed/reference/run.md) above
-does not apply to MBCO. Use `fit_args = list()` for defaults; `NULL`
-remains invalid. `std.ov = TRUE` is refused because standardization can
-change equality-constrained models.
+Write the model in plain lavaan syntax: no bounds, inequalities,
+nonlinear constraints, [`c()`](https://rdrr.io/r/base/c.html) or
+`label()` modifiers, or several variables on the left of one regression.
+The tested paths must be free. Columns must be numeric or two-level
+factors, and the treatment numeric.
 
-MBCO syntax is narrower than lavaan syntax. Fixed tested paths,
-multigroup modifiers, nonlinear/product equalities, inequalities and
-bounded parameters are refused, as are
-[`c()`](https://rdrr.io/r/base/c.html)/`label()` modifiers and multi-lhs
-regressions. Nulls forcing unsupported variance domains are refused
-before fitting; numerically unresolved affine checks also stop
-inference. No absence of warnings or successful surviving branch is a
-completeness certificate. A null that fails to converge stops inference
-and the error names the imputation or stacked data and the failed null.
-Other unsupported medfit syntax fails explicitly rather than falling
-back to lavaan. Non-finite or materially negative raw likelihood-ratio
-summaries on either branch stop inference; roundoff-sized negatives
-within `1e-7` are reported and rounded to zero before pooling. SEM
-notices are collected into one dataset-labeled warning that inherits the
-original medfit warning classes. Muffling it by any of those classes
-suppresses the whole combined warning. Improper fits are reported by
-dataset and branch from medfit’s outcome record, even if medfit emits no
-warning.
-
-MBCO model columns must be numeric or two-level factors; factors with
-more levels are refused even if a newer medfit can expand them. Binary
-factor covariates use the factor-level order for 0/1 coding. The
-treatment must still be numeric under the public data specification.
+The test refits with medfit, so lavaan options such as `control` do not
+reach it, and most are refused by name.
+[`?infer`](https://data-wise.github.io/missingmed/reference/infer.md)
+lists the options that are ignored and those that are refused.

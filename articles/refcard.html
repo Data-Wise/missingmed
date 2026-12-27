@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,8 +47,27 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+<li><a class="dropdown-item" href="../articles/choosing-an-analysis.html">Choosing an analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Set up the model</h6></li>
+    <li><a class="dropdown-item" href="../articles/imputation.html">Preparing the imputations</a></li>
+    <li><a class="dropdown-item" href="../articles/supported-models.html">Supported models</a></li>
+    <li><a class="dropdown-item" href="../articles/ipw-weighting.html">Inverse probability weighting, step by step</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan-sem.html">Structural equation models: the lavaan engine</a></li>
+    <li><a class="dropdown-item" href="../articles/medfit-integration.html">Using missingmed with medfit</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Read and test the results</h6></li>
+    <li><a class="dropdown-item" href="../articles/reading-results.html">Reading the pooled results</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-mi.html">Testing an indirect effect with incomplete data</a></li>
+    <li><a class="dropdown-item" href="../articles/sensitivity-mnar.html">Sensitivity analysis for departures from MAR</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Writing up the results</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Look something up</h6></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">When something fails</a></li>
+    <li><a class="dropdown-item" href="../articles/faq.html">Frequently asked questions</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html">Cookbook</a></li>
+    <li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -83,16 +102,12 @@
       <img src="../logo.png" class="logo" alt=""><h1>Reference card</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.1/vignettes/articles/refcard.Rmd" class="external-link"><code>vignettes/articles/refcard.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/refcard.Rmd" class="external-link"><code>vignettes/articles/refcard.Rmd</code></a></small>
       <div class="d-none name"><code>refcard.Rmd</code></div>
     </div>
 
     
     
-<p>The source test suite checks the support matrix against live calls
-and checks the catalog messages against live conditions or their source.
-The matrix test is skipped when the article is absent from the built
-package.</p>
 <div class="section level2">
 <h2 id="the-pipeline">The pipeline<a class="anchor" aria-label="anchor" href="#the-pipeline"></a>
 </h2>
@@ -144,7 +159,8 @@ analysis with shifted imputed values.</p>
 <h2 id="what-works-where">What works where<a class="anchor" aria-label="anchor" href="#what-works-where"></a>
 </h2>
 <p>Each row is an engine and method. A check mark means the call runs; a
-cross means it is refused with a message from the catalog below.</p>
+cross means it is refused with a message that <a href="troubleshooting.html"><em>When something fails</em></a>
+explains.</p>
 <table class="table">
 <colgroup>
 <col width="20%">
@@ -219,13 +235,9 @@ missingmed or medfit stops. It needs the regmedint package and
 models it accepts. MBCO stops if <code>yreg</code>, <code>mreg</code>,
 <code>interaction</code> or <code>cvar</code> in
 <code>engine_args</code> disagrees with the families and formulas.</li>
-<li>MBCO with <code>lavaan</code> is maximum likelihood only:
-<code>estimator = "MLR"</code>, <code>"MLM"</code>,
-<code>"WLSMV"</code>, and <code>group</code>, <code>ordered</code> and
-<code>sampling.weights</code> in <code>fit_args</code> are refused,
-naming the option. SEM MBCO refits use medfit, while <code><a href="../reference/run.html">run()</a></code>
-uses lavaan; unlisted options (including <code>control</code>,
-<code>auto.*</code> and <code>likelihood</code>) are also refused.</li>
+<li>MBCO with <code>lavaan</code> is maximum likelihood only, and it
+refuses <a href="lavaan-sem.html#what-it-does-not-support">some
+options</a>.</li>
 <li>IPW has no imputations, so it has no MBCO test and no delta
 sensitivity analysis.</li>
 </ul>
@@ -290,139 +302,7 @@ one).</p>
 <div class="section level2">
 <h2 id="errors-and-warnings">Errors and warnings<a class="anchor" aria-label="anchor" href="#errors-and-warnings"></a>
 </h2>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
-</colgroup>
-<thead><tr class="header">
-<th>Condition</th>
-<th>Message contains</th>
-<th>Fix</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>
-<code>glm</code> with <code>X:M</code> and an offset in the mediator
-model, medfit before 0.27.0</td>
-<td><code>wrong for it with medfit</code></td>
-<td>install medfit 0.27.0 or later</td>
-</tr>
-<tr class="even">
-<td>arguments passed through <code>run(...)</code>
-</td>
-<td><code>was deprecated in missingmed</code></td>
-<td>set them with <code>fit_args</code> in
-<code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code>
-</td>
-</tr>
-<tr class="odd">
-<td>a lavaan fit did not converge in <code><a href="../reference/run.html">run()</a></code>
-</td>
-<td><code>did not converge on imputation</code></td>
-<td>simplify the model, or
-<code>fit_args = list(control = list(iter.max = 5000))</code>
-</td>
-</tr>
-<tr class="even">
-<td>MBCO: a glm refit did not converge</td>
-<td><code>model did not converge</code></td>
-<td>rescale variables, merge sparse factor levels; the data may be
-separated</td>
-</tr>
-<tr class="odd">
-<td>MBCO: a glm refit has a non-finite log-likelihood</td>
-<td><code>non-finite log-likelihood</code></td>
-<td>check the data for degenerate columns</td>
-</tr>
-<tr class="even">
-<td>MBCO: a SEM full refit failed</td>
-<td><code>The full model did not converge or is unresolved</code></td>
-<td>simplify/check the model; lavaan controls are not medfit
-controls</td>
-</tr>
-<tr class="odd">
-<td>
-<code>sensitivity_mnar(on_error = "continue")</code>: a rung failed
-(warning)</td>
-<td><code>rung(s) failed</code></td>
-<td>
-<code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> has an <code>error</code> column naming each
-failure; fix the cause and rerun the failed deltas</td>
-</tr>
-<tr class="even">
-<td>MBCO: improper solution in a refit (warning)</td>
-<td><code>improper solution</code></td>
-<td>check the dataset and fit named in the warning for a negative
-variance or boundary estimate</td>
-</tr>
-<tr class="odd">
-<td>MBCO: a null model fits better than the full one</td>
-<td><code>has a higher likelihood than the full model</code></td>
-<td>in the dataset named, check whether the mediator or outcome is an
-exact function of the other variables; if not, rescale the variables or
-merge sparse factor levels</td>
-</tr>
-<tr class="even">
-<td>MBCO with IPW</td>
-<td><code>MBCO inference for IPW is not yet implemented</code></td>
-<td>use <code>type = "mc"</code>
-</td>
-</tr>
-<tr class="odd">
-<td>MBCO with a lavaan estimator other than ML</td>
-<td><code>must be "ML"</code></td>
-<td>use <code>type = "mc"</code>, or refit with ML</td>
-</tr>
-<tr class="even">
-<td>MBCO with fewer than two imputations</td>
-<td><code>at least 2 imputations</code></td>
-<td>re-impute with <code>m &gt;= 2</code>
-</td>
-</tr>
-<tr class="odd">
-<td>MBCO: missing values in a variable the constraint drops</td>
-<td><code>which the MBCO constraint drops</code></td>
-<td>impute every model variable</td>
-</tr>
-<tr class="even">
-<td>
-<code><a href="../reference/mbco_d4.html">mbco_d4()</a></code>: a dropped term such as <code>log(M)</code>
-is undefined in some rows</td>
-<td><code>that the constrained model keeps</code></td>
-<td>impute on the log scale, or with <code>method = "pmm"</code>
-</td>
-</tr>
-<tr class="odd">
-<td>MBCO: the constraint removes a different number of parameters across
-imputations</td>
-<td><code>Under ariv = "fixed"</code></td>
-<td>drop or merge the sparse factor level</td>
-</tr>
-<tr class="even">
-<td>
-<code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> with IPW</td>
-<td><code>not available for method = "ipw"</code></td>
-<td>use <code>method = "mi"</code>
-</td>
-</tr>
-<tr class="odd">
-<td>a failing MBCO refit inside a sensitivity sweep</td>
-<td><code>sensitivity rung</code></td>
-<td>narrow the <code>delta</code> grid; the message names the rung and
-delta</td>
-</tr>
-<tr class="even">
-<td>latent mediator and no <code>target</code> in
-<code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code>
-</td>
-<td><code>`target` is required</code></td>
-<td>name an observed indicator in <code>target</code>
-</td>
-</tr>
-</tbody>
-</table>
+<p>Every message, its cause and the fix are in <a href="troubleshooting.html"><em>When something fails</em></a>.</p>
 </div>
 <div class="section level2">
 <h2 id="where-to-read-more">Where to read more<a class="anchor" aria-label="anchor" href="#where-to-read-more"></a>

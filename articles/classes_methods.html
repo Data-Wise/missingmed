@@ -37,7 +37,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,8 +51,27 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+<li><a class="dropdown-item" href="../articles/choosing-an-analysis.html">Choosing an analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Set up the model</h6></li>
+    <li><a class="dropdown-item" href="../articles/imputation.html">Preparing the imputations</a></li>
+    <li><a class="dropdown-item" href="../articles/supported-models.html">Supported models</a></li>
+    <li><a class="dropdown-item" href="../articles/ipw-weighting.html">Inverse probability weighting, step by step</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan-sem.html">Structural equation models: the lavaan engine</a></li>
+    <li><a class="dropdown-item" href="../articles/medfit-integration.html">Using missingmed with medfit</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Read and test the results</h6></li>
+    <li><a class="dropdown-item" href="../articles/reading-results.html">Reading the pooled results</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-mi.html">Testing an indirect effect with incomplete data</a></li>
+    <li><a class="dropdown-item" href="../articles/sensitivity-mnar.html">Sensitivity analysis for departures from MAR</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Writing up the results</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Look something up</h6></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">When something fails</a></li>
+    <li><a class="dropdown-item" href="../articles/faq.html">Frequently asked questions</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html">Cookbook</a></li>
+    <li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -85,7 +104,7 @@
 
 
 
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.1/vignettes/articles/classes_methods.qmd" class="external-link"><code>vignettes/articles/classes_methods.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/classes_methods.qmd" class="external-link"><code>vignettes/articles/classes_methods.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -181,7 +200,7 @@
 <li>
 <strong><code>MDMediationData</code></strong>, built by <code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code>, holds the analysis specification: the data (a <code><a href="https://amices.org/mice/reference/mids.html" class="external-link">mice::mids</a></code> for <code>method = "mi"</code>, a data frame for <code>method = "ipw"</code>), the two model formulas and families, the treatment and mediator names, and the IPW weight settings.</li>
 <li>
-<strong><code>MDMediationFit</code></strong>, returned by <code><a href="../reference/run.html">run()</a></code>, holds one named <code><a href="https://data-wise.github.io/medfit/reference/MediationData.html" class="external-link">medfit::MediationData</a></code> per imputation in <code>per_imputation</code>, plus the raw fits and, for IPW, the weights. <code>source</code> points back to the <code>MDMediationData</code>, which is how <code>infer(type = "mbco")</code> reaches the imputed datasets.</li>
+<strong><code>MDMediationFit</code></strong>, returned by <code><a href="../reference/run.html">run()</a></code>, holds one named <code><a href="https://data-wise.github.io/medfit/reference/MediationData.html" class="external-link">medfit::MediationData</a></code> per imputation in <code>per_imputation</code> and, for IPW, the weights in <code>weights</code>. <code>source</code> points back to the <code>MDMediationData</code>, which is how <code>infer(type = "mbco")</code> reaches the imputed datasets.</li>
 <li>
 <strong><code>MDMediationResult</code></strong>, returned by <code><a href="../reference/pool.html">pool()</a></code>, holds the Rubin’s-rules pooled <code><a href="https://data-wise.github.io/medfit/reference/MediationData.html" class="external-link">medfit::MediationData</a></code> in <code>pooled</code>, its tidy table with per-coefficient Wald tests, and the within, between and total covariance matrices.</li>
 <li>
@@ -232,7 +251,7 @@
 </table>
 </div>
 </div>
-<p>The methods on the wrong class are refusals with a pointer to the right step: <code>pool(&lt;MDMediationData&gt;)</code> asks for <code><a href="../reference/run.html">run()</a></code> first, and <code>pool(&lt;MDMediationResult&gt;)</code> says the object is already pooled. <code><a href="../reference/pool.html">pool()</a></code> on any other object falls through to <code><a href="https://amices.org/mice/reference/pool.html" class="external-link">mice::pool()</a></code>.</p>
+<p>The methods on the wrong class are refusals with a pointer to the right step: <code>pool(&lt;MDMediationData&gt;)</code> asks for <code><a href="../reference/run.html">run()</a></code> first, and <code>pool(&lt;MDMediationResult&gt;)</code> says the object is already pooled. <code><a href="../reference/pool.html">pool()</a></code> on any other object falls through to <code><a href="https://amices.org/mice/reference/pool.html" class="external-link">mice::pool()</a></code>, except <code>NULL</code> and a data frame, which are refused.</p>
 <p>Output methods are S7 methods on external generics:</p>
 <table class="table caption-top">
 <colgroup>
@@ -269,7 +288,29 @@
 <code>MbcoMIResult</code> (index the underlying vector)</td>
 </tr>
 </tbody>
-</table></section><section class="section level2"><h2 id="working-with-an-mbcomiresult">Working with an <code>MbcoMIResult</code>
+</table></section><section class="section level2"><h2 id="contracts-with-medfit-and-rmediation">Contracts with medfit and RMediation<a class="anchor" aria-label="anchor" href="#contracts-with-medfit-and-rmediation"></a>
+</h2>
+<p>missingmed fits with medfit and computes intervals with RMediation. Neither depends on missingmed, so there is no cycle. What it needs from them is <strong>names</strong>:</p>
+<ul>
+<li>medfit returns a <code>MediationData</code> whose <code>@estimates</code> is a named vector and whose <code>@vcov</code> has the same names: <code>m_(Intercept)</code>, <code>m_X</code>, …, <code>y_(Intercept)</code>, <code>y_X</code>, <code>y_M</code>, …, and the aliases <code>a</code> (<code>m_X</code>), <code>b</code> (<code>y_M</code>) and <code>c_prime</code> (<code>y_X</code>).</li>
+<li>
+<code>RMediation::ci_mediation_data(mu, level, type, n.mc, df)</code> finds <code>a</code> and <code>b</code> by name and fails on an unnamed object. Models with an <code>X:M</code> term use <code><a href="https://data-wise.github.io/rmediation/reference/ci.html" class="external-link">RMediation::ci()</a></code>.</li>
+<li>
+<code><a href="https://data-wise.github.io/rmediation/reference/mbco.html" class="external-link">RMediation::mbco()</a></code> tests complete data only.</li>
+</ul></section><section class="section level2"><h2 id="design-decisions">Design decisions<a class="anchor" aria-label="anchor" href="#design-decisions"></a>
+</h2>
+<ul>
+<li>
+<strong>The MBCO test for imputed data lives here</strong> (<code>R/mbco_mi.R</code>; issue #19), and RMediation keeps the test for complete data. The statistic, <code>r4</code> and the branch choice match the research prototype. The degrees of freedom follow Chan and Meng’s eq. 2.15, as <code>mitml::testModels(method = "D4")</code> does, and so differ slightly from the prototype’s.</li>
+<li>
+<strong><code><a href="../reference/pool.html">pool()</a></code> copies and changes one fit.</strong> The pooled <code>MediationData</code> keeps the roles, predictors and families of the first imputation’s fit. What describes a single dataset (<code>@data</code>, <code>@sigma_m</code>, <code>@sigma_y</code>, <code>@equations</code>) is cleared.</li>
+<li>
+<strong>Weighting is a branch inside <code><a href="../reference/run.html">run()</a></code>.</strong> It gives one weighted fit, so <code><a href="../reference/pool.html">pool()</a></code> and <code>infer(type = "mc")</code> need no special case.</li>
+<li>
+<strong>Robust variances are computed in medfit.</strong> <code>se_type</code> is passed on, so the named covariance matrix is built in one place.</li>
+<li>
+<strong>Weights reach <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> by value.</strong> <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> looks up <code>weights</code> in the formula’s environment, where the name could find <code><a href="https://rdrr.io/r/stats/weights.html" class="external-link">stats::weights()</a></code>. medfit therefore calls it with the vector itself, and only when there are weights.</li>
+</ul></section><section class="section level2"><h2 id="working-with-an-mbcomiresult">Working with an <code>MbcoMIResult</code>
 <a class="anchor" aria-label="anchor" href="#working-with-an-mbcomiresult"></a>
 </h2>
 <p>S7 objects are not subsettable by default, so <code>MbcoMIResult</code> defines <code>[</code> and <code>[[</code> on its data. Properties use <code>@</code>; <code>$</code> is an error.</p>
@@ -317,7 +358,7 @@
 <li>Every exported class and function needs an entry in the <code>reference:</code> index of <code>_pkgdown.yml</code>; <code>R CMD check</code> does not read it, but the pkgdown CI job fails without it.</li>
 </ul></section><section class="section level2"><h2 id="removed-s4-classes">Removed S4 classes<a class="anchor" aria-label="anchor" href="#removed-s4-classes"></a>
 </h2>
-<p>The S4 API (<code>set_sem()</code>, <code>run_sem()</code>, <code>pool_sem()</code> with the classes <code>SemImputedData</code>, <code>SemResults</code> and <code>PooledSEMResults</code>) was removed in 0.6.0; the functions were <code><a href="https://rdrr.io/r/base/Defunct.html" class="external-link">.Defunct()</a></code> stubs in 0.6.0 and were deleted in 0.7.0. Each S7 class above replaced one of the classes:</p>
+<p>The S4 API (<code>set_sem()</code>, <code>run_sem()</code>, <code>pool_sem()</code> with the classes <code>SemImputedData</code>, <code>SemResults</code> and <code>PooledSEMResults</code>) was removed in 0.6.0; the functions were <code><a href="https://rdrr.io/r/base/Defunct.html" class="external-link">.Defunct()</a></code> stubs in 0.6.0 and were deleted in 0.7.0. Three of the S7 classes above each replaced one of the classes:</p>
 <table class="table caption-top">
 <thead><tr class="header">
 <th>S7 class</th>

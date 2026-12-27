@@ -48,7 +48,7 @@ curves.
 
 ## Low-level helpers
 
-Fitting and validation utilities used by the pipeline.
+Count the imputations in a `mids` object.
 
 - [`n_imp()`](https://data-wise.github.io/missingmed/reference/n_imp.md)
   : Get the number of imputations from a mids object

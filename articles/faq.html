@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,8 +47,27 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+<li><a class="dropdown-item" href="../articles/choosing-an-analysis.html">Choosing an analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Set up the model</h6></li>
+    <li><a class="dropdown-item" href="../articles/imputation.html">Preparing the imputations</a></li>
+    <li><a class="dropdown-item" href="../articles/supported-models.html">Supported models</a></li>
+    <li><a class="dropdown-item" href="../articles/ipw-weighting.html">Inverse probability weighting, step by step</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan-sem.html">Structural equation models: the lavaan engine</a></li>
+    <li><a class="dropdown-item" href="../articles/medfit-integration.html">Using missingmed with medfit</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Read and test the results</h6></li>
+    <li><a class="dropdown-item" href="../articles/reading-results.html">Reading the pooled results</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-mi.html">Testing an indirect effect with incomplete data</a></li>
+    <li><a class="dropdown-item" href="../articles/sensitivity-mnar.html">Sensitivity analysis for departures from MAR</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Writing up the results</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Look something up</h6></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">When something fails</a></li>
+    <li><a class="dropdown-item" href="../articles/faq.html">Frequently asked questions</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html">Cookbook</a></li>
+    <li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -83,26 +102,21 @@
       <img src="../logo.png" class="logo" alt=""><h1>Frequently asked questions</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.1/vignettes/articles/faq.Rmd" class="external-link"><code>vignettes/articles/faq.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/faq.Rmd" class="external-link"><code>vignettes/articles/faq.Rmd</code></a></small>
       <div class="d-none name"><code>faq.Rmd</code></div>
     </div>
 
     
     
+<p>Got an error or a warning? Look it up in <a href="troubleshooting.html"><em>When something fails</em></a>.</p>
+<p><span id="pool-gives-an-error-about-mira-objects-or-does-the-wrong-thing"></span></p>
 <div class="section level3">
-<h3 id="pool-gives-an-error-about-mira-objects-or-does-the-wrong-thing">
-<code>pool()</code> gives an error about <code>mira</code> objects,
-or does the wrong thing<a class="anchor" aria-label="anchor" href="#pool-gives-an-error-about-mira-objects-or-does-the-wrong-thing"></a>
+<h3 id="pool-fails-with-argument-object-not-a-list">
+<code>pool()</code> fails with “Argument ‘object’ not a list”<a class="anchor" aria-label="anchor" href="#pool-fails-with-argument-object-not-a-list"></a>
 </h3>
-<p><code>mice</code> also exports <code><a href="../reference/pool.html">pool()</a></code>. Whichever package
-is attached last masks the other, so <code><a href="https://github.com/amices/mice" class="external-link">library(mice)</a></code> after
-<code><a href="https://github.com/Data-Wise/missingmed" class="external-link">library(missingmed)</a></code> makes <code><a href="../reference/pool.html">pool()</a></code> mean
-<code><a href="https://amices.org/mice/reference/pool.html" class="external-link">mice::pool()</a></code>. Call <code><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice::mice()</a></code> with the
-prefix instead of attaching <code>mice</code>, or call
-<code><a href="../reference/pool.html">missingmed::pool()</a></code>. The missingmed version forwards
-anything that is not a missingmed fit (a <code><a href="https://amices.org/mice/reference/mira.html" class="external-link">mice::mira</a></code>, for
-example) to <code><a href="https://amices.org/mice/reference/pool.html" class="external-link">mice::pool()</a></code>, so it is safe to keep
-missingmed’s <code><a href="../reference/pool.html">pool()</a></code> in front.</p>
+<p>R is using <code><a href="https://amices.org/mice/reference/pool.html" class="external-link">mice::pool()</a></code> because mice was attached last.
+See <a href="troubleshooting.html#pool-fails-with-argument-object-not-a-list"><em>When
+something fails</em></a>.</p>
 </div>
 <div class="section level3">
 <h3 id="monte-carlo-interval-or-mbco-test">Monte Carlo interval or MBCO test?<a class="anchor" aria-label="anchor" href="#monte-carlo-interval-or-mbco-test"></a>
@@ -119,40 +133,29 @@ test; <code><a href="../articles/worked-analysis.html">vignette("worked-analysis
 <h3 id="why-does-infer-ask-for-treatment_level">Why does <code>infer()</code> ask for
 <code>treatment_level</code>?<a class="anchor" aria-label="anchor" href="#why-does-infer-ask-for-treatment_level"></a>
 </h3>
-<p>The outcome model has a treatment-by-mediator interaction, so the
-indirect effect is <span class="math inline">\(a (b + \theta_3
-x)\)</span> and depends on the treatment level <span class="math inline">\(x\)</span>. missingmed does not pick <span class="math inline">\(x\)</span> for you. For a 0/1 treatment,
-<code>1</code> gives the total and <code>0</code> the pure natural
-indirect effect. Section 3A of <code><a href="../articles/technical.html">vignette("technical")</a></code> has
-the details.</p>
+<p>With an <code>X:M</code> term the indirect effect depends on the
+treatment level. See <a href="troubleshooting.html#infer-asks-for-treatment_level"><em>When
+something fails</em></a>.</p>
 </div>
 <div class="section level3">
 <h3 id="what-does-ariv-do">What does <code>ariv</code> do?<a class="anchor" aria-label="anchor" href="#what-does-ariv-do"></a>
 </h3>
-<p>It applies to <code>infer(type = "mbco")</code> and
-<code><a href="../reference/mbco_d4.html">mbco_d4()</a></code>. With <code>ariv = "fixed"</code> (the default),
-every imputation’s likelihood ratio is taken on the branch the stacked
-constrained fit chose (<span class="math inline">\(a = 0\)</span> or
-<span class="math inline">\(b = 0\)</span>). With
-<code>ariv = "own"</code>, each imputation uses its own winning branch,
-which gives the statistic and <code>r4</code> of missingmed 0.4.0 but
-can be liberal at high missingness (up to 8.3% at a 5% level for a
-Gaussian model with 40% missing and n = 200; see <em>Operating
-characteristics</em> in <code><a href="../articles/mbco-mi.html">vignette("mbco-mi")</a></code>). Use
-<code>"fixed"</code> unless you need to reproduce an earlier analysis.
-The branch diagnostics are properties of the returned
-<code>MbcoMIResult</code>.</p>
+<p>It is an option of the test, for the case where the imputations
+disagree about which path is closer to zero. Keep the default,
+<code>"fixed"</code>, unless you must reproduce an analysis from
+missingmed 0.4.0 or earlier. See <a href="mbco-mi.html#ariv-fixed-or-own"><em>Testing an indirect
+effect</em></a>.</p>
 </div>
 <div class="section level3">
 <h3 id="how-many-imputations-do-i-need">How many imputations do I need?<a class="anchor" aria-label="anchor" href="#how-many-imputations-do-i-need"></a>
 </h3>
-<p>The pooled variance adds <span class="math inline">\((1 +
-1/m)B\)</span> to the within-imputation variance, and the Monte Carlo
-error of everything computed across imputations shrinks as <span class="math inline">\(m\)</span> grows. A practical check: rerun with a
-larger <code>m</code> and a different seed, and see whether the
-conclusions move. The <code>fmi</code> column of
-<code>pool(fit)@tidy_table</code> reports the fraction of missing
-information per coefficient.</p>
+<p>Use at least 20. Use more when much information is missing: the
+<code>fmi</code> column of <code>pool(fit)@tidy_table</code> gives the
+share for each coefficient. A practical check is to rerun with a larger
+<code>m</code> and a different seed, and see whether the conclusions
+move. With 2 to 4 imputations the interval can be very wide, and
+<code><a href="../reference/infer.html">infer()</a></code> warns. See <a href="imputation.html#how-many-imputations"><em>Preparing the
+imputations</em></a>.</p>
 </div>
 <div class="section level3">
 <h3 id="my-model-has-a-moderator--can-i-use-it">My model has a moderator. Can I use it?<a class="anchor" aria-label="anchor" href="#my-model-has-a-moderator--can-i-use-it"></a>
@@ -167,41 +170,29 @@ example.</p>
 <h3 id="binary-mediator-or-outcome">Binary mediator or outcome?<a class="anchor" aria-label="anchor" href="#binary-mediator-or-outcome"></a>
 </h3>
 <p>Set <code>family_m = binomial()</code> or
-<code>family_y = binomial()</code>. The indirect effect is then a
-product of coefficients on the link scale, not a difference in
-probabilities; section 5A of <code><a href="../articles/technical.html">vignette("technical")</a></code> explains
-the caveat. <code>infer(type = "mc")</code> warns about this once per
-session (any non-identity link, including poisson). To silence it, wrap
-the call in
-<code>suppressWarnings(..., classes = "missingmed_link_scale_warning")</code>.</p>
+<code>family_y = binomial()</code>. The indirect effect is then on the
+log-odds scale, not a difference in probabilities. See <a href="reading-results.html#binary-and-count-models"><em>Reading the
+pooled results</em></a>.</p>
 </div>
 <div class="section level3">
 <h3 id="mi-or-ipw">MI or IPW?<a class="anchor" aria-label="anchor" href="#mi-or-ipw"></a>
 </h3>
-<p><code>method = "mi"</code> takes a <code>mids</code> object and pools
-across imputations. <code>method = "ipw"</code> takes the raw data frame
-and reweights the complete cases by the inverse probability of being
-complete, with sandwich standard errors by default. MBCO is not
-available for IPW fits.</p>
+<p>Use imputation unless you cannot defend an imputation model. See <a href="choosing-an-analysis.html"><em>Choosing an analysis</em></a>.</p>
 </div>
 <div class="section level3">
 <h3 id="what-scale-is-delta-in-sensitivity_mnar-on">What scale is <code>delta</code> in <code>sensitivity_mnar()</code>
 on?<a class="anchor" aria-label="anchor" href="#what-scale-is-delta-in-sensitivity_mnar-on"></a>
 </h3>
 <p>The scale of the target variable’s imputation model: an additive
-shift for a continuous target, a log-odds shift for a binary one.
-Section 5B.2 of <code><a href="../articles/technical.html">vignette("technical")</a></code> shows how to
-translate a delta into a statement about non-respondents.</p>
+shift for a continuous target, a log-odds shift for a binary one. See <a href="sensitivity-mnar.html#delta-is-conditional-msp-is-what-happened"><em>Sensitivity
+analysis</em></a>.</p>
 </div>
 <div class="section level3">
 <h3 id="why-does-infer-warn-that-an-argument-was-ignored">Why does <code>infer()</code> warn that an argument was
 ignored?<a class="anchor" aria-label="anchor" href="#why-does-infer-warn-that-an-argument-was-ignored"></a>
 </h3>
-<p>Some arguments apply to one inference type only, such as
-<code>level</code>, <code>n.mc</code> and <code>treatment_level</code>
-for <code>"mc"</code> and <code>ariv</code> for <code>"mbco"</code>.
-Passing one to the other type warns, so a typo or a mismatched argument
-is not silently dropped.</p>
+<p>The argument belongs to the other <code>type</code>. See <a href="troubleshooting.html#an-argument-was-ignored"><em>When something
+fails</em></a>.</p>
 </div>
 <div class="section level3">
 <h3 id="structural-equation-models-and-latent-mediators">Structural equation models and latent mediators?<a class="anchor" aria-label="anchor" href="#structural-equation-models-and-latent-mediators"></a>
@@ -209,18 +200,8 @@ is not silently dropped.</p>
 <p>Yes, since 0.6.0. The glm path fits regression models through medfit;
 for a structural equation model, including a latent mediator, use
 <code>set_md_mediation(engine = "lavaan")</code> with the lavaan syntax
-in <code>model</code> and the <code>outcome</code> named.
-<code>infer(type = "mc")</code> and <code>infer(type = "mbco")</code>
-both work for lavaan MI fits (MBCO with maximum likelihood only; it is
-refused for <code>MLR</code>, <code>MLM</code>, <code>WLSMV</code>,
-<code>group</code>, <code>ordered</code> and
-<code>sampling.weights</code>). See the <em>Structural equation
-models</em> article and the <em>Migrating from the S4 API</em>
-article.</p>
-<p><code><a href="../reference/run.html">run()</a></code> uses lavaan. SEM MBCO refits use medfit and accept
-a narrower set of syntax and options. See <a href="lavaan-sem.html#the-mbco-test-with-a-lavaan-fit"><em>The MBCO test
-with a lavaan fit</em></a> for the allowed options and how to read the
-warning. Use <code>fit_args = list()</code> for defaults.</p>
+in <code>model</code> and the <code>outcome</code> named. The interval
+and the test both work; the test has <a href="lavaan-sem.html#what-it-does-not-support">some limits</a>. See <a href="lavaan-sem.html"><em>Structural equation models</em></a>.</p>
 </div>
 <div class="section level3">
 <h3 id="can-i-use-medfit-functions-on-the-result">Can I use medfit functions on the result?<a class="anchor" aria-label="anchor" href="#can-i-use-medfit-functions-on-the-result"></a>
@@ -230,7 +211,9 @@ warning. Use <code>fit_args = list()</code> for defaults.</p>
 <code><a href="https://data-wise.github.io/medfit/reference/paths.html" class="external-link">medfit::paths()</a></code> and others work on it. Take intervals from
 <code><a href="../reference/pool.html">pool()</a></code> or <code><a href="../reference/infer.html">infer()</a></code>, not from
 <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>. Those two use Rubin’s degrees of freedom and
-<code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> does not. Use at least 20 imputations. See <a href="medfit-integration.html"><em>Using missingmed with
+<code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> does not. With <code>X:M</code> and covariates,
+do not use the standard error of the direct or total effect from
+<code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code>. Use at least 20 imputations. See <a href="medfit-integration.html"><em>Using missingmed with
 medfit</em></a>.</p>
 </div>
 <div class="section level3">
@@ -247,54 +230,22 @@ medfit version you need</em></a>.</p>
 <h3 id="why-does-run-or-sensitivity_mnar-warn-that-passing-arguments-is-deprecated">Why does <code>run()</code> or <code>sensitivity_mnar()</code> warn
 that passing arguments is deprecated?<a class="anchor" aria-label="anchor" href="#why-does-run-or-sensitivity_mnar-warn-that-passing-arguments-is-deprecated"></a>
 </h3>
-<p>Since 0.7.0, fitting options belong in
-<code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code>, where they are stored on the object and
-reused by every later refit (including the refits inside
-<code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code>). Passing them through
-<code>run(...)</code> or <code>sensitivity_mnar(...)</code> still works
-but warns (a lifecycle deprecation warning, shown once per session; set
-<code>options(lifecycle_verbosity = "warning")</code> to see every one).
-For example, use <code>fit_args</code> to set the mediator reference
-value in a model with a treatment-by-mediator interaction. The <a href="cookbook.html#move-fitting-options-out-of-run">cookbook</a> runs
-this example.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">*</span> <span class="va">M</span> <span class="op">+</span> <span class="va">C</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">C</span>,</span>
-<span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, fit_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>m_star <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/run.html">run</a></span><span class="op">(</span><span class="va">md</span><span class="op">)</span></span></code></pre></div>
-<p>A name that is already in <code>fit_args</code> cannot also be passed
-through <code>run(...)</code>; that is an error. For
-<code>engine = "lavaan"</code>, <code>fit_args</code> holds options for
-<code><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">lavaan::sem()</a></code>.</p>
+<p>Fitting options now go in <code>fit_args</code> of
+<code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code>. See <a href="troubleshooting.html#passing-arguments-through-run-is-deprecated"><em>When
+something fails</em></a>.</p>
 </div>
 <div class="section level3">
 <h3 id="infertype-mbco-stopped-with-model-did-not-converge">
 <code>infer(type = "mbco")</code> stopped with “model did not
 converge”<a class="anchor" aria-label="anchor" href="#infertype-mbco-stopped-with-model-did-not-converge"></a>
 </h3>
-<p>One of the refits behind the test did not converge, and a
-likelihood-ratio statistic from a non-converged fit is not a likelihood
-ratio, so the test stops rather than return a p-value. The message names
-the dataset (an imputation, or the stacked data), the branch
-(<code>full</code>, <code>a = 0</code> or <code>b = 0</code>) and the
-model (<code>mediator</code> or <code>outcome</code>). The usual causes
-are a binary outcome that a predictor separates almost perfectly, a
-sparse factor level, or variables on very different scales: rescale,
-merge sparse levels, or simplify the model. A fit that converged but
-carries glm’s “fitted probabilities numerically 0 or 1” warning is not
-refused; treat its p-value with care. The <em>Reference card</em> lists
-the other messages.</p>
-<p>In <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> the same failure stops the sweep
-at that rung, and the message names the rung and its delta. To keep the
-rungs that worked, pass <code>on_error = "continue"</code>: the failed
-rungs read as <code>NA</code>, <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> gains an
-<code>error</code> column with each message, and a warning names
-them.</p>
+<p>One of the refits behind the test failed. See <a href="troubleshooting.html#the-test-stopped-with-model-did-not-converge"><em>When
+something fails</em></a>.</p>
 </div>
 <div class="section level3">
 <h3 id="how-do-i-cite-missingmed">How do I cite missingmed?<a class="anchor" aria-label="anchor" href="#how-do-i-cite-missingmed"></a>
 </h3>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"missingmed"</span><span class="op">)</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

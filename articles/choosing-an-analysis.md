@@ -21,10 +21,12 @@ or
 
 Default to **MI**: it uses all the data, supports the D4-MBCO test, and
 has the sensitivity analysis. Prefer **IPW** when an imputation model
-for the mediator is hard to defend but the missingness mechanism is easy
-to model. Run both when you can; a large disagreement points to a
-misspecified model on one side. See *Inverse probability weighting, step
-by step*.
+for the mediator is hard to defend but you can say what predicts who has
+missing values. Run both when you can; a large disagreement points to a
+misspecified model on one side. See [*Preparing the
+imputations*](https://data-wise.github.io/missingmed/articles/imputation.md)
+and [*Inverse probability weighting, step by
+step*](https://data-wise.github.io/missingmed/articles/ipw-weighting.md).
 
 ### 2. What is the model? (`engine`)
 
@@ -47,12 +49,12 @@ models*](https://data-wise.github.io/missingmed/articles/lavaan-sem.md).
 |----|----|----|
 | Answer | an interval and point estimate for the indirect effect | a likelihood-ratio test of no indirect effect |
 | Works with | `glm` and `lavaan` with MI or IPW, and `regmedint` with MI | MI with `glm`, supported `regmedint` models, or [`lavaan` with ML](https://data-wise.github.io/missingmed/articles/lavaan-sem.html#the-mbco-test-with-a-lavaan-fit) |
-| Use when | you want an effect size with uncertainty | you want to test the composite null of no indirect effect |
+| Use when | you want an effect size with uncertainty | you want to test for no indirect effect, whichever path is zero |
 
 With a treatment-by-mediator interaction, choose `treatment_level` for
-the Monte Carlo interval. The MBCO test evaluates the model’s composite
-no-mediation null. Its calibration depends on the model and can be
-conservative when both paths are near zero. See [*Testing an indirect
+the Monte Carlo interval. The MBCO test asks whether the indirect effect
+is zero, whichever path makes it so. When both paths are near zero it
+rejects less often than its nominal level. See [*Testing an indirect
 effect with incomplete
 data*](https://data-wise.github.io/missingmed/articles/mbco-mi.md).
 

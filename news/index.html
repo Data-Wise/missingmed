@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -25,8 +25,27 @@
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/choosing-an-analysis.html">Choosing an analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/worked-analysis.html">A worked analysis with a missing mediator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Set up the model</h6></li>
+    <li><a class="dropdown-item" href="../articles/imputation.html">Preparing the imputations</a></li>
+    <li><a class="dropdown-item" href="../articles/supported-models.html">Supported models</a></li>
+    <li><a class="dropdown-item" href="../articles/ipw-weighting.html">Inverse probability weighting, step by step</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan-sem.html">Structural equation models: the lavaan engine</a></li>
+    <li><a class="dropdown-item" href="../articles/medfit-integration.html">Using missingmed with medfit</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Read and test the results</h6></li>
+    <li><a class="dropdown-item" href="../articles/reading-results.html">Reading the pooled results</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-mi.html">Testing an indirect effect with incomplete data</a></li>
+    <li><a class="dropdown-item" href="../articles/sensitivity-mnar.html">Sensitivity analysis for departures from MAR</a></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Writing up the results</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Look something up</h6></li>
+    <li><a class="dropdown-item" href="../articles/troubleshooting.html">When something fails</a></li>
+    <li><a class="dropdown-item" href="../articles/faq.html">Frequently asked questions</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html">Cookbook</a></li>
+    <li><a class="dropdown-item" href="../articles/refcard.html">Reference card</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -48,9 +67,32 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.12.1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.12.2" id="missingmed-0122">missingmed 0.12.2<a class="anchor" aria-label="anchor" href="#missingmed-0122"></a></h2>
+<div class="section level3">
+<h3 id="changes-0-12-2">Changes<a class="anchor" aria-label="anchor" href="#changes-0-12-2"></a></h3>
+<ul><li>The install instructions and CI use medfit 0.28.0 and RMediation 1.12.2. The minimum versions and all results stay the same.</li>
+<li>The next RMediation release will warn, on every call, about the scale of the indirect effect in a binary or count model. <code>infer(type = "mc")</code> hides that warning, because missingmed already gives its own once per session.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-0-12-2">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-12-2"></a></h3>
+<ul><li>
+<strong>Corrected advice for models with <code>X:M</code>.</strong> <code><a href="../articles/mbco-mi.html">vignette("mbco-mi")</a></code> said that passive imputation of the product carries the interaction. It does not when the mediator has missing values, and the estimated interaction is pulled toward zero (0.38 instead of 0.50 in a simulation). For a 0/1 treatment, impute each arm separately and join the results with <code><a href="https://amices.org/mice/reference/cbind.html" class="external-link">mice::rbind()</a></code>. <strong>Impute again</strong> if you followed the old example. Do not use <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> on imputations joined this way: it imputes again without the treatment, and gives wrong results without an error.</li>
+<li>New vignette, <code><a href="../articles/imputation.html">vignette("imputation")</a></code>: from a data frame with missing values to imputations you can defend, with checks that catch a bad one.</li>
+<li>New article, <em>Writing up the results</em>: example paragraphs, a table, a checklist and short answers to reviewers’ questions.</li>
+<li>New article, <em>When something fails</em>: errors and warnings with their causes and fixes, in one place. The messages in the FAQ, the cookbook and the reference card moved there.</li>
+<li>
+<code><a href="../articles/technical.html">vignette("technical")</a></code> is a third of its former length and holds only the formulas. Each topic is now explained on one page; the vignette lists where its other sections went.</li>
+<li>The once-per-session warning about the scale of the indirect effect in binary and count models now gives the address of the page that explains it.</li>
+<li>Corrected and simplified the website articles. The technical reference was wrong about weight stabilization and about the model-based variance under <code>method = "ipw"</code>, and <em>Sensitivity analysis</em> now says that the shift for a binary target is on the log-odds scale. The home page example runs as printed.</li>
+<li>
+<em>Using missingmed with medfit</em> warns about two problems in medfit 0.28.0 and earlier: wrong standard errors for the direct and total effects from <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> on a pooled result with <code>X:M</code> and covariates, and standard errors that are too large for <code>yreg = "loglinear"</code>. The estimates are right in both.</li>
+<li>The website’s Articles menu lists the articles by task, and the home page starts with an example and its result.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.12.1" id="missingmed-0121">missingmed 0.12.1<a class="anchor" aria-label="anchor" href="#missingmed-0121"></a></h2>
 <div class="section level3">

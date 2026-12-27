@@ -1,39 +1,42 @@
 # missingmed
 
-## Overview
+Do you have a mediation model and missing values? **missingmed** fits
+the model to every imputed dataset, combines the fits with Rubin’s
+rules, and gives an interval or a test for the indirect effect.
 
-**missingmed** runs regression (GLM)-based mediation analysis across
-incomplete data and pools with Rubin’s rules. It is the *missing-data
-middle* of the
-[mediationverse](https://github.com/Data-Wise/mediationverse): a thin
-orchestration layer that **fits** each analysis with
-[medfit](https://data-wise.github.io/medfit/) and delegates
-**inference** to [RMediation](https://data-wise.github.io/rmediation/).
+## Example
 
-Two estimators share one S7 pipeline:
+A treatment `X` may change an outcome `Y` through a mediator `M`, and a
+fifth of the values of `M` are missing.
 
-- **Multiple imputation** (`method = "mi"`) — pools per-imputation fits
-  with Rubin’s rules.
-- **Inverse-probability weighting** (`method = "ipw"`) — reweights
-  complete cases (stabilized weights, trimming, HC sandwich SEs).
-- **Structural equation models** (`engine = "lavaan"`) — give lavaan
-  syntax in `model`, including a latent mediator; works with both
-  estimators. The MBCO test needs multiply imputed data and maximum
-  likelihood.
-- **Sensitivity to missing not at random**
-  ([`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md))
-  — repeats the analysis with the imputed values shifted, giving a
-  sensitivity curve.
+``` r
 
-New to the package? Start with [*Choosing an
-analysis*](https://data-wise.github.io/missingmed/articles/choosing-an-analysis.html).
-Already use medfit? See [*Using missingmed with
-medfit*](https://data-wise.github.io/missingmed/articles/medfit-integration.html),
-which also says which medfit version you need.
+library(missingmed)
 
-For the indirect effect it provides both a **Monte-Carlo confidence
-interval** and a **D4-stacked MBCO** likelihood-ratio test (which,
-unlike pooling, respects the union-null geometry of `H0: ab = 0`).
+set.seed(1)
+n <- 300
+d <- data.frame(X = rbinom(n, 1, 0.5), C = rnorm(n))
+d$M <- 0.5 * d$X + 0.3 * d$C + rnorm(n)
+d$Y <- 0.4 * d$M + 0.2 * d$X + 0.3 * d$C + rnorm(n)
+d$M[sample(n, 60)] <- NA
+
+# 1. Impute the missing values
+imp <- mice::mice(d, m = 20, printFlag = FALSE, seed = 1)
+
+# 2. Describe the model, fit it to each imputed dataset, and pool the fits
+md  <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
+                        treatment = "X", mediator = "M")
+fit <- run(md)
+res <- pool(fit)
+
+# 3. Get a 95% interval for the indirect effect
+infer(res, type = "mc")$CI
+#> [1] 0.07981588 0.32299290
+```
+
+The interval runs from 0.08 to 0.32 and excludes zero, so the data
+support an effect of `X` on `Y` through `M`. The true value in this
+simulation is 0.20.
 
 ## Installation
 
@@ -52,9 +55,9 @@ options(repos = c(
 ))
 pak::pak(c(
   "missingmed",
-  "Data-Wise/medfit@v0.27.0",
+  "Data-Wise/medfit@v0.28.0",
   "S7@1.0.0",
-  "RMediation=Data-Wise/rmediation@v1.12.1"
+  "RMediation=Data-Wise/rmediation@v1.12.2"
 ))
 ```
 
@@ -65,42 +68,22 @@ For the GitHub development branch, replace `"missingmed"` with
 `"Data-Wise/missingmed@dev"`. On R 4.1, replace `"S7@1.0.0"` with
 `"S7@0.2.2"`.
 
-## The pipeline
+## Where to go next
 
-    set_md_mediation()  ->  run()          ->  pool()             ->  infer()
-       MDMediationData       MDMediationFit     MDMediationResult      CI / MBCO
+| You want to | Read |
+|----|----|
+| Learn the steps | [Getting started](https://data-wise.github.io/missingmed/articles/missingmed.html) |
+| Choose between imputation and weighting, or an interval and a test | [Choosing an analysis](https://data-wise.github.io/missingmed/articles/choosing-an-analysis.html) |
+| Prepare the imputations | [Preparing the imputations](https://data-wise.github.io/missingmed/articles/imputation.html) |
+| See a full analysis | [A worked analysis](https://data-wise.github.io/missingmed/articles/worked-analysis.html) |
+| Test for no indirect effect (the MBCO test) | [Testing an indirect effect](https://data-wise.github.io/missingmed/articles/mbco-mi.html) |
+| Use lavaan syntax or a latent mediator | [Structural equation models](https://data-wise.github.io/missingmed/articles/lavaan-sem.html) |
+| Check how much the answer depends on “missing at random” | [Sensitivity analysis](https://data-wise.github.io/missingmed/articles/sensitivity-mnar.html) |
+| Write up the results | [Writing up the results](https://data-wise.github.io/missingmed/articles/reporting.html) |
+| Use it with medfit, or find the medfit version you need | [Using missingmed with medfit](https://data-wise.github.io/missingmed/articles/medfit-integration.html) |
+| Understand an error or a warning | [When something fails](https://data-wise.github.io/missingmed/articles/troubleshooting.html) |
 
-``` r
-
-library(missingmed)
-
-# `imp` is a mice::mids object; X -> M -> Y with confounder C
-md  <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
-                        treatment = "X", mediator = "M")  # method = "mi" (default)
-res <- pool(run(md))
-
-infer(res, type = "mc")    # Monte-Carlo CI for the indirect effect
-infer(run(md), type = "mbco", ariv = "fixed")  # D4-stacked MBCO test of H0: ab = 0
-```
-
-Inverse-probability weighting takes a raw `data.frame`:
-
-``` r
-
-md_ipw <- set_md_mediation(df, Y ~ X + M + C, M ~ X + C,
-                           treatment = "X", mediator = "M", method = "ipw")
-infer(pool(run(md_ipw)), type = "mc")
-```
-
-See
-[`vignette("missingmed")`](https://data-wise.github.io/missingmed/articles/missingmed.md)
-to get started,
-[`vignette("mbco-mi")`](https://data-wise.github.io/missingmed/articles/mbco-mi.md)
-for why MBCO needs the per-imputation fits, and
-[`vignette("technical")`](https://data-wise.github.io/missingmed/articles/technical.md)
-for the full design, contracts, and methodology.
-
-## Ecosystem
+## Related packages
 
 missingmed is part of the
 [mediationverse](https://github.com/Data-Wise/mediationverse):

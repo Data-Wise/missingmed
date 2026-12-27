@@ -40,7 +40,8 @@ and delegates **inference** to
 The S4 functions `set_sem()`, `run_sem()`, `pool_sem()`, `fit_model()`,
 `lav_mice()` and `mx_mice()` were deprecated in 0.5.0, turned into
 [`.Defunct()`](https://rdrr.io/r/base/Defunct.html) stubs in 0.6.0 and
-removed in 0.7.0. See `vignette("s4-migration", package = "missingmed")`
+removed in 0.7.0. See [Migrating from the S4
+API](https://data-wise.github.io/missingmed/articles/s4-migration.html)
 for the replacements.
 
 ## Lifecycle

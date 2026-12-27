@@ -102,8 +102,6 @@ the user supplied. `@msp` holds the **marginal** sensitivity parameter
 actually realized at each rung: the mean difference between imputed and
 observed values of the target. They are not the same quantity and can
 differ substantially; see
-[`vignette("technical")`](https://data-wise.github.io/missingmed/articles/technical.md)
-and
 [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md).
 
 ## See also
