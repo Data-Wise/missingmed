@@ -27,14 +27,14 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck, RMediation=github::Data-Wise/rmediation@db77229ffff4265857f83a82aa151858c7803c66, S7@1.0.0, github::Data-Wise/medfit@697327ae1239499374df86a989f2213d2bd77808
+          extra-packages: any::rcmdcheck, RMediation=github::Data-Wise/rmediation@db77229ffff4265857f83a82aa151858c7803c66, S7@1.0.0, github::Data-Wise/medfit@5102606fcb9940734d9775b703eea6c27953d14c
           needs: check
 
       - name: Verify release dependency versions
         run: |
           stopifnot(packageVersion("RMediation") == "1.12.2",
                     packageVersion("S7") == "1.0.0",
-                    packageVersion("medfit") == "0.28.0")
+                    packageVersion("medfit") == "0.29.0")
         shell: Rscript {0}
 
       - uses: r-lib/actions/check-r-package@v2

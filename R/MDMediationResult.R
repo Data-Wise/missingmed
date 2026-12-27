@@ -17,12 +17,15 @@
 #'   information) and `p_value`. At `m = 1` (IPW, or a single imputation) this
 #'   is the ordinary single-fit Wald test, with `riv = fmi = 0`. The rows `a`,
 #'   `b` and `c_prime` are aliases of `m_<treatment>`, `y_<mediator>` and
-#'   `y_<treatment>`, and repeat their values. **These are tests of the
-#'   individual paths, not of the indirect effect**: `a * b` is nonlinear and
+#'   `y_<treatment>`, and repeat their values. **The rows of the coefficients
+#'   test individual paths, not the indirect effect**: `a * b` is nonlinear and
 #'   its null is non-regular, so test mediation with [infer()] (Monte Carlo CI
-#'   or MBCO) instead.
+#'   or MBCO) instead. A model with a treatment-by-mediator interaction has seven
+#'   more rows, one per effect; see [pool()]. For `int_med`, `pie` and `nie`,
+#'   which are products of coefficients, `statistic`, `p_value` and the interval
+#'   are `NA`.
 #' @param cov_total,cov_between,cov_within The Rubin's-rules total, between-, and
-#'   within-imputation covariance matrices.
+#'   within-imputation covariance matrices, with the rows of `tidy_table`.
 #' @param m Integer number of imputations pooled.
 #' @param engine medfit fitting engine used (e.g. `"glm"`).
 #' @param conf_int Logical; whether the tidy table carries per-coefficient

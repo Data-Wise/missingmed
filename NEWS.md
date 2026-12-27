@@ -1,3 +1,36 @@
+# missingmed 0.13.0
+
+## Bug fixes
+
+* `tidy(res@pooled)`, for a pooled model with a treatment-by-mediator interaction *and*
+  covariates or an `offset()` in the mediator model, gives the right standard errors for
+  the direct effect (`nde`), the total effect (`te`) and `int_ref`. Before, they could be
+  wrong without a warning; medfit 0.29.0 gives `NA` with a warning for models with
+  covariates. If you used one of these standard errors from missingmed 0.12.3 or
+  earlier, run `pool()` again. `engine = "regmedint"` was not affected. The estimates,
+  the paths and `infer()` do not change.
+* `pool()` works when the interaction estimate of one imputation is exactly 0 and the
+  mediator model has no intercept, and no longer loses the model's offset there.
+* `pool()` matches a named covariance matrix of an imputation to the estimates by name, and
+  stops if the names do not match.
+
+## Changes
+
+* The table from `pool()` has seven more rows for a model with an interaction, as it
+  already had with `engine = "regmedint"`: the effects `cde`, `int_ref`, `int_med`, `pie`,
+  `nde`, `nie` and `total_effect`. The direct and the total effect now have a standard
+  error, a p-value and, with `conf_int = TRUE`, an interval. `@estimates` and `@vcov` of
+  the pooled object and the three covariance matrices have the same rows. Select rows by
+  name, not by position.
+* `int_med`, `pie` and `nie` have `NA` for the statistic, the p-value and the interval,
+  also with `engine = "regmedint"`, which showed them before. These effects are products
+  of coefficients, for which that test is not valid. For `nie` and `pie` use `infer()` with
+  `treatment_level = 1` and `0`. Their estimates and standard errors stay. **Do not use**
+  the p-values and intervals of these three rows from missingmed 0.12.3 or earlier.
+* A result saved with an earlier version keeps its old table. Run `pool()` on the fit again
+  to update it.
+* The install instructions and CI use medfit 0.29.0. The minimum stays 0.19.0.
+
 # missingmed 0.12.3
 
 ## Bug fixes

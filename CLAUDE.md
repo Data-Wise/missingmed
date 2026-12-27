@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this package is
 
-**missingmed** — "Mediation Analysis with Multiple Imputation for Missing Data" (latest release **v0.12.3**). A **thin orchestration layer** (the missing-data middle): it runs mediation across incomplete data and pools with Rubin's rules — **delegating fitting to `medfit`** and **inference to `RMediation`**, with simulation in `medsim`. **S7-first.**
+**missingmed** — "Mediation Analysis with Multiple Imputation for Missing Data" (latest release **v0.13.0**). A **thin orchestration layer** (the missing-data middle): it runs mediation across incomplete data and pools with Rubin's rules — **delegating fitting to `medfit`** and **inference to `RMediation`**, with simulation in `medsim`. **S7-first.**
 
 > **🟢 v0.3.0 roadmap complete; later work (to 0.10.0) is in `NEWS.md` and `docs/specs/PLAN-*`.** S7 rewrite + IPW (v0.2.0, 2026-06-12), then GLM family coverage (PR #5) and MNAR sensitivity `sensitivity_mnar()` (PR #6) landed 2026-08. Released on GitHub, the [pkgdown site](https://data-wise.github.io/missingmed/), and the [Data-Wise r-universe](https://data-wise.r-universe.dev). Post-release backlog: `docs/specs/PLAN-pre-v0.3.0-review-fixes-2026-08-29.md` (parked section). Forward plan and open gates: `docs/ROADMAP.md`.
 
@@ -30,7 +30,7 @@ The **S4 API was removed in 0.6.0**: `set_sem`/`run_sem`/`pool_sem`/`fit_model`/
 
 ## Dependencies (gotchas)
 
-- Imports: `S7`, **`medfit (>= 0.19.0)`** (the MBCO refits of structural equation models read its outcome record; CI pins 0.28.0), **`RMediation (>= 1.12.0)`** (the t draws need its `df` argument; CI pins the v1.12.2 commit), `mice`, **`lavaan (>= 0.7-3)`**, `sandwich`, `tibble`, `broom`, `rlang`.
+- Imports: `S7`, **`medfit (>= 0.19.0)`** (the MBCO refits of structural equation models read its outcome record; CI pins 0.29.0), **`RMediation (>= 1.12.0)`** (the t draws need its `df` argument; CI pins the v1.12.2 commit), `mice`, **`lavaan (>= 0.7-3)`**, `sandwich`, `tibble`, `broom`, `rlang`.
 - **medfit and RMediation are on CRAN** (0.21.3 and 1.11.3, checked 2026-12-26), but the RMediation floor is above CRAN's version, so `DESCRIPTION` has `Remotes: RMediation=Data-Wise/rmediation@v1.12.2`; drop it when CRAN has 1.12.0 or later. `Remotes:` must **name-qualify RMediation** (the repo is `rmediation`, the package `RMediation`, and the plain form breaks pak).
 - Inference namespace is **`RMediation`** (capital), not `rmediation`.
 
