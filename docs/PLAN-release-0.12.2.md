@@ -13,10 +13,16 @@ one warning. No estimate, interval or test changes. It ships:
   RMediation 1.12.2.
 - [PR #178](https://github.com/Data-Wise/missingmed/pull/178) and [PR #180](https://github.com/Data-Wise/missingmed/pull/180): developer checks and status notes. No
   package code.
+- On the release branch: corrected imputation advice for models with `X:M`, found by
+  the release review.
 
 ## Known limits
 
-Both are in medfit 0.28.0 and earlier, are fixed on its `dev` branch, and are
+`sensitivity_mnar()` imputes again without the split when the imputations were made
+separately in each arm. The help page and two website pages warn about it; there is no
+error yet.
+
+Two more are in medfit 0.28.0 and earlier, are fixed on its `dev` branch, and are
 described in *Using missingmed with medfit*:
 
 - `tidy()` on a pooled result with `X:M` and covariates gives wrong standard

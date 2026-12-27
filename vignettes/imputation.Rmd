@@ -103,7 +103,7 @@ Without the outcome, the imputed values of `M` have no relation to `Y`, and that
 the `b` path toward zero. The indirect effect shrinks with it.
 
 You can catch this without knowing the true value. First, look at what was used to
-impute the mediator. Every analysis variable should show a `1`:
+impute the mediator. Every other analysis variable should show a `1`:
 
 ```{r catch-matrix}
 bad$predictorMatrix["M", ]
@@ -154,17 +154,46 @@ target. It refuses one imputed with `"pmm"`.
 ## If the model has an interaction
 
 If your outcome model has a treatment-by-mediator term, `Y ~ X * M`, the imputation
-model must carry that product too. Otherwise the imputed values have no interaction in
-them, and the estimate is pulled toward zero. There are two ways to do it:
+model must allow for it. Otherwise the imputed values have no interaction in them, and
+the estimate is pulled toward zero.
 
-- **Passive imputation.** Add a column `XM` with the method `"~I(X * M)"`. `mice` then
-  recomputes it from the imputed values, so it always equals the product. Do not use
-  `XM` to impute `M`, because it is made from `M`.
-- **Impute the product as its own variable**, with an ordinary method. It is then free
-  to differ from `X * M`. missingmed's formula recomputes the product from `X` and `M`.
+**For a 0/1 treatment, impute each arm separately**, then join the two results. Every
+relation can then differ between the arms:
 
-`vignette("mbco-mi")` runs an example with passive imputation. See also the *Passive
-imputation* section of `?mice::mice` and van Buuren (2018).
+```{r by-arm, warning = FALSE}
+arms <- lapply(split(d, d$treat), mice::mice, m = 20, method = "norm",
+  printFlag = FALSE, seed = 2026)
+imp_arms <- mice::rbind(arms[[1]], arms[[2]])
+```
+
+`mice` warns about logged events, because the treatment is constant within an arm. That
+is expected here. Use the same `m` for both arms, and pass `imp_arms` to
+`set_md_mediation()` as usual.
+
+**Do not rely on a product column `XM`** when `M` has missing values. Passive imputation,
+`"~I(X * M)"`, keeps `XM` equal to the product, but `XM` cannot be used to impute `M`, so
+the imputed `M` still has no interaction in it. Imputing `XM` as its own variable does not
+help either, because missingmed computes the product again from `X` and `M`. In a small
+simulation with a true interaction of 0.50 (96 data sets of 1000 rows), the average
+estimates were:
+
+| Variable with missing values | No product | Passive `XM` | Each arm separately |
+|---|---|---|---|
+| `M` | 0.38 | 0.38 | 0.50 |
+| `Y` | 0.35 | 0.51 | 0.51 |
+| both | 0.25 | 0.36 | 0.49 |
+
+Two limits:
+
+- **Another kind of treatment.** If `M` is complete, `XM` is an ordinary column and can
+  be used to impute `Y`. If `M` has missing values, you need an imputation method that
+  uses the outcome model itself, such as the one in the smcfcs package. We have not
+  tested it with missingmed.
+- **`sensitivity_mnar()` imputes again, and does not keep the split by arm.** Its curve
+  would come from imputations without the interaction, so do not use it on imputations
+  joined this way.
+
+`vignette("mbco-mi")` runs an example.
 
 ## How many imputations
 

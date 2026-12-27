@@ -309,6 +309,10 @@ If the effect of the mediator on the outcome differs between arms, add
 `a * (b + theta3 * x)`: it depends on the treatment level `x` at which the
 mediator's effect is evaluated.
 
+This example reuses `imp`, whose imputation model has no interaction, to show the
+commands. In your own analysis, allow for the interaction when you impute; see
+`vignette("imputation")`.
+
 ```{r}
 fit_xm <- run(set_md_mediation(imp,
   formula_y = Y ~ treat * M + base + hard,

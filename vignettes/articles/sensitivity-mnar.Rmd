@@ -159,9 +159,12 @@ summary(res)
 * With `engine = "lavaan"`, use `type = "mc"` for intervals or `type = "mbco"`
   for models supported by [SEM MBCO](lavaan-sem.html#the-mbco-test-with-a-lavaan-fit).
   A latent mediator needs an explicit observed `target`.
+* **Imputations made separately in each arm.** `sensitivity_mnar()` imputes again without
+  the split, so do not use it on imputations joined with `mice::rbind()`. The
+  interaction would be pulled toward zero in every row, also at a shift of 0, and
+  there is no error. See `vignette("imputation")`.
 
 `vignette("technical")` lists how the shift is applied for each imputation method.
-
 ## Reference
 
 Tompsett, D. M., Leacy, F., Moreno-Betancur, M., Heron, J., & White, I. R. (2018). On the
