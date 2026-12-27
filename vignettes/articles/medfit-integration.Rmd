@@ -245,9 +245,9 @@ Two problems are in every version up to 0.28.0:
   covariates or an `offset()` in the mediator model. With missingmed 0.12.3 and earlier,
   the standard errors of the direct effect (`nde`), the total effect (`te`) and `int_ref`
   are wrong, and there is no warning. They can be far too large or too small. medfit
-  0.29.0 gives `NA` and a warning instead, but not for a model with only an offset. The estimates are right, and so are the paths and the indirect
-  effect. The current missingmed gives the right standard errors: update it and run
-  `pool()` again.
+  0.29.0 gives `NA` and a warning instead, but not for a model with only an offset. The
+  estimates are right, and so are the paths and the indirect effect. missingmed 0.13.0
+  and later give the right standard errors: update it and run `pool()` again.
 * **`engine = "regmedint"`** with `yreg = "loglinear"`. The standard errors of
   the outcome model are too large for a binary outcome, because they are not the
   robust ones that regmedint reports. The estimates are right. Refit such an

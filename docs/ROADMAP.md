@@ -68,6 +68,12 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   with `mice::rbind()`, where it could give wrong results without an error. See the
   [release checklist](PLAN-release-0.12.3.md).
 
+- [v0.13.0](https://github.com/Data-Wise/missingmed/releases/tag/v0.13.0)
+  released 2026-12-27 from `main` at `c7507f5` ([PR #195](https://github.com/Data-Wise/missingmed/pull/195)).
+  A pooled model with `X:M` has right standard errors
+  for the direct and total effects, and the `pool()` table shows the seven effects. See
+  the [release checklist](PLAN-release-0.13.0.md).
+
 ## R-universe verification for v0.11.2
 
 [Data-Wise R-universe](https://data-wise.r-universe.dev/missingmed) published
