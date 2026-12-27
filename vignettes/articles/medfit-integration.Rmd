@@ -170,6 +170,7 @@ stopifnot(all.equal(
 |---|---|---|
 | `confint()`, or `tidy(conf_int = TRUE)`, for a path | the table from `pool()`, with `conf_int = TRUE` in `set_md_mediation()` | medfit uses a normal interval and ignores Rubin's degrees of freedom |
 | `tidy(conf_int = TRUE)` for the indirect effect | `infer(res, type = "mc")` | the product of two paths is not normally distributed |
+| the standard error of `nde`, `te` or `int_ref` from `tidy()`, with `X:M` and covariates | nothing: missingmed gives no interval for these effects | the pooled object holds no data, so medfit 0.28.0 and earlier get the standard error wrong; see [below](#which-medfit-version-you-need) |
 | a likelihood-ratio test | `infer(fit, type = "mbco")` | the test needs the fit to each imputation; it is not available with `method = "ipw"` |
 | `medfit::bootstrap_mediation()` with `method = "nonparametric"` | `infer(res, type = "mc")` | the pooled object holds no data to resample |
 
@@ -237,6 +238,19 @@ Two problems in versions before 0.27.0 can change your results:
   missingmed 0.11.4 and earlier did not, so refit any such analysis with medfit
   0.27.0 or later. If you cannot update medfit and need only a test of the
   indirect effect, `mbco_d4()` is not affected.
+
+Two problems are in every version up to 0.28.0. They are fixed in medfit's
+development version:
+
+* **`tidy()` on a pooled result** with a treatment-by-mediator interaction *and*
+  covariates. The standard errors of the direct effect (`nde`), the total effect
+  (`te`) and `int_ref` are wrong, and there is no warning. They can be far too
+  large or too small. The estimates are right, and so are the paths and the
+  indirect effect. The fixed version gives `NA` and a warning.
+* **`engine = "regmedint"`** with `yreg = "loglinear"`. The standard errors of
+  the outcome model are too large for a binary outcome, because they are not the
+  robust ones that regmedint reports. The estimates are right. Refit such an
+  analysis when the fixed version is released.
 
 Check your version with `packageVersion("medfit")`. medfit's
 [changelog](https://data-wise.github.io/medfit/news/index.html) has the details.

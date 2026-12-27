@@ -9,6 +9,8 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 Got an error or a warning? Look it up in
 [*When something fails*](troubleshooting.html).
 
+<span id="pool-gives-an-error-about-mira-objects-or-does-the-wrong-thing"></span>
+
 ### `pool()` fails with "Argument 'object' not a list"
 
 R is using `mice::pool()` because mice was attached last. See
@@ -89,7 +91,8 @@ structural equation model, including a latent mediator, use
 Yes. `pool(fit)@pooled` is a medfit object, so `medfit::nie()`, `medfit::pm()`,
 `medfit::paths()` and others work on it. Take intervals from `pool()` or
 `infer()`, not from `confint()`. Those two use Rubin's degrees of freedom and
-`confint()` does not. Use at least 20 imputations. See
+`confint()` does not. With `X:M` and covariates, do not use the standard error of the
+direct or total effect from `tidy()`. Use at least 20 imputations. See
 [*Using missingmed with medfit*](medfit-integration.html).
 
 ### Which medfit version do I need?
