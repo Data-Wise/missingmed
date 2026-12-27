@@ -28,7 +28,8 @@ Rscript dev/dev_agent.R check
 make test
 make check
 
-# run the local pre-PR checks (R CMD check, lint, pkgdown reference index)
+# run the local pre-PR checks (R CMD check, lint, pkgdown reference index,
+# and planted defects that the SEM MBCO tests must catch)
 make ci
 ```
 
