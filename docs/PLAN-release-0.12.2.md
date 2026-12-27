@@ -1,0 +1,32 @@
+# missingmed 0.12.2 release checklist
+
+The candidate is `dev` at `b9af3ef` on `release/0.12.2`. `dev` contains all of
+`main`, so the merge has no conflicts. It is a patch release: documentation and
+one warning. No estimate, interval or test changes. It ships:
+
+- [PR #188](https://github.com/Data-Wise/missingmed/pull/188): `infer(type = "mc")` hides RMediation's copy of the
+  link-scale warning, which RMediation gives from its next release.
+- [PRs #181](https://github.com/Data-Wise/missingmed/pull/181) to [#187](https://github.com/Data-Wise/missingmed/pull/187): the corrected website, its menu and home
+  page, three new pages (preparing the imputations, writing up the results, when
+  something fails) and a shorter technical reference.
+- [PR #179](https://github.com/Data-Wise/missingmed/pull/179): CI and the install instructions use medfit 0.28.0 and
+  RMediation 1.12.2.
+- [PR #178](https://github.com/Data-Wise/missingmed/pull/178) and [PR #180](https://github.com/Data-Wise/missingmed/pull/180): developer checks and status notes. No
+  package code.
+
+## Known limits
+
+Both are in medfit 0.28.0 and earlier, are fixed on its `dev` branch, and are
+described in *Using missingmed with medfit*:
+
+- `tidy()` on a pooled result with `X:M` and covariates gives wrong standard
+  errors for the direct effect, the total effect and `int_ref` (found with medfit issue
+  [#820](https://github.com/Data-Wise/medfit/issues/820)).
+- `yreg = "loglinear"` in `regmedint` returns model-based standard errors, not
+  robust ones ([medfit issue #819](https://github.com/Data-Wise/medfit/issues/819)).
+
+## Verification
+
+Check counts and the review outcome are in the release PR. Hosted workflows do
+not run on PRs to `main`, so the local gate runs on the exact release commit
+and the hosted checks follow the merge.

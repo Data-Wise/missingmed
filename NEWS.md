@@ -1,4 +1,4 @@
-# missingmed (development version)
+# missingmed 0.12.2
 
 ## Changes
 
@@ -25,6 +25,10 @@
   about weight stabilization and about the model-based variance under
   `method = "ipw"`, and *Sensitivity analysis* now says that the shift for a binary
   target is on the log-odds scale. The home page example runs as printed.
+* *Using missingmed with medfit* warns about two problems in medfit 0.28.0 and
+  earlier: wrong standard errors for the direct and total effects from `tidy()` on
+  a pooled result with `X:M` and covariates, and standard errors that are too large
+  for `yreg = "loglinear"`. The estimates are right in both.
 * The website's Articles menu lists the articles by task, and the home page starts
   with an example and its result.
 
