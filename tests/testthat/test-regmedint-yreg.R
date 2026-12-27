@@ -154,3 +154,20 @@ test_that("a result pooled before `outcome_link` existed still works", {
   attr(res, "outcome_link") <- NULL
   expect_no_error(suppressWarnings(infer(res, type = "mc", n.mc = 1000, treatment_level = 1)))
 })
+
+test_that("the regmedint rows of the indirect effect have no test or interval", {
+  fit <- yr_fit(yr_data(), "logistic", conf_int = TRUE)
+  tt <- pool(fit)@tidy_table
+  products <- tt$term %in% c("int_med", "pie", "nie")
+  expect_equal(sum(products), 3)
+  expect_true(all(is.na(tt[products, c("statistic", "p_value", "conf_low", "conf_high")])))
+  expect_false(anyNA(tt[!products, ]))
+  # Their estimates and standard errors are Rubin's rules on regmedint's own.
+  for (k in tt$term) {
+    q <- vapply(fit@per_imputation, function(o) o@estimates[[k]], numeric(1))
+    u <- vapply(fit@per_imputation, function(o) o@vcov[k, k], numeric(1))
+    ref <- mice::pool.scalar(q, u)
+    expect_equal(tt$estimate[tt$term == k], ref$qbar, label = k)
+    expect_equal(tt$std_error[tt$term == k], sqrt(ref$t), label = k)
+  }
+})

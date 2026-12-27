@@ -246,7 +246,7 @@ ref_se <- function(object) {
 # from its own design matrix, Rubin's rules on the coefficients and m_ref, then
 # a numerical delta method. `x0` gives the covariate part of m_ref: a function of
 # one completed dataset that returns its weights, named by coefficient.
-oracle_se <- function(fit, x0, offset = function(d) 0) {
+oracle_se <- function(fit, x0, offset = function(d) 0, part = "total") {
   dat <- mice::complete(fit@source@data, "all")
   m <- length(dat)
   one <- lapply(seq_len(m), function(i) {
@@ -259,7 +259,8 @@ oracle_se <- function(fit, x0, offset = function(d) 0) {
       u = A %*% unname(o@vcov) %*% t(A))
   })
   Q <- do.call(rbind, lapply(one, `[[`, "q"))
-  V <- Reduce(`+`, lapply(one, `[[`, "u")) / m + (1 + 1 / m) * stats::cov(Q)
+  V <- stats::cov(Q)
+  if (part == "total") V <- Reduce(`+`, lapply(one, `[[`, "u")) / m + (1 + 1 / m) * V
   s <- fit@per_imputation[[1]]@m_star
   f <- function(q) {
     nie <- q[["a"]] * (q[["b"]] + q[["theta3"]])
@@ -368,18 +369,89 @@ test_that("with weights the pooled standard errors are those of the weighted fit
   expect_equal(ref_se(missingmed::pool(fit)@pooled), ref_se(fit@per_imputation[[1]]), tolerance = 1e-8)
 })
 
-test_that("the effect rows are on the pooled object only", {
+effects <- c("cde", "int_ref", "int_med", "pie", "nde", "nie", "total_effect")
+products <- c("int_med", "pie", "nie")
+
+test_that("the effects are rows of the pooled object, the table and the covariances", {
   fit <- make_xm_fit_cov()
   res <- missingmed::pool(fit)
-  eff <- c("cde", "int_ref", "int_med", "pie", "nde", "nie", "total_effect")
   nms <- names(fit@per_imputation[[1]]@estimates)
   p <- res@pooled
+  tt <- res@tidy_table
   expect_null(p@data)
-  expect_identical(names(p@estimates), c(nms, eff))
-  expect_identical(dimnames(p@vcov), list(c(nms, eff), c(nms, eff)))
-  expect_equal(unname(p@estimates[eff]), vapply(eff, function(e) S7::prop(p, e), numeric(1), USE.NAMES = FALSE))
-  expect_identical(res@tidy_table$term, nms)
-  expect_identical(p@vcov[nms, nms], res@cov_total)
+  expect_identical(tt$term, c(nms, effects))
+  expect_identical(names(p@estimates), tt$term)
+  expect_identical(tt$estimate, unname(p@estimates))
+  expect_equal(unname(p@estimates[effects]),
+    vapply(effects, function(e) S7::prop(p, e), numeric(1), USE.NAMES = FALSE))
+  for (V in list(res@cov_total, res@cov_within, res@cov_between)) {
+    expect_identical(dimnames(V), list(tt$term, tt$term))
+  }
+  expect_identical(p@vcov, res@cov_total)
+  expect_equal(tt$var_tot, tt$var_w + 1.2 * tt$var_b)
+  # The coefficients are pooled as before, to the last bit.
+  one <- lapply(fit@per_imputation, function(o) o@vcov)
+  expect_identical(res@cov_within[nms, nms], Reduce(`+`, one) / 5)
+  Q <- do.call(rbind, lapply(fit@per_imputation, function(o) o@estimates))
+  expect_identical(res@cov_between[nms, nms], stats::cov(Q))
+})
+
+test_that("the table has the variances, df and interval of the direct and total effects", {
+  fit <- make_heavy_fit(conf_int = TRUE, conf_level = 0.9)
+  tt <- missingmed::pool(fit)@tidy_table
+  x0 <- function(d) c(b0 = 1, m_C = mean(d$C))
+  row <- match(c("int_ref", "nde", "total_effect", "nie"), tt$term)
+  var_t <- unname(oracle_se(fit, x0))^2
+  var_b <- unname(oracle_se(fit, x0, part = "between"))^2
+  expect_equal(tt$var_tot[row], var_t, tolerance = 1e-6)
+  expect_equal(tt$var_b[row], var_b, tolerance = 1e-6)
+  # Barnard and Rubin, with the smaller complete-data df: 4 outcome coefficients.
+  lambda <- 1.05 * var_b / var_t
+  obs <- (1 - lambda) * 97 / 99 * 96
+  df <- 1 / (lambda^2 / 19 + 1 / obs)
+  expect_equal(tt$df[row], df, tolerance = 1e-6)
+  nde <- tt[tt$term == "nde", ]
+  t <- nde$estimate / sqrt(var_t[[2]])
+  expect_equal(nde$statistic, t, tolerance = 1e-6)
+  expect_equal(nde$p_value, 2 * stats::pt(-abs(t), df[[2]]), tolerance = 1e-6)
+  half <- stats::qt(0.95, df[[2]]) * sqrt(var_t[[2]])
+  expect_equal(c(nde$conf_low, nde$conf_high), nde$estimate + c(-1, 1) * half, tolerance = 1e-6)
+})
+
+test_that("the indirect effect and its parts have no test or interval in the table", {
+  tt <- missingmed::pool(make_heavy_fit(conf_int = TRUE))@tidy_table
+  test <- c("statistic", "p_value", "conf_low", "conf_high")
+  expect_true(all(is.na(tt[tt$term %in% products, test])))
+  expect_false(anyNA(tt[!tt$term %in% products, ]))
+  expect_false(anyNA(tt[setdiff(names(tt), test)]))
+})
+
+test_that("an effect without variance has only its estimate", {
+  imp <- make_heavy_fit()@source@data
+  # Without intercept and covariates the mediator's mean at X = 0 is exactly 0.
+  res <- missingmed::pool(run(set_md_mediation(imp, Y ~ X * M, M ~ 0 + X,
+    treatment = "X", mediator = "M", conf_int = TRUE
+  )))
+  row <- res@tidy_table[res@tidy_table$term == "int_ref", ]
+  expect_equal(row$estimate, 0)
+  expect_equal(row$std_error, 0)
+  expect_true(all(is.na(row[c("statistic", "df", "riv", "fmi", "p_value", "conf_low", "conf_high")])))
+  expect_false(any(vapply(res@tidy_table[-1], function(x) any(is.nan(x)), logical(1))))
+})
+
+test_that("covariates named like an effect or a path do not mix up the rows", {
+  base <- make_heavy_fit()
+  plain <- missingmed::pool(base)@tidy_table
+  for (nm in c("nde", "pie", "b0", "m_X", "theta3")) {
+    dat <- mice::complete(base@source@data, "long", include = TRUE)
+    names(dat)[names(dat) == "C"] <- nm
+    fit <- run(set_md_mediation(mice::as.mids(dat), Y ~ X * M, stats::reformulate(c("X", nm), "M"),
+      treatment = "X", mediator = "M"
+    ))
+    tt <- missingmed::pool(fit)@tidy_table
+    expect_equal(tt[-1], plain[-1], info = nm)
+    expect_identical(tt$term, sub("^m_C$", paste0("m_", nm), plain$term))
+  }
 })
 
 test_that("no effect rows are made up when an imputation lacks its covariate means", {
@@ -389,7 +461,19 @@ test_that("no effect rows are made up when an imputation lacks its covariate mea
   attr(d2, "medfit_covariate_means") <- NULL
   o@data <- d2
   fit@per_imputation[[2]] <- o
-  expect_false("nde" %in% names(missingmed::pool(fit)@pooled@estimates))
+  expect_warning(res <- missingmed::pool(fit), "does not carry its covariate means")
+  expect_false("nde" %in% names(res@pooled@estimates))
+  expect_false("nde" %in% res@tidy_table$term)
+})
+
+test_that("a covariance matrix in another order than the estimates is put in order", {
+  fit <- make_xm_fit_cov()
+  ref <- missingmed::pool(fit)@tidy_table
+  o <- fit@per_imputation[[2]]
+  back <- rev(rownames(o@vcov))
+  o@vcov <- o@vcov[back, back]
+  fit@per_imputation[[2]] <- o
+  expect_equal(missingmed::pool(fit)@tidy_table, ref)
 })
 
 test_that("m_ref of an exactly-zero interaction has the offset and needs no intercept", {

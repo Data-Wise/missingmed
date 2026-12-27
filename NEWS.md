@@ -3,19 +3,26 @@
 ## Bug fixes
 
 * `tidy(res@pooled)`, for a pooled model with a treatment-by-mediator interaction *and*
-  covariates, gives the right standard errors for the direct effect (`nde`), the total
-  effect (`te`) and `int_ref`. Before, medfit 0.28.0 and earlier returned a wrong number
-  without a warning, and medfit 0.29.0 returns `NA`. If you used one of these three
-  standard errors, run `pool()` again. The estimates, the paths, the indirect effect,
-  the table from `pool()` and `infer()` do not change.
+  covariates or an `offset()` in the mediator model, gives the right standard errors for
+  the direct effect (`nde`), the total effect (`te`) and `int_ref`. Before, they could be
+  wrong without a warning; medfit 0.29.0 gives `NA` with a warning for models with
+  covariates. If you used one of these standard errors, run `pool()` again. `engine =
+  "regmedint"` was not affected. The estimates, the paths and `infer()` do not change.
 * `pool()` works when the interaction estimate of one imputation is exactly 0 and the
   mediator model has no intercept, and no longer loses the model's offset there.
+* `pool()` matches the covariance matrix of each imputation to the estimates by name.
 
 ## Changes
 
-* The pooled medfit object of a model with an interaction has seven more rows in
-  `@estimates` and `@vcov`, one for each effect, as `engine = "regmedint"` already had.
-  Select its rows by name, not by position.
+* The table from `pool()` has seven more rows for a model with an interaction: the
+  effects `cde`, `int_ref`, `int_med`, `pie`, `nde`, `nie` and `total_effect`. The direct
+  and the total effect now have a standard error, a p-value and, with `conf_int = TRUE`,
+  an interval. `@estimates` and `@vcov` of the pooled object and the three covariance
+  matrices have the same rows. Select rows by name, not by position.
+* `int_med`, `pie` and `nie` have `NA` for the statistic, the p-value and the interval,
+  also with `engine = "regmedint"`, which showed them before. These effects are products
+  of coefficients, for which that test is not valid. Use `infer()`. Their estimates and
+  standard errors stay.
 * The install instructions and CI use medfit 0.29.0. The minimum stays 0.19.0.
 
 # missingmed 0.12.3

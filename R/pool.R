@@ -28,11 +28,22 @@
 #' `conf_level` on the same t reference; see [MDMediationResult] for the columns
 #' and why they do not test or bound the indirect effect.
 #'
+#' For a model with a treatment-by-mediator interaction the table has seven more
+#' rows, the effects of the four-way decomposition (VanderWeele, 2014): `cde`,
+#' `int_ref`, `int_med`, `pie`, `nde`, `nie` and `total_effect`. Take the standard
+#' error and the interval of the direct effect (`nde`) and the total effect from
+#' them. `int_med`, `pie` and `nie` are products of coefficients, so their test and
+#' interval are `NA`: use [infer()]. The standard errors take the covariate means of
+#' each completed dataset as known.
+#'
 #' @references Rubin, D. B. (1987). *Multiple Imputation for Nonresponse in
 #'   Surveys*. Wiley.
 #'
 #'   Barnard, J., & Rubin, D. B. (1999). Small-sample degrees of freedom with
 #'   multiple imputation. *Biometrika*, 86(4), 948--955.
+#'
+#'   VanderWeele, T. J. (2014). A unification of mediation and interaction: a
+#'   4-way decomposition. *Epidemiology*, 25(5), 749--761.
 #' @examples
 #' set.seed(1)
 #' n <- 150
@@ -110,8 +121,6 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   # half-updated object that fails validation (#20).
   pooled <- object@per_imputation[[1]]
   new_props <- list(
-    estimates = Qbar,
-    vcov = Tmat,
     a_path = unname(Qbar[["a"]]),
     b_path = unname(Qbar[["b"]]),
     c_prime = unname(Qbar[["c_prime"]])
@@ -119,10 +128,16 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   if (S7::S7_inherits(pooled, medfit::InteractionMediationData)) {
     new_props <- c(new_props, .pool_interaction_effects(object, Qbar))
     # Without @data medfit cannot rebuild the variances of int_ref, nde and te.
-    fx <- .pool_effect_rows(object@per_imputation, aligned, new_props)
-    if (!is.null(fx)) new_props[c("estimates", "vcov")] <- fx
+    fx <- .pool_effect_rows(object@per_imputation, aligned, new_props, Ubar, B)
+    if (!is.null(fx)) {
+      Qbar <- c(Qbar, fx$est)
+      nms <- names(Qbar)
+      Ubar <- fx$within
+      B <- fx$between
+      Tmat <- Ubar + (1 + 1 / m) * B
+    }
   }
-  S7::props(pooled) <- new_props
+  S7::props(pooled) <- c(list(estimates = Qbar, vcov = Tmat), new_props)
   # Everything not overwritten above is still imputation 1's. Carrying one
   # imputation's completed data and residual SDs on an object labeled "pooled"
   # invites them to be read as pooled quantities, which they are not: with m = 3
@@ -166,7 +181,7 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     tidy_table, m = m, fit = object@per_imputation[[1]], outcome_link = outcome_link
   ))
   if (isTRUE(object@conf_int)) {
-    tidy_table <- .pool_conf_int(tidy_table, object@conf_level)
+    tidy_table <- .pool_conf_int(tidy_table, object@conf_level, .has_xm(pooled))
   }
 
   MDMediationResult(
@@ -186,7 +201,7 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # Per-imputation estimates and vcov, in imputation 1's coefficient order.
 # Pooling stacks them by position, so an imputation whose coefficients come in
 # another order would be averaged term against the wrong term without any
-# error; it is reordered by name. One with a different set of coefficients
+# error; it is reordered by name, and so is its covariance matrix. One with a different set of coefficients
 # cannot be pooled at all.
 .align_imputations <- function(fits) {
   nms <- names(fits[[1]]@estimates)
@@ -194,7 +209,9 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     e <- fits[[i]]@estimates
     v <- fits[[i]]@vcov
     if (identical(names(e), nms)) {
-      return(list(est = e, vcov = v))
+      reordered <- !anyDuplicated(nms) && !identical(dimnames(v), list(nms, nms)) &&
+        setequal(rownames(v), nms) && setequal(colnames(v), nms)
+      return(list(est = e, vcov = if (reordered) v[nms, nms, drop = FALSE] else v))
     }
     if (length(e) != length(nms) || !setequal(names(e), nms)) {
       only <- function(x, y) paste(setdiff(x, y), collapse = ", ")
@@ -284,8 +301,16 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   unname(m_ref)
 }
 
-# The pooled estimates and covariance of an X:M fit with the seven effects as
-# extra rows, the form regmedint fits have and medfit reads (all seven or none).
+# The seven effects of an X:M fit, in the order medfit lists them. medfit reads
+# them from the rows of @estimates and @vcov when all seven are there.
+.effect_rows <- c("cde", "int_ref", "int_med", "pie", "nde", "nie", "total_effect")
+
+# Those that are products of coefficients: the indirect effect and its parts. A
+# Wald test or interval is not valid for a product, so the table leaves them NA.
+.product_rows <- c("int_med", "pie", "nie")
+
+# The seven effects as extra rows: their estimates, and the within- and
+# between-imputation covariance `U` and `B` of the coefficients enlarged by them.
 #
 # m_ref is one more quantity to pool: in imputation i it is w_i' q_i (plus the
 # mean of an offset), with w_i = 1 on b0 and the mean of each covariate on its
@@ -295,27 +320,30 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # effects. Averaging the covariate means instead loses both. As in medfit, the
 # covariate means of a completed dataset count as known.
 #
-# `props` holds the pooled values that go on the object. NULL (no rows) for
-# regmedint, which pools its own rows, and when an imputation does not carry its
-# covariate means: medfit (>= 0.29.0) then gives NA with a warning.
-.pool_effect_rows <- function(fits, aligned, props) {
-  effects <- c("cde", "int_ref", "int_med", "pie", "nde", "nie", "total_effect")
-  nms <- names(props$estimates)
-  if (any(effects %in% nms)) return(NULL)
+# `props` holds the pooled paths and effects that go on the object. NULL (no
+# rows) for regmedint, which pools its own rows, and, with a warning, when an
+# imputation does not carry its covariate means.
+.pool_effect_rows <- function(fits, aligned, props, U, B) {
+  nms <- colnames(U)
+  if (any(.effect_rows %in% nms)) return(NULL)
   weights <- lapply(fits, .m_ref_weights, nms = nms)
-  if (any(vapply(weights, is.null, logical(1)))) return(NULL)
+  if (any(vapply(weights, is.null, logical(1)))) {
+    warning("An imputation does not carry its covariate means, so the pooled result has no ",
+      "rows for the direct and total effects. Do not use the standard errors that ",
+      "medfit gives for them.", call. = FALSE)
+    return(NULL)
+  }
 
   m <- length(fits)
   Q <- cbind(
     do.call(rbind, lapply(aligned, `[[`, "est")),
     vapply(fits, .interaction_m_ref, numeric(1))
   )
-  U <- Reduce(`+`, Map(function(x, w) {
+  within <- Reduce(`+`, Map(function(x, w) {
     A <- rbind(diag(length(w)), w)
     A %*% x$vcov %*% t(A)
   }, aligned, weights)) / m
-  B <- if (m > 1) stats::cov(Q) else 0 * U
-  total <- unname(U + (1 + 1 / m) * B)
+  between <- if (m > 1) stats::cov(Q) else 0 * within
 
   k <- length(nms) + 1L # the row of m_ref
   m_star <- fits[[1]]@m_star
@@ -331,12 +359,16 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     diag(k)[-k, ], cde, int_ref, int_med, pie,
     cde + int_ref, int_med + pie, cde + int_ref + int_med + pie
   )
-  rows <- c(nms, effects)
-  vcov <- jac %*% total %*% t(jac)
-  # The coefficients keep their covariance to the last bit.
-  vcov[-seq(k, length(rows)), -seq(k, length(rows))] <- props$vcov
-  dimnames(vcov) <- list(rows, rows)
-  list(estimates = c(props$estimates, unlist(props[effects])), vcov = vcov)
+  rows <- c(nms, .effect_rows)
+  enlarge <- function(S, coefs) {
+    V <- jac %*% unname(S) %*% t(jac)
+    dimnames(V) <- list(rows, rows)
+    V[nms, nms] <- coefs # unchanged to the last bit
+    V
+  }
+  list(
+    est = unlist(props[.effect_rows]), within = enlarge(within, U), between = enlarge(between, B)
+  )
 }
 
 # Weights of the mediator's reference mean on the estimates `nms` of one fit, or
@@ -356,10 +388,12 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # Per-coefficient interval at `level` on the Rubin t reference already in the
 # table (qt() with df = Inf is the normal quantile). Like the Wald columns,
 # these bound single coefficients, not the indirect effect: use infer().
-.pool_conf_int <- function(tidy_table, level) {
+# `products` says that the table has the rows of an X:M fit (.product_rows).
+.pool_conf_int <- function(tidy_table, level, products = FALSE) {
   q <- stats::qt(1 - (1 - level) / 2, tidy_table$df)
   tidy_table$conf_low <- tidy_table$estimate - q * tidy_table$std_error
   tidy_table$conf_high <- tidy_table$estimate + q * tidy_table$std_error
+  if (products) tidy_table[tidy_table$term %in% .product_rows, c("conf_low", "conf_high")] <- NA_real_
   tidy_table
 }
 
@@ -407,8 +441,11 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # These are per-path Wald quantities, not a test of the indirect effect.
 #
 # `outcome_link` is .yreg_link(): regmedint's nonlinear outcome models use
-# z-tests too. The derived rows (cde, nde, ...) keep the smaller of the two
-# complete-data df, the conservative choice.
+# z-tests too. The effect rows of an X:M fit (cde, nde, ...) keep the smaller of
+# the two complete-data df, the conservative choice, and those that are products
+# of coefficients (.product_rows) have no test. A row without variance, such as
+# int_ref in a mediator model without intercept and covariates, has only its
+# estimate.
 .pool_wald <- function(tidy_table, m, fit, outcome_link = "identity") {
   term <- tidy_table$term
   n <- fit@n_obs
@@ -459,5 +496,8 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     statistic[vv] <- NA_real_
     p_value[vv] <- NA_real_
   }
-  data.frame(statistic = statistic, df = df, riv = riv, fmi = fmi, p_value = p_value)
+  out <- data.frame(statistic = statistic, df = df, riv = riv, fmi = fmi, p_value = p_value)
+  if (.has_xm(fit)) out[term %in% .product_rows, c("statistic", "p_value")] <- NA_real_
+  out[tidy_table$var_tot %in% 0, ] <- NA_real_
+  out
 }

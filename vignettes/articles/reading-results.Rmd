@@ -36,7 +36,7 @@ names(tab)
 
 | Column | Meaning |
 |---|---|
-| `term` | Coefficient. The mediator model's terms start `m_`, the outcome model's `y_`; `a`, `b`, `c_prime` are the three path aliases. |
+| `term` | Coefficient. The mediator model's terms start `m_`, the outcome model's `y_`; `a`, `b`, `c_prime` are the three path aliases. A model with an `X:M` term has more rows; see [below](#with-a-treatment-by-mediator-interaction). |
 | `estimate` | Rubin's pooled point estimate: the mean over imputations. |
 | `std_error` | Square root of the total variance. |
 | `var_w`, `var_b`, `var_tot` | Within-imputation, between-imputation and total variance, with `var_tot = var_w + (1 + 1/m) var_b`. |
@@ -87,6 +87,37 @@ round(range(tab$fmi), 3)
 `conf_low` and `conf_high` bound **one coefficient** on Rubin's *t* reference.
 They are not an interval for the indirect effect, which is a product of two
 coefficients and is not normally distributed.
+
+## With a treatment-by-mediator interaction
+
+A model with an `X:M` term has these extra rows. `theta3` is the interaction and `b0`
+the intercept of the mediator model. The others are effects of a one-unit increase in
+the treatment:
+
+| `term` | Effect | Test and interval |
+|---|---|---|
+| `nde` | natural direct effect | yes |
+| `nie` | total natural indirect effect | no: use `infer()` |
+| `total_effect` | total effect, `nde + nie` | yes |
+| `cde` | controlled direct effect, at the mediator level `m_star` (default 0) | yes |
+| `int_ref` | reference interaction, `nde - cde` | yes |
+| `int_med` | mediated interaction | no: use `infer()` |
+| `pie` | pure natural indirect effect | no: use `infer()` |
+
+```{r interaction}
+fit_xm <- run(set_md_mediation(imp, Y ~ X * M + C, M ~ X + C,
+  treatment = "X", mediator = "M", conf_int = TRUE
+))
+tab_xm <- pool(fit_xm)@tidy_table
+tab_xm[tab_xm$term %in% c("nde", "nie", "total_effect"),
+  c("term", "estimate", "std_error", "df", "p_value", "conf_low", "conf_high")]
+```
+
+`nie` and its parts `int_med` and `pie` are products of coefficients, like `a * b`. So
+their p-value and interval are `NA`; the next section shows what to use. The `df` of the
+effects uses the smaller complete-data degrees of freedom of the two models. The standard
+errors describe the effects at the covariate means of your sample: they include the
+uncertainty from imputing the covariates, not that of drawing another sample of them.
 
 ## The indirect effect: `infer()`
 
@@ -150,7 +181,8 @@ data*](mbco-mi.html).
 
 ## What is not in the table
 
-* A p-value for the **indirect effect** itself: use `infer()`.
+* A p-value for the **indirect effect** itself, with or without an interaction: use
+  `infer()`.
 * A test of the missing-at-random assumption: none exists, and missingmed does not
   pretend to give one. `sensitivity_mnar()` shows how far a conclusion moves when
   MAR fails.

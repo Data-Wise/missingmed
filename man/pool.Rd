@@ -38,6 +38,14 @@ The returned tidy table also carries a per-coefficient Wald test
 set in \code{\link[=set_md_mediation]{set_md_mediation()}}, per-coefficient \code{conf_low} and \code{conf_high} at
 \code{conf_level} on the same t reference; see \link{MDMediationResult} for the columns
 and why they do not test or bound the indirect effect.
+
+For a model with a treatment-by-mediator interaction the table has seven more
+rows, the effects of the four-way decomposition (VanderWeele, 2014): \code{cde},
+\code{int_ref}, \code{int_med}, \code{pie}, \code{nde}, \code{nie} and \code{total_effect}. Take the standard
+error and the interval of the direct effect (\code{nde}) and the total effect from
+them. \code{int_med}, \code{pie} and \code{nie} are products of coefficients, so their test and
+interval are \code{NA}: use \code{\link[=infer]{infer()}}. The standard errors take the covariate means of
+each completed dataset as known.
 }
 \examples{
 set.seed(1)
@@ -61,6 +69,9 @@ Surveys}. Wiley.
 
 Barnard, J., & Rubin, D. B. (1999). Small-sample degrees of freedom with
 multiple imputation. \emph{Biometrika}, 86(4), 948--955.
+
+VanderWeele, T. J. (2014). A unification of mediation and interaction: a
+4-way decomposition. \emph{Epidemiology}, 25(5), 749--761.
 }
 \seealso{
 \code{\link[=run]{run()}}, \code{\link[=infer]{infer()}}
