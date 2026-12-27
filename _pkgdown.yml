@@ -70,6 +70,7 @@ articles:
   - articles/reading-results
   - mbco-mi
   - articles/sensitivity-mnar
+  - articles/reporting
 - title: Look something up
   navbar: Look something up
   contents:

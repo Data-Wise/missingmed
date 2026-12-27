@@ -132,3 +132,5 @@ data*](mbco-mi.html).
   MAR fails.
 * For lavaan fits, the variance rows (`M~~M`) have `NA` statistic and p-value by
   design (covariances between different variables keep their test); see the *Structural equation models* article.
+
+Next: [*Writing up the results*](reporting.html).
