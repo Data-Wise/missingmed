@@ -96,8 +96,8 @@ stopifnot(all.equal(by_hand, unlist(b[names(by_hand)])))
 round(by_hand, 3)
 ```
 
-The p-values in the table test one path at a time. Two small ones are not a test of
-mediation, because the indirect effect is a product.
+The p-values of the coefficients test one path at a time. Two small ones are not a test
+of mediation, because the indirect effect is a product.
 
 # The Monte Carlo interval
 

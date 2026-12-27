@@ -16,15 +16,19 @@
 
 ## Changes
 
-* The table from `pool()` has seven more rows for a model with an interaction: the
-  effects `cde`, `int_ref`, `int_med`, `pie`, `nde`, `nie` and `total_effect`. The direct
-  and the total effect now have a standard error, a p-value and, with `conf_int = TRUE`,
-  an interval. `@estimates` and `@vcov` of the pooled object and the three covariance
-  matrices have the same rows. Select rows by name, not by position.
+* The table from `pool()` has seven more rows for a model with an interaction, as it
+  already had with `engine = "regmedint"`: the effects `cde`, `int_ref`, `int_med`, `pie`,
+  `nde`, `nie` and `total_effect`. The direct and the total effect now have a standard
+  error, a p-value and, with `conf_int = TRUE`, an interval. `@estimates` and `@vcov` of
+  the pooled object and the three covariance matrices have the same rows. Select rows by
+  name, not by position.
 * `int_med`, `pie` and `nie` have `NA` for the statistic, the p-value and the interval,
   also with `engine = "regmedint"`, which showed them before. These effects are products
   of coefficients, for which that test is not valid. For `nie` and `pie` use `infer()` with
-  `treatment_level = 1` and `0`. Their estimates and standard errors stay.
+  `treatment_level = 1` and `0`. Their estimates and standard errors stay. **Do not use**
+  the p-values and intervals of these three rows from missingmed 0.12.3 or earlier.
+* A result saved with an earlier version keeps its old table. Run `pool()` on the fit again
+  to update it.
 * The install instructions and CI use medfit 0.29.0. The minimum stays 0.19.0.
 
 # missingmed 0.12.3
