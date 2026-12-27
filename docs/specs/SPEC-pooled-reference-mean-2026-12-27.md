@@ -111,4 +111,4 @@ IPW and identical imputations test only the within part. A long simulation is no
 
 Two independent reviews ran the prototype. Both found the design right (standard errors match an independent calculation to about 1e-11).
 Changes taken: D5 to D8, the estimand sentence, 16 datasets instead of one in section 2, fixtures and tolerances in section 5, and the
-longer document list. All 3,811 existing test expectations passed on the prototype.
+longer document list. All existing tests passed on the prototype.
