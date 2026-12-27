@@ -1,3 +1,44 @@
+# missingmed 0.12.2
+
+## Changes
+
+* The install instructions and CI use medfit 0.28.0 and RMediation 1.12.2. The
+  minimum versions and all results stay the same.
+* The next RMediation release will warn, on every call, about the scale of the indirect
+  effect in a binary or count model. `infer(type = "mc")` hides that warning, because
+  missingmed already gives its own once per session.
+
+## Documentation
+
+* **Corrected advice for models with `X:M`.** `vignette("mbco-mi")` said that passive
+  imputation of the product carries the interaction. It does not when the mediator has
+  missing values, and the estimated interaction is pulled toward zero (0.38 instead of
+  0.50 in a simulation). For a 0/1 treatment, impute each arm separately and join the
+  results with `mice::rbind()`. **Impute again** if you followed the old example. Do not
+  use `sensitivity_mnar()` on imputations joined this way: it imputes again without the
+  treatment, and gives wrong results without an error.
+* New vignette, `vignette("imputation")`: from a data frame with missing values to
+  imputations you can defend, with checks that catch a bad one.
+* New article, *Writing up the results*: example paragraphs, a table, a checklist and
+  short answers to reviewers' questions.
+* New article, *When something fails*: errors and warnings with their causes and fixes,
+  in one place. The messages in the FAQ, the cookbook and the reference card moved there.
+* `vignette("technical")` is a third of its former length and holds only the formulas.
+  Each topic is now explained on one page; the vignette lists where its other sections
+  went.
+* The once-per-session warning about the scale of the indirect effect in binary and
+  count models now gives the address of the page that explains it.
+* Corrected and simplified the website articles. The technical reference was wrong
+  about weight stabilization and about the model-based variance under
+  `method = "ipw"`, and *Sensitivity analysis* now says that the shift for a binary
+  target is on the log-odds scale. The home page example runs as printed.
+* *Using missingmed with medfit* warns about two problems in medfit 0.28.0 and
+  earlier: wrong standard errors for the direct and total effects from `tidy()` on
+  a pooled result with `X:M` and covariates, and standard errors that are too large
+  for `yreg = "loglinear"`. The estimates are right in both.
+* The website's Articles menu lists the articles by task, and the home page starts
+  with an example and its result.
+
 # missingmed 0.12.1
 
 ## Bug fixes

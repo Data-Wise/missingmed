@@ -363,11 +363,19 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
         paste0(names(off), " model link = \"", off, "\"", collapse = ", "), "."),
       i = paste("a*b and its interval are products of link-scale coefficients,",
         "not a difference in probabilities or means."),
-      i = "See the FAQ, \"Binary mediator or outcome?\", and section 5A of vignette(\"technical\")."
+      i = "See https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models"
     ),
     class = "missingmed_link_scale_warning",
     .frequency = "once",
     .frequency_id = "missingmed_link_scale"
+  )
+}
+
+# RMediation after 1.12.2 warns about the link scale too, on every call. It would
+# repeat .warn_link_scale(), so only that class is muffled.
+.ci_pooled <- function(...) {
+  withCallingHandlers(ci_mediation_data(...),
+    rmediation_link_scale_warning = function(w) invokeRestart("muffleWarning")
   )
 }
 
@@ -407,11 +415,11 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
         "argument.", call. = FALSE)
     }
     if (draws == "normal") {
-      return(ci_mediation_data(pooled, level = level, type = "MC", n.mc = n.mc))
+      return(.ci_pooled(pooled, level = level, type = "MC", n.mc = n.mc))
     }
     .check_rmediation_df()
     .warn_few_imputations(object@m)
-    return(ci_mediation_data(pooled, level = level, type = "MC", n.mc = n.mc,
+    return(.ci_pooled(pooled, level = level, type = "MC", n.mc = n.mc,
       df = .mc_paths(object)$df))
   }
   if (is.null(treatment_level)) {

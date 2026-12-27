@@ -32,35 +32,15 @@ Every MBCO call in this vignette names `ariv` explicitly; section
 
 ## Before you impute: the imputation model
 
-missingmed does not impute. It takes a `mice::mids` object, and the test and
-the interval are only as good as the imputation model behind it. Five points
-matter most for mediation:
+missingmed does not impute. It takes a `mice::mids` object, and the test is only as
+good as the imputations behind it. Include every variable of the analysis, **the
+outcome too**, make at least 20 imputations, and set a seed.
+`vignette("imputation")` shows how, and how to check the result.
 
-- **Congeniality.** The imputation model must include every variable in the
-  analysis: the treatment, the mediator, the **outcome** and every covariate.
-  An imputation model that leaves \(Y\) out imputes \(M\) as if it were
-  unrelated to \(Y\), which biases \(b\) toward 0.
-- **Interactions.** If the outcome model has an `X:M` term, the imputation
-  model must carry that product too. There are two ways to do it in `mice`:
-  - *Passive imputation*: add a column `XM` and give it the method
-    `"~I(X * M)"`, so it is recomputed from the imputed `X` and `M` at every
-    iteration and always equals their product. The mediator's own imputation
-    model should then not use `XM` as a predictor (it is a function of \(M\)).
-  - *Impute the product as its own variable*: give `XM` an ordinary method.
-    The imputed product is then free to differ from `X * M`. Note that
-    missingmed's formula `Y ~ X * M + C` recomputes the product from the
-    imputed `X` and `M`.
+Two points matter for this test in particular:
 
-  See the *Passive imputation* section of `?mice::mice` and van Buuren (2018)
-  for both. The [interaction example](#models-with-an-xm-interaction) below
-  uses passive imputation.
-- **Auxiliary variables.** Include variables that predict missingness, or that
-  predict the incomplete variables, even when they are not in the analysis
-  model.
-- **Number of imputations.** Use \(K \ge 20\), and more when the fraction of
-  missing information is high. D4 needs at least two imputations;
-  `infer(type = "mbco")` refuses \(K = 1\).
-- **Reproducibility.** Pass `seed =` to `mice::mice()`.
+- If the outcome model has an `X:M` term, the imputation model must allow for it. The [interaction example](#models-with-an-xm-interaction) below does this.
+- D4 needs at least two imputations; `infer(type = "mbco")` refuses \(K = 1\).
 
 ## Worked example
 
@@ -110,9 +90,9 @@ same interval up to Monte Carlo error.
 infer(fit, type = "mc", level = 0.95, n.mc = 1e5)
 ```
 
-`Estimate` is the mean of the Monte Carlo draws of \(a b\) (it differs from
-\(\hat a \hat b\) by the pooled covariance of \(\hat a\) and \(\hat b\)),
-and `CI` is the 95% interval.
+`CI` is the 95% interval, from t draws. `Estimate` is the mean of \(a b\) over
+normal draws (it differs from \(\hat a \hat b\) by the pooled covariance of
+\(\hat a\) and \(\hat b\)).
 `MC.Error` is the Monte Carlo error of the estimate; raise `n.mc` if it
 matters at the precision you report.
 
@@ -241,21 +221,16 @@ infer(pool(fit), type = "mbco", ariv = "fixed")
 ## Models with an X:M interaction
 
 The outcome model may include a treatment-by-mediator interaction,
-`Y ~ X * M + C`. The imputation model must then carry the product; here it is
-imputed passively, and `XM` is removed as a predictor of `M`:
+`Y ~ X * M + C`. The imputation model must then allow for it. With a 0/1 treatment,
+impute each arm separately and join the results
+([why](imputation.html#if-the-model-has-an-interaction)):
 
-```{r interaction}
-d2 <- d
-d2$XM <- d2$X * d2$M
-meth <- mice::make.method(d2)
-meth[c("M", "Y")] <- "norm"
-meth["XM"] <- "~I(X * M)"
-pred <- mice::make.predictorMatrix(d2)
-pred["M", "XM"] <- 0
-imp2 <- mice::mice(d2,
-  m = 20, method = meth, predictorMatrix = pred,
-  seed = 3053, printFlag = FALSE
+```{r interaction, warning = FALSE}
+set.seed(3053) # once, so that the arms get different random draws
+arms <- lapply(split(d, d$X), mice::mice,
+  m = 20, method = "norm", printFlag = FALSE
 )
+imp2 <- mice::rbind(arms[[1]], arms[[2]])
 
 fit2 <- run(set_md_mediation(imp2, Y ~ X * M + C, M ~ X + C,
   treatment = "X", mediator = "M"
@@ -273,60 +248,21 @@ defined; `res2@k` reports it.
 Under `ariv = "own"`, imputations whose own winning branches differ remove
 different numbers of parameters, and the test refuses to pool.
 
-With an X:M term the indirect effect is \(a (b + \theta_3 x)\), where
-\(\theta_3\) is the X:M coefficient: the effect of a one-unit increase in
-`X` through `M`, with `X` held at \(x\) in the outcome model. It depends on
-\(x\), so the Monte Carlo interval needs `treatment_level`. For a 0/1
-treatment, `treatment_level = 1` gives the total natural indirect effect and
-`treatment_level = 0` the pure natural indirect effect:
-
-```{r interaction-mc}
-infer(fit2, type = "mc", treatment_level = 1)
-infer(fit2, type = "mc", treatment_level = 0)
-```
-
-Without `treatment_level`, `infer(type = "mc")` stops and asks for it. MBCO
-needs no such choice: its null, \(a = 0\) or \(b = \theta_3 = 0\), removes
-the indirect effect at every \(x\).
+For the interval of such a model, set `treatment_level`;
+[the worked analysis](worked-analysis.html#a-treatment-by-mediator-interaction) shows how.
+The test needs no such choice: its null, \(a = 0\) or \(b = \theta_3 = 0\), removes the
+indirect effect at every treatment level.
 
 ## Why MBCO does not commute with Rubin's rules
 
-The **model-based constrained optimization** (MBCO) test of mediation tests
-\(H_0: a b = 0\). Because \(a b = 0\) iff \(a = 0\) **or** \(b = 0\), the
-constrained log-likelihood is a **branch union**: the better of the
-"drop the a-path" and "drop the b-path" fits,
+The indirect effect \(a b\) is zero when \(a = 0\) **or** \(b = 0\). So the test fits
+the model twice more, once with each path set to zero, and keeps the better of the two.
+One imputation may favor \(a = 0\) and another \(b = 0\), and pooled estimates cannot
+show that. You cannot pool first and test second.
 
-\[
-T = 2\left[\ell_{\text{full}} - \max(\ell_{a=0},\, \ell_{b=0})\right].
-\]
-
-That `max()` is non-linear, so the MBCO statistic of the *pooled* estimate is
-**not** the pool of the per-imputation MBCO statistics. You cannot pool first
-and test second. Instead, missingmed keeps every per-imputation fit and
-combines the **likelihood-ratio statistics** with the **D4** rule (Chan &
-Meng, 2022; Grund, Lüdtke & Robitzsch, 2023):
-
-\[
-d_S = \frac{\text{LRT(stacked data)}}{K}, \quad
-r_4 = \max\!\left(0, \tfrac{K+1}{k(K-1)}(\bar d - d_S)\right), \quad
-D_4 = \frac{d_S}{k(1 + r_4)} \sim F_{k,\nu}, \quad
-\nu = k(K-1)\left(1 + \frac{1}{r_4}\right)^2,
-\]
-
-where \(\bar d = K^{-1} \sum_{i} d_{i}\) averages the per-imputation
-statistics. The two `ariv` options differ only in \(d_{i}\). Let \(B\) be the
-branch the stacked constrained fit chose, \(a = 0\) or \(b = 0\). Then
-
-\[
-d_{i}^{\text{fixed}} = 2\left[\ell_{\text{full}, i} - \ell_{B, i}\right],
-\qquad
-d_{i}^{\text{own}} = 2\left[\ell_{\text{full}, i}
-  - \max(\ell_{a=0, i},\, \ell_{b=0, i})\right],
-\]
-
-with \(\ell_{\cdot, i}\) the log-likelihood in imputation \(i\). `"fixed"`
-evaluates every imputation at the same constraint \(B\); `"own"` takes each
-imputation's maximum.
+missingmed therefore keeps every per-imputation fit and pools the likelihood-ratio
+statistics with the D4 rule (Chan & Meng, 2022; Grund, Lüdtke & Robitzsch, 2023).
+`vignette("technical")` has the formulas, also for the two `ariv` options.
 
 The per-imputation fits are available directly:
 
@@ -339,7 +275,9 @@ length(acc$per_imputation)
 ## Operating characteristics
 
 The test is the smaller of two likelihood-ratio statistics, so it is **conservative**
-rather than exact when the null is true on a boundary. In a simulation of the
+rather than exact when the null is true on a boundary: with two weak paths it
+rejects less often than 5%, so a nonsignificant result there is not evidence of no
+mediation. In a simulation of the
 lavaan models (40 settings, 1000 replications each, \(n\) = 200 and 500, 25% and 40%
 of the mediator or its indicators missing, 20 imputations, normal data, 5% level):
 
@@ -387,8 +325,9 @@ separate simulation; see `?infer`.
 ## Not covered here
 
 - Models with a latent variable or a lavaan model string: the same test runs with
-  `engine = "lavaan"` (maximum likelihood only); see
-  `vignette("lavaan-sem")` (the *Structural equation models* article).
+  `engine = "lavaan"` (maximum likelihood only); see the
+  [*Structural equation models*](https://data-wise.github.io/missingmed/articles/lavaan-sem.html)
+  article.
 - FIML-based MBCO.
 - IPW: `method = "ipw"` has no MBCO test.
 
@@ -404,5 +343,3 @@ separate simulation; see `?infer`.
   Introducing the model-based constrained optimization procedure.
   *Psychological Methods*, *25*(4), 496--515.
   <https://doi.org/10.1037/met0000259>
-- van Buuren, S. (2018). *Flexible imputation of missing data* (2nd ed.).
-  Chapman and Hall/CRC. <https://doi.org/10.1201/9780429492259>

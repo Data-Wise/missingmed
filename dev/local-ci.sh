@@ -1,7 +1,8 @@
 #!/bin/sh
-# Local CI: run the package check, lint, and pkgdown reference checks before
-# opening a PR and quote the counts in the PR body. GitHub also checks package
-# and site builds on PRs to dev and pushes to main/dev.
+# Local CI: run the package check, lint, pkgdown reference and planted-defect
+# checks before opening a PR and quote the counts in the PR body. GitHub also
+# checks package and site builds on PRs to dev and pushes to main/dev, but not
+# the planted defects.
 set -e
 cd "$(dirname "$0")/.."
 
@@ -17,5 +18,17 @@ LINTR_ERROR_ON_LINT=true Rscript -e 'pkgload::load_all(".", quiet = TRUE); print
 
 echo "== pkgdown reference index =="
 Rscript -e 'pkgdown::check_pkgdown()'
+
+echo "== planted defects: the SEM MBCO tests must catch each one =="
+logs=$(mktemp -d)
+trap 'rm -rf "$logs"' EXIT
+Rscript dev/check-sem-provider-mutations.R >"$logs/provider" 2>&1 & provider=$!
+Rscript dev/check-sem-acceptance-mutations.R >"$logs/acceptance" 2>&1 & acceptance=$!
+status=0
+wait "$provider" || status=1
+wait "$acceptance" || status=1
+cat "$logs/provider" "$logs/acceptance"
+echo "PLANTED DEFECTS RUN: $(cat "$logs"/* | grep -c "intended assertion failures")"
+[ "$status" -eq 0 ] || { echo "A planted defect was missed, or its check is out of date."; exit 1; }
 
 echo "LOCAL CI PASSED"

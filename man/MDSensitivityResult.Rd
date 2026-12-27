@@ -71,7 +71,7 @@ sensitivity parameters.
 user supplied. \verb{@msp} holds the \strong{marginal} sensitivity parameter actually
 realized at each rung: the mean difference between imputed and observed values
 of the target. They are not the same quantity and can differ substantially;
-see \code{vignette("technical")} and \code{\link[=sensitivity_mnar]{sensitivity_mnar()}}.
+see \code{\link[=sensitivity_mnar]{sensitivity_mnar()}}.
 }
 
 \seealso{

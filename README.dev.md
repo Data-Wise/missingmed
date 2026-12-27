@@ -28,7 +28,8 @@ Rscript dev/dev_agent.R check
 make test
 make check
 
-# run the local pre-PR checks (R CMD check, lint, pkgdown reference index)
+# run the local pre-PR checks (R CMD check, lint, pkgdown reference index,
+# and planted defects that the SEM MBCO tests must catch)
 make ci
 ```
 
@@ -43,9 +44,9 @@ options(repos = c(
 ))
 pak::pak(c(
   "deps::.",
-  "Data-Wise/medfit@v0.27.0",
+  "Data-Wise/medfit@v0.28.0",
   "S7@1.0.0",
-  "RMediation=Data-Wise/rmediation@v1.12.1"
+  "RMediation=Data-Wise/rmediation@v1.12.2"
 ))
 ```
 

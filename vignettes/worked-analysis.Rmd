@@ -116,8 +116,10 @@ Two choices matter:
   would make the imputation model assume no relation between `M` and `Y`, and
   pull the `b` path toward zero.
 - **Use enough imputations.** We use `m = 20`. More imputations reduce the
-  Monte Carlo noise in the pooled results, and with few of them the interval in
-  step 4 can be too narrow.
+  Monte Carlo noise in the pooled results. With few of them the interval in
+  step 4 can be very wide and unstable.
+
+`vignette("imputation")` covers the other choices and how to check the result.
 
 ```{r}
 imp <- mice::mice(obs, m = 20, method = "pmm", printFlag = FALSE, seed = 2718)
@@ -168,7 +170,8 @@ covariance of `a` and `b`; it is not exactly the product of the pooled `a` and `
 ## Step 5: test the indirect effect with D4-MBCO
 
 The Monte Carlo interval answers "which values of `a * b` are plausible". A
-test answers "is `a * b` zero". The model-based constrained optimization
+test answers "is `a * b` zero": a small p-value is evidence of an indirect
+effect. The model-based constrained optimization
 (MBCO) test compares the fit of the full model with the best fit in which the
 indirect effect is zero, that is, with `a = 0` or with `b = 0`.
 
@@ -220,15 +223,9 @@ fixed
 rbind(fixed = S7::S7_data(fixed), own = S7::S7_data(own))
 ```
 
-- `ariv = "fixed"` (the default) takes the branch the **stacked** constrained
-  fit chose and tests every imputation on that same branch.
-- `ariv = "own"` lets each imputation use its own better branch when computing
-  the variance correction `r4`.
-
-When the branches are mixed, as here (`branch_mix` is `TRUE` in the printout),
-the two choices give different `r4` and p-values. When they are not mixed, as
-in step 5, they agree exactly. Report which one you used; `mbco_d4()`
-documents both.
+When the branches are mixed, as here (the printout says `mixed`), the two choices give
+different p-values. When they are not, as in step 5, they agree exactly. Keep the
+default, `"fixed"`, and report it. `vignette("mbco-mi")` explains both.
 
 ## Step 7: how much does the conclusion depend on MAR?
 
@@ -297,8 +294,8 @@ collected into one warning that lists the affected imputations.
 r <- infer(fit, type = "mbco", level = 0.90)
 ```
 
-MBCO is a test, so it has no confidence level: `level`, `n.mc` and
-`treatment_level` are ignored with a warning under `type = "mbco"`. A misspelled
+MBCO is a test, so it has no confidence level: `level`, `n.mc`,
+`treatment_level` and `draws` are ignored with a warning under `type = "mbco"`. A misspelled
 argument is an error:
 
 ```{r, error = TRUE}
@@ -311,6 +308,10 @@ If the effect of the mediator on the outcome differs between arms, add
 `treat:M` to the outcome model. The indirect effect is then
 `a * (b + theta3 * x)`: it depends on the treatment level `x` at which the
 mediator's effect is evaluated.
+
+This example reuses `imp`, whose imputation model has no interaction, to show the
+commands. In your own analysis, allow for the interaction when you impute; see
+`vignette("imputation")`.
 
 ```{r}
 fit_xm <- run(set_md_mediation(imp,
@@ -342,11 +343,9 @@ sens_mbco
 summary(sens_mbco)
 ```
 
-For an MBCO curve the null is retained at a shift when `p > 1 - level`. If a
-rung fails to produce a result (an `NA` row), `summary()` still reports the
-tipping point when every such rung lies farther from MAR than it, because
-those rungs cannot change the answer; otherwise it says the tipping point is
-undetermined and names the rungs.
+For an MBCO curve the null is retained at a shift when `p > 1 - level`. If the
+test fails at some shift (an `NA` row), `summary()` says whether that could change
+the tipping point.
 
 # Summary
 
@@ -359,5 +358,7 @@ undetermined and names the rungs.
 | Test | `infer(type = "mbco")` | D4-MBCO test of `a * b = 0` |
 | Departures from MAR | `sensitivity_mnar()` | a sensitivity curve and tipping point |
 
+To put these results in a paper, see [*Writing up the
+results*](https://data-wise.github.io/missingmed/articles/reporting.html).
 See `vignette("mbco-mi")` for more on the D4-MBCO test and
-`vignette("technical")` for the pooling details.
+`vignette("technical")` for the formulas.

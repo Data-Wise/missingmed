@@ -26,7 +26,8 @@ each imputation with \link[medfit:medfit]{medfit} and delegates \strong{inferenc
 The S4 functions \code{set_sem()}, \code{run_sem()}, \code{pool_sem()}, \code{fit_model()},
 \code{lav_mice()} and \code{mx_mice()} were deprecated in 0.5.0, turned into
 \code{.Defunct()} stubs in 0.6.0 and removed in 0.7.0. See
-\code{vignette("s4-migration", package = "missingmed")} for the replacements.
+\href{https://data-wise.github.io/missingmed/articles/s4-migration.html}{Migrating from the S4 API}
+for the replacements.
 }
 
 \section{Lifecycle}{
