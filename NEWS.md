@@ -8,7 +8,7 @@
   Before, medfit 0.28.0 and earlier returned a wrong number without a warning, and
   medfit 0.29.0 returns `NA`. If you used one of these three standard errors, run
   `pool()` again. The estimates, the paths, the indirect effect and `infer()` do not
-  change.
+  change. With medfit before 0.27.0 the three can still be off slightly.
 
 ## Changes
 

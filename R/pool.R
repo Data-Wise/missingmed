@@ -259,8 +259,8 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # means. medfit defines int_ref = theta3 (m_ref - m_star), so m_ref is read
 # back from medfit's own int_ref, which works whatever medfit version computed
 # it. Only an exactly zero theta3 hides m_ref; then it is rebuilt from the
-# m_-prefixed estimates and the covariate means medfit (>= 0.4.0) stores on
-# @data, and int_ref is 0 in that imputation either way.
+# m_-prefixed estimates and the covariate means (medfit >= 0.4.0) and mean
+# offset (>= 0.27.0) stored on @data, and int_ref is 0 in that imputation either way.
 .interaction_m_ref <- function(fit) {
   if (fit@interaction != 0) {
     return(fit@m_star + fit@int_ref / fit@interaction)
@@ -275,7 +275,9 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
       "covariate means needed to recover the mediator's reference value. ",
       "Update medfit (>= 0.4.0).", call. = FALSE)
   }
-  m_ref <- est[["b0"]]
+  m_ref <- if ("b0" %in% names(est)) est[["b0"]] else 0
+  offset <- attr(fit@data, "medfit_mean_offset")
+  if (!is.null(offset)) m_ref <- m_ref + offset
   for (v in covs) m_ref <- m_ref + est[[paste0("m_", v)]] * cbar[[v]]
   unname(m_ref)
 }
@@ -292,7 +294,9 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # average of the per-imputation values, by the between-imputation covariance of
 # beta_k and cbar_k. The difference goes into the offset, a constant, so no
 # estimate changes and no covariate value has to be adjusted. An offset() in the
-# mediator model is part of it. As in medfit, the means count as known.
+# mediator model is part of it. medfit before 0.27.0 ignores the constant, which
+# moves the standard errors slightly; missingmed refuses an offset() there. As in
+# medfit, the means count as known.
 .pooled_reference_data <- function(fits, pooled) {
   if (!S7::S7_inherits(pooled, medfit::InteractionMediationData)) return(NULL)
   est <- pooled@estimates

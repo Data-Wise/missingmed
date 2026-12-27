@@ -246,8 +246,8 @@ Two problems are in every version up to 0.28.0:
   effect (`nde`), the total effect (`te`) and `int_ref` are wrong, and there is no
   warning. They can be far too large or too small. medfit 0.29.0 gives `NA` and a
   warning instead. The estimates are right, and so are the paths and the indirect
-  effect. The current missingmed gives the right standard errors with any medfit
-  version it accepts: update it and run `pool()` again.
+  effect. The current missingmed gives the right standard errors: update it and run
+  `pool()` again. With medfit before 0.27.0 they can still be off slightly.
 * **`engine = "regmedint"`** with `yreg = "loglinear"`. The standard errors of
   the outcome model are too large for a binary outcome, because they are not the
   robust ones that regmedint reports. The estimates are right. Refit such an

@@ -274,7 +274,9 @@ test_that("a pooled X:M fit with covariates has the delta-method standard errors
   constant <- m_ref - p@estimates[["b0"]] - sum(p@estimates[paste0("m_", names(means))] * means)
   expect_lt(abs(constant), 0.01)
   se <- expect_no_warning(ref_se(p))
-  expect_equal(se, numeric_ref_se(p, means, constant), tolerance = 1e-6)
+  # medfit before 0.27.0 ignores the constant.
+  tol <- if (utils::packageVersion("medfit") >= "0.27.0") 1e-6 else 5e-3
+  expect_equal(se, numeric_ref_se(p, means, constant), tolerance = tol)
 })
 
 test_that("with nothing missing the pooled standard errors are those of the fit", {
@@ -314,6 +316,7 @@ test_that("a pooled X:M fit carries the covariate means and no data", {
 })
 
 test_that("an offset in the mediator model is part of the reference mean", {
+  skip_if(utils::packageVersion("medfit") < "0.27.0", "run() refuses the offset with this medfit")
   fit <- make_xm_fit_cov()
   off <- run(set_md_mediation(fit@source@data, Y ~ X * M, M ~ X + offset(C),
     treatment = "X", mediator = "M"
@@ -324,4 +327,16 @@ test_that("an offset in the mediator model is part of the reference mean", {
   ))
   expect_equal(attr(p@data, "medfit_mean_offset"), constant, tolerance = 1e-8)
   expect_equal(ref_se(p), numeric_ref_se(p, numeric(0), constant), tolerance = 1e-6)
+})
+
+test_that("m_ref of an exactly-zero interaction has the offset and needs no intercept", {
+  skip_if(utils::packageVersion("medfit") < "0.27.0", "run() refuses the offset with this medfit")
+  imp <- make_xm_fit_cov()@source@data
+  for (f in list(M ~ X + offset(C), M ~ X + C - 1)) {
+    fit <- run(set_md_mediation(imp, Y ~ X * M, f, treatment = "X", mediator = "M"))
+    x <- fit@per_imputation[[1]]
+    m_ref <- .interaction_m_ref(x)
+    S7::prop(x, "interaction", check = FALSE) <- 0
+    expect_equal(.interaction_m_ref(x), m_ref, tolerance = 1e-10)
+  }
 })
