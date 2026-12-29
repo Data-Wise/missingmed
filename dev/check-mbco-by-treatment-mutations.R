@@ -2,8 +2,11 @@
 # tests/testthat/test-mbco-by-treatment.R fails. Run from the package root:
 #   Rscript dev/check-mbco-by-treatment-mutations.R
 errors <- list(
-  c("one start only", "R/mbco_groups.R", "c(1, 1e-4, 1e4)", "1"),
-  c("exact fit not refused", "R/mbco_groups.R", "if (any(free < 1L))", "if (FALSE)"),
+  c("one start only", "R/mbco_groups.R", "exp(theta[inner])", "1"),
+  c("last peak instead of the highest", "R/mbco_groups.R", "\n  max(ll)\n", "\n  ll[length(ll)]\n"),
+  c("search from the two ends only", "R/mbco_groups.R", "exp(theta[inner])", "exp(range(theta))"),
+  c("exact fit not refused", "R/mbco_groups.R", "if (any(n == 0L) || any(sqrt(own / n) <= 1e-10 * max(abs(y))))",
+    "if (FALSE)"),
   c("group labels not cut to the rows used", "R/mbco_groups.R", "if (length(omitted)) g <- g[-omitted]",
     "g <- g[seq_len(length(g) - length(omitted))]"),
   c("offset ignored", "R/mbco_groups.R", "y <- y - off", "y"),
@@ -16,7 +19,11 @@ errors <- list(
     "variance = c(\"by_treatment\", \"equal\")"),
   c("choice not recorded", "R/mbco_mi.R", "    variance = variance\n  )\n}\n\n# Shape", "    variance = \"equal\"\n  )\n}\n\n# Shape"),
   c("imputed treatment accepted", "R/mbco_groups.R",
-    "if (!all(vapply(implist, function(d) identical(as.numeric(d[[by]]), as.numeric(g)), NA)))", "if (FALSE)"),
+    "!all(vapply(implist, function(d) identical(as.character(d[[by]]), g), NA))", "FALSE"),
+  c("imputed treatment accepted when imputations agree", "R/mbco_groups.R", " || anyNA(observed[[by]])", ""),
+  c("factor response accepted", "R/mbco_groups.R", "!(is.numeric(y) || is.logical(y))", "FALSE"),
+  c("only NA cells counted as incomplete", "R/mbco_groups.R", "used[[1L]] & used[[2L]]",
+    "stats::complete.cases(d)"),
   c("three groups accepted", "R/mbco_groups.R", "length(unique(g)) != 2L", "length(unique(g)) < 2L"),
   c("log link accepted", "R/mbco_groups.R", "!identical(f$link, \"identity\")", "FALSE"),
   c("warning limit off by one", "R/mbco_groups.R", "rows < 20L", "rows < 19L"),
@@ -34,7 +41,7 @@ run <- function(dir) {
   at <- grep("^RESULT", out)
   if (!length(at)) return(list(ran = FALSE))
   n <- as.integer(strsplit(out[at], " ")[[1]][2:3])
-  list(ran = n[1] >= 15L, failed = n[2], tests = out[-seq_len(at)])
+  list(ran = n[1] >= 20L, failed = n[2], tests = out[-seq_len(at)])
 }
 copy <- function(name) {
   dir <- file.path(tempfile("mutation-"), "missingmed")

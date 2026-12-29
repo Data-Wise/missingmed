@@ -2,7 +2,7 @@
 # separately with mice, against variance = "equal" and HC3 errors.
 # Run from the package root:
 #   Rscript dev/sim-mbco-by-treatment.R cells                       list the cells
-#   Rscript dev/sim-mbco-by-treatment.R <cell> <first seed> <datasets> <file.rds>
+#   Rscript dev/sim-mbco-by-treatment.R <cell> <seeds to skip> <datasets> <file.rds>
 #   Rscript dev/sim-mbco-by-treatment.R summary <folder> <datasets per cell>
 # Limits, fixed before the run: at most 6% rejections when the smaller group has a median of at
 # least 20 complete rows, at most 7.5% below that, and none for the "within" and "skew" cells.
@@ -50,16 +50,16 @@ if (identical(args[1], "cells")) {
     ok <- !is.na(r$by)
     data.frame(cell = j, cells[j, c("kind", "n", "share", "sd1", "sd0", "xm", "null", "miss")],
       rows = median(r$rows), stopped = sum(!ok), warned = round(mean(r$warned[ok]), 2),
-      equal = round(100 * mean(r$equal[ok] < .05), 1), by = round(100 * mean(r$by[ok] < .05), 1),
-      hc3 = round(100 * mean(r$hc3[ok] < .05), 1))
+      equal = 100 * mean(r$equal[ok] < .05), by = 100 * mean(r$by[ok] < .05),
+      hc3 = 100 * mean(r$hc3[ok] < .05), mcse = 100 * sqrt(.05 * .95 / sum(ok)))
   })
   out <- do.call(rbind, out)
   out$limit <- ifelse(out$kind != "normal", NA, ifelse(out$rows >= 20, 6, 7.5))
   out$met <- out$by <= out$limit
   options(width = 200)
-  print(out, row.names = FALSE)
-  cat("\nMonte Carlo error of a 5% rate:", round(100 * sqrt(.05 * .95 / as.integer(args[3])), 2), "points\n")
-  cat("Cells with a limit:", sum(!is.na(out$met)), " met:", sum(out$met, na.rm = TRUE), "\n")
+  print(transform(out, equal = round(equal, 2), by = round(by, 2), hc3 = round(hc3, 2), mcse = round(mcse, 2)),
+    row.names = FALSE)
+  cat("\nmcse: Monte Carlo error of a 5% rate, in points\nCells with a limit:", sum(!is.na(out$met)), " met:", sum(out$met, na.rm = TRUE), "\n")
 } else {
   library(S7)
   `%||%` <- function(x, y) if (is.null(x)) y else x
@@ -70,6 +70,7 @@ if (identical(args[1], "cells")) {
   fy <- if (z$xm) Y ~ X * M + C else Y ~ X + M + C
   g <- gaussian()
   hc3 <- function(f, v, L) {
+    p <- length(all.vars(f))
     q <- vapply(L, function(d) {
       m <- lm(f, d)
       x <- model.matrix(m)
@@ -78,7 +79,7 @@ if (identical(args[1], "cells")) {
     }, numeric(2))
     T <- mean(q[2, ]) + (1 + 1 / K) * var(q[1, ])
     lambda <- (1 + 1 / K) * var(q[1, ]) / T
-    nu0 <- nrow(L[[1]]) - 4
+    nu0 <- nrow(L[[1]]) - p
     df <- 1 / (lambda^2 / (K - 1) + 1 / ((nu0 + 1) / (nu0 + 3) * nu0 * (1 - lambda)))
     2 * pt(-abs(mean(q[1, ])) / sqrt(T), df)
   }

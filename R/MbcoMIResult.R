@@ -28,10 +28,10 @@
 #' @param branch_mix Logical; `TRUE` when the imputations disagree on their own
 #'   winning branch.
 #' @param p_branch_a Share of imputations whose own winning branch is `a = 0`.
-#' @param variance `"equal"` or `"by_treatment"`: the error variances of the normal
-#'   models in the test (see [mbco_d4()]).
 #' @param scaling Retained for result compatibility; `NA` for all fitted results.
 #'   Scaled MLR MBCO inference is not supported.
+#' @param variance `"equal"` or `"by_treatment"`: the error variances of the normal
+#'   models in the test (see [mbco_d4()]).
 #' @return An `MbcoMIResult` S7 object.
 #' @seealso [infer()], [mbco_d4()]
 #' @examples
@@ -54,8 +54,8 @@ MbcoMIResult <- S7::new_class(
     stacked_branch = S7::class_character,
     branch_mix = S7::class_logical,
     p_branch_a = S7::class_numeric,
-    variance = S7::new_property(S7::class_character, default = "equal"),
-    scaling = S7::new_property(S7::class_numeric, default = NA_real_)
+    scaling = S7::new_property(S7::class_numeric, default = NA_real_),
+    variance = S7::new_property(S7::class_character, default = "equal")
   ),
   validator = function(self) {
     if (!identical(names(S7::S7_data(self)), c("D4", "p", "r4", "nu", "d_S"))) {

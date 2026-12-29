@@ -70,10 +70,57 @@ test_that("the highest of several peaks is found", {
   expect_equal(ll_by(M ~ 1, data.frame(X, M)), top, tolerance = 1e-8)
 })
 
+test_that("the highest of three peaks is found in a model with covariates", {
+  X <- rep(0:1, each = 24)
+  u <- rep(c(-1, 1), 24)
+  v <- rep(c(-1, -1, 1, 1), 12)
+  M <- 20 * X + (1 + .25 * X) * u
+  C <- ifelse(X == 1, 10, .125) * v
+  Y <- .17 * M + X * (M + C) + (1 + 9 * X) * u * v * sqrt(.001)
+  d <- data.frame(X, M, C, Y)
+  # nlme::gls() reaches this value when started at varIdent(value = 10).
+  expect_equal(ll_by(Y ~ X + M + C, d), -24.69719, tolerance = 1e-6)
+  expect_equal(ll_by(Y ~ X + C, d), -40.67536, tolerance = 1e-6)
+})
+
+test_that("the search matches a brute-force profile", {
+  brute <- function(f, d) {
+    x <- model.matrix(f, d)
+    y <- model.response(model.frame(f, d))
+    n <- c(sum(d$X == 0), sum(d$X == 1))
+    at <- function(t) {
+      e <- lm.wfit(x, y, ifelse(d$X == 0, 1, exp(-t)))$residuals
+      -sum(n * (log(2 * pi * c(mean(e[d$X == 0]^2), mean(e[d$X == 1]^2))) + 1)) / 2
+    }
+    t <- seq(-15, 15, length.out = 400)
+    v <- vapply(t, at, 0)
+    max(vapply(order(-v)[1:3], function(i) {
+      optimize(at, t[i] + c(-.2, .2), maximum = TRUE, tol = 1e-10)$objective
+    }, 0))
+  }
+  set.seed(4)
+  for (i in 1:40) {
+    X <- rep(0:1, sample(6:25, 2))
+    n <- length(X)
+    C <- rnorm(n) * ifelse(X == 1, 10^runif(1, -1, 1), 1) + sample(c(0, 10), 1) * X
+    M <- sample(0:2, 1) * X * C + C + rnorm(n) * ifelse(X == 1, 10^runif(1, -1, 1), 1)
+    d <- data.frame(X, C, M)
+    f <- list(M ~ 1, M ~ C, M ~ X + C)[[i %% 3 + 1]]
+    expect_equal(ll_by(f, d), brute(f, d), tolerance = 1e-6)
+  }
+})
+
 test_that("a group that the model fits exactly stops", {
   few <- d_by[c(which(d_by$X == 0), which(d_by$X == 1)[1:3]), ]
-  expect_error(ll_by(Y ~ X * M + C, few), "too few rows (3)", fixed = TRUE)
   expect_error(ll_by(Y ~ X * M + C, few), "variance = \"equal\"", fixed = TRUE)
+  # Many rows, but no residual variance in one group.
+  expect_error(ll_by(M ~ X, transform(d_by, M = ifelse(X == 1, 1, M))), "exactly")
+  expect_error(ll_by(M ~ C, transform(d_by, M = ifelse(X == 1, 2 * C, M))), "exactly")
+})
+
+test_that("a response that is not one numeric variable stops, as in glm()", {
+  expect_error(ll_by(M ~ X, transform(d_by, M = factor(round(M)))), "one numeric variable")
+  expect_error(ll_by(cbind(M, Y) ~ X), "one numeric variable")
 })
 
 # ── The test ────────────────────────────────────────────────────────────────
@@ -108,6 +155,15 @@ test_that("group labels, shift and scale do not matter", {
   r <- S7::S7_data(d4_by(variance = "by_treatment"))
   z <- each_by(X = 1 - X, M = 100 * M + 7, Y = Y / 1000 - 3)
   expect_equal(S7::S7_data(d4_by(z, variance = "by_treatment")), r, tolerance = 1e-5)
+})
+
+test_that("a factor or text treatment works like a 0/1 one", {
+  r <- S7::S7_data(d4_by(variance = "by_treatment"))
+  expect_equal(S7::S7_data(d4_by(each_by(X = factor(X)), variance = "by_treatment")), r)
+  z <- each_by(X = ifelse(X == 1, "new", "usual"))
+  expect_equal(S7::S7_data(d4_by(z, variance = "by_treatment")), r, tolerance = 1e-6)
+  z[[2]]$X[1] <- "new"
+  expect_error(d4_by(z, variance = "by_treatment"), "without imputed values")
 })
 
 test_that("infer() gives the result of mbco_d4()", {
@@ -170,6 +226,26 @@ test_that("infer() counts the rows that were complete before imputation", {
   expect_warning(infer(fit, type = "mbco", variance = "by_treatment"), "only 19 complete rows")
 })
 
+test_that("infer() refuses a treatment that was imputed, also if all imputations agree", {
+  d <- d_by
+  d$X[1] <- NA
+  imp <- mice::mice(d, m = 2, maxit = 1, method = "pmm", printFlag = FALSE, seed = 1)
+  imp$imp$X[] <- 0
+  fit <- run(set_md_mediation(imp, Y ~ X + M, M ~ X, treatment = "X", mediator = "M"))
+  expect_error(infer(fit, type = "mbco", variance = "by_treatment"), "without imputed values")
+})
+
+test_that("rows lost by a transformation do not count as complete", {
+  z <- each_by(C2 = ifelse(X == 1 & cumsum(X) > 17, -1, exp(C / 2 + O)))
+  seen <- character()
+  withCallingHandlers(d4_by(z, Y ~ X + M + log(C2), M ~ X + log(C2), variance = "by_treatment"),
+    warning = function(w) {
+      seen <<- c(seen, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    })
+  expect_length(grep("only 17 complete rows", seen), 1L)
+})
+
 # ── Output ──────────────────────────────────────────────────────────────────
 
 test_that("print() names the variance model, also for results saved before it existed", {
@@ -178,4 +254,10 @@ test_that("print() names the variance model, also for results saved before it ex
   expect_no_match(paste(capture.output(print(old)), collapse = " "), "error variance")
   attr(old, "variance") <- NULL
   expect_output(print(old), "D4-stacked MBCO")
+})
+
+test_that("the constructor keeps its earlier argument order", {
+  r <- MbcoMIResult(S7::S7_data(d4_by()), "fixed", 1, 4, "a", FALSE, 1, NA_real_)
+  expect_identical(r@variance, "equal")
+  expect_error(MbcoMIResult(S7::S7_data(d4_by()), "fixed", 1, 4, "a", FALSE, 1, NA_real_, "both"), "@variance")
 })
