@@ -92,6 +92,9 @@ test_that("D4 is built from the group likelihoods of all three models", {
       a = ll_by(M ~ C, d) + ll_by(Y ~ X + M + C, d),
       b = ll_by(M ~ X + C, d) + ll_by(Y ~ X + C, d))
   }
+  # The outcome model cancels from D4 when the a = 0 branch wins, so check each part.
+  provider <- .mm_glm_provider(Y ~ X + M + C, M ~ X + C, gaussian(), gaussian(), "X", "M", "X")
+  expect_equal(provider(list_by[[1]])[c("full", "a", "b")], lls(list_by[[1]]), tolerance = 1e-8)
   s <- lls(do.call(rbind, list_by))
   key <- if (s[["a"]] >= s[["b"]]) "a" else "b"
   d_k <- vapply(list_by, function(d) 2 * (lls(d)[["full"]] - lls(d)[[key]]), 0)

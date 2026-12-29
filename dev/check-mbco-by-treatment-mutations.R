@@ -1,0 +1,62 @@
+# Plant one error at a time in a copy of the package and check that
+# tests/testthat/test-mbco-by-treatment.R fails. Run from the package root:
+#   Rscript dev/check-mbco-by-treatment-mutations.R
+errors <- list(
+  c("one start only", "R/mbco_groups.R", "c(1, 1e-4, 1e4)", "1"),
+  c("exact fit not refused", "R/mbco_groups.R", "if (any(free < 1L))", "if (FALSE)"),
+  c("group labels not cut to the rows used", "R/mbco_groups.R", "if (length(omitted)) g <- g[-omitted]",
+    "g <- g[seq_len(length(g) - length(omitted))]"),
+  c("offset ignored", "R/mbco_groups.R", "y <- y - off", "y"),
+  c("equal variances in the a = 0 model", "R/mbco_mi.R", "drop_a = TRUE, by = by)", "drop_a = TRUE)"),
+  c("equal variances in the b = 0 model", "R/mbco_mi.R", "drop_b = TRUE, by = by)", "drop_b = TRUE)"),
+  c("equal variances in the outcome model", "R/mbco_mi.R", "branch, \"outcome\", by)", "branch, \"outcome\")"),
+  c("grouping forced on a binary model", "R/mbco_mi.R",
+    "!is.null(by) && identical(family$family, \"gaussian\")", "!is.null(by)"),
+  c("default changed", "R/mbco_mi.R", "variance = c(\"equal\", \"by_treatment\")",
+    "variance = c(\"by_treatment\", \"equal\")"),
+  c("choice not recorded", "R/mbco_mi.R", "    variance = variance\n  )\n}\n\n# Shape", "    variance = \"equal\"\n  )\n}\n\n# Shape"),
+  c("imputed treatment accepted", "R/mbco_groups.R",
+    "if (!all(vapply(implist, function(d) identical(as.numeric(d[[by]]), as.numeric(g)), NA)))", "if (FALSE)"),
+  c("three groups accepted", "R/mbco_groups.R", "length(unique(g)) != 2L", "length(unique(g)) < 2L"),
+  c("log link accepted", "R/mbco_groups.R", "!identical(f$link, \"identity\")", "FALSE"),
+  c("warning limit off by one", "R/mbco_groups.R", "rows < 20L", "rows < 19L"),
+  c("imputed rows counted as complete", "R/infer.R", "observed = src@original_data", "observed = NULL"),
+  c("option ignored for lavaan", "R/infer.R", "if (variance != \"equal\") {", "if (FALSE) {"),
+  c("option silent for the interval", "R/infer.R", "c(\"ariv\", \"variance\")", "\"ariv\"")
+)
+run <- function(dir) {
+  code <- paste0("suppressMessages(pkgload::load_all('", dir, "', quiet = TRUE)); ",
+    "r <- as.data.frame(testthat::test_file('", dir, "/tests/testthat/test-mbco-by-treatment.R', ",
+    "reporter = 'silent', package = 'missingmed', load_package = 'none', ",
+    "env = new.env(parent = asNamespace('missingmed')))); ",
+    "cat('RESULT', nrow(r), sum(r$failed) + sum(r$error), '\\n'); cat(r$test[r$failed > 0 | r$error], sep = '\\n')")
+  out <- suppressWarnings(system2("Rscript", c("-e", shQuote(code)), stdout = TRUE, stderr = FALSE))
+  at <- grep("^RESULT", out)
+  if (!length(at)) return(list(ran = FALSE))
+  n <- as.integer(strsplit(out[at], " ")[[1]][2:3])
+  list(ran = n[1] >= 15L, failed = n[2], tests = out[-seq_len(at)])
+}
+copy <- function(name) {
+  dir <- file.path(tempfile("mutation-"), "missingmed")
+  dir.create(dir, recursive = TRUE)
+  file.copy(c("DESCRIPTION", "NAMESPACE", "R", "tests"), dir, recursive = TRUE)
+  dir
+}
+clean <- run(copy())
+if (!clean$ran || clean$failed) stop("The tests do not pass on the unchanged package.")
+cat("unchanged package: all tests pass\n")
+missed <- 0L
+for (e in errors) {
+  dir <- copy()
+  path <- file.path(dir, e[2])
+  code <- paste(readLines(path), collapse = "\n")
+  if (lengths(regmatches(code, gregexpr(e[3], code, fixed = TRUE))) != 1L) stop("Cannot plant: ", e[1])
+  writeLines(sub(e[3], e[4], code, fixed = TRUE), path)
+  r <- run(dir)
+  caught <- r$ran && r$failed > 0
+  if (!caught) missed <- missed + 1L
+  cat(if (caught) "caught" else if (r$ran) "MISSED" else "DID NOT RUN", ": ", e[1],
+    if (caught) paste0(" [", r$tests[1], "]"), "\n", sep = "")
+}
+cat("planted errors:", length(errors), " missed:", missed, "\n")
+if (missed) quit(status = 1)
