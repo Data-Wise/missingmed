@@ -285,6 +285,10 @@ S7::`method<-`(base::print, MbcoMIResult, value = function(x, ...) {
     format.pval(v[["p"]], digits = 4), "\n", sep = "")
   cat("  r4 =", format(v[["r4"]], digits = 4), paste0("(ariv = \"", x@ariv, "\")"),
     "| d_S =", format(v[["d_S"]], digits = 4), "\n")
+  # A result saved by an earlier version has no such property.
+  if (identical(attr(x, "variance"), "by_treatment")) {
+    cat("  error variance: one per treatment group (normal models)\n")
+  }
   cat("  stacked constrained fit:", paste0(x@stacked_branch, " = 0"), "branch\n")
   cat("  imputations on the a = 0 branch: ", format(100 * x@p_branch_a, digits = 3),
     "% (", if (x@branch_mix) "mixed" else "not mixed", ")\n", sep = "")

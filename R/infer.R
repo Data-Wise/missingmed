@@ -102,8 +102,10 @@
 #'   increase in X through M with X held at \eqn{x} in the outcome model. For
 #'   a 0/1 treatment, `1` gives the total natural indirect effect and `0` the
 #'   pure natural indirect effect. Required for such models; an error
-#'   otherwise), and `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must be
-#'   named). Any other argument is an error, so a misspelled one (say
+#'   otherwise), `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must be
+#'   named), and `variance` (for `"mbco"` with glm models: `"equal"` (default) or
+#'   `"by_treatment"`, one error variance per treatment group; must be named; see
+#'   [mbco_d4()]). Any other argument is an error, so a misspelled one (say
 #'   `conf.level`) is not silently dropped.
 #' @return For `"mc"`, the list returned by [RMediation::ci_mediation_data()]
 #'   (`CI`, `Estimate`, `SE`, `MC.Error`); for a model with an `X:M` term, the
@@ -136,13 +138,15 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
                                               level = NULL, n.mc = 1e5,
                                               ariv = c("fixed", "own"),
                                               treatment_level = NULL, ...,
-                                              draws = c("t", "normal")) {
+                                              draws = c("t", "normal"),
+                                              variance = c("equal", "by_treatment")) {
   # missing() is only reliable before an argument is reassigned, so read it first.
   supplied <- c(level = !missing(level), n.mc = !missing(n.mc),
     treatment_level = !missing(treatment_level), draws = !missing(draws),
-    ariv = !missing(ariv))
+    ariv = !missing(ariv), variance = !missing(variance))
   type <- match.arg(type)
   ariv <- match.arg(ariv)
+  variance <- match.arg(variance)
   draws <- match.arg(draws)
   .check_infer_dots(...)
   .warn_ignored(supplied, type)
@@ -167,6 +171,9 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   if (identical(object@engine, "regmedint")) .check_mbco_engine_args(src)
   implist <- mice::complete(src@data, action = "all")
   if (identical(object@engine, "lavaan")) {
+    if (variance != "equal") {
+      stop("`variance = \"by_treatment\"` is available for glm models only.", call. = FALSE)
+    }
     return(.mm_d4_pool(implist, .mm_sem_provider(
       src@model, src@treatment, src@mediator, src@outcome, src@fit_args
     ), ariv))
@@ -174,7 +181,8 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   .mm_d4_mbco(implist,
     .expand_dot(src@formula_y, src@original_data),
     .expand_dot(src@formula_m, src@original_data),
-    src@family_y, src@family_m, src@treatment, src@mediator, ariv = ariv)
+    src@family_y, src@family_m, src@treatment, src@mediator, ariv = ariv, variance = variance,
+    observed = src@original_data)
 }
 
 # MBCO refits every imputation with bare stats::glm(), so a fit_args entry that
@@ -301,7 +309,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   unused <- if (identical(type, "mbco")) {
     c("level", "n.mc", "treatment_level", "draws")
   } else {
-    "ariv"
+    c("ariv", "variance")
   }
   hit <- intersect(unused, names(supplied)[supplied])
   if (length(hit)) {
@@ -322,7 +330,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   nms[is.na(nms) | !nzchar(nms)] <- "<unnamed>"
   stop("Unused argument", if (length(nms) > 1L) "s", " in `infer()`: ",
     paste0("`", nms, "`", collapse = ", "), ". The arguments are `type`, ",
-    "`level`, `n.mc`, `treatment_level`, `draws` and, for an MDMediationFit, `ariv`.",
+    "`level`, `n.mc`, `treatment_level`, `draws` and, for an MDMediationFit, `ariv` and `variance`.",
     call. = FALSE
   )
 }

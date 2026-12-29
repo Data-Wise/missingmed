@@ -88,12 +88,13 @@
 # the Gaussian and binomial models regmedint accepts. A known limitation
 # (SPEC-mbco-constrained-models-2026-08-30.md, section 6).
 .mm_ll_med <- function(d, formula_y, formula_m, family_y, family_m,
-                       treatment, mediator, drop_a = FALSE, drop_b = FALSE) {
+                       treatment, mediator, drop_a = FALSE, drop_b = FALSE,
+                       by = NULL) {
   fm_use <- if (drop_a) .mm_drop_path(formula_m, treatment) else formula_m
   fy_use <- if (drop_b) .mm_drop_path(formula_y, mediator) else formula_y
   branch <- if (drop_a) "a = 0" else if (drop_b) "b = 0" else "full"
-  llm <- .mm_glm_ll(fm_use, d, family_m, branch, "mediator")
-  lly <- .mm_glm_ll(fy_use, d, family_y, branch, "outcome")
+  llm <- .mm_glm_ll(fm_use, d, family_m, branch, "mediator", by)
+  lly <- .mm_glm_ll(fy_use, d, family_y, branch, "outcome", by)
   llm + lly
 }
 
@@ -103,7 +104,10 @@
 # fit that carries glm's "fitted probabilities numerically 0 or 1" warning is
 # NOT refused: its likelihood is finite and the warning reaches the user
 # unchanged (SPEC-mbco-convergence-2026-10-08.md, C6).
-.mm_glm_ll <- function(formula, d, family, branch, model) {
+.mm_glm_ll <- function(formula, d, family, branch, model, by = NULL) {
+  if (!is.null(by) && identical(family$family, "gaussian")) {
+    return(.mm_group_ll(formula, d, by, branch, model))
+  }
   fit <- stats::glm(formula, data = d, family = family)
   if (!isTRUE(fit$converged)) {
     stop("the ", branch, " ", model, " model did not converge. Rescale the ",
@@ -155,13 +159,13 @@
 # single-path nulls. Both the statistic and the branch indicator derive from
 # this triple, so each dataset is fit once.
 .mm_mbco_lls <- function(d, formula_y, formula_m, family_y, family_m,
-                         treatment, mediator) {
+                         treatment, mediator, by = NULL) {
   .mm_check_same_rows(formula_m, treatment, d, "a = 0", "mediator")
   .mm_check_same_rows(formula_y, mediator, d, "b = 0", "outcome")
   c(
-    full = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator),
-    a = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator, drop_a = TRUE),
-    b = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator, drop_b = TRUE)
+    full = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator, by = by),
+    a = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator, drop_a = TRUE, by = by),
+    b = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator, drop_b = TRUE, by = by)
   )
 }
 
@@ -232,14 +236,15 @@
 # by error, a fit it cannot trust (non-convergence); the pooling adds the
 # dataset to the message. SPEC-sem-mbco-2026-10-08.md, S8.
 .mm_glm_provider <- function(formula_y, formula_m, family_y, family_m,
-                             treatment, mediator) {
+                             treatment, mediator, by = NULL) {
+  force(by)
   force(formula_y)
   force(formula_m)
   force(family_y)
   force(family_m)
   function(d) {
     c(
-      .mm_mbco_lls(d, formula_y, formula_m, family_y, family_m, treatment, mediator),
+      .mm_mbco_lls(d, formula_y, formula_m, family_y, family_m, treatment, mediator, by),
       k_a = .mm_drop_df(formula_m, treatment, d),
       k_b = .mm_drop_df(formula_y, mediator, d)
     )
@@ -320,7 +325,8 @@
 # because the branch diagnostics (branch_mix, p_branch_a) need each
 # imputation's own winner.
 .mm_d4_mbco <- function(implist, formula_y, formula_m, family_y, family_m,
-                        treatment, mediator, ariv = c("fixed", "own")) {
+                        treatment, mediator, ariv = c("fixed", "own"),
+                        variance = "equal", observed = NULL) {
   ariv <- match.arg(ariv)
   K <- length(implist)
   .mm_check_K(K)
@@ -348,14 +354,18 @@
       )
     }
   }
+  by <- if (variance == "by_treatment") treatment
+  if (!is.null(by)) {
+    .mm_check_groups(implist, formula_y, formula_m, family_y, family_m, by, observed)
+  }
   .mm_d4_pool(implist, .mm_glm_provider(
-    formula_y, formula_m, family_y, family_m, treatment, mediator
-  ), ariv)
+    formula_y, formula_m, family_y, family_m, treatment, mediator, by
+  ), ariv, variance)
 }
 
 # The estimator-free part of D4-stacked MBCO: `provider` (see above) supplies the
 # log-likelihood triple and the df of each null for one dataset.
-.mm_d4_pool <- function(implist, provider, ariv = c("fixed", "own")) {
+.mm_d4_pool <- function(implist, provider, ariv = c("fixed", "own"), variance = "equal") {
   ariv <- match.arg(ariv)
   K <- length(implist)
   .mm_check_K(K)
@@ -435,7 +445,8 @@
     ariv = ariv, k = k, m = K,
     stacked_branch = if (stacked_a) "a" else "b",
     branch_mix = length(unique(a_wins)) > 1L,
-    p_branch_a = mean(a_wins)
+    p_branch_a = mean(a_wins),
+    variance = variance
   )
 }
 
@@ -618,6 +629,8 @@
 #'   Refitting uses medfit, not lavaan's optimizer. The ignored
 #'   options and syntax restrictions are described in [infer()]. `fit_args`
 #'   must be a list: use `list()`, not `NULL`.
+#' @param variance `"equal"` (default) gives each normal model one error variance.
+#'   `"by_treatment"` gives it one per treatment group; see *Unequal error variances*.
 #' @return An [MbcoMIResult]: the named numeric `c(D4, p, r4, nu, d_S)` with
 #'   the branch diagnostics as properties.
 #' @references
@@ -648,8 +661,13 @@
 mbco_d4 <- function(implist, formula_y, formula_m,
                     family_y = stats::gaussian(), family_m = stats::gaussian(),
                     treatment, mediator, ariv = c("fixed", "own"),
-                    model = NULL, outcome = NULL, fit_args = list()) {
+                    model = NULL, outcome = NULL, fit_args = list(),
+                    variance = c("equal", "by_treatment")) {
   ariv <- match.arg(ariv)
+  variance <- match.arg(variance)
+  if (!is.null(model) && variance != "equal") {
+    stop("`variance = \"by_treatment\"` is available for glm models only.", call. = FALSE)
+  }
   if (!is.list(implist) || is.data.frame(implist) ||
     !all(vapply(implist, is.data.frame, logical(1)))) {
     stop("`implist` must be a list of data frames (one per imputation), e.g. ",
@@ -700,6 +718,6 @@ mbco_d4 <- function(implist, formula_y, formula_m,
     .mm_check_implist(unname(implist), formula_y, formula_m, treatment, mediator)
   }
   .mm_d4_mbco(unname(implist), formula_y, formula_m, family_y, family_m,
-    treatment, mediator, ariv = ariv
+    treatment, mediator, ariv = ariv, variance = variance
   )
 }

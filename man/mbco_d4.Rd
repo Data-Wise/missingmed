@@ -15,7 +15,8 @@ mbco_d4(
   ariv = c("fixed", "own"),
   model = NULL,
   outcome = NULL,
-  fit_args = list()
+  fit_args = list(),
+  variance = c("equal", "by_treatment")
 )
 }
 \arguments{
@@ -47,6 +48,9 @@ is supported, with no \code{group}, \code{ordered} or \code{sampling.weights}.
 Refitting uses medfit, not lavaan's optimizer. The ignored
 options and syntax restrictions are described in \code{\link[=infer]{infer()}}. \code{fit_args}
 must be a list: use \code{list()}, not \code{NULL}.}
+
+\item{variance}{\code{"equal"} (default) gives each normal model one error variance.
+\code{"by_treatment"} gives it one per treatment group; see \emph{Unequal error variances}.}
 }
 \value{
 An \link{MbcoMIResult}: the named numeric \code{c(D4, p, r4, nu, d_S)} with

@@ -25,8 +25,10 @@ only there: the treatment level \eqn{x} at which the indirect effect
 increase in X through M with X held at \eqn{x} in the outcome model. For
 a 0/1 treatment, \code{1} gives the total natural indirect effect and \code{0} the
 pure natural indirect effect. Required for such models; an error
-otherwise), and \code{draws} (for \code{"mc"}: \code{"t"} (default) or \code{"normal"}; must be
-named). Any other argument is an error, so a misspelled one (say
+otherwise), \code{draws} (for \code{"mc"}: \code{"t"} (default) or \code{"normal"}; must be
+named), and \code{variance} (for \code{"mbco"} with glm models: \code{"equal"} (default) or
+\code{"by_treatment"}, one error variance per treatment group; must be named; see
+\code{\link[=mbco_d4]{mbco_d4()}}). Any other argument is an error, so a misspelled one (say
 \code{conf.level}) is not silently dropped.}
 }
 \value{

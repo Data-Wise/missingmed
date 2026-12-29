@@ -12,6 +12,7 @@ MbcoMIResult(
   stacked_branch = character(0),
   branch_mix = logical(0),
   p_branch_a = integer(0),
+  variance = "equal",
   scaling = NA_real_
 )
 }
@@ -32,6 +33,9 @@ by the constrained fit on the stacked data.}
 winning branch.}
 
 \item{p_branch_a}{Share of imputations whose own winning branch is \code{a = 0}.}
+
+\item{variance}{\code{"equal"} or \code{"by_treatment"}: the error variances of the normal
+models in the test (see \code{\link[=mbco_d4]{mbco_d4()}}).}
 
 \item{scaling}{Retained for result compatibility; \code{NA} for all fitted results.
 Scaled MLR MBCO inference is not supported.}
