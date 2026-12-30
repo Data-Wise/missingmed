@@ -174,7 +174,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   implist <- mice::complete(src@data, action = "all")
   if (identical(object@engine, "lavaan")) {
     if (variance != "equal") {
-      stop("`variance = \"by_treatment\"` is available for glm models only.", call. = FALSE)
+      stop("`variance = \"by_treatment\"` is not available for lavaan models.", call. = FALSE)
     }
     return(.mm_d4_pool(implist, .mm_sem_provider(
       src@model, src@treatment, src@mediator, src@outcome, src@fit_args

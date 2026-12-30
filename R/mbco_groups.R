@@ -10,6 +10,12 @@
   if (NCOL(y) > 1L || !(is.numeric(y) || is.logical(y))) {
     stop("the response of the ", model, " model must be one numeric variable.", call. = FALSE)
   }
+  refuse_exact <- function() {
+    stop("the ", branch, " ", model, " model fits every row of a treatment group exactly, so ",
+      "that group has no error variance to estimate. The group is too small, or the ", model,
+      " is constant in it, or varies too little for its size to tell from rounding. ",
+      "Use variance = \"equal\".", call. = FALSE)
+  }
   y <- as.numeric(y)
   off <- design$offset
   # Rounding of the stored values themselves, a few units in the last place.
@@ -31,6 +37,14 @@
   lost <- max(1, sqrt(colSums(x^2))[q$pivot[used]] / abs(diag(q$qr))[used])
   x <- qr.Q(q)[, seq_len(q$rank), drop = FALSE]
   if (q$rank) y <- y - drop(x %*% crossprod(x, y))
+  # If the columns of a group fit it exactly, its variance can shrink without limit and
+  # the likelihood has no maximum. This uses the group's own columns, because one that is
+  # tiny here can still be large in the other group.
+  exact <- vapply(list(g, !g), function(rows) {
+    left <- qr.resid(qr(design$x[rows, , drop = FALSE], tol = 1e-11), y[rows])
+    sqrt(mean(left^2)) <= stored + 1e-14 * big
+  }, NA)
+  if (any(exact)) refuse_exact()
   # Rotate the columns so that they are orthogonal within each group too. `s1` and
   # `s2` are then their lengths in the two groups, with s1^2 + s2^2 = 1.
   if (q$rank) {
@@ -54,14 +68,7 @@
   one <- own(g)
   two <- own(!g)
   rss <- c(one$rss, two$rss)
-  # If a group's own regression leaves no residuals, that group's variance can
-  # shrink without limit and the likelihood has no maximum.
-  if (any(sqrt(rss / n) <= c(one$noise, two$noise))) {
-    stop("the ", branch, " ", model, " model fits every row of a treatment group exactly, so ",
-      "that group has no error variance to estimate. The group is too small, or the ", model,
-      " is constant in it, or varies too little for its size to tell from rounding. ",
-      "Use variance = \"equal\".", call. = FALSE)
-  }
+  if (any(sqrt(rss / n) <= c(one$noise, two$noise))) refuse_exact()
   # Each group's residual sum of squares is that of its own regression plus the
   # cost of sharing the coefficients, which depends on the two weights.
   s1 <- one$size
@@ -99,7 +106,7 @@
 .mm_check_groups <- function(implist, formula_y, formula_m, family_y, family_m, by,
                              observed = NULL) {
   g <- as.character(implist[[1L]][[by]])
-  if (length(unique(g)) != 2L || anyNA(g)) {
+  if (length(unique(g)) != 2L || anyNA(g) || NCOL(implist[[1L]][[by]]) != 1L) {
     stop("`variance = \"by_treatment\"` needs a treatment with exactly two values.", call. = FALSE)
   }
   if (!all(vapply(implist, function(d) identical(as.character(d[[by]]), g), NA)) ||
@@ -136,5 +143,6 @@
 .mm_family <- function(family) {
   if (is.character(family)) family <- get(family, mode = "function", envir = parent.frame())
   if (is.function(family)) family <- family()
+  if (is.null(family$family)) stop("'family' not recognized", call. = FALSE)
   family
 }

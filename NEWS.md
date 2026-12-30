@@ -22,11 +22,16 @@
   about 3,500 standard deviations from 0 with `M + I(M^2)` and about 250 with `I(M^3)`
   too, but several million with `M` or `X * M`. The models are now centered before they
   are fitted, and their degrees of freedom come from the fits. If you tested such a model
-  with an earlier version, run the test again.
-* If a term of such a variable is mostly rounding error, the test stops and asks you to
-  center the variable. If a term is left out because it cannot be told from the others,
-  there is a warning. The test also stops if the two models that it compares are not
-  nested or do not keep the same terms.
+  with an earlier version, run the test again. For the same reason, rows of a binomial
+  model without any trials no longer count for the degrees of freedom.
+* If a term of such a variable is mostly rounding error, or a term to be tested is too
+  close to a combination of the others, the test stops and asks you to center the
+  variable. If a covariate term is left out for that reason, there is a warning. The test
+  also stops if the two models that it compares are not nested or do not keep the same
+  terms.
+* The same test stops if an `offset()` depends on all rows, such as `offset(scale(C))`.
+  Such an offset changed when the imputations were stacked, and so did the test, even
+  with identical imputations. Compute it as a column before you impute.
 
 # missingmed 0.13.0
 

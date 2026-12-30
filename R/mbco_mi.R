@@ -112,7 +112,9 @@
   tested <- logical(ncol(x))
   if (!drop && !identical(constrained, formula)) {
     null <- build(constrained)
-    lost <- attr(x, "assign") %in% which(!this$labels %in% null$labels)
+    # As in .mm_drop_path(); the label of an interaction can change order without the others.
+    carries <- vapply(this$labels, function(t) var %in% all.vars(str2lang(t)), NA)
+    lost <- attr(x, "assign") %in% which(carries)
     shared <- x[, !lost, drop = FALSE]
     x <- cbind(null$x, x[, lost, drop = FALSE])
     nested <- function(columns, within) {
@@ -130,8 +132,20 @@
   raw <- x
   if (this$intercept) {
     x[, -1L] <- sweep(x[, -1L, drop = FALSE], 2L, colMeans(x[, -1L, drop = FALSE]))
+    # A constant that varies by rounding only, such as shares that add up to 1, stays one.
+    for (j in seq_len(ncol(x))[-1L]) {
+      if (max(abs(x[, j])) <= 8 * .Machine$double.eps * max(abs(raw[, j]))) x[, j] <- 0
+    }
   }
-  list(x = x, y = stats::model.response(this$mf, "any"), offset = stats::model.offset(this$mf),
+  # One-dimensional arrays become vectors, as in glm().
+  y <- stats::model.response(this$mf, "any")
+  if (length(dim(y)) == 1L) y <- structure(as.vector(y), names = rownames(y))
+  offset <- stats::model.offset(this$mf)
+  if (!is.null(offset)) offset <- as.vector(offset)
+  if (length(offset) && length(offset) != nrow(x)) {
+    stop("the offset has ", length(offset), " values for ", nrow(x), " rows.", call. = FALSE)
+  }
+  list(x = x, y = y, offset = offset,
     omitted = attr(this$mf, "na.action"), intercept = this$intercept, tested = tested,
     size = if (ncol(raw)) apply(abs(raw), 2L, max) else numeric())
 }
@@ -247,6 +261,25 @@
   invisible(NULL)
 }
 
+# The stacked data evaluate the formula again. An offset that depends on all rows, such as
+# offset(scale(C)), then differs from the one in the imputations, and so does the model.
+.mm_check_offsets <- function(implist, formulas) {
+  value <- function(f, d) {
+    mf <- tryCatch(suppressWarnings(stats::model.frame(f, d)), error = function(e) NULL)
+    if (!is.null(mf)) as.numeric(stats::model.offset(mf))
+  }
+  for (f in formulas) {
+    if (!length(attr(stats::terms(f), "offset"))) next
+    each <- unlist(lapply(implist, value, f = f))
+    stacked <- value(f, do.call(rbind, implist))
+    if (length(each) && length(stacked) && !isTRUE(all.equal(each, stacked, tolerance = 1e-8))) {
+      stop("The offset in ", paste(deparse(f), collapse = " "), " changes when the imputations are ",
+        "stacked. Compute it as a column of the data before imputation.", call. = FALSE)
+    }
+  }
+  invisible(NULL)
+}
+
 # A power of a variable with a very large mean can consist of rounding error alone: 1e6^3
 # is stored to the nearest 128. Stop if a column that the fit would use has little else
 # that the other columns lack. If such a column is left out as redundant, say so once,
@@ -274,9 +307,20 @@
           " is mostly rounding error, because its variable is very large for its spread. Center ",
           "the variable first: for example, use C - 2000 for a calendar year C.", call. = FALSE)
       }
-      spread <- apply(x, 2L, stats::sd)[j]
-      far <- !used & spread > 0 & design$size[j] > 100 * spread
-      left_out <- union(left_out, colnames(x)[j[far]])
+      if (all(used)) next
+      # What the columns left out have of their own, and whether it is more than rounding.
+      own <- sqrt(colMeans(qr.qty(q, x[, j[!used], drop = FALSE])^2 * (seq_len(nrow(x)) > q$rank)))
+      real <- own > 30 * rounding[!used]
+      out <- j[!used]
+      if (any(real & design$tested[out])) {
+        stop("Imputation ", i, ": in the ", model, " model, ",
+          paste0("'", colnames(x)[out[real & design$tested[out]]], "'", collapse = ", "),
+          " is too close to a combination of the other terms to be tested. Center its variable ",
+          "first: for example, use C - 2000 for a calendar year C.", call. = FALSE)
+      }
+      spread <- apply(x[, out, drop = FALSE], 2L, stats::sd)
+      far <- spread > 0 & design$size[out] > 100 * spread
+      left_out <- union(left_out, colnames(x)[out[real | far]])
     }
   }
   if (length(left_out)) {
@@ -451,6 +495,7 @@
       )
     }
   }
+  .mm_check_offsets(implist, list(formula_m, formula_y))
   .mm_check_digits(implist, formula_y, formula_m, treatment, mediator)
   by <- if (variance == "by_treatment") treatment
   if (!is.null(by)) {
@@ -709,7 +754,8 @@
 #' it cannot tell from the others.
 #'
 #' **Offsets.** An `offset()` stays in the full model and in both nulls, also one that
-#' contains the treatment or the mediator.
+#' contains the treatment or the mediator. One that depends on all rows, such as
+#' `offset(scale(C))`, is an error, because it changes when the imputations are stacked.
 #'
 #' **Unequal error variances.** By default each normal model has one error variance.
 #' If the two treatment groups differ in size and in error variance, that assumption can
@@ -799,7 +845,7 @@ mbco_d4 <- function(implist, formula_y, formula_m,
   ariv <- match.arg(ariv)
   variance <- match.arg(variance)
   if (!is.null(model) && variance != "equal") {
-    stop("`variance = \"by_treatment\"` is available for glm models only.", call. = FALSE)
+    stop("`variance = \"by_treatment\"` is not available for lavaan models.", call. = FALSE)
   }
   if (!is.list(implist) || is.data.frame(implist) ||
     !all(vapply(implist, is.data.frame, logical(1)))) {

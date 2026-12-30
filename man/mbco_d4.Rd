@@ -146,7 +146,8 @@ test stops if a term is mostly rounding error, and warns if it leaves out a term
 it cannot tell from the others.
 
 \strong{Offsets.} An \code{offset()} stays in the full model and in both nulls, also one that
-contains the treatment or the mediator.
+contains the treatment or the mediator. One that depends on all rows, such as
+\code{offset(scale(C))}, is an error, because it changes when the imputations are stacked.
 
 \strong{Unequal error variances.} By default each normal model has one error variance.
 If the two treatment groups differ in size and in error variance, that assumption can

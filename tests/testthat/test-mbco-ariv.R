@@ -394,6 +394,64 @@ test_that("a term that is mostly rounding error stops the test, and one left out
   expect_silent(test(d, Y ~ X + M + C + K))
 })
 
+test_that("an interaction lost to a very large mean stops the test", {
+  set.seed(7)
+  d <- data.frame(X = rep(0:1, 60), M = rep(0:1, 60) + rnorm(120), Z = rnorm(120))
+  d$Y <- 1.5 * (d$X - 0.5) * d$M + d$Z
+  far <- transform(d, M = M + 1e12)
+  for (v in c("equal", "by_treatment")) {
+    expect_error(mbco_d4(list(far, far), Y ~ X * M, M ~ X, treatment = "X", mediator = "M", variance = v),
+      "'X:M' is too close to a combination of the other terms")
+  }
+})
+
+test_that("a constant that varies by rounding only is not a predictor", {
+  set.seed(27)
+  X <- rep(0:1, each = 30)
+  w <- matrix(runif(180, 0.1, 1), 60)
+  one <- rowSums(w / rowSums(w))
+  one[1:2] <- 1 + c(-1, 1) * 2^-52
+  M <- 1.5 * X + rnorm(60)
+  d <- data.frame(X, M, one, Y = 0.25 * M + rnorm(60))
+  for (v in c("equal", "by_treatment")) {
+    test <- function(f) mbco_d4(list(d, d), f, M ~ X, treatment = "X", mediator = "M", variance = v)[["p"]]
+    expect_silent(p <- test(Y ~ X + M + one))
+    expect_equal(p, test(Y ~ X + M))
+  }
+})
+
+test_that("an interaction of covariates written in reverse order is not a tested term", {
+  d <- data.frame(X = rep(0:1, 20), M = sin(1:40), A = cos(1:40), B = sin(3 * (1:40)), Y = cos(5 * (1:40)))
+  design <- missingmed:::.mm_design(Y ~ M + B:A + A + B, d, "M")
+  expect_identical(colnames(design$x)[design$tested], "M")
+  expect_identical(ncol(design$x), 5L)
+})
+
+test_that("a list that is not a family is refused", {
+  d <- data.frame(X = rep(0:1, 20), M = sin(1:40), Y = cos(5 * (1:40)))
+  expect_error(mbco_d4(list(d, d), Y ~ X + M, M ~ X, list(), treatment = "X", mediator = "M"), "'family' not recognized")
+})
+
+test_that("array responses and offsets work as in glm()", {
+  set.seed(7)
+  d <- data.frame(X = rep(0:1, 60), M = rep(0:1, 60) + rnorm(120), Z = rnorm(120))
+  d$Y <- rpois(120, exp(0.2 * d$M))
+  p <- function(f) mbco_d4(list(d, d), f, M ~ X, poisson(), treatment = "X", mediator = "M")[["p"]]
+  expect_equal(p(array(Y) ~ X + M), p(Y ~ X + M))
+  expect_equal(p(Y ~ X + M + offset(array(Z))), p(Y ~ X + M + offset(Z)))
+  expect_equal(p(Y ~ 0 + M + offset(array(Z))), p(Y ~ 0 + M + offset(Z)))
+})
+
+test_that("an offset that changes in the stacked data is refused", {
+  set.seed(7)
+  d <- data.frame(X = rep(0:1, 60), M = rep(0:1, 60) + rnorm(120), Z = rnorm(120))
+  d$Y <- d$Z + 0.25 * d$M + rnorm(120)
+  d$S <- as.numeric(scale(d$Z))
+  test <- function(f, K) mbco_d4(rep(list(d), K), f, M ~ X, treatment = "X", mediator = "M")[["d_S"]]
+  expect_error(test(Y ~ X + M + offset(scale(Z)), 2), "changes when the imputations are stacked")
+  expect_equal(test(Y ~ X + M + offset(S), 2), test(Y ~ X + M + offset(S), 10), tolerance = 1e-8)
+})
+
 test_that("models that are not nested are refused", {
   # Without an intercept, dropping X changes the coding of A:B.
   set.seed(1)

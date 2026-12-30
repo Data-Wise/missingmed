@@ -119,6 +119,18 @@ test_that("treatment values that print alike are one group, whatever the row ord
   expect_equal(first, rep(ll_by(M ~ C), 4))
 })
 
+test_that("a treatment that is a matrix is refused", {
+  d <- data.frame(M = rnorm(60), Y = rnorm(60))
+  d$X <- cbind(rep(0:1, 30), rep(0:1, 30))
+  expect_error(mbco_d4(list(d, d), Y ~ X + M, M ~ X, treatment = "X", mediator = "M", variance = "by_treatment"),
+    "exactly two values")
+})
+
+test_that("an exact fit is found when a column is tiny in one group", {
+  d <- transform(d_by, X = ifelse(X == 0, 1e-12, 1), M = ifelse(X == 0, 1, M))
+  expect_error(ll_by(M ~ 0 + X, d), "fits every row of a treatment group exactly")
+})
+
 test_that("a treatment group without usable rows stops with a clear message", {
   d <- transform(d_by, C = ifelse(X == 1, -1, exp(C)))
   suppressWarnings({
@@ -234,14 +246,14 @@ test_that("inputs the option cannot handle stop", {
     family_y = binomial(), family_m = binomial(), variance = by), "normal models only")
   expect_error(d4_by(each_by(M = exp(M)), family_m = gaussian("log"), variance = by), "identity link")
   expect_error(mbco_d4(list_by, model = "M ~ X\nY ~ M + X", treatment = "X", mediator = "M",
-    outcome = "Y", variance = by), "glm models only")
+    outcome = "Y", variance = by), "not available for lavaan models")
   expect_error(d4_by(variance = "group"), "should be one of")
 })
 
 test_that("infer() refuses the option for lavaan fits", {
   fit <- run(set_md_mediation(imp_by, engine = "lavaan", model = "M ~ X\nY ~ M + X",
     treatment = "X", mediator = "M", outcome = "Y"))
-  expect_error(infer(fit, type = "mbco", variance = "by_treatment"), "glm models only")
+  expect_error(infer(fit, type = "mbco", variance = "by_treatment"), "not available for lavaan models")
 })
 
 test_that("fewer than 20 rows in a group warn, 20 do not", {
