@@ -235,6 +235,36 @@ test_that("infer() refuses a treatment that was imputed, also if all imputations
   expect_error(infer(fit, type = "mbco", variance = "by_treatment"), "without imputed values")
 })
 
+test_that("only rows and models that matter count for the small-group warning", {
+  d <- d_by
+  d$Y <- as.numeric(d$Y > 0)
+  d$Y[which(d$X == 1)[1:25]] <- NA
+  imp <- suppressWarnings(mice::mice(d, m = 2, maxit = 1, method = "pmm", printFlag = FALSE, seed = 1))
+  fit <- run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M",
+    family_y = binomial()))
+  # The normal mediator model uses all 40 treated rows.
+  expect_no_warning(infer(fit, type = "mbco", variance = "by_treatment"))
+  fit@source@original_data <- data.frame()
+  expect_no_warning(infer(fit, type = "mbco", variance = "by_treatment"))
+})
+
+test_that("a family may be a name or a function, as in glm()", {
+  r <- d4_by(variance = "by_treatment")
+  expect_identical(d4_by(variance = "by_treatment", family_y = "gaussian", family_m = gaussian), r)
+})
+
+test_that("large means and nearly flat likelihoods do not change the fit", {
+  z <- transform(d_by, M = M + 1e7, C = C - 1e7)
+  expect_equal(ll_by(Y ~ X + M + C, z), ll_by(Y ~ X + M + C), tolerance = 1e-6)
+  expect_equal(S7::S7_data(d4_by(each_by(M = M + 1e7), variance = "by_treatment")),
+    S7::S7_data(d4_by(variance = "by_treatment")), tolerance = 1e-4)
+  # Group means two standard deviations apart: the likelihood is flat at its top.
+  set.seed(2)
+  X <- rep(0:1, each = 2000)
+  d <- data.frame(X, M = 2 * X + rnorm(4000))
+  expect_equal(ll_by(M ~ 1, d), -7073.849, tolerance = 1e-7)
+})
+
 test_that("rows lost by a transformation do not count as complete", {
   z <- each_by(C2 = ifelse(X == 1 & cumsum(X) > 17, -1, exp(C / 2 + O)))
   seen <- character()

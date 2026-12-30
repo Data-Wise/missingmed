@@ -17,76 +17,68 @@
   if (!is.null(off)) y <- y - off
   x <- stats::model.matrix(attr(mf, "terms"), mf)
   n <- c(sum(g), sum(!g))
-  # Residuals of each group's own regression. If they are all zero, that group's
-  # variance can shrink without limit and the likelihood has no maximum.
-  own <- c(
-    sum(stats::lm.fit(x[g, , drop = FALSE], y[g])$residuals^2),
-    sum(stats::lm.fit(x[!g, , drop = FALSE], y[!g])$residuals^2)
-  )
-  if (any(n == 0L) || any(sqrt(own / n) <= 1e-10 * max(abs(y)))) {
+  # Work with orthonormal columns and the residuals of the ordinary regression, so
+  # that large means or scales do not cost accuracy. The tolerance is glm()'s.
+  big <- max(abs(y))
+  q <- qr(x, tol = 1e-11)
+  x <- qr.Q(q)[, seq_len(q$rank), drop = FALSE]
+  if (q$rank) y <- y - drop(x %*% crossprod(x, y))
+  rss <- function(rows) sum(stats::lm.fit(x[rows, , drop = FALSE], y[rows])$residuals^2)
+  own <- c(rss(g), rss(!g))
+  # If a group's own regression leaves no residuals, that group's variance can
+  # shrink without limit and the likelihood has no maximum.
+  if (any(n == 0L) || any(sqrt(own / n) <= 1e-10 * big)) {
     stop("the ", branch, " ", model, " model fits every row of a treatment group exactly, so ",
       "that group has no error variance to estimate. The group is too small, or the ", model,
       " is constant in it. Use variance = \"equal\".", call. = FALSE)
   }
-  peak <- function(ratio) {
-    s2 <- c(1, ratio)
-    old <- -Inf
-    for (i in seq_len(5000L)) {
-      e <- stats::lm.wfit(x, y, ifelse(g, 1 / s2[1L], 1 / s2[2L]))$residuals
-      s2 <- c(sum(e[g]^2), sum(e[!g]^2)) / n
-      ll <- -sum(n * (log(2 * pi * s2) + 1)) / 2
-      if (ll - old < 1e-10 * abs(ll)) return(ll)
-      old <- ll
-    }
-    NA_real_
+  # The log-likelihood at a log ratio of the second variance to the first.
+  at <- function(theta) {
+    w <- if (theta > 0) c(1, exp(-theta)) else c(exp(theta), 1)
+    e <- if (ncol(x)) stats::lm.wfit(x, y, ifelse(g, w[1L], w[2L]), tol = 1e-11)$residuals else y
+    -sum(n * (log(2 * pi * c(sum(e[g]^2), sum(e[!g]^2)) / n) + 1)) / 2
   }
-  ll <- vapply(.mm_variance_ratios(x, y, g, n, own), peak, 0)
-  if (!all(is.finite(ll))) {
-    stop("the ", branch, " ", model, " model with one variance per group did not converge.",
+  ll <- vapply(.mm_variance_peaks(x, y, g, n, own), function(around) {
+    stats::optimize(at, around, maximum = TRUE, tol = 1e-7)$objective
+  }, 0)
+  if (!length(ll) || !all(is.finite(ll))) {
+    stop("the ", branch, " ", model, " model with one variance per group could not be fitted.",
       call. = FALSE)
   }
   max(ll)
 }
 
-# Ratios of the second group's variance to the first's near every peak of the
-# likelihood. In coordinates that diagonalize both groups' cross-products, the
-# residual sums of squares are explicit functions of the ratio.
-.mm_variance_ratios <- function(x, y, g, n, own) {
-  y <- stats::lm.fit(x, y)$residuals
-  q <- qr(x)
-  z <- qr.Q(q)[, seq_len(q$rank), drop = FALSE]
-  e <- eigen(crossprod(z[g, , drop = FALSE]), symmetric = TRUE)
-  z <- z %*% e$vectors
-  l1 <- colSums(z[g, , drop = FALSE]^2)
-  l2 <- colSums(z[!g, , drop = FALSE]^2)
-  b1 <- drop(crossprod(z[g, , drop = FALSE], y[g]))
-  b2 <- drop(crossprod(z[!g, , drop = FALSE], y[!g]))
-  curve <- function(theta) {
-    vapply(theta, function(t) {
-      # Weights 1 and exp(-t), scaled so that the larger is 1.
-      w <- if (t > 0) c(1, exp(-t)) else c(exp(t), 1)
-      b <- (w[1L] * b1 + w[2L] * b2) / (w[1L] * l1 + w[2L] * l2)
-      rss <- c(sum(y[g]^2) - 2 * sum(b * b1) + sum(b^2 * l1),
-        sum(y[!g]^2) - 2 * sum(b * b2) + sum(b^2 * l2))
-      -sum(n * log(pmax(rss, own))) / 2
-    }, 0)
+# Intervals of the log variance ratio that hold every peak of the likelihood. In
+# coordinates that diagonalize both groups' cross-products, the residual sums of
+# squares are explicit functions of the ratio. `x` has orthonormal columns.
+.mm_variance_peaks <- function(x, y, g, n, own) {
+  if (!ncol(x)) {
+    return(list(log(own[2L] / own[1L] * n[1L] / n[2L]) + c(-1, 1)))
   }
-  # At a peak the ratio equals that of the groups' mean squared residuals, and
-  # neither can be below its own regression's or above its limit on the other's.
-  most <- function(own_b, l, lo, b_own, yy) {
-    b <- ifelse(lo > 1e-12, own_b / pmax(lo, 1e-12), b_own / pmax(l, 1e-12))
-    yy - 2 * sum(b * b_own) + sum(b^2 * l)
+  x <- x %*% eigen(crossprod(x[g, , drop = FALSE]), symmetric = TRUE)$vectors
+  l1 <- colSums(x[g, , drop = FALSE]^2)
+  l2 <- colSums(x[!g, , drop = FALSE]^2)
+  b1 <- drop(crossprod(x[g, , drop = FALSE], y[g]))
+  b2 <- drop(crossprod(x[!g, , drop = FALSE], y[!g]))
+  rss <- function(b) {
+    pmax(own, c(sum(y[g]^2) - 2 * sum(b * b1) + sum(b^2 * l1),
+      sum(y[!g]^2) - 2 * sum(b * b2) + sum(b^2 * l2)))
   }
-  top <- c(most(b2, l1, l2, b1, sum(y[g]^2)), most(b1, l2, l1, b2, sum(y[!g]^2)))
-  top <- pmax(top, own)
-  range <- log(c(own[2L] / top[1L], top[2L] / own[1L]) * n[1L] / n[2L]) + c(-1, 1)
+  # At a peak the ratio equals that of the groups' mean squared residuals. Each of
+  # these lies between its own regression's and its value under the other's.
+  most <- c(
+    rss(ifelse(l2 > 1e-12, b2 / pmax(l2, 1e-12), b1 / pmax(l1, 1e-12)))[1L],
+    rss(ifelse(l1 > 1e-12, b1 / pmax(l1, 1e-12), b2 / pmax(l2, 1e-12)))[2L]
+  )
+  range <- log(c(own[2L] / most[1L], most[2L] / own[1L]) * n[1L] / n[2L]) + c(-1, 1)
   theta <- seq(range[1L], range[2L], length.out = max(50L, ceiling(diff(range) / 0.05)))
-  v <- curve(theta)
+  v <- vapply(theta, function(t) {
+    w <- if (t > 0) c(1, exp(-t)) else c(exp(t), 1)
+    -sum(n * log(rss((w[1L] * b1 + w[2L] * b2) / (w[1L] * l1 + w[2L] * l2)))) / 2
+  }, 0)
   k <- length(v)
   inner <- which(v >= c(-Inf, v[-k]) & v >= c(v[-1L], -Inf))
-  # A flat stretch gives neighboring grid points; one start is enough for each.
-  inner <- inner[c(TRUE, diff(inner) > 1L)]
-  exp(theta[inner])
+  lapply(inner, function(i) theta[c(max(1L, i - 1L), min(k, i + 1L))])
 }
 
 # Refuse what `variance = "by_treatment"` cannot handle, and warn about a small
@@ -110,15 +102,22 @@
   if (any(vapply(fams[gauss], function(f) !identical(f$link, "identity"), NA))) {
     stop("`variance = \"by_treatment\"` needs the identity link.", call. = FALSE)
   }
-  d <- if (is.null(observed)) implist[[1L]] else observed
-  # Rows that both models can use; a term such as log(C) can lose more than NA.
-  used <- lapply(list(formula_y, formula_m), function(f) {
-    stats::complete.cases(suppressWarnings(stats::model.frame(f, d, na.action = stats::na.pass)))
-  })
-  rows <- min(table(factor(as.character(d[[by]]), unique(g))[used[[1L]] & used[[2L]]]))
+  d <- if (NROW(observed)) observed else implist[[1L]]
+  # Rows that a normal model can use; a term such as log(C) can lose more than NA.
+  rows <- min(vapply(list(formula_m, formula_y)[gauss], function(f) {
+    mf <- suppressWarnings(stats::model.frame(f, d, na.action = stats::na.pass))
+    min(table(factor(as.character(d[[by]]), unique(g))[stats::complete.cases(mf)]))
+  }, 0L))
   if (rows < 20L) {
-    warning("The smaller treatment group has only ", rows, " complete rows. With so few, ",
+    warning("The smaller treatment group has only ", rows, " complete rows in a normal model. With so few, ",
       "`variance = \"by_treatment\"` can reject a true null somewhat too often.", call. = FALSE)
   }
   invisible(TRUE)
+}
+
+# A family as an object, from an object, a function or a name, as in glm().
+.mm_family <- function(family) {
+  if (is.character(family)) family <- get(family, mode = "function", envir = parent.frame())
+  if (is.function(family)) family <- family()
+  family
 }

@@ -2,10 +2,10 @@
 # tests/testthat/test-mbco-by-treatment.R fails. Run from the package root:
 #   Rscript dev/check-mbco-by-treatment-mutations.R
 errors <- list(
-  c("one start only", "R/mbco_groups.R", "exp(theta[inner])", "1"),
+  c("one start only", "R/mbco_groups.R", ".mm_variance_peaks(x, y, g, n, own), function", "list(c(-1, 1)), function"),
   c("last peak instead of the highest", "R/mbco_groups.R", "\n  max(ll)\n", "\n  ll[length(ll)]\n"),
-  c("search from the two ends only", "R/mbco_groups.R", "exp(theta[inner])", "exp(range(theta))"),
-  c("exact fit not refused", "R/mbco_groups.R", "if (any(n == 0L) || any(sqrt(own / n) <= 1e-10 * max(abs(y))))",
+  c("search from the two ends only", "R/mbco_groups.R", "lapply(inner, function", "lapply(c(1L, k), function"),
+  c("exact fit not refused", "R/mbco_groups.R", "if (any(n == 0L) || any(sqrt(own / n) <= 1e-10 * big))",
     "if (FALSE)"),
   c("group labels not cut to the rows used", "R/mbco_groups.R", "if (length(omitted)) g <- g[-omitted]",
     "g <- g[seq_len(length(g) - length(omitted))]"),
@@ -22,8 +22,13 @@ errors <- list(
     "!all(vapply(implist, function(d) identical(as.character(d[[by]]), g), NA))", "FALSE"),
   c("imputed treatment accepted when imputations agree", "R/mbco_groups.R", " || anyNA(observed[[by]])", ""),
   c("factor response accepted", "R/mbco_groups.R", "!(is.numeric(y) || is.logical(y))", "FALSE"),
-  c("only NA cells counted as incomplete", "R/mbco_groups.R", "used[[1L]] & used[[2L]]",
-    "stats::complete.cases(d)"),
+  c("only NA cells counted as incomplete", "R/mbco_groups.R", "[stats::complete.cases(mf)]",
+    "[stats::complete.cases(d)]"),
+  c("coarser tolerance", "R/mbco_groups.R", "qr(x, tol = 1e-11)", "qr(x)"),
+  c("family names not understood", "R/mbco_mi.R", "family_y <- .mm_family(family_y)", ""),
+  c("binary model counted for the warning", "R/mbco_groups.R", "list(formula_m, formula_y)[gauss]",
+    "list(formula_m, formula_y)"),
+  c("empty original data counted", "R/mbco_groups.R", "if (NROW(observed))", "if (!is.null(observed))"),
   c("three groups accepted", "R/mbco_groups.R", "length(unique(g)) != 2L", "length(unique(g)) < 2L"),
   c("log link accepted", "R/mbco_groups.R", "!identical(f$link, \"identity\")", "FALSE"),
   c("warning limit off by one", "R/mbco_groups.R", "rows < 20L", "rows < 19L"),
@@ -41,7 +46,7 @@ run <- function(dir) {
   at <- grep("^RESULT", out)
   if (!length(at)) return(list(ran = FALSE))
   n <- as.integer(strsplit(out[at], " ")[[1]][2:3])
-  list(ran = n[1] >= 20L, failed = n[2], tests = out[-seq_len(at)])
+  list(ran = n[1] >= 25L, failed = n[2], tests = out[-seq_len(at)])
 }
 copy <- function(name) {
   dir <- file.path(tempfile("mutation-"), "missingmed")

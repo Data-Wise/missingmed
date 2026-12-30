@@ -356,6 +356,8 @@
   }
   by <- if (variance == "by_treatment") treatment
   if (!is.null(by)) {
+    family_y <- .mm_family(family_y)
+    family_m <- .mm_family(family_m)
     .mm_check_groups(implist, formula_y, formula_m, family_y, family_m, by, observed)
   }
   .mm_d4_pool(implist, .mm_glm_provider(
