@@ -268,6 +268,33 @@ test_that("the warning counts the rows usable in every imputation", {
   }
 })
 
+test_that("extreme group differences do not lose accuracy", {
+  # A slope of 1e5 in one small group and none in the other. The exact value comes
+  # from the profile over each group's own regression.
+  set.seed(26)
+  X <- rep(0:1, c(20, 200))
+  C <- rnorm(220)
+  M <- 0.5 * X + 0.3 * C + rnorm(220)
+  Y <- ifelse(X == 0, 1e5 * C + rnorm(220), 0.001 * rnorm(220))
+  expect_equal(ll_by(Y ~ X + C, data.frame(X, C, M, Y)), 826.807883, tolerance = 1e-8)
+  # A covariate that is almost constant in one group.
+  set.seed(123)
+  X <- rep(0:1, c(10, 200))
+  C <- ifelse(X == 0, rnorm(210), 1e-7 * rnorm(210))
+  Y <- ifelse(X == 0, C + rnorm(210), 1e7 * C + rnorm(210, 0, 1e-3))
+  expect_equal(ll_by(Y ~ X + C, data.frame(X, C, Y)), 923.5897, tolerance = 1e-6)
+  Y <- ifelse(X == 0, C + rnorm(210), 1e7 * C)
+  expect_error(ll_by(Y ~ X + C, data.frame(X, C, Y)), "fits every row of a treatment group exactly")
+})
+
+test_that("a one-column matrix or an array works like a vector", {
+  p <- d4_by(variance = "by_treatment")[["p"]]
+  expect_equal(d4_by(each_by(X = array(X, length(X))), variance = "by_treatment")[["p"]], p)
+  expect_equal(d4_by(each_by(Y = array(Y, length(Y))), variance = "by_treatment")[["p"]], p)
+  scaled <- d4_by(each_by(X = scale(X)), fy = Y ~ X + M + C, variance = "by_treatment")
+  expect_equal(scaled[["p"]], d4_by(fy = Y ~ X + M + C, variance = "by_treatment")[["p"]])
+})
+
 test_that("a family may be a name or a function, as in glm()", {
   r <- d4_by(variance = "by_treatment")
   expect_identical(d4_by(variance = "by_treatment", family_y = "gaussian", family_m = gaussian), r)

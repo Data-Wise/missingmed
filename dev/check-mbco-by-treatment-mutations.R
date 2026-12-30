@@ -2,10 +2,13 @@
 # tests/testthat/test-mbco-by-treatment.R fails. Run from the package root:
 #   Rscript dev/check-mbco-by-treatment-mutations.R
 errors <- list(
-  c("one start only", "R/mbco_groups.R", ".mm_variance_peaks(x, y, g, n, own), function", "list(c(-1, 1)), function"),
+  c("one start only", "R/mbco_groups.R", 
+    "peaks <- which(v >= c(-Inf, v[-last]) & v >= c(v[-1L], -Inf))", "peaks <- which.min(abs(theta))"),
   c("last peak instead of the highest", "R/mbco_groups.R", "\n  max(ll)\n", "\n  ll[length(ll)]\n"),
-  c("search from the two ends only", "R/mbco_groups.R", "lapply(inner, function", "lapply(c(1L, k), function"),
-  c("exact fit not refused", "R/mbco_groups.R", "if (any(n == 0L) || any(sqrt(own / n) <= 1e-12 * big))",
+  c("search from the two ends only", "R/mbco_groups.R", 
+    "peaks <- which(v >= c(-Inf, v[-last]) & v >= c(v[-1L], -Inf))", "peaks <- c(1L, last)"),
+  c("exact fit not refused", "R/mbco_groups.R", 
+    "if (any(n == 0L) || any(sqrt(rss / n) <= c(one$noise, two$noise)))",
     "if (FALSE)"),
   c("group labels not cut to the rows used", "R/mbco_groups.R", "if (length(omitted)) g <- g[-omitted]",
     "g <- g[seq_len(length(g) - length(omitted))]"),
@@ -22,6 +25,10 @@ errors <- list(
     "!all(vapply(implist, function(d) identical(as.character(d[[by]]), g), NA))", "FALSE"),
   c("imputed treatment accepted when imputations agree", "R/mbco_groups.R", " || anyNA(observed[[by]])", ""),
   c("factor response accepted", "R/mbco_groups.R", "!(is.numeric(y) || is.logical(y))", "FALSE"),
+  c("array response refused", "R/mbco_groups.R", "NCOL(y) > 1L", "!is.null(dim(y))"),
+  c("small columns dropped", "R/mbco_groups.R", "size < 1e-11", "size < 1e-6"),
+  c("rounding error of small columns ignored", "R/mbco_groups.R", " + 1e-15 * max(abs(y)) / min(size[k], 1)", ""),
+  c("cost of sharing left out", "R/mbco_groups.R", "gap2 <- (s1", "gap2 <- 0 * (s1"),
   c("only NA cells counted as incomplete", "R/mbco_groups.R", "ok & stats::complete.cases(mf)", "ok"),
   c("only the first imputation counted", "R/mbco_groups.R", "min(vapply(implist, function(d) {",
     "min(vapply(implist[1L], function(d) {"),
