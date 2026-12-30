@@ -3,7 +3,7 @@
 # regression, so the likelihood is a curve in that one ratio. The curve can have
 # several peaks: every peak on a fine grid is refined, and the highest is kept.
 .mm_group_ll <- function(formula, d, by, branch, model) {
-  mf <- stats::model.frame(formula, data = d, na.action = stats::na.omit)
+  mf <- stats::model.frame(formula, data = d, na.action = stats::na.omit, drop.unused.levels = TRUE)
   omitted <- attr(mf, "na.action")
   g <- d[[by]]
   if (length(omitted)) g <- g[-omitted]
@@ -83,7 +83,7 @@
     stop("the ", branch, " ", model, " model with one variance per group could not be fitted.",
       call. = FALSE)
   }
-  max(ll)
+  structure(max(ll), rank = q$rank)
 }
 
 # Refuse what `variance = "by_treatment"` cannot handle, and warn about a small

@@ -58,17 +58,6 @@
   result
 }
 
-# How many parameters does nulling `var` remove from `formula`? This is the
-# degrees of freedom of the corresponding branch of the constraint. It is a
-# difference of design RANKS, not column counts: a factor level absent from
-# `data` but kept in levels() leaves an all-zero column that glm() aliases, so
-# the column count overstates the parameters actually estimated. On a
-# full-rank design the two coincide.
-.mm_drop_df <- function(formula, var, data) {
-  rank_of <- function(f) qr(stats::model.matrix(f, data = data))$rank
-  rank_of(formula) - rank_of(.mm_drop_path(formula, var))
-}
-
 # RULING (2026-08-30, author): when the outcome model contains a
 # treatment-by-mediator interaction, MBCO's null `a * b = 0` is read as "the
 # mediator has no effect on the outcome at all" -- so nulling the b-path drops
@@ -79,7 +68,8 @@
 # docs/specs/SPEC-mbco-constrained-models-2026-08-30.md section 4.
 
 # Mediation log-likelihood: full, or with the a-path (treatment -> mediator) or
-# the b-path (mediator -> outcome) dropped.
+# the b-path (mediator -> outcome) dropped. The attribute `rank` is the number of
+# coefficients the two fits estimated.
 #
 # NB engine: this refits with stats::glm() regardless of @engine, and carries no
 # weights. infer(type = "mbco") errors on IPW fits by design, and on a fit_args
@@ -95,7 +85,7 @@
   branch <- if (drop_a) "a = 0" else if (drop_b) "b = 0" else "full"
   llm <- .mm_glm_ll(fm_use, d, family_m, branch, "mediator", by)
   lly <- .mm_glm_ll(fy_use, d, family_y, branch, "outcome", by)
-  llm + lly
+  structure(as.numeric(llm + lly), rank = attr(llm, "rank") + attr(lly, "rank"))
 }
 
 # Log-likelihood of one glm() refit. A fit that did not converge sits at an
@@ -121,7 +111,7 @@
       call. = FALSE
     )
   }
-  ll
+  structure(ll, rank = fit$rank)
 }
 
 # Stop when nulling `var` changes the rows glm() uses. A term can be NaN in a
@@ -155,18 +145,58 @@
   invisible(NULL)
 }
 
-# The three MBCO log-likelihoods of one dataset: the full model and the two
-# single-path nulls. Both the statistic and the branch indicator derive from
-# this triple, so each dataset is fit once.
+# The three MBCO log-likelihoods of one dataset, the full model and the two
+# single-path nulls, and the number of parameters each null removes (`k_a`, `k_b`):
+# the df of its likelihood ratio. More than 1 once the target appears in an
+# interaction or a nonlinear term. It is the difference of the RANKS of the
+# fits that gave the likelihoods, not of column counts (a factor level absent from
+# the data leaves a column that glm() aliases), and not of a rank computed apart,
+# which can disagree with the fit when a variable has a large mean for its spread.
+# Both the statistic and the branch indicator derive from this, so each dataset is
+# fit once. See SPEC-mbco-constrained-models-2026-08-30.md.
 .mm_mbco_lls <- function(d, formula_y, formula_m, family_y, family_m,
                          treatment, mediator, by = NULL) {
   .mm_check_same_rows(formula_m, treatment, d, "a = 0", "mediator")
   .mm_check_same_rows(formula_y, mediator, d, "b = 0", "outcome")
-  c(
-    full = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator, by = by),
-    a = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator, drop_a = TRUE, by = by),
-    b = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator, drop_b = TRUE, by = by)
-  )
+  ll <- function(...) {
+    .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator, ..., by = by)
+  }
+  full <- ll()
+  a <- ll(drop_a = TRUE)
+  b <- ll(drop_b = TRUE)
+  k_a <- attr(full, "rank") - attr(a, "rank")
+  k_b <- attr(full, "rank") - attr(b, "rank")
+  .mm_check_rank(formula_m, treatment, d, k_a, "a = 0", "mediator")
+  .mm_check_rank(formula_y, mediator, d, k_b, "b = 0", "outcome")
+  c(full = full, a = a, b = b, k_a = k_a, k_b = k_b)
+}
+
+# Stop when the two fits differ by another number of coefficients than the terms
+# that nulling `var` removes. glm() drops a column that is nearly a combination of
+# others, and close to its limit it can drop a covariate from one fit only: the fits
+# are then not nested as intended, and both the statistic and its df are wrong.
+.mm_check_rank <- function(formula, var, d, k, branch, model) {
+  constrained <- .mm_drop_path(formula, var)
+  labels <- function(f) attr(stats::terms(f), "term.labels")
+  lost <- which(!labels(formula) %in% labels(constrained))
+  # The rows and factor levels that glm() uses: a binomial row without trials is not one.
+  design <- function(f, terms = seq(0, length(labels(f)))) {
+    mf <- suppressWarnings(stats::model.frame(f, data = d, drop.unused.levels = TRUE))
+    x <- suppressWarnings(stats::model.matrix(attr(mf, "terms"), mf))
+    y <- stats::model.response(mf)
+    rows <- if (NCOL(y) == 2L) rowSums(y) > 0 else TRUE
+    x[rows, attr(x, "assign") %in% terms, drop = FALSE]
+  }
+  null <- design(constrained)
+  # Near the limit the count can depend on the order of the columns: glm()'s own, or
+  # the null's columns first, which cannot change what is kept of the null.
+  rank <- function(x) qr(x, tol = 1e-11)$rank
+  if (!(k + rank(null)) %in% c(rank(cbind(null, design(formula, lost))), rank(design(formula)))) {
+    stop("some terms of the ", model, " model are too close to a combination of the others for a ",
+      "reliable ", branch, " test. Center or rescale the variables: for example, use C - 2000 for ",
+      "a calendar year C, or poly(C, 3) for its powers.", call. = FALSE)
+  }
+  invisible(NULL)
 }
 
 # Branch-union MBCO statistic from a log-likelihood triple. Ties go to the a = 0
@@ -179,28 +209,7 @@
 .mm_mbco_T <- function(d, formula_y, formula_m, family_y, family_m,
                        treatment, mediator) {
   lls <- .mm_mbco_lls(d, formula_y, formula_m, family_y, family_m, treatment, mediator)
-  .mm_mbco_T_k(lls, d, formula_y, formula_m, treatment, mediator)
-}
-
-# T and its df k from a precomputed triple, k taken from the dataset's own
-# winning branch.
-.mm_mbco_T_k <- function(lls, d, formula_y, formula_m, treatment, mediator) {
-  # NB when the max() below selects the a-branch, the OUTCOME model appears in
-  # both llF and llC and cancels exactly, so T does not depend on it at all.
-  # That is correct, not a bug -- but a user who edits the outcome model and
-  # sees T unmoved will suspect one.
-  a_wins <- lls[["a"]] >= lls[["b"]]
-  # The df of the statistic is the number of parameters the WINNING branch
-  # removes -- 1 in the plain specification, but more once the target appears in
-  # an interaction or a nonlinear term, since nulling the path now removes all
-  # of them. Hard-coding k = 1 would refer a multi-parameter constraint to
-  # F(1, nu). See SPEC-mbco-constrained-models-2026-08-30.md.
-  k <- if (a_wins) {
-    .mm_drop_df(formula_m, treatment, d)
-  } else {
-    .mm_drop_df(formula_y, mediator, d)
-  }
-  c(T = .mm_mbco_T_from_lls(lls), k = k)
+  .mm_fit_T_k(lls)
 }
 
 # D4 pooling of a likelihood-ratio statistic (Chan & Meng 2022; Grund et al.
@@ -243,16 +252,16 @@
   force(family_y)
   force(family_m)
   function(d) {
-    c(
-      .mm_mbco_lls(d, formula_y, formula_m, family_y, family_m, treatment, mediator, by),
-      k_a = .mm_drop_df(formula_m, treatment, d),
-      k_b = .mm_drop_df(formula_y, mediator, d)
-    )
+    .mm_mbco_lls(d, formula_y, formula_m, family_y, family_m, treatment, mediator, by)
   }
 }
 
 # T and the df k of the WINNING branch, from one provider result. Ties go to the
 # a = 0 branch.
+#
+# NB when the a = 0 branch wins, the OUTCOME model appears in both likelihoods and
+# cancels exactly, so T does not depend on it at all. That is correct, not a bug --
+# but a user who edits the outcome model and sees T unmoved will suspect one.
 .mm_fit_T_k <- function(fits) {
   a_wins <- fits[["a"]] >= fits[["b"]]
   c(T = .mm_mbco_T_from_lls(fits), k = if (a_wins) fits[["k_a"]] else fits[["k_b"]])

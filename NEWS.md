@@ -12,6 +12,19 @@
 * An `MbcoMIResult` has a new property `variance`, and `print()` shows it when it is
   `"by_treatment"`.
 
+## Bug fixes
+
+* `infer(type = "mbco")` and `mbco_d4()` take the degrees of freedom of the test from the
+  fitted models. Before, they were computed apart and could be too few for a mediator or
+  covariate with a very large mean for its spread, or one that is almost a combination of
+  the others. The p-value was then wrong without a warning, or the test stopped with
+  "`@k` must be a single positive number". Uncentered powers were affected first: about
+  3,500 standard deviations from 0 with `M + I(M^2)` and about 250 with `I(M^3)` too, but
+  several million with `M` or `X * M`. If you tested such a model with an earlier version,
+  run the test again.
+* The same test stops, and asks you to center or rescale, when `glm()` drops a nearly
+  redundant term from only one of the two models that it compares.
+
 # missingmed 0.13.0
 
 ## Bug fixes

@@ -1,7 +1,7 @@
 # The pre-#19 (missingmed 0.4.0) MBCO driver, copied verbatim from
 # R/mbco_mi.R at ff64297 with only the names changed (.mm_* -> legacy_* and
 # missingmed::: on the unchanged helpers). legacy_drop_df() freezes 0.4.0's
-# column-count .mm_drop_df(), which is now rank-based. test-mbco-ariv.R checks
+# column count; k now comes from the ranks of the fits. test-mbco-ariv.R checks
 # that infer(type = "mbco", ariv = "own") is bit-identical to this, computed in
 # the same session, so the check does not depend on platform floating point.
 legacy_drop_df <- function(formula, var, data) {
