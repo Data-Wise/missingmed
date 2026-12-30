@@ -12,7 +12,8 @@ MbcoMIResult(
   stacked_branch = character(0),
   branch_mix = logical(0),
   p_branch_a = integer(0),
-  scaling = NA_real_
+  scaling = NA_real_,
+  variance = "equal"
 )
 }
 \arguments{
@@ -35,6 +36,9 @@ winning branch.}
 
 \item{scaling}{Retained for result compatibility; \code{NA} for all fitted results.
 Scaled MLR MBCO inference is not supported.}
+
+\item{variance}{\code{"equal"} or \code{"by_treatment"}: the error variances of the normal
+models in the test (see \code{\link[=mbco_d4]{mbco_d4()}}).}
 }
 \value{
 An \code{MbcoMIResult} S7 object.

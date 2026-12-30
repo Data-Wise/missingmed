@@ -1,0 +1,85 @@
+# Plant one error at a time in a copy of the package and check that
+# tests/testthat/test-mbco-by-treatment.R fails. Run from the package root:
+#   Rscript dev/check-mbco-by-treatment-mutations.R
+errors <- list(
+  c("one start only", "R/mbco_groups.R", 
+    "peaks <- which(v >= c(-Inf, v[-last]) & v >= c(v[-1L], -Inf))", "peaks <- which.min(abs(theta))"),
+  c("last peak instead of the highest", "R/mbco_groups.R", "\n  max(ll)\n", "\n  ll[length(ll)]\n"),
+  c("search from the two ends only", "R/mbco_groups.R", 
+    "peaks <- which(v >= c(-Inf, v[-last]) & v >= c(v[-1L], -Inf))", "peaks <- c(1L, last)"),
+  c("exact fit not refused", "R/mbco_groups.R", 
+    "if (any(n == 0L) || any(sqrt(rss / n) <= c(one$noise, two$noise)))",
+    "if (FALSE)"),
+  c("group labels not cut to the rows used", "R/mbco_groups.R", "if (length(omitted)) g <- g[-omitted]",
+    "g <- g[seq_len(length(g) - length(omitted))]"),
+  c("offset ignored", "R/mbco_groups.R", "y <- y - off", "y"),
+  c("equal variances in the a = 0 model", "R/mbco_mi.R", "drop_a = TRUE, by = by)", "drop_a = TRUE)"),
+  c("equal variances in the b = 0 model", "R/mbco_mi.R", "drop_b = TRUE, by = by)", "drop_b = TRUE)"),
+  c("equal variances in the outcome model", "R/mbco_mi.R", "branch, \"outcome\", by)", "branch, \"outcome\")"),
+  c("grouping forced on a binary model", "R/mbco_mi.R",
+    "!is.null(by) && identical(family$family, \"gaussian\")", "!is.null(by)"),
+  c("default changed", "R/mbco_mi.R", "variance = c(\"equal\", \"by_treatment\")",
+    "variance = c(\"by_treatment\", \"equal\")"),
+  c("choice not recorded", "R/mbco_mi.R", "    variance = variance\n  )\n}\n\n# Shape", "    variance = \"equal\"\n  )\n}\n\n# Shape"),
+  c("imputed treatment accepted", "R/mbco_groups.R",
+    "!all(vapply(implist, function(d) identical(as.character(d[[by]]), g), NA))", "FALSE"),
+  c("imputed treatment accepted when imputations agree", "R/mbco_groups.R", "NROW(observed) && !identical", "FALSE && !identical"),
+  c("factor response accepted", "R/mbco_groups.R", "!(is.numeric(y) || is.logical(y))", "FALSE"),
+  c("array response refused", "R/mbco_groups.R", "NCOL(y) > 1L", "!is.null(dim(y))"),
+  c("small columns dropped", "R/mbco_groups.R", "size < 1e-11", "size < 1e-6"),
+  c("rounding error of small columns ignored", "R/mbco_groups.R", "lost + 1 / min(size[k], 1)", "lost"),
+  c("rounding error of large means ignored", "R/mbco_groups.R", "(lost + 1 / min", "(1 / min"),
+  c("columns not rotated twice", "R/mbco_groups.R", "if (any(j)) x[, j] <-", "if (FALSE) x[, j] <-"),
+  c("cost of sharing left out", "R/mbco_groups.R", "gap2 <- (s1", "gap2 <- 0 * (s1"),
+  c("only NA cells counted as incomplete", "R/mbco_groups.R", "ok & stats::complete.cases(mf)", "ok"),
+  c("only the first imputation counted", "R/mbco_groups.R", "min(vapply(implist, function(d) {",
+    "min(vapply(implist[1L], function(d) {"),
+  c("exact-fit limit too wide", "R/mbco_groups.R", "1e-14 * big", "1e-12 * big"),
+  c("coarser tolerance", "R/mbco_groups.R", "qr(x, tol = 1e-11)", "qr(x)"),
+  c("family names not understood", "R/mbco_mi.R", "family_y <- .mm_family(family_y)", ""),
+  c("binary model counted for the warning", "R/mbco_groups.R", "list(formula_m, formula_y)[gauss]",
+    "list(formula_m, formula_y)"),
+  c("empty original data counted", "R/mbco_groups.R", "if (NROW(observed))", "if (!is.null(observed))"),
+  c("three groups accepted", "R/mbco_groups.R", "length(unique(g)) != 2L", "length(unique(g)) < 2L"),
+  c("log link accepted", "R/mbco_groups.R", "!identical(f$link, \"identity\")", "FALSE"),
+  c("warning limit off by one", "R/mbco_groups.R", "rows < 20L", "rows < 19L"),
+  c("imputed rows counted as complete", "R/infer.R", "observed = src@original_data", "observed = NULL"),
+  c("option ignored for lavaan", "R/infer.R", "if (variance != \"equal\") {", "if (FALSE) {"),
+  c("option silent for the interval", "R/infer.R", "c(\"ariv\", \"variance\")", "\"ariv\"")
+)
+run <- function(dir) {
+  code <- paste0("suppressMessages(pkgload::load_all('", dir, "', quiet = TRUE)); ",
+    "r <- as.data.frame(testthat::test_file('", dir, "/tests/testthat/test-mbco-by-treatment.R', ",
+    "reporter = 'silent', package = 'missingmed', load_package = 'none', ",
+    "env = new.env(parent = asNamespace('missingmed')))); ",
+    "cat('RESULT', nrow(r), sum(r$failed) + sum(r$error), '\\n'); cat(r$test[r$failed > 0 | r$error], sep = '\\n')")
+  out <- suppressWarnings(system2("Rscript", c("-e", shQuote(code)), stdout = TRUE, stderr = FALSE))
+  at <- grep("^RESULT", out)
+  if (!length(at)) return(list(ran = FALSE))
+  n <- as.integer(strsplit(out[at], " ")[[1]][2:3])
+  list(ran = n[1] >= 25L, failed = n[2], tests = out[-seq_len(at)])
+}
+copy <- function(name) {
+  dir <- file.path(tempfile("mutation-"), "missingmed")
+  dir.create(dir, recursive = TRUE)
+  file.copy(c("DESCRIPTION", "NAMESPACE", "R", "tests"), dir, recursive = TRUE)
+  dir
+}
+clean <- run(copy())
+if (!clean$ran || clean$failed) stop("The tests do not pass on the unchanged package.")
+cat("unchanged package: all tests pass\n")
+missed <- 0L
+for (e in errors) {
+  dir <- copy()
+  path <- file.path(dir, e[2])
+  code <- paste(readLines(path), collapse = "\n")
+  if (lengths(regmatches(code, gregexpr(e[3], code, fixed = TRUE))) != 1L) stop("Cannot plant: ", e[1])
+  writeLines(sub(e[3], e[4], code, fixed = TRUE), path)
+  r <- run(dir)
+  caught <- r$ran && r$failed > 0
+  if (!caught) missed <- missed + 1L
+  cat(if (caught) "caught" else if (r$ran) "MISSED" else "DID NOT RUN", ": ", e[1],
+    if (caught) paste0(" [", r$tests[1], "]"), "\n", sep = "")
+}
+cat("planted errors:", length(errors), " missed:", missed, "\n")
+if (missed) quit(status = 1)

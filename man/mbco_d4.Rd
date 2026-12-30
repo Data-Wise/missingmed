@@ -15,7 +15,8 @@ mbco_d4(
   ariv = c("fixed", "own"),
   model = NULL,
   outcome = NULL,
-  fit_args = list()
+  fit_args = list(),
+  variance = c("equal", "by_treatment")
 )
 }
 \arguments{
@@ -47,6 +48,9 @@ is supported, with no \code{group}, \code{ordered} or \code{sampling.weights}.
 Refitting uses medfit, not lavaan's optimizer. The ignored
 options and syntax restrictions are described in \code{\link[=infer]{infer()}}. \code{fit_args}
 must be a list: use \code{list()}, not \code{NULL}.}
+
+\item{variance}{\code{"equal"} (default) gives each normal model one error variance.
+\code{"by_treatment"} gives it one per treatment group; see \emph{Unequal error variances} in Details.}
 }
 \value{
 An \link{MbcoMIResult}: the named numeric \code{c(D4, p, r4, nu, d_S)} with
@@ -133,6 +137,30 @@ is \code{NaN} for a negative imputed \code{M}: the full model would lose that ro
 the \code{b = 0} model would keep it, so the test stops with an error. Impute on
 the log scale or with \code{method = "pmm"}. A covariate term such as \code{log(C)}
 drops the same rows from both models and is allowed.
+
+\strong{Unequal error variances.} By default each normal model has one error variance.
+If the two treatment groups differ in size and in error variance, that assumption can
+make the test reject too often or too rarely. With \code{variance = "by_treatment"} each
+normal model has one error variance per treatment group, in the full model and in both
+nulls; the test is otherwise the same. It needs a treatment with exactly two values and
+none imputed, at least one normal model, and the identity link; a binary or count model
+stays as it is. It is not available with \code{model}. Choose it from the design or from
+earlier studies, not because its p-value is smaller.
+\itemize{
+\item It warns when a group has fewer than 20 complete rows (here: rows of \code{implist};
+\code{infer()} counts the rows complete before imputation), because the error rate
+can then be too high or too low. It stops if a model fits a group exactly.
+\item It assumes normal errors with the same variance \strong{within} each group. If the variance
+also changes with a covariate, or if the errors are skewed, the test can reject a true
+null too often (see \code{vignette("mbco-mi")}, \emph{Operating characteristics}). For a variance
+that changes with a covariate, robust standard errors are safer:
+\code{infer(fit, type = "mc")} on a model from
+\code{set_md_mediation(..., fit_args = list(se_type = "sandwich"))}.
+\item It estimates the paths by weighted least squares, while \code{infer(type = "mc")} uses
+ordinary least squares, so the test and the interval can disagree.
+\item The imputations should allow for the difference too: impute each group separately,
+as for a model with an \code{X:M} term (see \code{vignette("mbco-mi")}).
+}
 
 At least two imputations are required. For a single complete dataset, use a
 complete-data MBCO test such as \code{\link[RMediation:mbco]{RMediation::mbco()}}.

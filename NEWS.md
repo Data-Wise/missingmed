@@ -1,3 +1,17 @@
+# missingmed (development version)
+
+## New features
+
+* `infer(type = "mbco")` and `mbco_d4()` have a new argument `variance`. With
+  `variance = "by_treatment"`, the normal models have one error variance per treatment
+  group instead of one for all rows. Use it when two groups are expected to differ in
+  spread. The default, `"equal"`, gives the same results as before. See `?mbco_d4` for
+  its limits: it needs a treatment with two values, warns below 20 complete rows in a
+  group, and can reject too often if the variance also changes within a group or the
+  errors are skewed. `vignette("mbco-mi")` has an example and simulation results.
+* An `MbcoMIResult` has a new property `variance`, and `print()` shows it when it is
+  `"by_treatment"`.
+
 # missingmed 0.13.0
 
 ## Bug fixes

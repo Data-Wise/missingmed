@@ -30,6 +30,8 @@
 #' @param p_branch_a Share of imputations whose own winning branch is `a = 0`.
 #' @param scaling Retained for result compatibility; `NA` for all fitted results.
 #'   Scaled MLR MBCO inference is not supported.
+#' @param variance `"equal"` or `"by_treatment"`: the error variances of the normal
+#'   models in the test (see [mbco_d4()]).
 #' @return An `MbcoMIResult` S7 object.
 #' @seealso [infer()], [mbco_d4()]
 #' @examples
@@ -52,7 +54,8 @@ MbcoMIResult <- S7::new_class(
     stacked_branch = S7::class_character,
     branch_mix = S7::class_logical,
     p_branch_a = S7::class_numeric,
-    scaling = S7::new_property(S7::class_numeric, default = NA_real_)
+    scaling = S7::new_property(S7::class_numeric, default = NA_real_),
+    variance = S7::new_property(S7::class_character, default = "equal")
   ),
   validator = function(self) {
     if (!identical(names(S7::S7_data(self)), c("D4", "p", "r4", "nu", "d_S"))) {
@@ -76,6 +79,9 @@ MbcoMIResult <- S7::new_class(
     if (length(self@p_branch_a) != 1L || is.na(self@p_branch_a) ||
       self@p_branch_a < 0 || self@p_branch_a > 1) {
       return("@p_branch_a must be a single number in [0, 1].")
+    }
+    if (length(self@variance) != 1L || !self@variance %in% c("equal", "by_treatment")) {
+      return("@variance must be \"equal\" or \"by_treatment\".")
     }
     if (length(self@scaling) != 1L || (!is.na(self@scaling) && self@scaling <= 0)) {
       return("@scaling must be NA or a single positive number.")
