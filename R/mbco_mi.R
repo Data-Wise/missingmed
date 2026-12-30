@@ -604,6 +604,28 @@
 #' the log scale or with `method = "pmm"`. A covariate term such as `log(C)`
 #' drops the same rows from both models and is allowed.
 #'
+#' **Unequal error variances.** By default each normal model has one error variance.
+#' If the two treatment groups differ in size and in error variance, that assumption can
+#' make the test reject too often or too rarely. With `variance = "by_treatment"` each
+#' normal model has one error variance per treatment group, in the full model and in both
+#' nulls; the test is otherwise the same. It needs a treatment with exactly two values and
+#' none imputed, at least one normal model, and the identity link; a binary or count model
+#' stays as it is. It is not available with `model`. Choose it from the design or from
+#' earlier studies, not because its p-value is smaller.
+#'
+#' * It warns when a group has fewer than 20 complete rows (here: rows of `implist`;
+#'   `infer()` counts the rows complete before imputation), because the test can then
+#'   reject a true null too often. It stops if a model fits a group exactly.
+#' * It assumes that the variance is the same **within** each group. If the variance also
+#'   changes with a covariate or the mediator, the test can reject a true null far too
+#'   often (see `vignette("mbco-mi")`, *Operating characteristics*). The Monte Carlo
+#'   interval with robust standard errors is safer then: `infer(fit, type = "mc")` on a
+#'   model from `set_md_mediation(..., fit_args = list(se_type = "sandwich"))`.
+#' * It estimates the paths by weighted least squares, while `infer(type = "mc")` uses
+#'   ordinary least squares, so the test and the interval can disagree.
+#' * The imputations should allow for the difference too: impute each group separately,
+#'   as for a model with an `X:M` term (see `vignette("mbco-mi")`).
+#'
 #' At least two imputations are required. For a single complete dataset, use a
 #' complete-data MBCO test such as [RMediation::mbco()].
 #'
@@ -632,7 +654,7 @@
 #'   options and syntax restrictions are described in [infer()]. `fit_args`
 #'   must be a list: use `list()`, not `NULL`.
 #' @param variance `"equal"` (default) gives each normal model one error variance.
-#'   `"by_treatment"` gives it one per treatment group; see *Unequal error variances*.
+#'   `"by_treatment"` gives it one per treatment group; see *Unequal error variances* in Details.
 #' @return An [MbcoMIResult]: the named numeric `c(D4, p, r4, nu, d_S)` with
 #'   the branch diagnostics as properties.
 #' @references
