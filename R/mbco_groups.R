@@ -41,7 +41,17 @@
   # the likelihood has no maximum. This uses the group's own columns, because one that is
   # tiny here can still be large in the other group.
   exact <- vapply(list(g, !g), function(rows) {
-    left <- qr.resid(qr(design$x[rows, , drop = FALSE], tol = 1e-11), y[rows])
+    z <- design$x[rows, , drop = FALSE]
+    size <- sqrt(colSums(z^2))
+    z <- sweep(z[, size > 0, drop = FALSE], 2L, size[size > 0], "/")
+    left <- y[rows]
+    if (ncol(z)) {
+      # LAPACK, because qr() can overflow with 20 or more columns that are constant here.
+      q <- qr(z, LAPACK = TRUE)
+      own <- abs(diag(q$qr))
+      basis <- qr.Q(q)[, own > 1e-11 * own[1L], drop = FALSE]
+      left <- left - drop(basis %*% crossprod(basis, left))
+    }
     sqrt(mean(left^2)) <= stored + 1e-14 * big
   }, NA)
   if (any(exact)) refuse_exact()

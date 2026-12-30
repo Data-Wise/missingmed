@@ -126,6 +126,17 @@ test_that("a treatment that is a matrix is refused", {
     "exactly two values")
 })
 
+test_that("many columns that are constant within one group do not break the fit", {
+  for (seed in 1:3) {
+    set.seed(seed)
+    d <- data.frame(X = rep(0:1, 200), S = factor(sample(25, 400, TRUE)))
+    d$M <- 0.5 * d$X + (1 + d$X) * rnorm(400)
+    # Saturated in X, so the likelihood is that of the two groups' own regressions.
+    own <- as.numeric(logLik(lm(M ~ 1, d, subset = X == 0)) + logLik(lm(M ~ S, d, subset = X == 1)))
+    expect_equal(ll_by(M ~ X + X:S, d), own, tolerance = 1e-8)
+  }
+})
+
 test_that("an exact fit is found when a column is tiny in one group", {
   d <- transform(d_by, X = ifelse(X == 0, 1e-12, 1), M = ifelse(X == 0, 1, M))
   expect_error(ll_by(M ~ 0 + X, d), "fits every row of a treatment group exactly")

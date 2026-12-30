@@ -432,6 +432,33 @@ test_that("a list that is not a family is refused", {
   expect_error(mbco_d4(list(d, d), Y ~ X + M, M ~ X, list(), treatment = "X", mediator = "M"), "'family' not recognized")
 })
 
+test_that("infer() and sensitivity_mnar() accept offsets", {
+  skip_if_not_installed("mice")
+  set.seed(1)
+  d <- data.frame(X = rep(0:1, 60), E = runif(120, 1, 5))
+  d$M <- 0.6 * d$X + rnorm(120)
+  d$Y <- rpois(120, d$E * exp(0.3 * d$M))
+  d$M[seq(1, 120, 10)] <- NA
+  imp <- mice::mice(d, m = 3, maxit = 1, method = "norm", printFlag = FALSE, seed = 1)
+  md <- set_md_mediation(imp, Y ~ X + M + offset(log(E)), M ~ X, family_y = poisson(), treatment = "X",
+    mediator = "M")
+  direct <- mbco_d4(mice::complete(imp, "all"), Y ~ X + M + offset(log(E)), M ~ X, poisson(),
+    treatment = "X", mediator = "M")
+  expect_equal(infer(run(md), type = "mbco")[["p"]], direct[["p"]])
+  expect_no_error(sensitivity_mnar(md, delta = c(0, 0.5), type = "mbco"))
+})
+
+test_that("an exact combination of plain variables is left out silently", {
+  set.seed(1)
+  d <- data.frame(X = rep(0:1, 100), year = 2020 + 5 * rnorm(200), born = 1990 + 5 * rnorm(200))
+  d$age <- d$year - d$born
+  d$M <- 0.8 * d$X + rnorm(200)
+  d$Y <- 0.3 * d$M + rnorm(200)
+  test <- function(f) mbco_d4(list(d, d), f, M ~ X, treatment = "X", mediator = "M")[["p"]]
+  expect_silent(p <- test(Y ~ X + M + age + year + born))
+  expect_equal(p, test(Y ~ X + M + age + year))
+})
+
 test_that("array responses and offsets work as in glm()", {
   set.seed(7)
   d <- data.frame(X = rep(0:1, 60), M = rep(0:1, 60) + rnorm(120), Z = rnorm(120))

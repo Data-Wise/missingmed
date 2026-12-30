@@ -321,7 +321,7 @@
       if (all(used)) next
       # What the columns left out have of their own, and whether it is more than rounding.
       own <- sqrt(colMeans(qr.qty(q, x[, j[!used], drop = FALSE])^2 * (seq_len(nrow(x)) > q$rank)))
-      real <- own > 30 * rounding[!used]
+      real <- !is.na(own) & own > 30 * rounding[!used]
       out <- j[!used]
       if (any(real & design$tested[out])) {
         stop("Imputation ", i, ": in the ", model, " model, ",
@@ -329,8 +329,10 @@
           " is too close to a combination of the other terms to be tested. Center its variable ",
           "first: for example, use C - 2000 for a calendar year C.", call. = FALSE)
       }
+      # A computed term such as I(C^4) may have lost its digits; a plain variable has not.
       spread <- apply(x[, out, drop = FALSE], 2L, stats::sd)
-      far <- spread > 0 & design$size[out] > 100 * spread
+      far <- spread > 0 & design$size[out] > 100 * spread &
+        !colnames(x)[out] %in% names(implist[[i]])
       left_out <- union(left_out, colnames(x)[out[real | far]])
     }
   }
