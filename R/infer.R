@@ -25,7 +25,8 @@
 #'   [mbco_d4()]; see there for `ariv`, the branch diagnostics and the cost.
 #'   Every imputation is refit without weights, by the algorithm of [stats::glm()] or,
 #'   for a normal model with `variance = "by_treatment"`, with one error variance per
-#'   treatment group. So `weights`, `offset`, `subset`, `na.action` and `method` in `fit_args` are an error here; use
+#'   treatment group. So `weights`, `offset`, `subset`, `na.action` and `method` in
+#'   `fit_args` are an error here; use
 #'   `type = "mc"` for such fits. With `engine = "regmedint"`, so is a `yreg`,
 #'   `mreg`, `interaction` or `cvar` in `engine_args` that disagrees with the
 #'   families (including the link) and formulas given to [set_md_mediation()].

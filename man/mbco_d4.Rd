@@ -139,6 +139,15 @@ the \code{b = 0} model would keep it, so the test stops with an error. Impute on
 the log scale or with \code{method = "pmm"}. A covariate term such as \code{log(C)}
 drops the same rows from both models and is allowed.
 
+\strong{Large means.} Center a variable whose mean is large for its spread, such as a
+calendar year, before you take its powers. The models are centered before they are
+fitted, but digits that \code{I(year^3)} lost when it was computed cannot come back. The
+test stops if a term is mostly rounding error, and warns if it leaves out a term that
+it cannot tell from the others.
+
+\strong{Offsets.} An \code{offset()} stays in the full model and in both nulls, also one that
+contains the treatment or the mediator.
+
 \strong{Unequal error variances.} By default each normal model has one error variance.
 If the two treatment groups differ in size and in error variance, that assumption can
 make the test reject too often or too rarely. With \code{variance = "by_treatment"} each

@@ -96,9 +96,12 @@
 # glm.fit() treats them alike; `tested` marks the others. (2) Columns are centered if
 # the model has an intercept, which does not change the model, so that glm.fit() does
 # not take them for combinations of each other.
+#
+# Without an intercept, R can code a factor in more columns once the tested terms are
+# gone. That is the same model unless `nested` finds a column that the other lacks.
 .mm_design <- function(formula, d, var = NULL, drop = FALSE) {
   build <- function(f) {
-    mf <- stats::model.frame(f, data = d, na.action = stats::na.omit, drop.unused.levels = TRUE)
+    mf <- stats::model.frame(f, data = d, drop.unused.levels = TRUE) # na.action as in glm()
     mt <- attr(mf, "terms")
     x <- if (stats::is.empty.model(mt)) matrix(0, nrow(mf), 0L) else stats::model.matrix(mt, mf)
     list(x = x, mf = mf, labels = attr(mt, "term.labels"), intercept = attr(mt, "intercept") > 0L)
@@ -110,14 +113,27 @@
   if (!drop && !identical(constrained, formula)) {
     null <- build(constrained)
     lost <- attr(x, "assign") %in% which(!this$labels %in% null$labels)
+    shared <- x[, !lost, drop = FALSE]
     x <- cbind(null$x, x[, lost, drop = FALSE])
+    nested <- function(columns, within) {
+      left <- sqrt(colSums(qr.resid(qr(within, tol = 1e-11), columns)^2))
+      all(left <= 1e-7 * sqrt(colSums(columns^2)))
+    }
+    if (!identical(unname(shared), unname(null$x)) &&
+      !(nested(null$x, this$x) && nested(shared, x))) {
+      stop("without the terms in '", var, "' the model is not a special case of the full model, ",
+        "because R codes the other factors differently. Add an intercept, or the main effects of ",
+        "all factors, to the formula.", call. = FALSE)
+    }
     tested <- rep(c(FALSE, TRUE), c(ncol(null$x), sum(lost)))
   }
+  raw <- x
   if (this$intercept) {
     x[, -1L] <- sweep(x[, -1L, drop = FALSE], 2L, colMeans(x[, -1L, drop = FALSE]))
   }
   list(x = x, y = stats::model.response(this$mf, "any"), offset = stats::model.offset(this$mf),
-    omitted = attr(this$mf, "na.action"), intercept = this$intercept, tested = tested)
+    omitted = attr(this$mf, "na.action"), intercept = this$intercept, tested = tested,
+    size = if (ncol(raw)) apply(abs(raw), 2L, max) else numeric())
 }
 
 # Log-likelihood of one glm.fit() refit of a design from .mm_design(). A fit that did not converge sits at an
@@ -227,6 +243,46 @@
     stop("some terms of the ", model, " model are too close to a combination of the others for a ",
       "reliable ", branch, " test. Center or rescale the variables: for example, use C - 2000 for ",
       "a calendar year C, or poly(C, 3) for its powers.", call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+# A power of a variable with a very large mean can consist of rounding error alone: 1e6^3
+# is stored to the nearest 128. Stop if a column that the fit would use has little else
+# that the other columns lack. If such a column is left out as redundant, say so once,
+# because it may have carried a part of the model.
+.mm_check_digits <- function(implist, formula_y, formula_m, treatment, mediator) {
+  left_out <- character()
+  for (i in seq_along(implist)) {
+    for (model in c("mediator", "outcome")) {
+      # The fits themselves report what is wrong with a formula or the rows.
+      design <- tryCatch(suppressWarnings(if (model == "mediator") {
+        .mm_design(formula_m, implist[[i]], treatment)
+      } else {
+        .mm_design(formula_y, implist[[i]], mediator)
+      }), error = function(e) NULL)
+      x <- design$x
+      if (is.null(x) || !ncol(x) || nrow(x) < 2L) next
+      q <- qr(x, tol = 1e-11)
+      j <- q$pivot
+      used <- seq_along(j) <= q$rank
+      own <- abs(diag(q$qr))[seq_len(q$rank)] / sqrt(nrow(x))
+      rounding <- .Machine$double.eps * design$size[j]
+      if (any(own < 30 * rounding[used])) {
+        bad <- colnames(x)[j[used][own < 30 * rounding[used]]]
+        stop("Imputation ", i, ": in the ", model, " model, ", paste0("'", bad, "'", collapse = ", "),
+          " is mostly rounding error, because its variable is very large for its spread. Center ",
+          "the variable first: for example, use C - 2000 for a calendar year C.", call. = FALSE)
+      }
+      spread <- apply(x, 2L, stats::sd)[j]
+      far <- !used & spread > 0 & design$size[j] > 100 * spread
+      left_out <- union(left_out, colnames(x)[j[far]])
+    }
+  }
+  if (length(left_out)) {
+    warning("The MBCO test leaves out ", paste0("'", left_out, "'", collapse = ", "),
+      ", which cannot be told from a combination of the other terms. If that is not intended, ",
+      "center the variable: for example, use C - 2000 for a calendar year C.", call. = FALSE)
   }
   invisible(NULL)
 }
@@ -395,6 +451,7 @@
       )
     }
   }
+  .mm_check_digits(implist, formula_y, formula_m, treatment, mediator)
   by <- if (variance == "by_treatment") treatment
   if (!is.null(by)) {
     family_y <- .mm_family(family_y)
@@ -644,6 +701,15 @@
 #' the `b = 0` model would keep it, so the test stops with an error. Impute on
 #' the log scale or with `method = "pmm"`. A covariate term such as `log(C)`
 #' drops the same rows from both models and is allowed.
+#'
+#' **Large means.** Center a variable whose mean is large for its spread, such as a
+#' calendar year, before you take its powers. The models are centered before they are
+#' fitted, but digits that `I(year^3)` lost when it was computed cannot come back. The
+#' test stops if a term is mostly rounding error, and warns if it leaves out a term that
+#' it cannot tell from the others.
+#'
+#' **Offsets.** An `offset()` stays in the full model and in both nulls, also one that
+#' contains the treatment or the mediator.
 #'
 #' **Unequal error variances.** By default each normal model has one error variance.
 #' If the two treatment groups differ in size and in error variance, that assumption can

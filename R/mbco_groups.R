@@ -3,7 +3,7 @@
 # regression, so the likelihood is a curve in that one ratio. The curve can have
 # several peaks: every peak on a fine grid is refined, and the highest is kept.
 .mm_group_ll <- function(design, d, by, branch, model) {
-  g <- d[[by]]
+  g <- as.character(d[[by]]) # as in .mm_check_groups()
   if (length(design$omitted)) g <- g[-design$omitted]
   g <- g == unique(g)[1L]
   y <- design$y

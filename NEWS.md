@@ -14,17 +14,19 @@
 
 ## Bug fixes
 
-* `infer(type = "mbco")` and `mbco_d4()` are right for variables with a very large mean for
-  their spread, such as a calendar year with its square and cube, or a time stamp. Before,
-  the degrees of freedom could be too few, or one of the compared models could lose a term
+* `infer(type = "mbco")` and `mbco_d4()` handle variables with a large mean for their
+  spread, such as a calendar year with its square and cube, or a time stamp. Before, the
+  degrees of freedom could be too few, or one of the compared models could lose a term
   that the other kept. The p-value was then wrong without a warning, or the test stopped
   with "`@k` must be a single positive number". Uncentered powers were affected first:
   about 3,500 standard deviations from 0 with `M + I(M^2)` and about 250 with `I(M^3)`
   too, but several million with `M` or `X * M`. The models are now centered before they
   are fitted, and their degrees of freedom come from the fits. If you tested such a model
-  with an earlier version, run the test again. Other results do not change.
-* The same test stops, and asks you to center or rescale, if the two models that it
-  compares still do not keep the same terms.
+  with an earlier version, run the test again.
+* If a term of such a variable is mostly rounding error, the test stops and asks you to
+  center the variable. If a term is left out because it cannot be told from the others,
+  there is a warning. The test also stops if the two models that it compares are not
+  nested or do not keep the same terms.
 
 # missingmed 0.13.0
 

@@ -110,6 +110,15 @@ test_that("the search matches a brute-force profile", {
   }
 })
 
+test_that("treatment values that print alike are one group, whatever the row order", {
+  d <- d_by
+  d$X <- d$X + rep(c(0, 1e-15), length.out = nrow(d)) * (d$X == 1)
+  expect_length(unique(d$X), 3L)
+  # The first row decides which group comes first.
+  first <- vapply(which(d$X >= 1)[1:4], function(i) ll_by(M ~ C, d[c(i, seq_len(nrow(d))[-i]), ]), 0)
+  expect_equal(first, rep(ll_by(M ~ C), 4))
+})
+
 test_that("a treatment group without usable rows stops with a clear message", {
   d <- transform(d_by, C = ifelse(X == 1, -1, exp(C)))
   suppressWarnings({

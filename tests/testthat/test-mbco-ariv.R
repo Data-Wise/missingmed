@@ -373,6 +373,51 @@ test_that("a response with a very large mean gives the same test as a centered o
   }
 })
 
+test_that("a term that is mostly rounding error stops the test, and one left out warns", {
+  set.seed(4)
+  X <- rep(0:1, 60)
+  m <- 2 * X + rnorm(120)
+  d <- data.frame(X, m, M = 1e6 + m, Y = 5 * poly(m, 3)[, 3] + rnorm(120))
+  test <- function(d, f, ...) mbco_d4(list(d, d), f, M ~ X, treatment = "X", mediator = "M", ...)
+  for (v in c("equal", "by_treatment")) {
+    expect_error(test(d, Y ~ X + M + I(M^2) + I(M^3), variance = v), "'I\\(M\\^3\\)' is mostly rounding error")
+  }
+  # The square still has its digits.
+  square <- test(d, Y ~ X + M + I(M^2))
+  expect_equal(square[["p"]], test(transform(d, M = m), Y ~ X + M + I(M^2))[["p"]], tolerance = 1e-3)
+  # A fourth power is dropped from both models before it is all rounding error.
+  d$year <- 2026 + 0.4 * rnorm(120)
+  expect_warning(test(d, Y ~ X + M + year + I(year^2) + I(year^3) + I(year^4)), "leaves out 'I\\(year\\^4\\)'")
+  # Exact copies are left out silently, as glm() does.
+  d$C <- rnorm(120)
+  d$K <- 3 * d$C
+  expect_silent(test(d, Y ~ X + M + C + K))
+})
+
+test_that("models that are not nested are refused", {
+  # Without an intercept, dropping X changes the coding of A:B.
+  set.seed(1)
+  d <- data.frame(X = factor(rep(0:1, 60)), A = factor(sample(3, 120, TRUE)), B = factor(sample(2, 120, TRUE)),
+    C = rnorm(120), M = 1 + rnorm(120))
+  d$Y <- d$M + rnorm(120)
+  test <- function(f) mbco_d4(list(d, d), Y ~ X + M, f, treatment = "X", mediator = "M")
+  expect_error(test(M ~ 0 + X:C + X:A + A:B), "not a special case of the full model")
+  expect_no_error(test(M ~ 0 + X + A + A:B))
+  expect_no_error(test(M ~ X:C + X:A + A * B))
+})
+
+test_that("the user's na.action is respected, as by glm()", {
+  set.seed(1)
+  d <- data.frame(X = rep(0:1, 60), C = rnorm(120))
+  d$M <- d$X + rnorm(120)
+  d$Y <- d$M + rnorm(120)
+  test <- function() {
+    mbco_d4(list(d, d), Y ~ X + M + I(ifelse(C > 0, C, NA)), M ~ X, treatment = "X", mediator = "M")
+  }
+  expect_no_error(test())
+  withr::with_options(list(na.action = "na.fail"), expect_error(test(), "missing values in object"))
+})
+
 test_that("fits that do not use the same terms of the smaller model are refused", {
   ll <- function(kept) structure(0, kept = list(mediator = 1:2, outcome = kept))
   check <- missingmed:::.mm_check_same_terms
