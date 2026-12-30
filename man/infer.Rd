@@ -25,8 +25,10 @@ only there: the treatment level \eqn{x} at which the indirect effect
 increase in X through M with X held at \eqn{x} in the outcome model. For
 a 0/1 treatment, \code{1} gives the total natural indirect effect and \code{0} the
 pure natural indirect effect. Required for such models; an error
-otherwise), and \code{draws} (for \code{"mc"}: \code{"t"} (default) or \code{"normal"}; must be
-named). Any other argument is an error, so a misspelled one (say
+otherwise), \code{draws} (for \code{"mc"}: \code{"t"} (default) or \code{"normal"}; must be
+named), and \code{variance} (for \code{"mbco"}, except with lavaan models: \code{"equal"} (default) or
+\code{"by_treatment"}, one error variance per treatment group; must be named; see
+\code{\link[=mbco_d4]{mbco_d4()}}). Any other argument is an error, so a misspelled one (say
 \code{conf.level}) is not silently dropped.}
 }
 \value{
@@ -63,8 +65,10 @@ link scale, and a warning of class
 \eqn{H_0: a b = 0}, computed from the per-imputation datasets (MBCO does not
 commute with Rubin's rules; see \code{\link[=per_imputation_list]{per_imputation_list()}}). The engine is
 \code{\link[=mbco_d4]{mbco_d4()}}; see there for \code{ariv}, the branch diagnostics and the cost.
-Every imputation is refit with an unweighted \code{\link[stats:glm]{stats::glm()}}, so \code{weights},
-\code{offset}, \code{subset}, \code{na.action} and \code{method} in \code{fit_args} are an error here; use
+Every imputation is refit without weights, by the algorithm of \code{\link[stats:glm]{stats::glm()}} or,
+for a normal model with \code{variance = "by_treatment"}, with one error variance per
+treatment group. So \code{weights}, \code{offset}, \code{subset}, \code{na.action} and \code{method} in
+\code{fit_args} are an error here; use
 \code{type = "mc"} for such fits. With \code{engine = "regmedint"}, so is a \code{yreg},
 \code{mreg}, \code{interaction} or \code{cvar} in \code{engine_args} that disagrees with the
 families (including the link) and formulas given to \code{\link[=set_md_mediation]{set_md_mediation()}}.

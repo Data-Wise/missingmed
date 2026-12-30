@@ -131,9 +131,9 @@ test_that("k reflects the parameters the winning branch removes", {
     d, Y ~ X + M + C, M ~ X + C, stats::gaussian(), stats::gaussian(), "X", "M"
   )[["k"]]), 1)
   # dropping M from Y ~ X*M + C removes M and X:M
-  expect_equal(missingmed:::.mm_drop_df(Y ~ X * M + C, "M", d), 2)
-  expect_equal(missingmed:::.mm_drop_df(Y ~ poly(M, 2) + X, "M", d), 2)
-  expect_equal(missingmed:::.mm_drop_df(M ~ X * C, "X", d), 2)
+  expect_equal(mbco_k(Y ~ X * M + C, "M", d), 2)
+  expect_equal(mbco_k(Y ~ poly(M, 2) + X, "M", d), 2)
+  expect_equal(mbco_k(M ~ X * C, "X", d), 2)
 })
 
 test_that("D4 pooling refuses m = 1 instead of returning NaN", {

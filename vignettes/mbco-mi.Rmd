@@ -255,6 +255,47 @@ For the interval of such a model, set `treatment_level`;
 The test needs no such choice: its null, \(a = 0\) or \(b = \theta_3 = 0\), removes the
 indirect effect at every treatment level.
 
+## Two groups with different error variances
+
+The test gives each normal model one error variance. If the two treatment groups
+differ in spread **and** in size, that assumption can make the test reject a true null
+far too often (see [below](#operating-characteristics)). `variance = "by_treatment"`
+gives each group its own error variance. The null and the pooling stay the same. Impute
+each group separately, as in the interaction example, so that the imputations have the
+same feature:
+
+```{r by-treatment, warning = FALSE}
+set.seed(3054)
+v <- data.frame(X = rep(0:1, c(240, 60)), C = rnorm(300))
+s <- ifelse(v$X == 1, 2, 0.5) # the smaller group varies more
+v$M <- 0.8 * v$X + 0.3 * v$C + s * rnorm(300)
+v$Y <- 0.2 * v$X + 0.3 * v$M + 0.2 * v$C + s * rnorm(300)
+v$M[runif(300) < plogis(-1.5 + v$C)] <- NA
+
+set.seed(3055)
+arms <- lapply(split(v, v$X), mice::mice, m = 20, method = "norm", printFlag = FALSE)
+imp_v <- mice::rbind(arms[[1]], arms[[2]])
+md_v <- set_md_mediation(imp_v, Y ~ X + M + C, M ~ X + C,
+  treatment = "X", mediator = "M"
+)
+infer(run(md_v), type = "mbco", ariv = "fixed", variance = "by_treatment")
+```
+
+The option is for a treatment with two values and at least one normal model, not for
+lavaan models. It assumes that the variance is constant **within** each group. If you
+are not sure of that, use the Monte Carlo interval with heteroskedasticity-robust (HC3)
+standard errors instead:
+
+```{r robust-interval}
+md_r <- set_md_mediation(imp_v, Y ~ X + M + C, M ~ X + C,
+  treatment = "X", mediator = "M", fit_args = list(se_type = "sandwich")
+)
+infer(run(md_r), type = "mc")$CI
+```
+
+The two can disagree: with `variance = "by_treatment"` the test weights the groups by
+their precision, and the interval does not.
+
 ## Why MBCO does not commute with Rubin's rules
 
 The indirect effect \(a b\) is zero when \(a = 0\) **or** \(b = 0\). So the test fits
@@ -320,7 +361,28 @@ and shrinks with \(n\). The reported Gaussian-with-`X:M` figure for `"own"` is n
 comparable: there `"own"` errors whenever the imputations' winning branches remove
 different numbers of parameters, which happened in half of the replications.
 
-This grid tested the MBCO test only. Coverage of the Monte-Carlo interval for a
+**Two groups with different error variances.** A separate grid compared the two settings
+of `variance` (80 settings, 4000 replications each, one path null and the other not, a
+two-group treatment, normal models with and without an `X:M` term, \(n\) = 100, 300 and
+500, 25% and 40% of the mediator missing, 20 imputations made separately in each group).
+Where the variances differ between the groups, one SD is 4 times the other. HC3 is the
+joint test of both paths with robust standard errors, for the models without `X:M`:
+
+| Setting | `"equal"` | `"by_treatment"` | HC3 |
+|---|---|---|---|
+| variances differ between the groups | 0.2% to 14.7% | 0.8% to 5.4% | 1.5% to 4.5% |
+| same variance in both groups | 1.6% to 4.9% | 1.4% to 4.7% | 2.2% to 4.8% |
+| 10 to 13 complete rows in the smaller group | 0.8% to 8.6% | 0.4% to 2.8% | 0.8% to 2.7% |
+| variance also changes with the covariate | 0.3% to 10.5% | 3.6% to 8.7% | 2.9% to 6.3% |
+| skewed errors (standardized chi-square, 3 df) | 0.5% to 16.7% | 1.6% to 10.7% | 2.3% to 8.9% |
+
+The last two rows are for models without `X:M` and 25% missing. The first two rows have at least 24 complete rows (median) in the smaller group. With 10
+to 13, up to 1% of the datasets gave no `"by_treatment"` result, because the imputation or
+a model fit stopped.
+No method here is reliable with skewed errors, which the normal imputation model does not
+reproduce either.
+
+These grids tested the MBCO test only. Coverage of the Monte-Carlo interval for a
 model with an `X:M` term (`type = "mc"` with `treatment_level`) was checked in a
 separate simulation; see `?infer`.
 

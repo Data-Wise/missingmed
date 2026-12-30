@@ -58,17 +58,6 @@
   result
 }
 
-# How many parameters does nulling `var` remove from `formula`? This is the
-# degrees of freedom of the corresponding branch of the constraint. It is a
-# difference of design RANKS, not column counts: a factor level absent from
-# `data` but kept in levels() leaves an all-zero column that glm() aliases, so
-# the column count overstates the parameters actually estimated. On a
-# full-rank design the two coincide.
-.mm_drop_df <- function(formula, var, data) {
-  rank_of <- function(f) qr(stats::model.matrix(f, data = data))$rank
-  rank_of(formula) - rank_of(.mm_drop_path(formula, var))
-}
-
 # RULING (2026-08-30, author): when the outcome model contains a
 # treatment-by-mediator interaction, MBCO's null `a * b = 0` is read as "the
 # mediator has no effect on the outcome at all" -- so nulling the b-path drops
@@ -79,32 +68,113 @@
 # docs/specs/SPEC-mbco-constrained-models-2026-08-30.md section 4.
 
 # Mediation log-likelihood: full, or with the a-path (treatment -> mediator) or
-# the b-path (mediator -> outcome) dropped.
+# the b-path (mediator -> outcome) dropped. The attribute `rank` is the number of
+# coefficients the two fits estimated, and `kept` names the columns that they used.
 #
-# NB engine: this refits with stats::glm() regardless of @engine, and carries no
+# NB engine: this refits with stats::glm.fit() regardless of @engine, and carries no
 # weights. infer(type = "mbco") errors on IPW fits by design, and on a fit_args
 # entry that would change the likelihood (.check_mbco_fit_args()); on the MI path a
 # fit with engine = "regmedint" is retested here with glm, which matches it for
 # the Gaussian and binomial models regmedint accepts. A known limitation
 # (SPEC-mbco-constrained-models-2026-08-30.md, section 6).
 .mm_ll_med <- function(d, formula_y, formula_m, family_y, family_m,
-                       treatment, mediator, drop_a = FALSE, drop_b = FALSE) {
-  fm_use <- if (drop_a) .mm_drop_path(formula_m, treatment) else formula_m
-  fy_use <- if (drop_b) .mm_drop_path(formula_y, mediator) else formula_y
+                       treatment, mediator, drop_a = FALSE, drop_b = FALSE,
+                       by = NULL) {
   branch <- if (drop_a) "a = 0" else if (drop_b) "b = 0" else "full"
-  llm <- .mm_glm_ll(fm_use, d, family_m, branch, "mediator")
-  lly <- .mm_glm_ll(fy_use, d, family_y, branch, "outcome")
-  llm + lly
+  llm <- .mm_glm_ll(.mm_design(formula_m, d, treatment, drop_a), d, family_m, branch, "mediator", by)
+  lly <- .mm_glm_ll(.mm_design(formula_y, d, mediator, drop_b), d, family_y, branch, "outcome", by)
+  structure(as.numeric(llm + lly),
+    rank = attr(llm, "rank") + attr(lly, "rank"),
+    kept = list(mediator = attr(llm, "kept"), outcome = attr(lly, "kept"))
+  )
 }
 
-# Log-likelihood of one glm() refit. A fit that did not converge sits at an
+# The response, offset and design matrix of `formula` as glm() builds them, or of the
+# model without the terms that carry `var` (`drop`). Two differences keep the two fits
+# nested when a variable has a large mean for its spread, such as a calendar year and
+# its powers. (1) The columns of the smaller model come first in both, so the QR of
+# glm.fit() treats them alike; `tested` marks the others. (2) Columns are centered if
+# the model has an intercept, which does not change the model, so that glm.fit() does
+# not take them for combinations of each other.
+#
+# Without an intercept, R can code a factor in more columns once the tested terms are
+# gone. That is the same model unless `nested` finds a column that the other lacks.
+.mm_design <- function(formula, d, var = NULL, drop = FALSE) {
+  build <- function(f) {
+    mf <- stats::model.frame(f, data = d, drop.unused.levels = TRUE) # na.action as in glm()
+    mt <- attr(mf, "terms")
+    x <- if (stats::is.empty.model(mt)) matrix(0, nrow(mf), 0L) else stats::model.matrix(mt, mf)
+    list(x = x, mf = mf, labels = attr(mt, "term.labels"), intercept = attr(mt, "intercept") > 0L)
+  }
+  constrained <- if (is.null(var)) formula else .mm_drop_path(formula, var)
+  this <- build(if (drop) constrained else formula)
+  x <- this$x
+  tested <- logical(ncol(x))
+  if (!drop && !identical(constrained, formula)) {
+    null <- build(constrained)
+    # As in .mm_drop_path(); the label of an interaction can change order without the others.
+    carries <- vapply(this$labels, function(t) var %in% all.vars(str2lang(t)), NA)
+    lost <- attr(x, "assign") %in% which(carries)
+    shared <- x[, !lost, drop = FALSE]
+    x <- cbind(null$x, x[, lost, drop = FALSE])
+    nested <- function(columns, within) {
+      left <- sqrt(colSums(qr.resid(qr(within, tol = 1e-11), columns)^2))
+      all(left <= 1e-7 * sqrt(colSums(columns^2)))
+    }
+    if (!identical(unname(shared), unname(null$x)) &&
+      !(nested(null$x, this$x) && nested(shared, x))) {
+      stop("without the terms in '", var, "' the model is not a special case of the full model, ",
+        "because R codes the other factors differently. Add an intercept, or the main effects of ",
+        "all factors, to the formula.", call. = FALSE)
+    }
+    tested <- rep(c(FALSE, TRUE), c(ncol(null$x), sum(lost)))
+  }
+  raw <- x
+  if (this$intercept) {
+    x[, -1L] <- sweep(x[, -1L, drop = FALSE], 2L, colMeans(x[, -1L, drop = FALSE]))
+    # A constant that varies by rounding only, such as shares that add up to 1, stays one.
+    for (j in seq_len(ncol(x))[-1L]) {
+      if (max(abs(x[, j])) <= 8 * .Machine$double.eps * max(abs(raw[, j]))) x[, j] <- 0
+    }
+  }
+  # One-dimensional arrays become vectors, as in glm().
+  y <- stats::model.response(this$mf, "any")
+  if (length(dim(y)) == 1L) y <- structure(as.vector(y), names = rownames(y))
+  offset <- stats::model.offset(this$mf)
+  if (!is.null(offset)) offset <- as.vector(offset)
+  if (length(offset) && length(offset) != nrow(x)) {
+    stop("the offset has ", length(offset), " values for ", nrow(x), " rows.", call. = FALSE)
+  }
+  list(x = x, y = y, offset = offset,
+    omitted = attr(this$mf, "na.action"), intercept = this$intercept, tested = tested,
+    size = if (ncol(raw)) apply(abs(raw), 2L, max) else numeric())
+}
+
+# Log-likelihood of one glm.fit() refit of a design from .mm_design(). A fit that did not converge sits at an
 # arbitrary last iterate, so 2 * (ll_full - ll_null) is not an LRT: refuse,
 # naming the branch and the model (the caller adds the dataset). A converged
 # fit that carries glm's "fitted probabilities numerically 0 or 1" warning is
 # NOT refused: its likelihood is finite and the warning reaches the user
 # unchanged (SPEC-mbco-convergence-2026-10-08.md, C6).
-.mm_glm_ll <- function(formula, d, family, branch, model) {
-  fit <- stats::glm(formula, data = d, family = family)
+.mm_glm_ll <- function(design, d, family, branch, model, by = NULL) {
+  family <- .mm_family(family)
+  if (!is.null(by) && identical(family$family, "gaussian")) {
+    return(.mm_group_ll(design, d, by, branch, model))
+  }
+  y <- design$y
+  offset <- design$offset
+  # A normal model with an intercept is the same for a shifted response, and a large
+  # mean would cost digits of the residuals.
+  if (family$family == "gaussian" && family$link == "identity" && design$intercept &&
+    is.numeric(y) && NCOL(y) == 1L) {
+    if (!is.null(offset)) y <- y - offset
+    offset <- NULL
+    y <- y - mean(y)
+  }
+  fit <- stats::glm.fit(design$x, y,
+    offset = offset, family = family, intercept = design$intercept
+  )
+  class(fit) <- c("glm", "lm")
   if (!isTRUE(fit$converged)) {
     stop("the ", branch, " ", model, " model did not converge. Rescale the ",
       "variables or merge sparse factor levels; the data may be separated.",
@@ -117,7 +187,9 @@
       call. = FALSE
     )
   }
-  ll
+  # The columns of the smaller model that the fit used. Tested columns come after them.
+  kept <- if (fit$rank) fit$qr$pivot[seq_len(fit$rank)] else integer()
+  structure(ll, rank = fit$rank, kept = sort(kept[!design$tested[kept]]))
 }
 
 # Stop when nulling `var` changes the rows glm() uses. A term can be NaN in a
@@ -151,18 +223,138 @@
   invisible(NULL)
 }
 
-# The three MBCO log-likelihoods of one dataset: the full model and the two
-# single-path nulls. Both the statistic and the branch indicator derive from
-# this triple, so each dataset is fit once.
+# The three MBCO log-likelihoods of one dataset, the full model and the two
+# single-path nulls, and the number of parameters each null removes (`k_a`, `k_b`):
+# the df of its likelihood ratio. More than 1 once the target appears in an
+# interaction or a nonlinear term. It is the difference of the RANKS of the
+# fits that gave the likelihoods, not of column counts (a factor level absent from
+# the data leaves a column that glm() aliases), and not of a rank computed apart,
+# which can disagree with the fit when a variable has a large mean for its spread.
+# Both the statistic and the branch indicator derive from this, so each dataset is
+# fit once. See SPEC-mbco-constrained-models-2026-08-30.md.
 .mm_mbco_lls <- function(d, formula_y, formula_m, family_y, family_m,
-                         treatment, mediator) {
+                         treatment, mediator, by = NULL) {
   .mm_check_same_rows(formula_m, treatment, d, "a = 0", "mediator")
   .mm_check_same_rows(formula_y, mediator, d, "b = 0", "outcome")
-  c(
-    full = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator),
-    a = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator, drop_a = TRUE),
-    b = .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator, drop_b = TRUE)
-  )
+  ll <- function(...) {
+    .mm_ll_med(d, formula_y, formula_m, family_y, family_m, treatment, mediator, ..., by = by)
+  }
+  full <- ll()
+  a <- ll(drop_a = TRUE)
+  b <- ll(drop_b = TRUE)
+  k_a <- attr(full, "rank") - attr(a, "rank")
+  k_b <- attr(full, "rank") - attr(b, "rank")
+  .mm_check_same_terms(full, a, "a = 0", "mediator")
+  .mm_check_same_terms(full, b, "b = 0", "outcome")
+  c(full = full, a = a, b = b, k_a = k_a, k_b = k_b)
+}
+
+# Stop when the two fits do not use the same columns of the smaller model. They are then
+# not nested, and both the statistic and its df are wrong. glm.fit() can drop a nearly
+# redundant column from one fit only, because its weights differ between the two.
+.mm_check_same_terms <- function(full, null, branch, model) {
+  if (!identical(attr(full, "kept")[[model]], attr(null, "kept")[[model]])) {
+    stop("some terms of the ", model, " model are too close to a combination of the others for a ",
+      "reliable ", branch, " test. Center or rescale the variables: for example, use C - 2000 for ",
+      "a calendar year C, or poly(C, 3) for its powers.", call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+# The stacked data evaluate the formula again. A term that depends on other rows can then
+# differ from the one in the imputations, and so does the model. Two cases are refused:
+# other rows are used, as with a lag, and an offset changes, as offset(scale(C)) does.
+# A shift of all rows of an imputation does not matter if the smaller model has a constant.
+.mm_check_stacking <- function(implist, formula, var) {
+  frame <- function(d) {
+    tryCatch(suppressWarnings(stats::model.frame(formula, d)), error = function(e) NULL)
+  }
+  each <- lapply(implist, frame)
+  stacked <- frame(do.call(rbind, implist))
+  # The fits themselves report what is wrong with a formula.
+  if (is.null(stacked) || any(vapply(each, is.null, NA))) return(invisible(NULL))
+  text <- paste(deparse(formula), collapse = " ")
+  rows <- vapply(each, nrow, 0L)
+  if (sum(rows) != nrow(stacked)) {
+    stop("A term in ", text, " depends on other rows, such as a lag, and uses rows of other ",
+      "imputations when they are stacked. Compute it as a column of the data before imputation.",
+      call. = FALSE)
+  }
+  after <- stats::model.offset(stacked)
+  if (is.null(after)) return(invisible(NULL))
+  after <- as.numeric(after)
+  before <- unlist(lapply(each, function(mf) as.numeric(stats::model.offset(mf))), use.names = FALSE)
+  if (length(before) != length(after) || !all(is.finite(c(before, after)))) return(invisible(NULL))
+  change <- after - before
+  rounding <- 16 * .Machine$double.eps * max(abs(c(before, after)))
+  x <- .mm_design(.mm_drop_path(formula, var), implist[[1L]])$x
+  if (ncol(x) && max(abs(qr.resid(qr(x), rep(1, nrow(x))))) < 1e-7) {
+    from <- rep(seq_along(rows), rows)
+    change <- change - stats::ave(change, from)
+    before <- before - stats::ave(before, from)
+    # That holds for a mean over all rows, but not for a running total: the same rows
+    # twice must give the same offsets twice.
+    twice <- frame(rbind(implist[[1L]], implist[[1L]]))
+    twice <- matrix(as.numeric(stats::model.offset(twice)), ncol = 2L)
+    change <- c(change, twice[, 2L] - twice[, 1L])
+  }
+  if (max(abs(change)) > rounding + 1e-8 * max(abs(before))) {
+    stop("The offset in ", text, " changes when the imputations are stacked. Compute it as a ",
+      "column of the data before imputation.", call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+# A power of a variable with a very large mean can consist of rounding error alone: 1e6^3
+# is stored to the nearest 128. Stop if a column that the fit would use has little else
+# that the other columns lack. If such a column is left out as redundant, say so once,
+# because it may have carried a part of the model.
+.mm_check_digits <- function(implist, formula_y, formula_m, treatment, mediator) {
+  left_out <- character()
+  for (i in seq_along(implist)) {
+    for (model in c("mediator", "outcome")) {
+      # The fits themselves report what is wrong with a formula or the rows.
+      design <- tryCatch(suppressWarnings(if (model == "mediator") {
+        .mm_design(formula_m, implist[[i]], treatment)
+      } else {
+        .mm_design(formula_y, implist[[i]], mediator)
+      }), error = function(e) NULL)
+      x <- design$x
+      if (is.null(x) || !ncol(x) || nrow(x) < 2L) next
+      q <- qr(x, tol = 1e-11)
+      j <- q$pivot
+      used <- seq_along(j) <= q$rank
+      own <- abs(diag(q$qr))[seq_len(q$rank)] / sqrt(nrow(x))
+      rounding <- .Machine$double.eps * design$size[j]
+      if (any(own < 30 * rounding[used])) {
+        bad <- colnames(x)[j[used][own < 30 * rounding[used]]]
+        stop("Imputation ", i, ": in the ", model, " model, ", paste0("'", bad, "'", collapse = ", "),
+          " is mostly rounding error, because its variable is very large for its spread. Center ",
+          "the variable first: for example, use C - 2000 for a calendar year C.", call. = FALSE)
+      }
+      if (all(used)) next
+      # What the columns left out have of their own, and whether it is more than rounding.
+      own <- sqrt(colMeans(qr.qty(q, x[, j[!used], drop = FALSE])^2 * (seq_len(nrow(x)) > q$rank)))
+      real <- is.na(own) | own > 30 * rounding[!used]
+      out <- j[!used]
+      if (any(real & design$tested[out])) {
+        stop("Imputation ", i, ": in the ", model, " model, ",
+          paste0("'", colnames(x)[out[real & design$tested[out]]], "'", collapse = ", "),
+          " is too close to a combination of the other terms to be tested. Center its variable ",
+          "first: for example, use C - 2000 for a calendar year C.", call. = FALSE)
+      }
+      spread <- apply(x[, out, drop = FALSE], 2L, stats::sd)
+      far <- spread > 0 & design$size[out] > 100 * spread
+      left_out <- union(left_out, colnames(x)[out[real | far]])
+    }
+  }
+  if (length(left_out)) {
+    warning("The MBCO test leaves out ", paste0("'", left_out, "'", collapse = ", "),
+      ", which cannot be told from a combination of the other terms. That is harmless if it is an ",
+      "exact combination of them, such as age, year and year of birth. If not, center the ",
+      "variable: for example, use C - 2000 for a calendar year C.", call. = FALSE)
+  }
+  invisible(NULL)
 }
 
 # Branch-union MBCO statistic from a log-likelihood triple. Ties go to the a = 0
@@ -175,28 +367,7 @@
 .mm_mbco_T <- function(d, formula_y, formula_m, family_y, family_m,
                        treatment, mediator) {
   lls <- .mm_mbco_lls(d, formula_y, formula_m, family_y, family_m, treatment, mediator)
-  .mm_mbco_T_k(lls, d, formula_y, formula_m, treatment, mediator)
-}
-
-# T and its df k from a precomputed triple, k taken from the dataset's own
-# winning branch.
-.mm_mbco_T_k <- function(lls, d, formula_y, formula_m, treatment, mediator) {
-  # NB when the max() below selects the a-branch, the OUTCOME model appears in
-  # both llF and llC and cancels exactly, so T does not depend on it at all.
-  # That is correct, not a bug -- but a user who edits the outcome model and
-  # sees T unmoved will suspect one.
-  a_wins <- lls[["a"]] >= lls[["b"]]
-  # The df of the statistic is the number of parameters the WINNING branch
-  # removes -- 1 in the plain specification, but more once the target appears in
-  # an interaction or a nonlinear term, since nulling the path now removes all
-  # of them. Hard-coding k = 1 would refer a multi-parameter constraint to
-  # F(1, nu). See SPEC-mbco-constrained-models-2026-08-30.md.
-  k <- if (a_wins) {
-    .mm_drop_df(formula_m, treatment, d)
-  } else {
-    .mm_drop_df(formula_y, mediator, d)
-  }
-  c(T = .mm_mbco_T_from_lls(lls), k = k)
+  .mm_fit_T_k(lls)
 }
 
 # D4 pooling of a likelihood-ratio statistic (Chan & Meng 2022; Grund et al.
@@ -232,22 +403,23 @@
 # by error, a fit it cannot trust (non-convergence); the pooling adds the
 # dataset to the message. SPEC-sem-mbco-2026-10-08.md, S8.
 .mm_glm_provider <- function(formula_y, formula_m, family_y, family_m,
-                             treatment, mediator) {
+                             treatment, mediator, by = NULL) {
+  force(by)
   force(formula_y)
   force(formula_m)
   force(family_y)
   force(family_m)
   function(d) {
-    c(
-      .mm_mbco_lls(d, formula_y, formula_m, family_y, family_m, treatment, mediator),
-      k_a = .mm_drop_df(formula_m, treatment, d),
-      k_b = .mm_drop_df(formula_y, mediator, d)
-    )
+    .mm_mbco_lls(d, formula_y, formula_m, family_y, family_m, treatment, mediator, by)
   }
 }
 
 # T and the df k of the WINNING branch, from one provider result. Ties go to the
 # a = 0 branch.
+#
+# NB when the a = 0 branch wins, the OUTCOME model appears in both likelihoods and
+# cancels exactly, so T does not depend on it at all. That is correct, not a bug --
+# but a user who edits the outcome model and sees T unmoved will suspect one.
 .mm_fit_T_k <- function(fits) {
   a_wins <- fits[["a"]] >= fits[["b"]]
   c(T = .mm_mbco_T_from_lls(fits), k = if (a_wins) fits[["k_a"]] else fits[["k_b"]])
@@ -320,7 +492,8 @@
 # because the branch diagnostics (branch_mix, p_branch_a) need each
 # imputation's own winner.
 .mm_d4_mbco <- function(implist, formula_y, formula_m, family_y, family_m,
-                        treatment, mediator, ariv = c("fixed", "own")) {
+                        treatment, mediator, ariv = c("fixed", "own"),
+                        variance = "equal", observed = NULL) {
   ariv <- match.arg(ariv)
   K <- length(implist)
   .mm_check_K(K)
@@ -348,14 +521,23 @@
       )
     }
   }
+  .mm_check_stacking(implist, formula_m, treatment)
+  .mm_check_stacking(implist, formula_y, mediator)
+  .mm_check_digits(implist, formula_y, formula_m, treatment, mediator)
+  by <- if (variance == "by_treatment") treatment
+  if (!is.null(by)) {
+    family_y <- .mm_family(family_y)
+    family_m <- .mm_family(family_m)
+    .mm_check_groups(implist, formula_y, formula_m, family_y, family_m, by, observed)
+  }
   .mm_d4_pool(implist, .mm_glm_provider(
-    formula_y, formula_m, family_y, family_m, treatment, mediator
-  ), ariv)
+    formula_y, formula_m, family_y, family_m, treatment, mediator, by
+  ), ariv, variance)
 }
 
 # The estimator-free part of D4-stacked MBCO: `provider` (see above) supplies the
 # log-likelihood triple and the df of each null for one dataset.
-.mm_d4_pool <- function(implist, provider, ariv = c("fixed", "own")) {
+.mm_d4_pool <- function(implist, provider, ariv = c("fixed", "own"), variance = "equal") {
   ariv <- match.arg(ariv)
   K <- length(implist)
   .mm_check_K(K)
@@ -435,7 +617,8 @@
     ariv = ariv, k = k, m = K,
     stacked_branch = if (stacked_a) "a" else "b",
     branch_mix = length(unique(a_wins)) > 1L,
-    p_branch_a = mean(a_wins)
+    p_branch_a = mean(a_wins),
+    variance = variance
   )
 }
 
@@ -591,6 +774,47 @@
 #' the log scale or with `method = "pmm"`. A covariate term such as `log(C)`
 #' drops the same rows from both models and is allowed.
 #'
+#' **Large means.** Center a variable whose mean is large for its spread, such as a
+#' calendar year, before you take its powers. The models are centered before they are
+#' fitted, but digits that `I(year^3)` lost when it was computed cannot come back. The
+#' test stops if a term is mostly rounding error, and warns if it leaves out a term that
+#' it cannot tell from the others.
+#'
+#' **Offsets.** An `offset()` stays in the full model and in both nulls, also one that
+#' contains the treatment or the mediator. One that depends on all rows, such as
+#' `offset(scale(C))`, is an error, because it changes when the imputations are stacked.
+#' So is a term that uses other rows, such as a lag: compute it as a column first.
+#'
+#' **Known limits.** A covariate term whose shape depends on all rows, such as
+#' `splines::ns(C, 4)` with its knots at quantiles, is computed again for the stacked
+#' data, which can change the p-value slightly; give the knots to avoid it. For a
+#' [stats::Gamma()] model the likelihood is that of [stats::logLik()], which estimates the
+#' dispersion from the deviance and not by maximum likelihood, so a p-value close to the
+#' significance level can fall on the other side of it.
+#'
+#' **Unequal error variances.** By default each normal model has one error variance.
+#' If the two treatment groups differ in size and in error variance, that assumption can
+#' make the test reject too often or too rarely. With `variance = "by_treatment"` each
+#' normal model has one error variance per treatment group, in the full model and in both
+#' nulls; the test is otherwise the same. It needs a treatment with exactly two values and
+#' none imputed, at least one normal model, and the identity link; a binary or count model
+#' stays as it is. It is not available with `model`. Choose it from the design or from
+#' earlier studies, not because its p-value is smaller.
+#'
+#' * It warns when a group has fewer than 20 complete rows (here: rows of `implist`;
+#'   `infer()` counts the rows complete before imputation), because the error rate
+#'   can then be too high or too low. It stops if a model fits a group exactly.
+#' * It assumes normal errors with the same variance **within** each group. If the variance
+#'   also changes with a covariate, or if the errors are skewed, the test can reject a true
+#'   null too often (see `vignette("mbco-mi")`, *Operating characteristics*). For a variance
+#'   that changes with a covariate, robust standard errors are safer:
+#'   `infer(fit, type = "mc")` on a model from
+#'   `set_md_mediation(..., fit_args = list(se_type = "sandwich"))`.
+#' * It estimates the paths by weighted least squares, while `infer(type = "mc")` uses
+#'   ordinary least squares, so the test and the interval can disagree.
+#' * The imputations should allow for the difference too: impute each group separately,
+#'   as for a model with an `X:M` term (see `vignette("mbco-mi")`).
+#'
 #' At least two imputations are required. For a single complete dataset, use a
 #' complete-data MBCO test such as [RMediation::mbco()].
 #'
@@ -603,7 +827,8 @@
 #'   or a transform such as `log(M)`), and the mediator may not appear in the
 #'   response of `formula_y`.
 #' @param family_y,family_m [stats::family()] objects for the two models
-#'   (default [stats::gaussian()]); models are fit with [stats::glm()].
+#'   (default [stats::gaussian()]); models are fit as by [stats::glm()], except normal models with
+#'   `variance = "by_treatment"`.
 #' @param treatment,mediator Names of the treatment and mediator variables.
 #' @param ariv `"fixed"` (default) or `"own"`; see Details.
 #' @param model,outcome,fit_args For a lavaan SEM, in place of `formula_y`,
@@ -618,6 +843,8 @@
 #'   Refitting uses medfit, not lavaan's optimizer. The ignored
 #'   options and syntax restrictions are described in [infer()]. `fit_args`
 #'   must be a list: use `list()`, not `NULL`.
+#' @param variance `"equal"` (default) gives each normal model one error variance.
+#'   `"by_treatment"` gives it one per treatment group; see *Unequal error variances* in Details.
 #' @return An [MbcoMIResult]: the named numeric `c(D4, p, r4, nu, d_S)` with
 #'   the branch diagnostics as properties.
 #' @references
@@ -648,8 +875,13 @@
 mbco_d4 <- function(implist, formula_y, formula_m,
                     family_y = stats::gaussian(), family_m = stats::gaussian(),
                     treatment, mediator, ariv = c("fixed", "own"),
-                    model = NULL, outcome = NULL, fit_args = list()) {
+                    model = NULL, outcome = NULL, fit_args = list(),
+                    variance = c("equal", "by_treatment")) {
   ariv <- match.arg(ariv)
+  variance <- match.arg(variance)
+  if (!is.null(model) && variance != "equal") {
+    stop("`variance = \"by_treatment\"` is not available for lavaan models.", call. = FALSE)
+  }
   if (!is.list(implist) || is.data.frame(implist) ||
     !all(vapply(implist, is.data.frame, logical(1)))) {
     stop("`implist` must be a list of data frames (one per imputation), e.g. ",
@@ -700,6 +932,6 @@ mbco_d4 <- function(implist, formula_y, formula_m,
     .mm_check_implist(unname(implist), formula_y, formula_m, treatment, mediator)
   }
   .mm_d4_mbco(unname(implist), formula_y, formula_m, family_y, family_m,
-    treatment, mediator, ariv = ariv
+    treatment, mediator, ariv = ariv, variance = variance
   )
 }

@@ -24,3 +24,15 @@ The candidate is `dev` at `19e03e0` on `release/0.13.0`. `dev` contains all of
 Check counts and the review outcome are in the release PR. Hosted workflows do
 not run on PRs to `main`, so the local gate runs on the exact release commit
 and the hosted checks follow the merge.
+
+## Publication
+
+Published 2026-12-27 on GitHub. CRAN submission is on hold.
+
+- [PR #195](https://github.com/Data-Wise/missingmed/pull/195) merged into `main`
+  at `c7507f5`. R CMD check (3,148 passes, three skips, zero failures), lint and
+  pkgdown passed there.
+- `v0.13.0` tags `c7507f5`. The attached `missingmed_0.13.0.tar.gz` has SHA-256
+  `12a94b60fc95abbe69c09c32ec429b62f172f1f2de8baca804cf31fc64a71652`.
+- Pages serves the 0.13.0 site.
+- R-universe had not built 0.13.0 when this was written.

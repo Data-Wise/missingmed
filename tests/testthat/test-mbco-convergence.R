@@ -7,8 +7,7 @@
 skip_if_not_installed("medfit")
 skip_if_not_installed("mice")
 
-# K imputations of one dataset. Each carries a constant `tag` column (its
-# imputation number), which the glm stub below uses to find the dataset.
+# K imputations of one dataset.
 make_imps <- function(K = 3, n = 100, slope = 0.8, separate = integer()) {
   lapply(seq_len(K), function(k) {
     set.seed(100 + k)
@@ -19,7 +18,7 @@ make_imps <- function(K = 3, n = 100, slope = 0.8, separate = integer()) {
     } else {
       stats::rbinom(n, 1, stats::plogis(slope * M))
     }
-    data.frame(X = X, M = M, Y = Y, tag = k)
+    data.frame(X = X, M = M, Y = Y)
   })
 }
 
@@ -30,21 +29,21 @@ run_d4 <- function(imps, ariv = "fixed") {
   )
 }
 
-# Replace stats::glm with a wrapper that fits for real, then spoils the result
-# when `spoil(formula, data)` is TRUE: either flags it as non-converged or sets
-# a non-finite log-likelihood (logLik.glm reads aic).
+# Replace stats::glm.fit with a wrapper that fits for real, then spoils the result
+# when `spoil(terms, y)` is TRUE, given the names of the columns after the intercept and
+# the response: either flags it as non-converged or sets a non-finite log-likelihood
+# (logLik.glm reads aic).
 local_glm_stub <- function(spoil, how = c("converged", "aic"), env = parent.frame()) {
   how <- match.arg(how)
-  real <- stats::glm
-  stub <- function(formula, ...) {
-    fit <- real(formula, ...)
-    data <- list(...)$data
-    if (spoil(formula, data)) {
+  real <- stats::glm.fit
+  stub <- function(x, y, ...) {
+    fit <- real(x, y, ...)
+    if (spoil(colnames(x)[-1L], y)) {
       if (how == "converged") fit$converged <- FALSE else fit$aic <- Inf
     }
     fit
   }
-  testthat::local_mocked_bindings(glm = stub, .package = "stats", .env = env)
+  testthat::local_mocked_bindings(glm.fit = stub, .package = "stats", .env = env)
 }
 
 # These tests build separated or steep data on purpose, so glm() warns. Run
@@ -74,9 +73,6 @@ quiet_glm <- function(expr, require = NULL) {
   val
 }
 
-f_chr <- function(f) paste(deparse(f), collapse = "")
-tag_of <- function(data) unique(data$tag)
-
 test_that("a separated outcome in one imputation refuses, naming it", {
   imps <- make_imps(separate = 2L)
   # Real glm: imputation 2 separates, the others do not.
@@ -96,54 +92,51 @@ test_that("a converged steep fit is not refused", {
 
 test_that("each branch and model is named", {
   imps <- make_imps()
-  where <- function(formula_txt, tag = NULL) {
-    function(formula, data) {
-      f_chr(formula) == formula_txt && (is.null(tag) || identical(tag_of(data), tag))
-    }
+  # The response of a normal model is centered before the fit, so compare the variance.
+  where <- function(terms, response, k) {
+    function(x, y) identical(x, terms) && isTRUE(all.equal(var(y), var(imps[[k]][[response]]), tolerance = 1e-12))
   }
   local({
-    local_glm_stub(where("Y ~ M + X", 1L))
+    local_glm_stub(where(c("X", "M"), "Y", 1L))
     expect_error(run_d4(imps), "imputation 1.*full outcome model did not converge")
   })
   local({
-    local_glm_stub(where("Y ~ X", 3L)) # b = 0 drops M from the outcome model
+    local_glm_stub(where("X", "Y", 3L)) # b = 0 drops M from the outcome model
     expect_error(run_d4(imps), "imputation 3.*b = 0 outcome model did not converge")
   })
   local({
-    local_glm_stub(where("M ~ 1", 2L)) # a = 0 drops X from the mediator model
+    local_glm_stub(where(character(), "M", 2L)) # a = 0 drops X from the mediator model
     expect_error(run_d4(imps), "imputation 2.*a = 0 mediator model did not converge")
   })
   local({
-    local_glm_stub(where("M ~ X", 1L))
+    local_glm_stub(where("X", "M", 1L))
     expect_error(run_d4(imps), "imputation 1.*full mediator model did not converge")
   })
 })
 
 test_that("a failure only in the stacked data says so", {
   imps <- make_imps()
-  local_glm_stub(function(formula, data) length(tag_of(data)) > 1L &&
-    f_chr(formula) == "Y ~ X")
+  local_glm_stub(function(x, y) length(y) > nrow(imps[[1]]) && identical(x, "X") && all(y %in% 0:1))
   expect_error(run_d4(imps), "the stacked data.*b = 0 outcome model did not converge")
 })
 
 test_that("a non-finite log-likelihood refuses", {
   imps <- make_imps()
-  local_glm_stub(function(formula, data) identical(tag_of(data), 2L) &&
-    f_chr(formula) == "Y ~ M + X", how = "aic")
+  local_glm_stub(function(x, y) identical(x, c("X", "M")) && identical(as.numeric(y), as.numeric(imps[[2]]$Y)), how = "aic")
   expect_error(run_d4(imps), "imputation 2.*full outcome model has a non-finite log-likelihood")
 })
 
 test_that("a converged fit carrying glm's 0/1 warning is not refused (C6)", {
   # Near-separated, so glm reports converged = TRUE and warns; the likelihood
   # is finite. The result is returned and glm's own warning still surfaces.
-  mk <- function(s, k) {
+  mk <- function(s) {
     set.seed(s)
     n <- 40
     M <- rnorm(n)
     X <- rnorm(n)
-    data.frame(X = X, M = M, Y = as.integer(M + rnorm(n, sd = 0.15) > 0), tag = k)
+    data.frame(X = X, M = M, Y = as.integer(M + rnorm(n, sd = 0.15) > 0))
   }
-  imps <- Map(mk, c(1, 4, 11), 1:3)
+  imps <- lapply(c(1, 4, 11), mk)
   for (d in imps) {
     g <- suppressWarnings(stats::glm(Y ~ M + X, data = d, family = stats::binomial()))
     expect_true(g$converged)
@@ -179,7 +172,7 @@ test_that("infer(type = 'mbco') and sensitivity_mnar() surface the refusal", {
   md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M")
   fit <- run(md)
   expect_true(is.finite(infer(fit, type = "mbco")["p"]))
-  local_glm_stub(function(formula, data) f_chr(formula) == "Y ~ X + C")
+  local_glm_stub(function(x, y) identical(x, c("X", "C"))) # the full mediator model has C, X
   expect_error(infer(fit, type = "mbco"), "b = 0 outcome model did not converge")
   # The sweep aborts at the first failing rung, and the error names it.
   expect_error(
