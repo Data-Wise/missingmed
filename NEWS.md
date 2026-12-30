@@ -7,7 +7,8 @@
   group instead of one for all rows. Use it when two groups are expected to differ in
   spread. The default, `"equal"`, gives the same results as before. See `?mbco_d4` for
   its limits: it needs a treatment with two values, warns below 20 complete rows in a
-  group, and does not protect against variances that also differ within a group.
+  group, and can reject too often if the variance also changes within a group or the
+  errors are skewed. `vignette("mbco-mi")` has an example and simulation results.
 * An `MbcoMIResult` has a new property `variance`, and `print()` shows it when it is
   `"by_treatment"`.
 

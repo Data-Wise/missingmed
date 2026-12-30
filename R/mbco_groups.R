@@ -110,7 +110,7 @@
   }, 0L))
   if (rows < 20L) {
     warning("The smaller treatment group has only ", rows, " complete rows in a normal model. With so few, ",
-      "`variance = \"by_treatment\"` can reject a true null somewhat too often.", call. = FALSE)
+      "the error rate of `variance = \"by_treatment\"` can be too high or too low.", call. = FALSE)
   }
   invisible(TRUE)
 }

@@ -614,13 +614,14 @@
 #' earlier studies, not because its p-value is smaller.
 #'
 #' * It warns when a group has fewer than 20 complete rows (here: rows of `implist`;
-#'   `infer()` counts the rows complete before imputation), because the test can then
-#'   reject a true null too often. It stops if a model fits a group exactly.
-#' * It assumes that the variance is the same **within** each group. If the variance also
-#'   changes with a covariate or the mediator, the test can reject a true null far too
-#'   often (see `vignette("mbco-mi")`, *Operating characteristics*). The Monte Carlo
-#'   interval with robust standard errors is safer then: `infer(fit, type = "mc")` on a
-#'   model from `set_md_mediation(..., fit_args = list(se_type = "sandwich"))`.
+#'   `infer()` counts the rows complete before imputation), because the error rate
+#'   can then be too high or too low. It stops if a model fits a group exactly.
+#' * It assumes normal errors with the same variance **within** each group. If the variance
+#'   also changes with a covariate, or if the errors are skewed, the test can reject a true
+#'   null too often (see `vignette("mbco-mi")`, *Operating characteristics*). For a variance
+#'   that changes with a covariate, robust standard errors are safer:
+#'   `infer(fit, type = "mc")` on a model from
+#'   `set_md_mediation(..., fit_args = list(se_type = "sandwich"))`.
 #' * It estimates the paths by weighted least squares, while `infer(type = "mc")` uses
 #'   ordinary least squares, so the test and the interval can disagree.
 #' * The imputations should allow for the difference too: impute each group separately,
