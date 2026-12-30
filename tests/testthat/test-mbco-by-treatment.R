@@ -248,6 +248,26 @@ test_that("only rows and models that matter count for the small-group warning", 
   expect_no_warning(infer(fit, type = "mbco", variance = "by_treatment"))
 })
 
+test_that("a term that refuses missing values, such as poly(), works", {
+  d <- d_by
+  d$C[which(d$X == 1)[1:10]] <- NA
+  imp <- mice::mice(d, m = 2, maxit = 1, method = "norm", printFlag = FALSE, seed = 1)
+  fit <- run(set_md_mediation(imp, Y ~ X + M + poly(C, 2), M ~ X, treatment = "X", mediator = "M"))
+  want <- mbco_d4(unclass(mice::complete(imp, "all")), Y ~ X + M + poly(C, 2), M ~ X,
+    treatment = "X", mediator = "M", variance = "by_treatment")
+  expect_identical(infer(fit, type = "mbco", variance = "by_treatment"), want)
+})
+
+test_that("the warning counts the rows usable in every imputation", {
+  one <- transform(d_by, C = exp(C))
+  two <- one
+  two$C[which(d_by$X == 1)[1:25]] <- -1
+  for (imps in list(list(one, two), list(two, one))) {
+    w <- capture_warnings(d4_by(imps, Y ~ X + M + log(C), M ~ X, variance = "by_treatment"))
+    expect_match(w, "only 15 complete rows", all = FALSE)
+  }
+})
+
 test_that("a family may be a name or a function, as in glm()", {
   r <- d4_by(variance = "by_treatment")
   expect_identical(d4_by(variance = "by_treatment", family_y = "gaussian", family_m = gaussian), r)
@@ -258,6 +278,8 @@ test_that("large means and nearly flat likelihoods do not change the fit", {
   expect_equal(ll_by(Y ~ X + M + C, z), ll_by(Y ~ X + M + C), tolerance = 1e-6)
   expect_equal(S7::S7_data(d4_by(each_by(M = M + 1e7), variance = "by_treatment")),
     S7::S7_data(d4_by(variance = "by_treatment")), tolerance = 1e-4)
+  expect_equal(d4_by(each_by(Y = 1.7e9 + 0.01 * Y), variance = "by_treatment")[["p"]],
+    d4_by(variance = "by_treatment")[["p"]], tolerance = 1e-3)
   # Group means two standard deviations apart: the likelihood is flat at its top.
   set.seed(2)
   X <- rep(0:1, each = 2000)

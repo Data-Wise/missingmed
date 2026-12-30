@@ -27,7 +27,7 @@
   own <- c(rss(g), rss(!g))
   # If a group's own regression leaves no residuals, that group's variance can
   # shrink without limit and the likelihood has no maximum.
-  if (any(n == 0L) || any(sqrt(own / n) <= 1e-10 * big)) {
+  if (any(n == 0L) || any(sqrt(own / n) <= 1e-12 * big)) {
     stop("the ", branch, " ", model, " model fits every row of a treatment group exactly, so ",
       "that group has no error variance to estimate. The group is too small, or the ", model,
       " is constant in it. Use variance = \"equal\".", call. = FALSE)
@@ -50,7 +50,9 @@
 
 # Intervals of the log variance ratio that hold every peak of the likelihood. In
 # coordinates that diagonalize both groups' cross-products, the residual sums of
-# squares are explicit functions of the ratio. `x` has orthonormal columns.
+# squares are explicit functions of the ratio. `x` has orthonormal columns. A term
+# whose spread in one group is under a millionth of its spread overall counts as
+# constant there.
 .mm_variance_peaks <- function(x, y, g, n, own) {
   if (!ncol(x)) {
     return(list(log(own[2L] / own[1L] * n[1L] / n[2L]) + c(-1, 1)))
@@ -82,8 +84,7 @@
 }
 
 # Refuse what `variance = "by_treatment"` cannot handle, and warn about a small
-# group. `observed` is the data before imputation, or NULL if it is not known;
-# then the rows of the first completed dataset are counted.
+# group. `observed` is the data before imputation, or NULL if it is not known.
 .mm_check_groups <- function(implist, formula_y, formula_m, family_y, family_m, by,
                              observed = NULL) {
   g <- as.character(implist[[1L]][[by]])
@@ -102,11 +103,15 @@
   if (any(vapply(fams[gauss], function(f) !identical(f$link, "identity"), NA))) {
     stop("`variance = \"by_treatment\"` needs the identity link.", call. = FALSE)
   }
-  d <- if (NROW(observed)) observed else implist[[1L]]
-  # Rows that a normal model can use; a term such as log(C) can lose more than NA.
+  # Rows complete before imputation that a normal model can use in every completed
+  # dataset: a term such as log(C) can be undefined in more rows than are missing.
   rows <- min(vapply(list(formula_m, formula_y)[gauss], function(f) {
-    mf <- suppressWarnings(stats::model.frame(f, d, na.action = stats::na.pass))
-    min(table(factor(as.character(d[[by]]), unique(g))[stats::complete.cases(mf)]))
+    used <- intersect(all.vars(f), names(observed))
+    ok <- if (NROW(observed)) stats::complete.cases(observed[used]) else TRUE
+    min(vapply(implist, function(d) {
+      mf <- suppressWarnings(stats::model.frame(f, d, na.action = stats::na.pass))
+      min(table(factor(g, unique(g))[ok & stats::complete.cases(mf)]))
+    }, 0L))
   }, 0L))
   if (rows < 20L) {
     warning("The smaller treatment group has only ", rows, " complete rows in a normal model. With so few, ",
