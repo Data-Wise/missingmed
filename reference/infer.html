@@ -15,7 +15,7 @@ missingmed pipeline, dispatching to one of two engines:"><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@ missingmed pipeline, dispatching to one of two engines:"><meta property="og:imag
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Inference on the indirect effect under multiple imputation</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.13.0/R/infer.R" class="external-link"><code>R/infer.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/infer.R" class="external-link"><code>R/infer.R</code></a></small>
       <div class="d-none name"><code>infer.Rd</code></div>
     </div>
 
@@ -108,8 +108,10 @@ only there: the treatment level \(x\) at which the indirect effect
 increase in X through M with X held at \(x\) in the outcome model. For
 a 0/1 treatment, <code>1</code> gives the total natural indirect effect and <code>0</code> the
 pure natural indirect effect. Required for such models; an error
-otherwise), and <code>draws</code> (for <code>"mc"</code>: <code>"t"</code> (default) or <code>"normal"</code>; must be
-named). Any other argument is an error, so a misspelled one (say
+otherwise), <code>draws</code> (for <code>"mc"</code>: <code>"t"</code> (default) or <code>"normal"</code>; must be
+named), and <code>variance</code> (for <code>"mbco"</code>, except with lavaan models: <code>"equal"</code> (default) or
+<code>"by_treatment"</code>, one error variance per treatment group; must be named; see
+<code><a href="mbco_d4.html">mbco_d4()</a></code>). Any other argument is an error, so a misspelled one (say
 <code>conf.level</code>) is not silently dropped.</p></dd>
 
 </dl></div>
@@ -145,8 +147,10 @@ link scale, and a warning of class
 \(H_0: a b = 0\), computed from the per-imputation datasets (MBCO does not
 commute with Rubin's rules; see <code><a href="per_imputation_list.html">per_imputation_list()</a></code>). The engine is
 <code><a href="mbco_d4.html">mbco_d4()</a></code>; see there for <code>ariv</code>, the branch diagnostics and the cost.
-Every imputation is refit with an unweighted <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code>, so <code>weights</code>,
-<code>offset</code>, <code>subset</code>, <code>na.action</code> and <code>method</code> in <code>fit_args</code> are an error here; use
+Every imputation is refit without weights, by the algorithm of <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code> or,
+for a normal model with <code>variance = "by_treatment"</code>, with one error variance per
+treatment group. So <code>weights</code>, <code>offset</code>, <code>subset</code>, <code>na.action</code> and <code>method</code> in
+<code>fit_args</code> are an error here; use
 <code>type = "mc"</code> for such fits. With <code>engine = "regmedint"</code>, so is a <code>yreg</code>,
 <code>mreg</code>, <code>interaction</code> or <code>cvar</code> in <code>engine_args</code> that disagrees with the
 families (including the link) and formulas given to <code><a href="set_md_mediation.html">set_md_mediation()</a></code>.

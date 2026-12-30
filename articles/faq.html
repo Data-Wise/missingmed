@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Frequently asked questions</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.13.0/vignettes/articles/faq.Rmd" class="external-link"><code>vignettes/articles/faq.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/faq.Rmd" class="external-link"><code>vignettes/articles/faq.Rmd</code></a></small>
       <div class="d-none name"><code>faq.Rmd</code></div>
     </div>
 
@@ -128,6 +128,16 @@ test of <span class="math inline">\(H_0: ab = 0\)</span> and needs the
 per-imputation fits, so call it on the result of <code><a href="../reference/run.html">run()</a></code>, not
 of <code><a href="../reference/pool.html">pool()</a></code>. <code><a href="../articles/mbco-mi.html">vignette("mbco-mi")</a></code> covers the
 test; <code><a href="../articles/worked-analysis.html">vignette("worked-analysis")</a></code> uses both.</p>
+</div>
+<div class="section level3">
+<h3 id="should-i-center-a-year-or-another-variable-with-a-large-mean">Should I center a year or another variable with a large mean?<a class="anchor" aria-label="anchor" href="#should-i-center-a-year-or-another-variable-with-a-large-mean"></a>
+</h3>
+<p>Yes, before you take its square or a higher power: use
+<code>C - 2000</code>, not <code>C</code>, for a calendar year.
+<code>I(C^3)</code> of an uncentered year has already lost digits when
+the model sees it. In missingmed 0.13.0 and earlier, the MBCO test of
+such a model could give a wrong p-value without a warning. Newer
+versions give the right one, or stop and ask you to center.</p>
 </div>
 <div class="section level3">
 <h3 id="why-does-infer-ask-for-treatment_level">Why does <code>infer()</code> ask for

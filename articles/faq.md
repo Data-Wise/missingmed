@@ -22,6 +22,15 @@ covers the test;
 [`vignette("worked-analysis")`](https://data-wise.github.io/missingmed/articles/worked-analysis.md)
 uses both.
 
+### Should I center a year or another variable with a large mean?
+
+Yes, before you take its square or a higher power: use `C - 2000`, not
+`C`, for a calendar year. `I(C^3)` of an uncentered year has already
+lost digits when the model sees it. In missingmed 0.13.0 and earlier,
+the MBCO test of such a model could give a wrong p-value without a
+warning. Newer versions give the right one, or stop and ask you to
+center.
+
 ### Why does `infer()` ask for `treatment_level`?
 
 With an `X:M` term the indirect effect depends on the treatment level.

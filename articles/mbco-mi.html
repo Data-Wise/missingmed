@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Testing an indirect effect with incomplete data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.13.0/vignettes/mbco-mi.Rmd" class="external-link"><code>vignettes/mbco-mi.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/mbco-mi.Rmd" class="external-link"><code>vignettes/mbco-mi.Rmd</code></a></small>
       <div class="d-none name"><code>mbco-mi.Rmd</code></div>
     </div>
 
@@ -422,6 +422,52 @@ worked analysis</a> shows how. The test needs no such choice: its null,
 effect at every treatment level.</p>
 </div>
 <div class="section level2">
+<h2 id="two-groups-with-different-error-variances">Two groups with different error variances<a class="anchor" aria-label="anchor" href="#two-groups-with-different-error-variances"></a>
+</h2>
+<p>The test gives each normal model one error variance. If the two
+treatment groups differ in spread <strong>and</strong> in size, that
+assumption can make the test reject a true null far too often (see <a href="#operating-characteristics">below</a>).
+<code>variance = "by_treatment"</code> gives each group its own error
+variance. The null and the pooling stay the same. Impute each group
+separately, as in the interaction example, so that the imputations have
+the same feature:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3054</span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">240</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span>, C <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">v</span><span class="op">$</span><span class="va">X</span> <span class="op">==</span> <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">0.5</span><span class="op">)</span> <span class="co"># the smaller group varies more</span></span>
+<span><span class="va">v</span><span class="op">$</span><span class="va">M</span> <span class="op">&lt;-</span> <span class="fl">0.8</span> <span class="op">*</span> <span class="va">v</span><span class="op">$</span><span class="va">X</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">v</span><span class="op">$</span><span class="va">C</span> <span class="op">+</span> <span class="va">s</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span></span>
+<span><span class="va">v</span><span class="op">$</span><span class="va">Y</span> <span class="op">&lt;-</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">v</span><span class="op">$</span><span class="va">X</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">v</span><span class="op">$</span><span class="va">M</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">v</span><span class="op">$</span><span class="va">C</span> <span class="op">+</span> <span class="va">s</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span></span>
+<span><span class="va">v</span><span class="op">$</span><span class="va">M</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span> <span class="op">+</span> <span class="va">v</span><span class="op">$</span><span class="va">C</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3055</span><span class="op">)</span></span>
+<span><span class="va">arms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">v</span>, <span class="va">v</span><span class="op">$</span><span class="va">X</span><span class="op">)</span>, <span class="fu">mice</span><span class="fu">::</span><span class="va"><a href="https://amices.org/mice/reference/mice.html" class="external-link">mice</a></span>, m <span class="op">=</span> <span class="fl">20</span>, method <span class="op">=</span> <span class="st">"norm"</span>, printFlag <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">imp_v</span> <span class="op">&lt;-</span> <span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">arms</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="va">arms</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">md_v</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp_v</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">M</span> <span class="op">+</span> <span class="va">C</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">C</span>,</span>
+<span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="fu"><a href="../reference/run.html">run</a></span><span class="op">(</span><span class="va">md_v</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"mbco"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span>, variance <span class="op">=</span> <span class="st">"by_treatment"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
+<span><span class="co">#&gt;   D4 = 7.127 on F(1, 453.8), p = 0.007865</span></span>
+<span><span class="co">#&gt;   r4 = 0.2573 (ariv = "fixed") | d_S = 8.961 </span></span>
+<span><span class="co">#&gt;   error variance: one per treatment group (normal models)</span></span>
+<span><span class="co">#&gt;   stacked constrained fit: a = 0 branch</span></span>
+<span><span class="co">#&gt;   imputations on the a = 0 branch: 100% (not mixed)</span></span></code></pre></div>
+<p>The option is for a treatment with two values and at least one normal
+model, not for lavaan models. It assumes that the variance is constant
+<strong>within</strong> each group. If you are not sure of that, use the
+Monte Carlo interval with heteroskedasticity-robust (HC3) standard
+errors instead:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">md_r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp_v</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">M</span> <span class="op">+</span> <span class="va">C</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">C</span>,</span>
+<span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, fit_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>se_type <span class="op">=</span> <span class="st">"sandwich"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="fu"><a href="../reference/run.html">run</a></span><span class="op">(</span><span class="va">md_r</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"mc"</span><span class="op">)</span><span class="op">$</span><span class="va">CI</span></span>
+<span><span class="co">#&gt; [1] 0.01950089 0.50279879</span></span></code></pre></div>
+<p>The two can disagree: with <code>variance = "by_treatment"</code> the
+test weights the groups by their precision, and the interval does
+not.</p>
+</div>
+<div class="section level2">
 <h2 id="why-mbco-does-not-commute-with-rubins-rules">Why MBCO does not commute with Rubin’s rules<a class="anchor" aria-label="anchor" href="#why-mbco-does-not-commute-with-rubins-rules"></a>
 </h2>
 <p>The indirect effect <span class="math inline">\(a b\)</span> is zero
@@ -436,7 +482,7 @@ likelihood-ratio statistics with the D4 rule (Chan &amp; Meng, 2022;
 Grund, Lüdtke &amp; Robitzsch, 2023). <code><a href="../articles/technical.html">vignette("technical")</a></code>
 has the formulas, also for the two <code>ariv</code> options.</p>
 <p>The per-imputation fits are available directly:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">acc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/per_imputation_list.html">per_imputation_list</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="va">acc</span><span class="op">$</span><span class="va">m</span></span>
 <span><span class="co">#&gt; [1] 20</span></span>
@@ -529,7 +575,68 @@ The reported Gaussian-with-<code>X:M</code> figure for
 <code>"own"</code> is not comparable: there <code>"own"</code> errors
 whenever the imputations’ winning branches remove different numbers of
 parameters, which happened in half of the replications.</p>
-<p>This grid tested the MBCO test only. Coverage of the Monte-Carlo
+<p><strong>Two groups with different error variances.</strong> A
+separate grid compared the two settings of <code>variance</code> (80
+settings, 4000 replications each, one path null and the other not, a
+two-group treatment, normal models with and without an <code>X:M</code>
+term, <span class="math inline">\(n\)</span> = 100, 300 and 500, 25% and
+40% of the mediator missing, 20 imputations made separately in each
+group). Where the variances differ between the groups, one SD is 4 times
+the other. HC3 is the joint test of both paths with robust standard
+errors, for the models without <code>X:M</code>:</p>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th>Setting</th>
+<th><code>"equal"</code></th>
+<th><code>"by_treatment"</code></th>
+<th>HC3</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>variances differ between the groups</td>
+<td>0.2% to 14.7%</td>
+<td>0.8% to 5.4%</td>
+<td>1.5% to 4.5%</td>
+</tr>
+<tr class="even">
+<td>same variance in both groups</td>
+<td>1.6% to 4.9%</td>
+<td>1.4% to 4.7%</td>
+<td>2.2% to 4.8%</td>
+</tr>
+<tr class="odd">
+<td>10 to 13 complete rows in the smaller group</td>
+<td>0.8% to 8.6%</td>
+<td>0.4% to 2.8%</td>
+<td>0.8% to 2.7%</td>
+</tr>
+<tr class="even">
+<td>variance also changes with the covariate</td>
+<td>0.3% to 10.5%</td>
+<td>3.6% to 8.7%</td>
+<td>2.9% to 6.3%</td>
+</tr>
+<tr class="odd">
+<td>skewed errors (standardized chi-square, 3 df)</td>
+<td>0.5% to 16.7%</td>
+<td>1.6% to 10.7%</td>
+<td>2.3% to 8.9%</td>
+</tr>
+</tbody>
+</table>
+<p>The last two rows are for models without <code>X:M</code> and 25%
+missing. The first two rows have at least 24 complete rows (median) in
+the smaller group. With 10 to 13, up to 1% of the datasets gave no
+<code>"by_treatment"</code> result, because the imputation or a model
+fit stopped. No method here is reliable with skewed errors, which the
+normal imputation model does not reproduce either.</p>
+<p>These grids tested the MBCO test only. Coverage of the Monte-Carlo
 interval for a model with an <code>X:M</code> term
 (<code>type = "mc"</code> with <code>treatment_level</code>) was checked
 in a separate simulation; see <code><a href="../reference/infer.html">?infer</a></code>.</p>

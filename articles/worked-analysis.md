@@ -395,7 +395,7 @@ MBCO is a test, so it has no confidence level: `level`, `n.mc`,
 
 infer(fit, type = "mc", conf.level = 0.90)
 #> Error:
-#> ! Unused argument in `infer()`: `conf.level`. The arguments are `type`, `level`, `n.mc`, `treatment_level`, `draws` and, for an MDMediationFit, `ariv`.
+#> ! Unused argument in `infer()`: `conf.level`. The arguments are `type`, `level`, `n.mc`, `treatment_level`, `draws` and, for an MDMediationFit, `ariv` and `variance`.
 ```
 
 ### A treatment-by-mediator interaction

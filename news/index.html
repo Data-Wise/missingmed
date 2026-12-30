@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,9 +67,25 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.13.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.14.0" id="missingmed-0140">missingmed 0.14.0<a class="anchor" aria-label="anchor" href="#missingmed-0140"></a></h2>
+<div class="section level3">
+<h3 id="new-features-0-14-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-14-0"></a></h3>
+<ul><li>
+<code>infer(type = "mbco")</code> and <code><a href="../reference/mbco_d4.html">mbco_d4()</a></code> have a new argument <code>variance</code>. With <code>variance = "by_treatment"</code>, the normal models have one error variance per treatment group instead of one for all rows. Use it when two groups are expected to differ in spread. The default, <code>"equal"</code>, assumes one variance for all rows, as before. See <code><a href="../reference/mbco_d4.html">?mbco_d4</a></code> for its limits: it needs a treatment with two values, warns below 20 complete rows in a group, and can reject too often if the variance also changes within a group or the errors are skewed. <code><a href="../articles/mbco-mi.html">vignette("mbco-mi")</a></code> has an example and simulation results.</li>
+<li>An <code>MbcoMIResult</code> has a new property <code>variance</code>, and <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows it when it is <code>"by_treatment"</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-14-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-14-0"></a></h3>
+<ul><li>
+<code>infer(type = "mbco")</code> and <code><a href="../reference/mbco_d4.html">mbco_d4()</a></code> handle variables with a large mean for their spread, such as a calendar year with its square and cube, or a time stamp. Before, the degrees of freedom could be too few, or one of the compared models could lose a term that the other kept. The p-value was then wrong without a warning, or the test stopped with “<code>@k</code> must be a single positive number”. Uncentered powers were affected first: about 3,500 standard deviations from 0 with <code>M + I(M^2)</code> and about 250 with <code>I(M^3)</code> too, but several million with <code>M</code> or <code>X * M</code>. The models are now centered before they are fitted, and their degrees of freedom come from the fits. If you tested such a model with missingmed 0.13.0 or earlier, run the test again. For the same reason, rows of a binomial model without any trials no longer count for the degrees of freedom.</li>
+<li>If a term of such a variable is mostly rounding error, or a term to be tested is too close to a combination of the others, the test stops and asks you to center the variable. If a covariate term is left out for that reason, there is a warning. The test also stops if the two models that it compares are not nested or do not keep the same terms.</li>
+<li>The same test stops if an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> depends on all rows, such as <code>offset(scale(C))</code>. Such an offset changed when the imputations were stacked, and so did the test, even with identical imputations. A term that loses rows, such as a lag, is refused for the same reason: it took values from another imputation. Compute both as columns before you impute.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.13.0" id="missingmed-0130">missingmed 0.13.0<a class="anchor" aria-label="anchor" href="#missingmed-0130"></a></h2>
 <div class="section level3">

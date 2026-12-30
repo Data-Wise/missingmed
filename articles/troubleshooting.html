@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>When something fails</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.13.0/vignettes/articles/troubleshooting.Rmd" class="external-link"><code>vignettes/articles/troubleshooting.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/troubleshooting.Rmd" class="external-link"><code>vignettes/articles/troubleshooting.Rmd</code></a></small>
       <div class="d-none name"><code>troubleshooting.Rmd</code></div>
     </div>
 
@@ -370,23 +370,66 @@ exact function of the other variables; if not, rescale the variables or
 merge sparse factor levels</td>
 </tr>
 <tr class="odd">
+<td><code>is mostly rounding error</code></td>
+<td>a power of a variable whose mean is very large for its spread, such
+as a year cubed</td>
+<td>center the variable before you take the power</td>
+</tr>
+<tr class="even">
+<td><code>is too close to a combination of the other terms</code></td>
+<td>the same, or the mediator almost repeats another variable</td>
+<td>center the variable, or drop the repeated one</td>
+</tr>
+<tr class="odd">
+<td>
+<code>The MBCO test leaves out</code> <em>(warning)</em>
+</td>
+<td>the same, for a covariate term</td>
+<td>center the variable if you want the term in the model</td>
+</tr>
+<tr class="even">
+<td><code>changes when the imputations are stacked</code></td>
+<td>an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> computed from all rows, such as
+<code>offset(scale(C))</code>
+</td>
+<td>compute it as a column before you impute</td>
+</tr>
+<tr class="odd">
+<td><code>depends on other rows, such as a lag</code></td>
+<td>a lag or difference inside the formula</td>
+<td>compute it as a column before you impute</td>
+</tr>
+<tr class="even">
+<td><code>is not a special case of the full model</code></td>
+<td>no intercept, and an interaction without the main effects of its
+factors</td>
+<td>add the intercept or the main effects</td>
+</tr>
+<tr class="odd">
+<td><code>fits every row of a treatment group exactly</code></td>
+<td>
+<code>variance = "by_treatment"</code> with a very small group</td>
+<td>use <code>variance = "equal"</code>
+</td>
+</tr>
+<tr class="even">
 <td><code>Under ariv = "fixed"</code></td>
 <td>the constraint removes a different number of parameters in some
 imputation</td>
 <td>drop or merge the sparse factor level</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>must be "ML"</code></td>
 <td>a lavaan estimator other than maximum likelihood</td>
 <td>use <code>type = "mc"</code>, or refit with ML</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>The full model did not converge or is unresolved</code></td>
 <td>a structural equation refit failed</td>
 <td>simplify or check the model; lavaan’s control settings do not apply
 here</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code>improper solution</code> <em>(warning)</em>
 </td>
@@ -499,10 +542,11 @@ worked analysis</em></a> explains the choice.</p>
 </h3>
 <p><code>level</code>, <code>n.mc</code>, <code>treatment_level</code>
 and <code>draws</code> belong to the interval, <code>type = "mc"</code>.
-<code>ariv</code> belongs to the test, <code>type = "mbco"</code>. On a
-fit from <code><a href="../reference/run.html">run()</a></code>, giving one to the other type warns, and the
-result is as if you had left it out. On a result from
-<code><a href="../reference/pool.html">pool()</a></code>, <code>ariv</code> is an error.</p>
+<code>ariv</code> and <code>variance</code> belong to the test,
+<code>type = "mbco"</code>. On a fit from <code><a href="../reference/run.html">run()</a></code>, giving one
+to the other type warns, and the result is as if you had left it out. On
+a result from <code><a href="../reference/pool.html">pool()</a></code>, <code>ariv</code> and
+<code>variance</code> are errors.</p>
 </div>
 <div class="section level3">
 <h3 id="passing-arguments-through-run-is-deprecated">Passing arguments through <code>run()</code> is deprecated<a class="anchor" aria-label="anchor" href="#passing-arguments-through-run-is-deprecated"></a>

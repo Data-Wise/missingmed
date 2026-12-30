@@ -36,7 +36,7 @@
 
     <a class="navbar-brand me-2" href="index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -137,8 +137,17 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Install the <a href="https://data-wise.r-universe.dev/missingmed" class="external-link">current release from Data-Wise R-universe</a> with the tested dependency versions below. See the <a href="https://data-wise.github.io/missingmed/news/index.html">changelog</a> for release details.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
+<span>  <span class="st">"missingmed"</span>,</span>
+<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"https://data-wise.r-universe.dev"</span>,</span>
+<span>    <span class="st">"https://cloud.r-project.org"</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>This installs the latest release from the <a href="https://data-wise.r-universe.dev/missingmed" class="external-link">Data-Wise r-universe</a>, with the medfit and RMediation it needs. See the <a href="https://data-wise.github.io/missingmed/news/index.html">changelog</a> for release details.</p>
+<p>To get the dependency versions that this release was tested with, use pak:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  datawise <span class="op">=</span> <span class="st">"https://data-wise.r-universe.dev"</span>,</span>
@@ -150,7 +159,7 @@
 <span>  <span class="st">"S7@1.0.0"</span>,</span>
 <span>  <span class="st">"RMediation=Data-Wise/rmediation@v1.12.2"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>RMediation 1.12.0 or later is required. CRAN has 1.11.3, so install RMediation from GitHub, as above.</p>
+<p>RMediation 1.12.0 or later is required. CRAN has 1.11.3; both commands above install a newer one.</p>
 <p>For the GitHub development branch, replace <code>"missingmed"</code> with <code>"Data-Wise/missingmed@dev"</code>. On R 4.1, replace <code>"S7@1.0.0"</code> with <code>"S7@0.2.2"</code>.</p>
 </div>
 <div class="section level2">
@@ -226,7 +235,7 @@
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>Cite the version you used:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"missingmed"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

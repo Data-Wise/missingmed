@@ -21,7 +21,8 @@ mbco_d4(
   ariv = c("fixed", "own"),
   model = NULL,
   outcome = NULL,
-  fit_args = list()
+  fit_args = list(),
+  variance = c("equal", "by_treatment")
 )
 ```
 
@@ -46,7 +47,8 @@ mbco_d4(
   [`stats::family()`](https://rdrr.io/r/stats/family.html) objects for
   the two models (default
   [`stats::gaussian()`](https://rdrr.io/r/stats/family.html)); models
-  are fit with [`stats::glm()`](https://rdrr.io/r/stats/glm.html).
+  are fit as by [`stats::glm()`](https://rdrr.io/r/stats/glm.html),
+  except normal models with `variance = "by_treatment"`.
 
 - treatment, mediator:
 
@@ -73,6 +75,12 @@ mbco_d4(
   [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md).
   `fit_args` must be a list: use
   [`list()`](https://rdrr.io/r/base/list.html), not `NULL`.
+
+- variance:
+
+  `"equal"` (default) gives each normal model one error variance.
+  `"by_treatment"` gives it one per treatment group; see *Unequal error
+  variances* in Details.
 
 ## Value
 
@@ -163,6 +171,66 @@ lose that row and the `b = 0` model would keep it, so the test stops
 with an error. Impute on the log scale or with `method = "pmm"`. A
 covariate term such as `log(C)` drops the same rows from both models and
 is allowed.
+
+**Large means.** Center a variable whose mean is large for its spread,
+such as a calendar year, before you take its powers. The models are
+centered before they are fitted, but digits that `I(year^3)` lost when
+it was computed cannot come back. The test stops if a term is mostly
+rounding error, and warns if it leaves out a term that it cannot tell
+from the others.
+
+**Offsets.** An [`offset()`](https://rdrr.io/r/stats/offset.html) stays
+in the full model and in both nulls, also one that contains the
+treatment or the mediator. One that depends on all rows, such as
+`offset(scale(C))`, is an error, because it changes when the imputations
+are stacked. So is a term that uses other rows, such as a lag: compute
+it as a column first.
+
+**Known limits.** A covariate term whose shape depends on all rows, such
+as `splines::ns(C, 4)` with its knots at quantiles, is computed again
+for the stacked data, which can change the p-value slightly; give the
+knots to avoid it. For a
+[`stats::Gamma()`](https://rdrr.io/r/stats/family.html) model the
+likelihood is that of
+[`stats::logLik()`](https://rdrr.io/r/stats/logLik.html), which
+estimates the dispersion from the deviance and not by maximum
+likelihood, so a p-value close to the significance level can fall on the
+other side of it.
+
+**Unequal error variances.** By default each normal model has one error
+variance. If the two treatment groups differ in size and in error
+variance, that assumption can make the test reject too often or too
+rarely. With `variance = "by_treatment"` each normal model has one error
+variance per treatment group, in the full model and in both nulls; the
+test is otherwise the same. It needs a treatment with exactly two values
+and none imputed, at least one normal model, and the identity link; a
+binary or count model stays as it is. It is not available with `model`.
+Choose it from the design or from earlier studies, not because its
+p-value is smaller.
+
+- It warns when a group has fewer than 20 complete rows (here: rows of
+  `implist`;
+  [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md)
+  counts the rows complete before imputation), because the error rate
+  can then be too high or too low. It stops if a model fits a group
+  exactly.
+
+- It assumes normal errors with the same variance **within** each group.
+  If the variance also changes with a covariate, or if the errors are
+  skewed, the test can reject a true null too often (see
+  [`vignette("mbco-mi")`](https://data-wise.github.io/missingmed/articles/mbco-mi.md),
+  *Operating characteristics*). For a variance that changes with a
+  covariate, robust standard errors are safer: `infer(fit, type = "mc")`
+  on a model from
+  `set_md_mediation(..., fit_args = list(se_type = "sandwich"))`.
+
+- It estimates the paths by weighted least squares, while
+  `infer(type = "mc")` uses ordinary least squares, so the test and the
+  interval can disagree.
+
+- The imputations should allow for the difference too: impute each group
+  separately, as for a model with an `X:M` term (see
+  [`vignette("mbco-mi")`](https://data-wise.github.io/missingmed/articles/mbco-mi.md)).
 
 At least two imputations are required. For a single complete dataset,
 use a complete-data MBCO test such as

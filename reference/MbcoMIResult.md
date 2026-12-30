@@ -18,7 +18,8 @@ MbcoMIResult(
   stacked_branch = character(0),
   branch_mix = logical(0),
   p_branch_a = integer(0),
-  scaling = NA_real_
+  scaling = NA_real_,
+  variance = "equal"
 )
 ```
 
@@ -59,6 +60,12 @@ MbcoMIResult(
 
   Retained for result compatibility; `NA` for all fitted results. Scaled
   MLR MBCO inference is not supported.
+
+- variance:
+
+  `"equal"` or `"by_treatment"`: the error variances of the normal
+  models in the test (see
+  [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md)).
 
 ## Value
 

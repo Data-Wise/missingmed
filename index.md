@@ -40,11 +40,25 @@ simulation is 0.20.
 
 ## Installation
 
-Install the [current release from Data-Wise
-R-universe](https://data-wise.r-universe.dev/missingmed) with the tested
-dependency versions below. See the
+``` r
+
+install.packages(
+  "missingmed",
+  repos = c(
+    "https://data-wise.r-universe.dev",
+    "https://cloud.r-project.org"
+  )
+)
+```
+
+This installs the latest release from the [Data-Wise
+r-universe](https://data-wise.r-universe.dev/missingmed), with the
+medfit and RMediation it needs. See the
 [changelog](https://data-wise.github.io/missingmed/news/index.html) for
 release details.
+
+To get the dependency versions that this release was tested with, use
+pak:
 
 ``` r
 
@@ -61,8 +75,8 @@ pak::pak(c(
 ))
 ```
 
-RMediation 1.12.0 or later is required. CRAN has 1.11.3, so install
-RMediation from GitHub, as above.
+RMediation 1.12.0 or later is required. CRAN has 1.11.3; both commands
+above install a newer one.
 
 For the GitHub development branch, replace `"missingmed"` with
 `"Data-Wise/missingmed@dev"`. On R 4.1, replace `"S7@1.0.0"` with

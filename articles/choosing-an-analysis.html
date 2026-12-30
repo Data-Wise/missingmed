@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Choosing an analysis</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.13.0/vignettes/articles/choosing-an-analysis.Rmd" class="external-link"><code>vignettes/articles/choosing-an-analysis.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/choosing-an-analysis.Rmd" class="external-link"><code>vignettes/articles/choosing-an-analysis.Rmd</code></a></small>
       <div class="d-none name"><code>choosing-an-analysis.Rmd</code></div>
     </div>
 
@@ -265,6 +265,13 @@ asks whether the indirect effect is zero, whichever path makes it so.
 When both paths are near zero it rejects less often than its nominal
 level. See <a href="mbco-mi.html"><em>Testing an indirect effect with
 incomplete data</em></a>.</p>
+<p><strong>Do the treatment groups differ in spread?</strong> By default
+the test assumes one error variance for all rows. If you expect two
+groups to differ, use
+<code>infer(fit, type = "mbco", variance = "by_treatment")</code>, or
+the interval with robust standard errors. See
+<code><a href="../articles/mbco-mi.html">vignette("mbco-mi")</a></code> for when each one holds its error
+rate.</p>
 </div>
 </div>
 <div class="section level2">

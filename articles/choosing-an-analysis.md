@@ -58,6 +58,13 @@ rejects less often than its nominal level. See [*Testing an indirect
 effect with incomplete
 data*](https://data-wise.github.io/missingmed/articles/mbco-mi.md).
 
+**Do the treatment groups differ in spread?** By default the test
+assumes one error variance for all rows. If you expect two groups to
+differ, use `infer(fit, type = "mbco", variance = "by_treatment")`, or
+the interval with robust standard errors. See
+[`vignette("mbco-mi")`](https://data-wise.github.io/missingmed/articles/mbco-mi.md)
+for when each one holds its error rate.
+
 ## A quick path
 
     Missing values in the mediator, outcome or covariates?

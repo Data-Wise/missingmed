@@ -37,9 +37,13 @@ infer(object, ...)
   increase in X through M with X held at \\x\\ in the outcome model. For
   a 0/1 treatment, `1` gives the total natural indirect effect and `0`
   the pure natural indirect effect. Required for such models; an error
-  otherwise), and `draws` (for `"mc"`: `"t"` (default) or `"normal"`;
-  must be named). Any other argument is an error, so a misspelled one
-  (say `conf.level`) is not silently dropped.
+  otherwise), `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must
+  be named), and `variance` (for `"mbco"`, except with lavaan models:
+  `"equal"` (default) or `"by_treatment"`, one error variance per
+  treatment group; must be named; see
+  [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md)).
+  Any other argument is an error, so a misspelled one (say `conf.level`)
+  is not silently dropped.
 
 ## Value
 
@@ -83,13 +87,14 @@ the named numeric `c(D4, p, r4, nu, d_S)` (index it with `r["p"]` or
   The engine is
   [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md);
   see there for `ariv`, the branch diagnostics and the cost. Every
-  imputation is refit with an unweighted
-  [`stats::glm()`](https://rdrr.io/r/stats/glm.html), so `weights`,
-  `offset`, `subset`, `na.action` and `method` in `fit_args` are an
-  error here; use `type = "mc"` for such fits. With
-  `engine = "regmedint"`, so is a `yreg`, `mreg`, `interaction` or
-  `cvar` in `engine_args` that disagrees with the families (including
-  the link) and formulas given to
+  imputation is refit without weights, by the algorithm of
+  [`stats::glm()`](https://rdrr.io/r/stats/glm.html) or, for a normal
+  model with `variance = "by_treatment"`, with one error variance per
+  treatment group. So `weights`, `offset`, `subset`, `na.action` and
+  `method` in `fit_args` are an error here; use `type = "mc"` for such
+  fits. With `engine = "regmedint"`, so is a `yreg`, `mreg`,
+  `interaction` or `cvar` in `engine_args` that disagrees with the
+  families (including the link) and formulas given to
   [`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md).
   Models that regmedint cannot fit (an
   [`offset()`](https://rdrr.io/r/stats/offset.html), a removed

@@ -21,7 +21,7 @@ other packages can call it on a plain list of completed datasets."><meta propert
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.13.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,7 @@ other packages can call it on a plain list of completed datasets."><meta propert
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>D4-stacked MBCO test of an indirect effect across imputed datasets</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.13.0/R/mbco_mi.R" class="external-link"><code>R/mbco_mi.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/mbco_mi.R" class="external-link"><code>R/mbco_mi.R</code></a></small>
       <div class="d-none name"><code>mbco_d4.Rd</code></div>
     </div>
 
@@ -100,7 +100,8 @@ other packages can call it on a plain list of completed datasets.</p>
 <span>  ariv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fixed"</span>, <span class="st">"own"</span><span class="op">)</span>,</span>
 <span>  model <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  outcome <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  fit_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  fit_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  variance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"equal"</span>, <span class="st">"by_treatment"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -124,7 +125,8 @@ response of <code>formula_y</code>.</p></dd>
 
 <dt id="arg-family-y-family-m">family_y, family_m<a class="anchor" aria-label="anchor" href="#arg-family-y-family-m"></a></dt>
 <dd><p><code><a href="https://rdrr.io/r/stats/family.html" class="external-link">stats::family()</a></code> objects for the two models
-(default <code><a href="https://rdrr.io/r/stats/family.html" class="external-link">stats::gaussian()</a></code>); models are fit with <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code>.</p></dd>
+(default <code><a href="https://rdrr.io/r/stats/family.html" class="external-link">stats::gaussian()</a></code>); models are fit as by <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code>, except normal models with
+<code>variance = "by_treatment"</code>.</p></dd>
 
 
 <dt id="arg-treatment-mediator">treatment, mediator<a class="anchor" aria-label="anchor" href="#arg-treatment-mediator"></a></dt>
@@ -147,6 +149,11 @@ is supported, with no <code>group</code>, <code>ordered</code> or <code>sampling
 Refitting uses medfit, not lavaan's optimizer. The ignored
 options and syntax restrictions are described in <code><a href="infer.html">infer()</a></code>. <code>fit_args</code>
 must be a list: use <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>, not <code>NULL</code>.</p></dd>
+
+
+<dt id="arg-variance">variance<a class="anchor" aria-label="anchor" href="#arg-variance"></a></dt>
+<dd><p><code>"equal"</code> (default) gives each normal model one error variance.
+<code>"by_treatment"</code> gives it one per treatment group; see <em>Unequal error variances</em> in Details.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -221,7 +228,42 @@ is <code>NaN</code> for a negative imputed <code>M</code>: the full model would 
 the <code>b = 0</code> model would keep it, so the test stops with an error. Impute on
 the log scale or with <code>method = "pmm"</code>. A covariate term such as <code>log(C)</code>
 drops the same rows from both models and is allowed.</p>
-<p>At least two imputations are required. For a single complete dataset, use a
+<p><strong>Large means.</strong> Center a variable whose mean is large for its spread, such as a
+calendar year, before you take its powers. The models are centered before they are
+fitted, but digits that <code>I(year^3)</code> lost when it was computed cannot come back. The
+test stops if a term is mostly rounding error, and warns if it leaves out a term that
+it cannot tell from the others.</p>
+<p><strong>Offsets.</strong> An <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> stays in the full model and in both nulls, also one that
+contains the treatment or the mediator. One that depends on all rows, such as
+<code>offset(scale(C))</code>, is an error, because it changes when the imputations are stacked.
+So is a term that uses other rows, such as a lag: compute it as a column first.</p>
+<p><strong>Known limits.</strong> A covariate term whose shape depends on all rows, such as
+<code>splines::ns(C, 4)</code> with its knots at quantiles, is computed again for the stacked
+data, which can change the p-value slightly; give the knots to avoid it. For a
+<code><a href="https://rdrr.io/r/stats/family.html" class="external-link">stats::Gamma()</a></code> model the likelihood is that of <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">stats::logLik()</a></code>, which estimates the
+dispersion from the deviance and not by maximum likelihood, so a p-value close to the
+significance level can fall on the other side of it.</p>
+<p><strong>Unequal error variances.</strong> By default each normal model has one error variance.
+If the two treatment groups differ in size and in error variance, that assumption can
+make the test reject too often or too rarely. With <code>variance = "by_treatment"</code> each
+normal model has one error variance per treatment group, in the full model and in both
+nulls; the test is otherwise the same. It needs a treatment with exactly two values and
+none imputed, at least one normal model, and the identity link; a binary or count model
+stays as it is. It is not available with <code>model</code>. Choose it from the design or from
+earlier studies, not because its p-value is smaller.</p><ul><li><p>It warns when a group has fewer than 20 complete rows (here: rows of <code>implist</code>;
+<code><a href="infer.html">infer()</a></code> counts the rows complete before imputation), because the error rate
+can then be too high or too low. It stops if a model fits a group exactly.</p></li>
+<li><p>It assumes normal errors with the same variance <strong>within</strong> each group. If the variance
+also changes with a covariate, or if the errors are skewed, the test can reject a true
+null too often (see <code><a href="../articles/mbco-mi.html">vignette("mbco-mi")</a></code>, <em>Operating characteristics</em>). For a variance
+that changes with a covariate, robust standard errors are safer:
+<code>infer(fit, type = "mc")</code> on a model from
+<code>set_md_mediation(..., fit_args = list(se_type = "sandwich"))</code>.</p></li>
+<li><p>It estimates the paths by weighted least squares, while <code>infer(type = "mc")</code> uses
+ordinary least squares, so the test and the interval can disagree.</p></li>
+<li><p>The imputations should allow for the difference too: impute each group separately,
+as for a model with an <code>X:M</code> term (see <code><a href="../articles/mbco-mi.html">vignette("mbco-mi")</a></code>).</p></li>
+</ul><p>At least two imputations are required. For a single complete dataset, use a
 complete-data MBCO test such as <code><a href="https://data-wise.github.io/rmediation/reference/mbco.html" class="external-link">RMediation::mbco()</a></code>.</p>
     </div>
     <div class="section level2">

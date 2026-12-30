@@ -53,6 +53,13 @@ with the message and a small example.
 | `model did not converge` | a [`glm()`](https://rdrr.io/r/stats/glm.html) refit did not converge | see [below](#the-test-stopped-with-model-did-not-converge) |
 | `non-finite log-likelihood` | a [`glm()`](https://rdrr.io/r/stats/glm.html) refit broke down | check the data for degenerate columns |
 | `has a higher likelihood than the full model` | a refit is numerically unreliable | in the dataset named, check whether the mediator or outcome is an exact function of the other variables; if not, rescale the variables or merge sparse factor levels |
+| `is mostly rounding error` | a power of a variable whose mean is very large for its spread, such as a year cubed | center the variable before you take the power |
+| `is too close to a combination of the other terms` | the same, or the mediator almost repeats another variable | center the variable, or drop the repeated one |
+| `The MBCO test leaves out` *(warning)* | the same, for a covariate term | center the variable if you want the term in the model |
+| `changes when the imputations are stacked` | an [`offset()`](https://rdrr.io/r/stats/offset.html) computed from all rows, such as `offset(scale(C))` | compute it as a column before you impute |
+| `depends on other rows, such as a lag` | a lag or difference inside the formula | compute it as a column before you impute |
+| `is not a special case of the full model` | no intercept, and an interaction without the main effects of its factors | add the intercept or the main effects |
+| `fits every row of a treatment group exactly` | `variance = "by_treatment"` with a very small group | use `variance = "equal"` |
 | `Under ariv = "fixed"` | the constraint removes a different number of parameters in some imputation | drop or merge the sparse factor level |
 | `must be "ML"` | a lavaan estimator other than maximum likelihood | use `type = "mc"`, or refit with ML |
 | `The full model did not converge or is unresolved` | a structural equation refit failed | simplify or check the model; lavaan’s control settings do not apply here |
@@ -100,12 +107,13 @@ explains the choice.
 ### An argument was ignored
 
 `level`, `n.mc`, `treatment_level` and `draws` belong to the interval,
-`type = "mc"`. `ariv` belongs to the test, `type = "mbco"`. On a fit
-from [`run()`](https://data-wise.github.io/missingmed/reference/run.md),
+`type = "mc"`. `ariv` and `variance` belong to the test,
+`type = "mbco"`. On a fit from
+[`run()`](https://data-wise.github.io/missingmed/reference/run.md),
 giving one to the other type warns, and the result is as if you had left
 it out. On a result from
 [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md),
-`ariv` is an error.
+`ariv` and `variance` are errors.
 
 ### Passing arguments through `run()` is deprecated
 
