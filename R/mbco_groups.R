@@ -2,27 +2,33 @@
 # group (`by`). For a fixed ratio of the two variances the model is a weighted
 # regression, so the likelihood is a curve in that one ratio. The curve can have
 # several peaks: every peak on a fine grid is refined, and the highest is kept.
-.mm_group_ll <- function(formula, d, by, branch, model) {
-  mf <- stats::model.frame(formula, data = d, na.action = stats::na.omit, drop.unused.levels = TRUE)
-  omitted <- attr(mf, "na.action")
+.mm_group_ll <- function(design, d, by, branch, model) {
   g <- d[[by]]
-  if (length(omitted)) g <- g[-omitted]
+  if (length(design$omitted)) g <- g[-design$omitted]
   g <- g == unique(g)[1L]
-  y <- stats::model.response(mf)
+  y <- design$y
   if (NCOL(y) > 1L || !(is.numeric(y) || is.logical(y))) {
     stop("the response of the ", model, " model must be one numeric variable.", call. = FALSE)
   }
   y <- as.numeric(y)
-  off <- stats::model.offset(mf)
+  off <- design$offset
+  # Rounding of the stored values themselves, a few units in the last place.
+  stored <- 4 * .Machine$double.eps * max(abs(c(y, off)))
   if (!is.null(off)) y <- y - off
-  x <- stats::model.matrix(attr(mf, "terms"), mf)
+  if (design$intercept) y <- y - mean(y)
+  x <- design$x
   n <- c(sum(g), sum(!g))
+  if (any(n == 0L)) {
+    stop("the ", branch, " ", model, " model has no usable rows in one treatment group, so that ",
+      "group has no error variance to estimate. Use variance = \"equal\".", call. = FALSE)
+  }
   # Work with orthonormal columns and the residuals of the ordinary regression, so
   # that large means or scales do not cost accuracy. The tolerance is glm()'s.
   big <- max(abs(y))
   q <- qr(x, tol = 1e-11)
   # Digits lost to columns that are nearly combinations of others, as with a large mean.
-  lost <- max(1, (sqrt(colSums(x^2))[q$pivot] / abs(diag(q$qr)))[seq_len(q$rank)])
+  used <- seq_len(q$rank)
+  lost <- max(1, sqrt(colSums(x^2))[q$pivot[used]] / abs(diag(q$qr))[used])
   x <- qr.Q(q)[, seq_len(q$rank), drop = FALSE]
   if (q$rank) y <- y - drop(x %*% crossprod(x, y))
   # Rotate the columns so that they are orthogonal within each group too. `s1` and
@@ -43,17 +49,18 @@
     coef[k] <- fit$coefficients
     # Rounding error alone leaves residuals of about this size.
     list(size = size, coef = coef, rss = sum(fit$residuals^2),
-      noise = 1e-14 * big + 1e-14 * max(abs(y)) * (lost + 1 / min(size[k], 1)))
+      noise = stored + 1e-14 * big + 1e-14 * max(abs(y)) * (lost + 1 / min(size[k], 1)))
   }
   one <- own(g)
   two <- own(!g)
   rss <- c(one$rss, two$rss)
   # If a group's own regression leaves no residuals, that group's variance can
   # shrink without limit and the likelihood has no maximum.
-  if (any(n == 0L) || any(sqrt(rss / n) <= c(one$noise, two$noise))) {
+  if (any(sqrt(rss / n) <= c(one$noise, two$noise))) {
     stop("the ", branch, " ", model, " model fits every row of a treatment group exactly, so ",
       "that group has no error variance to estimate. The group is too small, or the ", model,
-      " is constant in it. Use variance = \"equal\".", call. = FALSE)
+      " is constant in it, or varies too little for its size to tell from rounding. ",
+      "Use variance = \"equal\".", call. = FALSE)
   }
   # Each group's residual sum of squares is that of its own regression plus the
   # cost of sharing the coefficients, which depends on the two weights.
@@ -83,7 +90,8 @@
     stop("the ", branch, " ", model, " model with one variance per group could not be fitted.",
       call. = FALSE)
   }
-  structure(max(ll), rank = q$rank)
+  kept <- q$pivot[seq_len(q$rank)]
+  structure(max(ll), rank = q$rank, kept = sort(kept[!design$tested[kept]]))
 }
 
 # Refuse what `variance = "by_treatment"` cannot handle, and warn about a small

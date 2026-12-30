@@ -69,9 +69,9 @@
 
 # Mediation log-likelihood: full, or with the a-path (treatment -> mediator) or
 # the b-path (mediator -> outcome) dropped. The attribute `rank` is the number of
-# coefficients the two fits estimated.
+# coefficients the two fits estimated, and `kept` names the columns that they used.
 #
-# NB engine: this refits with stats::glm() regardless of @engine, and carries no
+# NB engine: this refits with stats::glm.fit() regardless of @engine, and carries no
 # weights. infer(type = "mbco") errors on IPW fits by design, and on a fit_args
 # entry that would change the likelihood (.check_mbco_fit_args()); on the MI path a
 # fit with engine = "regmedint" is retested here with glm, which matches it for
@@ -80,25 +80,71 @@
 .mm_ll_med <- function(d, formula_y, formula_m, family_y, family_m,
                        treatment, mediator, drop_a = FALSE, drop_b = FALSE,
                        by = NULL) {
-  fm_use <- if (drop_a) .mm_drop_path(formula_m, treatment) else formula_m
-  fy_use <- if (drop_b) .mm_drop_path(formula_y, mediator) else formula_y
   branch <- if (drop_a) "a = 0" else if (drop_b) "b = 0" else "full"
-  llm <- .mm_glm_ll(fm_use, d, family_m, branch, "mediator", by)
-  lly <- .mm_glm_ll(fy_use, d, family_y, branch, "outcome", by)
-  structure(as.numeric(llm + lly), rank = attr(llm, "rank") + attr(lly, "rank"))
+  llm <- .mm_glm_ll(.mm_design(formula_m, d, treatment, drop_a), d, family_m, branch, "mediator", by)
+  lly <- .mm_glm_ll(.mm_design(formula_y, d, mediator, drop_b), d, family_y, branch, "outcome", by)
+  structure(as.numeric(llm + lly),
+    rank = attr(llm, "rank") + attr(lly, "rank"),
+    kept = list(mediator = attr(llm, "kept"), outcome = attr(lly, "kept"))
+  )
 }
 
-# Log-likelihood of one glm() refit. A fit that did not converge sits at an
+# The response, offset and design matrix of `formula` as glm() builds them, or of the
+# model without the terms that carry `var` (`drop`). Two differences keep the two fits
+# nested when a variable has a large mean for its spread, such as a calendar year and
+# its powers. (1) The columns of the smaller model come first in both, so the QR of
+# glm.fit() treats them alike; `tested` marks the others. (2) Columns are centered if
+# the model has an intercept, which does not change the model, so that glm.fit() does
+# not take them for combinations of each other.
+.mm_design <- function(formula, d, var = NULL, drop = FALSE) {
+  build <- function(f) {
+    mf <- stats::model.frame(f, data = d, na.action = stats::na.omit, drop.unused.levels = TRUE)
+    mt <- attr(mf, "terms")
+    x <- if (stats::is.empty.model(mt)) matrix(0, nrow(mf), 0L) else stats::model.matrix(mt, mf)
+    list(x = x, mf = mf, labels = attr(mt, "term.labels"), intercept = attr(mt, "intercept") > 0L)
+  }
+  constrained <- if (is.null(var)) formula else .mm_drop_path(formula, var)
+  this <- build(if (drop) constrained else formula)
+  x <- this$x
+  tested <- logical(ncol(x))
+  if (!drop && !identical(constrained, formula)) {
+    null <- build(constrained)
+    lost <- attr(x, "assign") %in% which(!this$labels %in% null$labels)
+    x <- cbind(null$x, x[, lost, drop = FALSE])
+    tested <- rep(c(FALSE, TRUE), c(ncol(null$x), sum(lost)))
+  }
+  if (this$intercept) {
+    x[, -1L] <- sweep(x[, -1L, drop = FALSE], 2L, colMeans(x[, -1L, drop = FALSE]))
+  }
+  list(x = x, y = stats::model.response(this$mf, "any"), offset = stats::model.offset(this$mf),
+    omitted = attr(this$mf, "na.action"), intercept = this$intercept, tested = tested)
+}
+
+# Log-likelihood of one glm.fit() refit of a design from .mm_design(). A fit that did not converge sits at an
 # arbitrary last iterate, so 2 * (ll_full - ll_null) is not an LRT: refuse,
 # naming the branch and the model (the caller adds the dataset). A converged
 # fit that carries glm's "fitted probabilities numerically 0 or 1" warning is
 # NOT refused: its likelihood is finite and the warning reaches the user
 # unchanged (SPEC-mbco-convergence-2026-10-08.md, C6).
-.mm_glm_ll <- function(formula, d, family, branch, model, by = NULL) {
+.mm_glm_ll <- function(design, d, family, branch, model, by = NULL) {
+  family <- .mm_family(family)
   if (!is.null(by) && identical(family$family, "gaussian")) {
-    return(.mm_group_ll(formula, d, by, branch, model))
+    return(.mm_group_ll(design, d, by, branch, model))
   }
-  fit <- stats::glm(formula, data = d, family = family)
+  y <- design$y
+  offset <- design$offset
+  # A normal model with an intercept is the same for a shifted response, and a large
+  # mean would cost digits of the residuals.
+  if (family$family == "gaussian" && family$link == "identity" && design$intercept &&
+    is.numeric(y) && NCOL(y) == 1L) {
+    if (!is.null(offset)) y <- y - offset
+    offset <- NULL
+    y <- y - mean(y)
+  }
+  fit <- stats::glm.fit(design$x, y,
+    offset = offset, family = family, intercept = design$intercept
+  )
+  class(fit) <- c("glm", "lm")
   if (!isTRUE(fit$converged)) {
     stop("the ", branch, " ", model, " model did not converge. Rescale the ",
       "variables or merge sparse factor levels; the data may be separated.",
@@ -111,7 +157,9 @@
       call. = FALSE
     )
   }
-  structure(ll, rank = fit$rank)
+  # The columns of the smaller model that the fit used. Tested columns come after them.
+  kept <- if (fit$rank) fit$qr$pivot[seq_len(fit$rank)] else integer()
+  structure(ll, rank = fit$rank, kept = sort(kept[!design$tested[kept]]))
 }
 
 # Stop when nulling `var` changes the rows glm() uses. A term can be NaN in a
@@ -166,32 +214,16 @@
   b <- ll(drop_b = TRUE)
   k_a <- attr(full, "rank") - attr(a, "rank")
   k_b <- attr(full, "rank") - attr(b, "rank")
-  .mm_check_rank(formula_m, treatment, d, k_a, "a = 0", "mediator")
-  .mm_check_rank(formula_y, mediator, d, k_b, "b = 0", "outcome")
+  .mm_check_same_terms(full, a, "a = 0", "mediator")
+  .mm_check_same_terms(full, b, "b = 0", "outcome")
   c(full = full, a = a, b = b, k_a = k_a, k_b = k_b)
 }
 
-# Stop when the two fits differ by another number of coefficients than the terms
-# that nulling `var` removes. glm() drops a column that is nearly a combination of
-# others, and close to its limit it can drop a covariate from one fit only: the fits
-# are then not nested as intended, and both the statistic and its df are wrong.
-.mm_check_rank <- function(formula, var, d, k, branch, model) {
-  constrained <- .mm_drop_path(formula, var)
-  labels <- function(f) attr(stats::terms(f), "term.labels")
-  lost <- which(!labels(formula) %in% labels(constrained))
-  # The rows and factor levels that glm() uses: a binomial row without trials is not one.
-  design <- function(f, terms = seq(0, length(labels(f)))) {
-    mf <- suppressWarnings(stats::model.frame(f, data = d, drop.unused.levels = TRUE))
-    x <- suppressWarnings(stats::model.matrix(attr(mf, "terms"), mf))
-    y <- stats::model.response(mf)
-    rows <- if (NCOL(y) == 2L) rowSums(y) > 0 else TRUE
-    x[rows, attr(x, "assign") %in% terms, drop = FALSE]
-  }
-  null <- design(constrained)
-  # Near the limit the count can depend on the order of the columns: glm()'s own, or
-  # the null's columns first, which cannot change what is kept of the null.
-  rank <- function(x) qr(x, tol = 1e-11)$rank
-  if (!(k + rank(null)) %in% c(rank(cbind(null, design(formula, lost))), rank(design(formula)))) {
+# Stop when the two fits do not use the same columns of the smaller model. They are then
+# not nested, and both the statistic and its df are wrong. glm.fit() can drop a nearly
+# redundant column from one fit only, because its weights differ between the two.
+.mm_check_same_terms <- function(full, null, branch, model) {
+  if (!identical(attr(full, "kept")[[model]], attr(null, "kept")[[model]])) {
     stop("some terms of the ", model, " model are too close to a combination of the others for a ",
       "reliable ", branch, " test. Center or rescale the variables: for example, use C - 2000 for ",
       "a calendar year C, or poly(C, 3) for its powers.", call. = FALSE)
@@ -648,7 +680,8 @@
 #'   or a transform such as `log(M)`), and the mediator may not appear in the
 #'   response of `formula_y`.
 #' @param family_y,family_m [stats::family()] objects for the two models
-#'   (default [stats::gaussian()]); models are fit with [stats::glm()].
+#'   (default [stats::gaussian()]); models are fit as by [stats::glm()], except normal models with
+#'   `variance = "by_treatment"`.
 #' @param treatment,mediator Names of the treatment and mediator variables.
 #' @param ariv `"fixed"` (default) or `"own"`; see Details.
 #' @param model,outcome,fit_args For a lavaan SEM, in place of `formula_y`,

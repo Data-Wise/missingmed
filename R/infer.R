@@ -23,8 +23,9 @@
 #'   \eqn{H_0: a b = 0}, computed from the per-imputation datasets (MBCO does not
 #'   commute with Rubin's rules; see [per_imputation_list()]). The engine is
 #'   [mbco_d4()]; see there for `ariv`, the branch diagnostics and the cost.
-#'   Every imputation is refit with an unweighted [stats::glm()], so `weights`,
-#'   `offset`, `subset`, `na.action` and `method` in `fit_args` are an error here; use
+#'   Every imputation is refit without weights, by the algorithm of [stats::glm()] or,
+#'   for a normal model with `variance = "by_treatment"`, with one error variance per
+#'   treatment group. So `weights`, `offset`, `subset`, `na.action` and `method` in `fit_args` are an error here; use
 #'   `type = "mc"` for such fits. With `engine = "regmedint"`, so is a `yreg`,
 #'   `mreg`, `interaction` or `cvar` in `engine_args` that disagrees with the
 #'   families (including the link) and formulas given to [set_md_mediation()].
@@ -103,7 +104,7 @@
 #'   a 0/1 treatment, `1` gives the total natural indirect effect and `0` the
 #'   pure natural indirect effect. Required for such models; an error
 #'   otherwise), `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must be
-#'   named), and `variance` (for `"mbco"` with glm models: `"equal"` (default) or
+#'   named), and `variance` (for `"mbco"`, except with lavaan models: `"equal"` (default) or
 #'   `"by_treatment"`, one error variance per treatment group; must be named; see
 #'   [mbco_d4()]). Any other argument is an error, so a misspelled one (say
 #'   `conf.level`) is not silently dropped.
@@ -185,7 +186,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     observed = src@original_data)
 }
 
-# MBCO refits every imputation with bare stats::glm(), so a fit_args entry that
+# MBCO refits every imputation as bare stats::glm() does, so a fit_args entry that
 # changes the likelihood would fit one model in run() and test another here.
 # Entries that only steer convergence (`control`, `start`) are harmless.
 .mbco_refused_args <- c("weights", "offset", "subset", "na.action", "method")

@@ -31,7 +31,8 @@ or a transform such as \code{log(M)}), and the mediator may not appear in the
 response of \code{formula_y}.}
 
 \item{family_y, family_m}{\code{\link[stats:family]{stats::family()}} objects for the two models
-(default \code{\link[stats:gaussian]{stats::gaussian()}}); models are fit with \code{\link[stats:glm]{stats::glm()}}.}
+(default \code{\link[stats:gaussian]{stats::gaussian()}}); models are fit as by \code{\link[stats:glm]{stats::glm()}}, except normal models with
+\code{variance = "by_treatment"}.}
 
 \item{treatment, mediator}{Names of the treatment and mediator variables.}
 

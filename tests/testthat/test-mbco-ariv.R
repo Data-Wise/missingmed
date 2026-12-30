@@ -304,9 +304,12 @@ test_that("adding a constant to the mediator or a covariate does not change k or
   expect_equal(mbco_k(Y ~ X + K + M, "M", d), 0)
 })
 
-test_that("fits that do not differ by the tested terms only are refused", {
-  # Near its limit, glm() drops an uncentered cubic from one of the two fits. The
-  # centered model gives the right k.
+test_that("uncentered powers give the same k and p as centered ones", {
+  # glm() itself drops an uncentered cubic from one of the two fits here.
+  p_b <- function(f, d, family) {
+    l <- missingmed:::.mm_glm_provider(f, M ~ X, family, gaussian(), "X", "M")(d)
+    c(l[["k_b"]], pchisq(2 * (l[["full"]] - l[["b"]]), l[["k_b"]], lower.tail = FALSE))
+  }
   for (case in list(list(88, 0.35, 1), list(2, 0.34, 1), list(88, 0.35, 2))) {
     set.seed(case[[1]])
     X <- rep(0:1, each = 200)
@@ -315,17 +318,77 @@ test_that("fits that do not differ by the tested terms only are refused", {
     Y <- rbinom(400, 1, plogis(-1.5 + 0.2 * X + M + 0.1 * u))
     d <- data.frame(X, M, C = 2026 + case[[2]] * u, Y)
     f <- if (case[[3]] == 1) Y ~ X + M + C + I(C^2) + I(C^3) else Y ~ X * M + C + I(C^2) + I(C^3)
-    expect_error(mbco_k(f, "M", d, binomial()), "Center or rescale the variables")
-    expect_equal(mbco_k(f, "M", transform(d, C = C - 2026), binomial()), case[[3]])
+    raw <- p_b(f, d, binomial())
+    expect_equal(raw[1], case[[3]])
+    expect_equal(raw, p_b(f, transform(d, C = C - 2026), binomial()), tolerance = 1e-3)
   }
-  # glm() finds the rank of the weighted design, which can be lower.
   X <- rep(0:1, 200)
   u <- rep(c(-2, 0, 2, 0), each = 100)
   o <- -3 * (u != 0)
   set.seed(52)
   d <- data.frame(X, M = 2026 + 0.4 * (X + u), o, Y = rpois(400, exp(o)))
-  expect_error(mbco_k(Y ~ X + M + I(M^2) + I(M^3) + offset(o), "M", d, poisson()),
-    "Center or rescale the variables")
+  f <- Y ~ X + M + I(M^2) + I(M^3) + offset(o)
+  raw <- p_b(f, d, poisson())
+  expect_equal(raw[1], 3)
+  expect_equal(raw, p_b(f, transform(d, M = M - 2026), poisson()), tolerance = 1e-3)
+})
+
+test_that("a covariate term dropped by glm() from the full model only does not change the test", {
+  # glm() drops I(C^3) from the full model and keeps it in the null: k was 1 and p .033.
+  set.seed(20)
+  X <- rep(0:1, each = 100)
+  u <- rnorm(200)
+  M <- 2 * X + u + rnorm(200)
+  e <- rnorm(200)
+  d <- data.frame(X, M, Y = 0.14 * M + resid(lm(e ~ poly(u, 3))), C = 2026 + 0.37 * u)
+  f <- Y ~ X * M + C + I(C^2) + I(C^3)
+  expect_true(is.na(coef(glm(f, data = d))[["I(C^3)"]]))
+  expect_false(anyNA(coef(glm(Y ~ X + C + I(C^2) + I(C^3), data = d))))
+  lr <- 200 * log(deviance(lm(Y ~ X + poly(u, 3), d)) / deviance(lm(Y ~ X * M + poly(u, 3), d)))
+  for (v in c("equal", "by_treatment")) {
+    test <- function(d) mbco_d4(list(d, d), f, M ~ X, treatment = "X", mediator = "M", variance = v)
+    raw <- test(d)
+    centered <- test(transform(d, C = C - 2026))
+    expect_identical(raw@k, 2)
+    expect_equal(raw[["p"]], centered[["p"]], tolerance = 1e-4)
+    if (v == "equal") expect_equal(raw[["p"]], pchisq(lr, 2, lower.tail = FALSE), tolerance = 1e-4)
+  }
+})
+
+test_that("a response with a very large mean gives the same test as a centered one", {
+  set.seed(1)
+  X <- rep(0:1, each = 100)
+  M <- X + rnorm(200)
+  C <- rnorm(200)
+  # In steps of 2^-22, so that adding 2^30 is exact.
+  Y <- round(2^22 * 1e-5 * (0.2 * M + rnorm(200))) / 2^22
+  d <- data.frame(X, M, C, Y, o = 2^30)
+  for (v in c("equal", "by_treatment")) {
+    test <- function(d, f = Y ~ X + M) {
+      mbco_d4(list(d, d), f, M ~ X, treatment = "X", mediator = "M", variance = v)[["p"]]
+    }
+    expect_equal(test(transform(d, Y = Y + 2^30)), test(d), tolerance = 1e-6)
+    expect_equal(test(transform(d, Y = Y + 2^30), Y ~ X + M + offset(o)), test(d), tolerance = 1e-6)
+    expect_equal(test(transform(d, Y = Y + 2 * C, o = 2 * C), Y ~ X + M + offset(o)), test(d), tolerance = 1e-6)
+  }
+})
+
+test_that("fits that do not use the same terms of the smaller model are refused", {
+  ll <- function(kept) structure(0, kept = list(mediator = 1:2, outcome = kept))
+  check <- missingmed:::.mm_check_same_terms
+  expect_error(check(ll(1:3), ll(1:4), "b = 0", "outcome"), "Center or rescale the variables")
+  expect_silent(check(ll(1:4), ll(1:4), "b = 0", "outcome"))
+  # The columns that a fit keeps reach the check, without the tested ones.
+  d <- data.frame(X = rep(0:1, 20), C = 1:40)
+  d$K <- 2 * d$C
+  d$M <- d$X + sin(1:40)
+  fit <- function(drop) {
+    design <- missingmed:::.mm_design(M ~ X + C + K, d, "X", drop)
+    missingmed:::.mm_glm_ll(design, d, gaussian(), "full", "mediator")
+  }
+  expect_identical(attr(fit(FALSE), "kept"), 1:2)
+  expect_identical(attr(fit(TRUE), "kept"), 1:2)
+  expect_identical(attr(fit(FALSE), "rank"), 3L)
 })
 
 test_that("an uncentered covariate that glm() can handle is not refused", {

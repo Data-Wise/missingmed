@@ -96,7 +96,7 @@ analysis*](worked-analysis.html#a-treatment-by-mediator-interaction) explains th
 ### An argument was ignored
 
 `level`, `n.mc`, `treatment_level` and `draws` belong to the interval, `type = "mc"`.
-`ariv` belongs to the test, `type = "mbco"`. On a fit from `run()`, giving one to the
+`ariv` and `variance` belong to the test, `type = "mbco"`. On a fit from `run()`, giving one to the
 other type warns, and the result is as if you had left it out. On a result from `pool()`,
 `ariv` is an error.
 

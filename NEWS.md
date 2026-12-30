@@ -5,7 +5,7 @@
 * `infer(type = "mbco")` and `mbco_d4()` have a new argument `variance`. With
   `variance = "by_treatment"`, the normal models have one error variance per treatment
   group instead of one for all rows. Use it when two groups are expected to differ in
-  spread. The default, `"equal"`, gives the same results as before. See `?mbco_d4` for
+  spread. The default, `"equal"`, assumes one variance for all rows, as before. See `?mbco_d4` for
   its limits: it needs a treatment with two values, warns below 20 complete rows in a
   group, and can reject too often if the variance also changes within a group or the
   errors are skewed. `vignette("mbco-mi")` has an example and simulation results.
@@ -14,16 +14,17 @@
 
 ## Bug fixes
 
-* `infer(type = "mbco")` and `mbco_d4()` take the degrees of freedom of the test from the
-  fitted models. Before, they were computed apart and could be too few for a mediator or
-  covariate with a very large mean for its spread, or one that is almost a combination of
-  the others. The p-value was then wrong without a warning, or the test stopped with
-  "`@k` must be a single positive number". Uncentered powers were affected first: about
-  3,500 standard deviations from 0 with `M + I(M^2)` and about 250 with `I(M^3)` too, but
-  several million with `M` or `X * M`. If you tested such a model with an earlier version,
-  run the test again.
-* The same test stops, and asks you to center or rescale, when `glm()` drops a nearly
-  redundant term from only one of the two models that it compares.
+* `infer(type = "mbco")` and `mbco_d4()` are right for variables with a very large mean for
+  their spread, such as a calendar year with its square and cube, or a time stamp. Before,
+  the degrees of freedom could be too few, or one of the compared models could lose a term
+  that the other kept. The p-value was then wrong without a warning, or the test stopped
+  with "`@k` must be a single positive number". Uncentered powers were affected first:
+  about 3,500 standard deviations from 0 with `M + I(M^2)` and about 250 with `I(M^3)`
+  too, but several million with `M` or `X * M`. The models are now centered before they
+  are fitted, and their degrees of freedom come from the fits. If you tested such a model
+  with an earlier version, run the test again. Other results do not change.
+* The same test stops, and asks you to center or rescale, if the two models that it
+  compares still do not keep the same terms.
 
 # missingmed 0.13.0
 
