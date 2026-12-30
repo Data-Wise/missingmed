@@ -287,6 +287,28 @@ test_that("extreme group differences do not lose accuracy", {
   expect_error(ll_by(Y ~ X + C, data.frame(X, C, Y)), "fits every row of a treatment group exactly")
 })
 
+test_that("an exact fit is told apart from a large mean", {
+  for (big in 10^(3:7) / 3) {
+    z <- transform(d_by, C = big + round(50 * C))
+    z$M[z$X == 1] <- z$C[z$X == 1] - big
+    expect_error(ll_by(M ~ X + C, z), "fits every row of a treatment group exactly")
+  }
+  z <- transform(d_by, Y = 1.7e9 + 0.001 * Y)
+  expect_equal(ll_by(Y ~ X + M + C, z), ll_by(Y ~ X + M + C, transform(d_by, Y = 0.001 * Y)),
+    tolerance = 1e-4) # Y itself is rounded at this size
+})
+
+test_that("infer() refuses observed treatment values that were replaced", {
+  where <- is.na(d_by)
+  where[1, "X"] <- TRUE
+  new <- d_by
+  new$X[1] <- 1 - new$X[1]
+  imp <- mice::mice(d_by, m = 2, maxit = 1, method = "pmm", where = where, seed = 1, printFlag = FALSE)
+  imp$imp$X[1, ] <- new$X[1]
+  fit <- run(set_md_mediation(imp, Y ~ X + M, M ~ X, treatment = "X", mediator = "M"))
+  expect_error(infer(fit, type = "mbco", variance = "by_treatment"), "without imputed values")
+})
+
 test_that("a one-column matrix or an array works like a vector", {
   p <- d4_by(variance = "by_treatment")[["p"]]
   expect_equal(d4_by(each_by(X = array(X, length(X))), variance = "by_treatment")[["p"]], p)

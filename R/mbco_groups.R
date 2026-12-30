@@ -21,6 +21,8 @@
   # that large means or scales do not cost accuracy. The tolerance is glm()'s.
   big <- max(abs(y))
   q <- qr(x, tol = 1e-11)
+  # Digits lost to columns that are nearly combinations of others, as with a large mean.
+  lost <- max(1, (sqrt(colSums(x^2))[q$pivot] / abs(diag(q$qr)))[seq_len(q$rank)])
   x <- qr.Q(q)[, seq_len(q$rank), drop = FALSE]
   if (q$rank) y <- y - drop(x %*% crossprod(x, y))
   # Rotate the columns so that they are orthogonal within each group too. `s1` and
@@ -35,7 +37,7 @@
     coef[k] <- fit$coefficients
     # Rounding error alone leaves residuals of about this size.
     list(size = size, coef = coef, rss = sum(fit$residuals^2),
-      noise = 1e-12 * big + 1e-15 * max(abs(y)) / min(size[k], 1))
+      noise = 1e-14 * big + 1e-14 * max(abs(y)) * (lost + 1 / min(size[k], 1)))
   }
   one <- own(g)
   two <- own(!g)
@@ -86,7 +88,8 @@
   if (length(unique(g)) != 2L || anyNA(g)) {
     stop("`variance = \"by_treatment\"` needs a treatment with exactly two values.", call. = FALSE)
   }
-  if (!all(vapply(implist, function(d) identical(as.character(d[[by]]), g), NA)) || anyNA(observed[[by]])) {
+  if (!all(vapply(implist, function(d) identical(as.character(d[[by]]), g), NA)) ||
+    (NROW(observed) && !identical(as.character(observed[[by]]), g))) {
     stop("`variance = \"by_treatment\"` needs a treatment without imputed values.", call. = FALSE)
   }
   fams <- list(family_m, family_y)
