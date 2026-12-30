@@ -149,6 +149,13 @@ it cannot tell from the others.
 contains the treatment or the mediator. One that depends on all rows, such as
 \code{offset(scale(C))}, is an error, because it changes when the imputations are stacked.
 
+\strong{Known limits.} A covariate term whose shape depends on all rows, such as
+\code{splines::ns(C, 4)} with its knots at quantiles, is computed again for the stacked
+data, which can change the p-value slightly; give the knots to avoid it. For a
+\code{\link[stats:Gamma]{stats::Gamma()}} model the likelihood is that of \code{\link[stats:logLik]{stats::logLik()}}, which estimates the
+dispersion from the deviance and not by maximum likelihood, so a p-value close to the
+significance level can fall on the other side of it.
+
 \strong{Unequal error variances.} By default each normal model has one error variance.
 If the two treatment groups differ in size and in error variance, that assumption can
 make the test reject too often or too rarely. With \code{variance = "by_treatment"} each

@@ -263,16 +263,27 @@
 
 # The stacked data evaluate the formula again. An offset that depends on all rows, such as
 # offset(scale(C)), then differs from the one in the imputations, and so does the model.
+# A shift of all rows of an imputation does not matter if the model has an intercept.
 .mm_check_offsets <- function(implist, formulas) {
   value <- function(f, d) {
     mf <- tryCatch(suppressWarnings(stats::model.frame(f, d)), error = function(e) NULL)
     if (!is.null(mf)) as.numeric(stats::model.offset(mf))
   }
   for (f in formulas) {
-    if (!length(attr(stats::terms(f), "offset"))) next
-    each <- unlist(lapply(implist, value, f = f))
+    tt <- stats::terms(f)
+    if (!length(attr(tt, "offset"))) next
+    each <- lapply(implist, value, f = f)
     stacked <- value(f, do.call(rbind, implist))
-    if (length(each) && length(stacked) && !isTRUE(all.equal(each, stacked, tolerance = 1e-8))) {
+    from <- rep(seq_along(each), lengths(each))
+    each <- unlist(each)
+    if (!length(each) || length(each) != length(stacked) || !all(is.finite(c(each, stacked)))) next
+    change <- stacked - each
+    rounding <- 16 * .Machine$double.eps * max(abs(c(each, stacked)))
+    if (attr(tt, "intercept")) {
+      change <- change - stats::ave(change, from)
+      each <- each - stats::ave(each, from)
+    }
+    if (max(abs(change)) > rounding + 1e-8 * max(abs(each))) {
       stop("The offset in ", paste(deparse(f), collapse = " "), " changes when the imputations are ",
         "stacked. Compute it as a column of the data before imputation.", call. = FALSE)
     }
@@ -756,6 +767,13 @@
 #' **Offsets.** An `offset()` stays in the full model and in both nulls, also one that
 #' contains the treatment or the mediator. One that depends on all rows, such as
 #' `offset(scale(C))`, is an error, because it changes when the imputations are stacked.
+#'
+#' **Known limits.** A covariate term whose shape depends on all rows, such as
+#' `splines::ns(C, 4)` with its knots at quantiles, is computed again for the stacked
+#' data, which can change the p-value slightly; give the knots to avoid it. For a
+#' [stats::Gamma()] model the likelihood is that of [stats::logLik()], which estimates the
+#' dispersion from the deviance and not by maximum likelihood, so a p-value close to the
+#' significance level can fall on the other side of it.
 #'
 #' **Unequal error variances.** By default each normal model has one error variance.
 #' If the two treatment groups differ in size and in error variance, that assumption can

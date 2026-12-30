@@ -449,6 +449,12 @@ test_that("an offset that changes in the stacked data is refused", {
   d$S <- as.numeric(scale(d$Z))
   test <- function(f, K) mbco_d4(rep(list(d), K), f, M ~ X, treatment = "X", mediator = "M")[["d_S"]]
   expect_error(test(Y ~ X + M + offset(scale(Z)), 2), "changes when the imputations are stacked")
+  expect_error(test(Y ~ X + M + offset(I(1e9 + scale(Z))), 2), "changes when the imputations are stacked")
+  # Centering within an imputation only moves the intercept.
+  moved <- list(d, transform(d, Z = Z + 0.3 * (seq_len(120) <= 10)))
+  p <- function(f) mbco_d4(moved, f, M ~ X, treatment = "X", mediator = "M")[["p"]]
+  expect_equal(p(Y ~ X + M + offset(I(Z - mean(Z)))), p(Y ~ X + M + offset(Z)))
+  expect_error(p(Y ~ 0 + X + M + offset(I(Z - mean(Z)))), "changes when the imputations are stacked")
   expect_equal(test(Y ~ X + M + offset(S), 2), test(Y ~ X + M + offset(S), 10), tolerance = 1e-8)
 })
 
