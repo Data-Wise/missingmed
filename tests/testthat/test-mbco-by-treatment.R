@@ -287,12 +287,34 @@ test_that("extreme group differences do not lose accuracy", {
   expect_error(ll_by(Y ~ X + C, data.frame(X, C, Y)), "fits every row of a treatment group exactly")
 })
 
-test_that("an exact fit is told apart from a large mean", {
-  for (big in 10^(3:7) / 3) {
-    z <- transform(d_by, C = big + round(50 * C))
-    z$M[z$X == 1] <- z$C[z$X == 1] - big
-    expect_error(ll_by(M ~ X + C, z), "fits every row of a treatment group exactly")
+test_that("the row order does not matter, also with a term present in one group only", {
+  # X:M is zero for the controls, where C is almost constant.
+  set.seed(42)
+  X <- rep(c(1, 0), each = 30)
+  for (tiny in c(5e-5, 1e-6, 1e-7)) {
+    C <- ifelse(X == 1, rnorm(60), tiny * rnorm(60))
+    M <- 0.5 * X + 0.3 * C + rnorm(60, sd = ifelse(X == 1, 2, 0.5))
+    Y <- 0.2 * X + 0.3 * M + 0.4 * X * M + rnorm(60, sd = ifelse(X == 1, 2, 0.5))
+    d <- data.frame(X, C, M, Y)
+    # With every term but C free in both groups, the maximum is that of two regressions.
+    d$C <- ifelse(X == 1, 0, C)
+    two <- sum(vapply(0:1, function(x) {
+      as.numeric(logLik(lm(if (x) Y ~ M else Y ~ M + C, d[X == x, ], tol = 1e-12)))
+    }, 0))
+    expect_equal(ll_by(Y ~ X * M + C, d), two, tolerance = 1e-7)
+    d$C <- C
+    expect_equal(ll_by(Y ~ X * M + C, d), ll_by(Y ~ X * M + C, d[60:1, ]), tolerance = 1e-7)
   }
+})
+
+test_that("an exact fit is told apart from a large mean", {
+  # An exact quadratic in the calendar year in one group.
+  set.seed(1)
+  X <- rep(0:1, each = 30)
+  C <- 2026 + rnorm(60)
+  M <- 0.5 * X + 0.5 * (C - 2026) + 0.1 * (C - 2026)^2 + ifelse(X == 1, 0, rnorm(60))
+  expect_error(ll_by(M ~ X + C + I(C^2), data.frame(X, C, M)),
+    "fits every row of a treatment group exactly")
   z <- transform(d_by, Y = 1.7e9 + 0.001 * Y)
   expect_equal(ll_by(Y ~ X + M + C, z), ll_by(Y ~ X + M + C, transform(d_by, Y = 0.001 * Y)),
     tolerance = 1e-4) # Y itself is rounded at this size

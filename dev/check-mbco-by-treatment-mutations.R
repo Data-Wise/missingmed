@@ -29,6 +29,7 @@ errors <- list(
   c("small columns dropped", "R/mbco_groups.R", "size < 1e-11", "size < 1e-6"),
   c("rounding error of small columns ignored", "R/mbco_groups.R", "lost + 1 / min(size[k], 1)", "lost"),
   c("rounding error of large means ignored", "R/mbco_groups.R", "(lost + 1 / min", "(1 / min"),
+  c("columns not rotated twice", "R/mbco_groups.R", "if (any(j)) x[, j] <-", "if (FALSE) x[, j] <-"),
   c("cost of sharing left out", "R/mbco_groups.R", "gap2 <- (s1", "gap2 <- 0 * (s1"),
   c("only NA cells counted as incomplete", "R/mbco_groups.R", "ok & stats::complete.cases(mf)", "ok"),
   c("only the first imputation counted", "R/mbco_groups.R", "min(vapply(implist, function(d) {",

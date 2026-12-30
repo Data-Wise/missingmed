@@ -27,7 +27,13 @@
   if (q$rank) y <- y - drop(x %*% crossprod(x, y))
   # Rotate the columns so that they are orthogonal within each group too. `s1` and
   # `s2` are then their lengths in the two groups, with s1^2 + s2^2 = 1.
-  if (q$rank) x <- x %*% svd(x[g, , drop = FALSE], nu = 0L, nv = q$rank)$v
+  if (q$rank) {
+    x <- x %*% svd(x[g, , drop = FALSE], nu = 0L, nv = q$rank)$v
+    # Lengths near 1 in the first group are equal to rounding error while those in the
+    # second group differ, so these columns are separated there.
+    j <- colSums(x[g, , drop = FALSE]^2) > 0.5
+    if (any(j)) x[, j] <- x[, j] %*% svd(x[!g, j, drop = FALSE], nu = 0L, nv = sum(j))$v
+  }
   own <- function(rows) {
     size <- sqrt(colSums(x[rows, , drop = FALSE]^2))
     size[size < 1e-11] <- 0
