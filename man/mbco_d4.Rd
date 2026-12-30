@@ -31,7 +31,8 @@ or a transform such as \code{log(M)}), and the mediator may not appear in the
 response of \code{formula_y}.}
 
 \item{family_y, family_m}{\code{\link[stats:family]{stats::family()}} objects for the two models
-(default \code{\link[stats:gaussian]{stats::gaussian()}}); models are fit with \code{\link[stats:glm]{stats::glm()}}.}
+(default \code{\link[stats:gaussian]{stats::gaussian()}}); models are fit as by \code{\link[stats:glm]{stats::glm()}}, except normal models with
+\code{variance = "by_treatment"}.}
 
 \item{treatment, mediator}{Names of the treatment and mediator variables.}
 
@@ -137,6 +138,24 @@ is \code{NaN} for a negative imputed \code{M}: the full model would lose that ro
 the \code{b = 0} model would keep it, so the test stops with an error. Impute on
 the log scale or with \code{method = "pmm"}. A covariate term such as \code{log(C)}
 drops the same rows from both models and is allowed.
+
+\strong{Large means.} Center a variable whose mean is large for its spread, such as a
+calendar year, before you take its powers. The models are centered before they are
+fitted, but digits that \code{I(year^3)} lost when it was computed cannot come back. The
+test stops if a term is mostly rounding error, and warns if it leaves out a term that
+it cannot tell from the others.
+
+\strong{Offsets.} An \code{offset()} stays in the full model and in both nulls, also one that
+contains the treatment or the mediator. One that depends on all rows, such as
+\code{offset(scale(C))}, is an error, because it changes when the imputations are stacked.
+So is a term that uses other rows, such as a lag: compute it as a column first.
+
+\strong{Known limits.} A covariate term whose shape depends on all rows, such as
+\code{splines::ns(C, 4)} with its knots at quantiles, is computed again for the stacked
+data, which can change the p-value slightly; give the knots to avoid it. For a
+\code{\link[stats:Gamma]{stats::Gamma()}} model the likelihood is that of \code{\link[stats:logLik]{stats::logLik()}}, which estimates the
+dispersion from the deviance and not by maximum likelihood, so a p-value close to the
+significance level can fall on the other side of it.
 
 \strong{Unequal error variances.} By default each normal model has one error variance.
 If the two treatment groups differ in size and in error variance, that assumption can

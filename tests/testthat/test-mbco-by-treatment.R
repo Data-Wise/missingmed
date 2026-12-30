@@ -14,7 +14,7 @@ gen_by <- function(n = 120, seed = 11) {
 }
 
 d_by <- gen_by()
-ll_by <- function(f, d = d_by) as.numeric(.mm_group_ll(f, d, "X", "full", "mediator"))
+ll_by <- function(f, d = d_by) as.numeric(.mm_group_ll(.mm_design(f, d), d, "X", "full", "mediator"))
 
 imp_by <- local({
   d <- d_by
@@ -110,6 +110,63 @@ test_that("the search matches a brute-force profile", {
   }
 })
 
+test_that("treatment values that print alike are one group, whatever the row order", {
+  d <- d_by
+  d$X <- d$X + rep(c(0, 1e-15), length.out = nrow(d)) * (d$X == 1)
+  expect_length(unique(d$X), 3L)
+  # The first row decides which group comes first.
+  first <- vapply(which(d$X >= 1)[1:4], function(i) ll_by(M ~ C, d[c(i, seq_len(nrow(d))[-i]), ]), 0)
+  expect_equal(first, rep(ll_by(M ~ C), 4))
+})
+
+test_that("a treatment that is a matrix is refused", {
+  d <- data.frame(M = rnorm(60), Y = rnorm(60))
+  d$X <- cbind(rep(0:1, 30), rep(0:1, 30))
+  expect_error(mbco_d4(list(d, d), Y ~ X + M, M ~ X, treatment = "X", mediator = "M", variance = "by_treatment"),
+    "exactly two values")
+})
+
+test_that("many columns that are constant within one group do not break the fit", {
+  for (seed in 1:3) {
+    set.seed(seed)
+    d <- data.frame(X = rep(0:1, 200), S = factor(sample(25, 400, TRUE)))
+    d$M <- 0.5 * d$X + (1 + d$X) * rnorm(400)
+    # Saturated in X, so the likelihood is that of the two groups' own regressions.
+    own <- as.numeric(logLik(lm(M ~ 1, d, subset = X == 0)) + logLik(lm(M ~ S, d, subset = X == 1)))
+    expect_equal(ll_by(M ~ X + X:S, d), own, tolerance = 1e-8)
+  }
+})
+
+test_that("an exact fit is found when a column is tiny in one group", {
+  d <- transform(d_by, X = ifelse(X == 0, 1e-12, 1), M = ifelse(X == 0, 1, M))
+  expect_error(ll_by(M ~ 0 + X, d), "fits every row of a treatment group exactly")
+})
+
+test_that("a treatment group without usable rows stops with a clear message", {
+  d <- transform(d_by, C = ifelse(X == 1, -1, exp(C)))
+  suppressWarnings({
+    expect_error(ll_by(M ~ X + log(C), d), "no usable rows in one treatment group")
+    expect_error(ll_by(M ~ 0 + offset(log(C)), d), "no usable rows in one treatment group")
+  })
+})
+
+test_that("more columns than rows give no warning when most are redundant", {
+  d <- d_by[1:12, ]
+  for (j in 2:14) d[[paste0("C", j)]] <- j * d$C
+  f <- reformulate(c("X", "C", paste0("C", 2:14)), "M")
+  expect_silent(ll <- ll_by(f, d))
+  expect_equal(ll, ll_by(M ~ X + C, d))
+})
+
+test_that("an exact fit is told from a small residual spread", {
+  # Rounding of a large stored mean is not variation.
+  expect_error(ll_by(M ~ C, transform(d_by, M = 1.7e9 + ifelse(X == 1, 0.1 * C, M))), "exactly")
+  # Residuals 1e-13 times the response are, if the response is stored more finely.
+  e <- transform(d_by, M = M - mean(M))
+  small <- transform(e, M = 1000 * X + 1e-10 * M)
+  expect_equal(ll_by(M ~ X + C, small), ll_by(M ~ X + C, e) + nrow(e) * log(1e10), tolerance = 1e-4)
+})
+
 test_that("a group that the model fits exactly stops", {
   few <- d_by[c(which(d_by$X == 0), which(d_by$X == 1)[1:3]), ]
   expect_error(ll_by(Y ~ X * M + C, few), "variance = \"equal\"", fixed = TRUE)
@@ -200,14 +257,14 @@ test_that("inputs the option cannot handle stop", {
     family_y = binomial(), family_m = binomial(), variance = by), "normal models only")
   expect_error(d4_by(each_by(M = exp(M)), family_m = gaussian("log"), variance = by), "identity link")
   expect_error(mbco_d4(list_by, model = "M ~ X\nY ~ M + X", treatment = "X", mediator = "M",
-    outcome = "Y", variance = by), "glm models only")
+    outcome = "Y", variance = by), "not available for lavaan models")
   expect_error(d4_by(variance = "group"), "should be one of")
 })
 
 test_that("infer() refuses the option for lavaan fits", {
   fit <- run(set_md_mediation(imp_by, engine = "lavaan", model = "M ~ X\nY ~ M + X",
     treatment = "X", mediator = "M", outcome = "Y"))
-  expect_error(infer(fit, type = "mbco", variance = "by_treatment"), "glm models only")
+  expect_error(infer(fit, type = "mbco", variance = "by_treatment"), "not available for lavaan models")
 })
 
 test_that("fewer than 20 rows in a group warn, 20 do not", {

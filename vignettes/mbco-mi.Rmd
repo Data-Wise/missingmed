@@ -377,7 +377,8 @@ joint test of both paths with robust standard errors, for the models without `X:
 | skewed errors (standardized chi-square, 3 df) | 0.5% to 16.7% | 1.6% to 10.7% | 2.3% to 8.9% |
 
 The last two rows are for models without `X:M` and 25% missing. The first two rows have at least 24 complete rows (median) in the smaller group. With 10
-to 13, the test stopped in up to 1% of the datasets because a group was too small to fit.
+to 13, up to 1% of the datasets gave no `"by_treatment"` result, because the imputation or
+a model fit stopped.
 No method here is reliable with skewed errors, which the normal imputation model does not
 reproduce either.
 
