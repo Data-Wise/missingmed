@@ -14,7 +14,7 @@ gen_by <- function(n = 120, seed = 11) {
 }
 
 d_by <- gen_by()
-ll_by <- function(f, d = d_by) .mm_group_ll(f, d, "X", "full", "mediator")
+ll_by <- function(f, d = d_by) as.numeric(.mm_group_ll(f, d, "X", "full", "mediator"))
 
 imp_by <- local({
   d <- d_by

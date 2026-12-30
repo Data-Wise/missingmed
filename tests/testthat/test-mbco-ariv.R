@@ -206,9 +206,9 @@ test_that("X:M: 'own' refuses mixed k, 'fixed' uses the stacked fit's k", {
   expect_equal(r@p_branch_a, 0.6)
   stacked <- do.call(rbind, il)
   k_stacked <- if (r@stacked_branch == "a") {
-    missingmed:::.mm_drop_df(M ~ X + C, "X", stacked)
+    mbco_k(M ~ X + C, "X", stacked)
   } else {
-    missingmed:::.mm_drop_df(Y ~ X * M + C, "M", stacked)
+    mbco_k(Y ~ X * M + C, "M", stacked)
   }
   expect_equal(r@k, k_stacked)
   expect_true(all(is.finite(S7::S7_data(r)[c("D4", "p", "r4", "d_S")])))
@@ -277,11 +277,121 @@ test_that("both ariv values error when a sparse level interacts with the nulled 
   expect_error(do.call(mbco_d4, c(args, ariv = "own")), "\\(2 vs 3\\)")
 })
 
-test_that(".mm_drop_df() counts estimable parameters, not columns", {
+test_that("adding a constant to the mediator or a covariate does not change k or p", {
+  set.seed(1)
+  X <- rep(0:1, each = 50)
+  M <- X + rnorm(100)
+  d <- data.frame(X, M, C = rnorm(100), Y = 0.25 * M + rnorm(100))
+  for (v in c("equal", "by_treatment")) {
+    test <- function(d) {
+      mbco_d4(list(d, d), Y ~ X * M + C, M ~ X * C, treatment = "X", mediator = "M", variance = v)
+    }
+    want <- test(d)
+    expect_identical(want@k, 2)
+    for (shift in c(1e3, 7e6, 1e7, 1e9)) {
+      for (moved in list(transform(d, M = M + shift), transform(d, C = C + shift))) {
+        got <- test(moved)
+        expect_identical(got@k, want@k)
+        expect_equal(got[["p"]], want[["p"]], tolerance = 1e-4)
+      }
+    }
+  }
+  # Powers of an uncentered variable, here a calendar year.
+  d$year <- 2026 + 5 * d$C
+  expect_equal(mbco_k(Y ~ X + year + I(year^2) + I(year^3), "year", d), 3)
+  # An exact multiple of M still does not count.
+  d$K <- 2 * d$M
+  expect_equal(mbco_k(Y ~ X + K + M, "M", d), 0)
+})
+
+test_that("fits that do not differ by the tested terms only are refused", {
+  # Near its limit, glm() drops an uncentered cubic from one of the two fits. The
+  # centered model gives the right k.
+  for (case in list(list(88, 0.35, 1), list(2, 0.34, 1), list(88, 0.35, 2))) {
+    set.seed(case[[1]])
+    X <- rep(0:1, each = 200)
+    u <- rnorm(400)
+    M <- 3 * X + rnorm(400, 0, 0.3)
+    Y <- rbinom(400, 1, plogis(-1.5 + 0.2 * X + M + 0.1 * u))
+    d <- data.frame(X, M, C = 2026 + case[[2]] * u, Y)
+    f <- if (case[[3]] == 1) Y ~ X + M + C + I(C^2) + I(C^3) else Y ~ X * M + C + I(C^2) + I(C^3)
+    expect_error(mbco_k(f, "M", d, binomial()), "Center or rescale the variables")
+    expect_equal(mbco_k(f, "M", transform(d, C = C - 2026), binomial()), case[[3]])
+  }
+  # glm() finds the rank of the weighted design, which can be lower.
+  X <- rep(0:1, 200)
+  u <- rep(c(-2, 0, 2, 0), each = 100)
+  o <- -3 * (u != 0)
+  set.seed(52)
+  d <- data.frame(X, M = 2026 + 0.4 * (X + u), o, Y = rpois(400, exp(o)))
+  expect_error(mbco_k(Y ~ X + M + I(M^2) + I(M^3) + offset(o), "M", d, poisson()),
+    "Center or rescale the variables")
+})
+
+test_that("an uncentered covariate that glm() can handle is not refused", {
+  set.seed(1)
+  d <- data.frame(X = rep(0:1, 150), C = rnorm(300))
+  d$M <- 0.5 * d$X + 0.3 * d$C + rnorm(300)
+  d$Y <- 0.3 * d$M + rnorm(300)
+  for (spread in c(3, 5, 10, 20)) {
+    d$year <- 2026 + spread * d$C
+    expect_equal(mbco_k(Y ~ X * M + year + I(year^2), "M", d), 2)
+    expect_equal(mbco_k(Y ~ X * M + year + I(year^2) + I(year^3), "M", d), 2)
+  }
+})
+
+test_that("a mediator that is a time stamp after a covariate time is not refused", {
+  set.seed(1)
+  X <- rep(0:1, 100)
+  C <- runif(200, 0, 3600)
+  M <- 1.7e9 + C + 0.003 * X + rnorm(200, 0, 0.005)
+  d <- data.frame(X, C, M, Y = 20 * (M - 1.7e9 - C) + rnorm(200))
+  expect_equal(mbco_k(Y ~ X + M + C, "M", d), 1)
+})
+
+test_that("k is right when a factor and a covariate give columns of the same name", {
+  set.seed(42)
+  d <- data.frame(X = factor(rep(0:1, 100)), X1 = rnorm(200))
+  d$M <- 0.2 * (d$X == "1") + 0.4 * d$X1 + rnorm(200)
+  d$Y <- d$M + rnorm(200)
+  expect_equal(mbco_k(M ~ X + X1, "X", d), 1)
+  expect_equal(mbco_k(M ~ X * X1, "X", d), 2)
+  # Without an intercept, dropping one factor changes the coding of the other.
+  d$F <- factor(rep(c("a", "b", "c", "d"), 50))
+  d$X <- factor(sample(rep(0:1, 100)))
+  expect_equal(mbco_k(M ~ 0 + X + F, "X", d), 1)
+  expect_equal(mbco_k(M ~ 0 + F + X:F, "X", d), 4)
+  # Nothing is left without the tested path.
+  expect_equal(mbco_k(Y ~ 0 + M, "M", d), 1)
+  expect_equal(mbco_k(M ~ 0 + X, "X", d), 2)
+})
+
+test_that("k uses the rows and factor levels that glm() uses", {
+  set.seed(1)
+  d <- data.frame(X = rep(0:1, 100), C = rnorm(200), F = factor(sample(c("a", "b", "c"), 200, TRUE)))
+  d$M <- 0.5 * d$X + rnorm(200)
+  d$s <- rbinom(200, 5, plogis(0.3 * d$M))
+  d$f <- 5 - d$s
+  # No trials for the controls, so X:M cannot be told from M.
+  none <- transform(d, s = ifelse(X == 0, 0, s), f = ifelse(X == 0, 0, f))
+  expect_equal(mbco_k(cbind(s, f) ~ X * M + C, "M", none, binomial()), 1)
+  none <- transform(d, s = ifelse(F == "c", 0, s), f = ifelse(F == "c", 0, f))
+  expect_equal(mbco_k(cbind(s, f) ~ X + M * F, "M", none, binomial()), 2)
+  # An unused level makes glm() drop a contrast with fewer columns.
+  d$F <- factor(d$F, levels = c("a", "b", "c", "d"))
+  d$Y <- d$M + rnorm(200)
+  suppressWarnings(for (v in c("equal", "by_treatment")) {
+    p <- missingmed:::.mm_glm_provider(Y ~ X + M * C(F, contr.treatment, 1), M ~ X, gaussian(),
+      gaussian(), "X", "M", if (v == "by_treatment") "X")(d)
+    expect_equal(p[["k_b"]], 3)
+  })
+})
+
+test_that("k counts estimable parameters, not columns", {
   il <- sparse_level_implist()
-  expect_equal(missingmed:::.mm_drop_df(Y ~ X + M * F, "M", il[[1]]), 3)
-  expect_equal(missingmed:::.mm_drop_df(Y ~ X + M * F, "M", il[[2]]), 2)
-  expect_equal(missingmed:::.mm_drop_df(Y ~ X + M + F, "M", il[[2]]), 1)
+  expect_equal(mbco_k(Y ~ X + M * F, "M", il[[1]]), 3)
+  expect_equal(mbco_k(Y ~ X + M * F, "M", il[[2]]), 2)
+  expect_equal(mbco_k(Y ~ X + M + F, "M", il[[2]]), 1)
 })
 
 # ── K = 1 ───────────────────────────────────────────────────────────────────
