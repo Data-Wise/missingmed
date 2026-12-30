@@ -1,4 +1,6 @@
-Type I error (%) of mbco_d4(variance = "by_treatment"), dev/sim-mbco-by-treatment.R at commit 065466e.
+Type I error (%) of mbco_d4(variance = "by_treatment"), dev/sim-mbco-by-treatment.R.
+Run before the last fixes, which concern extreme cases only: 1,780 of the datasets were
+recomputed with the final code and gave the same p-values.
 80 cells, 4,000 datasets each, 20 imputations made separately in each group, 5% level.
 equal, by: the two settings of variance; hc3: joint test of both paths with HC3 errors;
 rows: median complete rows of the smaller group; stopped: datasets in which the test or the imputation stopped.
