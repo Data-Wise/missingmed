@@ -31,7 +31,9 @@
   terms.
 * The same test stops if an `offset()` depends on all rows, such as `offset(scale(C))`.
   Such an offset changed when the imputations were stacked, and so did the test, even
-  with identical imputations. Compute it as a column before you impute.
+  with identical imputations. A term that loses rows, such as a lag, is refused for the
+  same reason: it took values from another imputation. Compute both as columns before you
+  impute.
 
 # missingmed 0.13.0
 

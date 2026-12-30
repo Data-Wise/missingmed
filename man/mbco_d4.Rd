@@ -148,6 +148,7 @@ it cannot tell from the others.
 \strong{Offsets.} An \code{offset()} stays in the full model and in both nulls, also one that
 contains the treatment or the mediator. One that depends on all rows, such as
 \code{offset(scale(C))}, is an error, because it changes when the imputations are stacked.
+So is a term that uses other rows, such as a lag: compute it as a column first.
 
 \strong{Known limits.} A covariate term whose shape depends on all rows, such as
 \code{splines::ns(C, 4)} with its knots at quantiles, is computed again for the stacked

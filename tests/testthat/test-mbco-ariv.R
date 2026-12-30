@@ -432,6 +432,28 @@ test_that("a list that is not a family is refused", {
   expect_error(mbco_d4(list(d, d), Y ~ X + M, M ~ X, list(), treatment = "X", mediator = "M"), "'family' not recognized")
 })
 
+test_that("a lag inside a formula is refused, and one computed before is not", {
+  set.seed(14)
+  lag1 <- function(x) c(NA, x[-length(x)])
+  d <- data.frame(X = rep(0:1, 100), E = runif(200, 1, 8))
+  d$M <- 0.8 * d$X + rnorm(200)
+  d$Y <- rpois(200, 4 * exp(0.06 * d$M))
+  d$L <- lag1(d$E)
+  test <- function(fy, fm = M ~ X) mbco_d4(list(d, d), fy, fm, poisson(), treatment = "X", mediator = "M")
+  expect_error(test(Y ~ X + M + offset(log(lag1(E)))), "depends on other rows, such as a lag")
+  expect_error(test(Y ~ X + M, M ~ X + lag1(E)), "depends on other rows, such as a lag")
+  d <- d[-1, ]
+  expect_no_error(test(Y ~ X + M + offset(log(L)), M ~ X + L))
+})
+
+test_that("a factor without an intercept absorbs a shift of the offset", {
+  set.seed(1)
+  d <- data.frame(X = rep(0:1, 60), S = factor(rep(1:3, 40)), E = runif(120, 1, 8), M = rnorm(120))
+  d$Y <- rpois(120, d$E * exp(0.2 * d$M))
+  p <- function(f) mbco_d4(list(d, d), f, M ~ X, poisson(), treatment = "X", mediator = "M")[["p"]]
+  expect_equal(p(Y ~ 0 + S + X + M + offset(log(E / sum(E)))), p(Y ~ 0 + S + X + M + offset(log(E))))
+})
+
 test_that("infer() and sensitivity_mnar() accept offsets", {
   skip_if_not_installed("mice")
   set.seed(1)
