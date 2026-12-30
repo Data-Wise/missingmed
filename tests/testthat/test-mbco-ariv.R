@@ -470,15 +470,19 @@ test_that("infer() and sensitivity_mnar() accept offsets", {
   expect_no_error(sensitivity_mnar(md, delta = c(0, 0.5), type = "mbco"))
 })
 
-test_that("an exact combination of plain variables is left out silently", {
+test_that("a column with a large mean that is left out gives a warning", {
   set.seed(1)
   d <- data.frame(X = rep(0:1, 100), year = 2020 + 5 * rnorm(200), born = 1990 + 5 * rnorm(200))
   d$age <- d$year - d$born
   d$M <- 0.8 * d$X + rnorm(200)
   d$Y <- 0.3 * d$M + rnorm(200)
   test <- function(f) mbco_d4(list(d, d), f, M ~ X, treatment = "X", mediator = "M")[["p"]]
-  expect_silent(p <- test(Y ~ X + M + age + year + born))
+  expect_warning(p <- test(Y ~ X + M + age + year + born), "'born'.*harmless if it is an exact combination")
   expect_equal(p, test(Y ~ X + M + age + year))
+  # A power that was computed as a column has lost its digits just the same.
+  d$year <- 2026 + 0.4 * rnorm(200)
+  for (k in 2:4) d[[paste0("year", k)]] <- d$year^k
+  expect_warning(test(Y ~ X + M + year + year2 + year3 + year4), "'year4'")
 })
 
 test_that("array responses and offsets work as in glm()", {
@@ -499,6 +503,8 @@ test_that("an offset that changes in the stacked data is refused", {
   test <- function(f, K) mbco_d4(rep(list(d), K), f, M ~ X, treatment = "X", mediator = "M")[["d_S"]]
   expect_error(test(Y ~ X + M + offset(scale(Z)), 2), "changes when the imputations are stacked")
   expect_error(test(Y ~ X + M + offset(I(1e9 + scale(Z))), 2), "changes when the imputations are stacked")
+  # A running total goes on into the next imputation.
+  expect_error(test(Y ~ X + M + offset(cumsum(abs(Z))), 2), "changes when the imputations are stacked")
   # Centering within an imputation only moves the intercept.
   moved <- list(d, transform(d, Z = Z + 0.3 * (seq_len(120) <= 10)))
   p <- function(f) mbco_d4(moved, f, M ~ X, treatment = "X", mediator = "M")[["p"]]

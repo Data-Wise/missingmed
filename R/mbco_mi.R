@@ -292,6 +292,11 @@
     from <- rep(seq_along(rows), rows)
     change <- change - stats::ave(change, from)
     before <- before - stats::ave(before, from)
+    # That holds for a mean over all rows, but not for a running total: the same rows
+    # twice must give the same offsets twice.
+    twice <- frame(rbind(implist[[1L]], implist[[1L]]))
+    twice <- matrix(as.numeric(stats::model.offset(twice)), ncol = 2L)
+    change <- c(change, twice[, 2L] - twice[, 1L])
   }
   if (max(abs(change)) > rounding + 1e-8 * max(abs(before))) {
     stop("The offset in ", text, " changes when the imputations are stacked. Compute it as a ",
@@ -330,7 +335,7 @@
       if (all(used)) next
       # What the columns left out have of their own, and whether it is more than rounding.
       own <- sqrt(colMeans(qr.qty(q, x[, j[!used], drop = FALSE])^2 * (seq_len(nrow(x)) > q$rank)))
-      real <- !is.na(own) & own > 30 * rounding[!used]
+      real <- is.na(own) | own > 30 * rounding[!used]
       out <- j[!used]
       if (any(real & design$tested[out])) {
         stop("Imputation ", i, ": in the ", model, " model, ",
@@ -338,17 +343,16 @@
           " is too close to a combination of the other terms to be tested. Center its variable ",
           "first: for example, use C - 2000 for a calendar year C.", call. = FALSE)
       }
-      # A computed term such as I(C^4) may have lost its digits; a plain variable has not.
       spread <- apply(x[, out, drop = FALSE], 2L, stats::sd)
-      far <- spread > 0 & design$size[out] > 100 * spread &
-        !colnames(x)[out] %in% names(implist[[i]])
+      far <- spread > 0 & design$size[out] > 100 * spread
       left_out <- union(left_out, colnames(x)[out[real | far]])
     }
   }
   if (length(left_out)) {
     warning("The MBCO test leaves out ", paste0("'", left_out, "'", collapse = ", "),
-      ", which cannot be told from a combination of the other terms. If that is not intended, ",
-      "center the variable: for example, use C - 2000 for a calendar year C.", call. = FALSE)
+      ", which cannot be told from a combination of the other terms. That is harmless if it is an ",
+      "exact combination of them, such as age, year and year of birth. If not, center the ",
+      "variable: for example, use C - 2000 for a calendar year C.", call. = FALSE)
   }
   invisible(NULL)
 }

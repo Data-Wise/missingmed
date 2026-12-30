@@ -42,7 +42,7 @@
   # tiny here can still be large in the other group.
   exact <- vapply(list(g, !g), function(rows) {
     z <- design$x[rows, , drop = FALSE]
-    size <- sqrt(colSums(z^2))
+    size <- apply(abs(z), 2L, max)
     z <- sweep(z[, size > 0, drop = FALSE], 2L, size[size > 0], "/")
     left <- y[rows]
     if (ncol(z)) {
