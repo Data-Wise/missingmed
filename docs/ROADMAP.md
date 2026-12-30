@@ -74,6 +74,10 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   for the direct and total effects, and the `pool()` table shows the seven effects. See
   the [release checklist](PLAN-release-0.13.0.md).
 
+- v0.14.0 is a release candidate. The MBCO test can use one error variance per treatment
+  group, and is right for variables with a large mean. See the
+  [release checklist](PLAN-release-0.14.0.md).
+
 ## R-universe verification for v0.11.2
 
 [Data-Wise R-universe](https://data-wise.r-universe.dev/missingmed) published
