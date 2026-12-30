@@ -228,6 +228,35 @@ triggers <- list(
     a$M[3] <- -1
     msg_of(mbco_d4(list(a, b), Y ~ log(M) + X, M ~ X, treatment = "X", mediator = "M"))
   },
+  "is mostly rounding error" = function() {
+    far <- transform(d, M = 1e6 + M)
+    msg_of(mbco_d4(list(far, far), Y ~ X + M + I(M^2) + I(M^3), M ~ X, treatment = "X", mediator = "M"))
+  },
+  "is too close to a combination of the other terms" = function() {
+    far <- transform(d, M = 1e12 + M)
+    msg_of(mbco_d4(list(far, far), Y ~ X * M, M ~ X, treatment = "X", mediator = "M"))
+  },
+  "The MBCO test leaves out" = function() {
+    far <- transform(d, C = 2026 + 0.4 * C)
+    warn_of(mbco_d4(list(far, far), Y ~ X + M + C + I(C^2) + I(C^3) + I(C^4), M ~ X,
+      treatment = "X", mediator = "M"))
+  },
+  "changes when the imputations are stacked" = function() {
+    msg_of(mbco_d4(list(d, d), Y ~ X + M + offset(scale(C)), M ~ X, treatment = "X", mediator = "M"))
+  },
+  "depends on other rows, such as a lag" = function() {
+    lag1 <- function(x) c(NA, x[-length(x)])
+    msg_of(mbco_d4(list(d, d), Y ~ X + M + lag1(C), M ~ X, treatment = "X", mediator = "M"))
+  },
+  "is not a special case of the full model" = function() {
+    f <- transform(d, X = factor(X), A = factor(rep(1:4, 50)), B = factor(rep(1:5, 40)))
+    msg_of(mbco_d4(list(f, f), Y ~ X + M, M ~ 0 + X:C + X:A + A:B, treatment = "X", mediator = "M"))
+  },
+  "fits every row of a treatment group exactly" = function() {
+    exact <- transform(d, M = ifelse(X == 1, 1, M))
+    msg_of(suppressWarnings(mbco_d4(list(exact, exact), Y ~ X + M, M ~ X, treatment = "X",
+      mediator = "M", variance = "by_treatment")))
+  },
   "Under ariv = \"fixed\"" = function() src(missingmed:::.mm_d4_pool),
   "not available for method = \"ipw\"" = function() {
     msg_of(sensitivity_mnar(md_of("glm, IPW"), delta = c(0, 0.5)))
