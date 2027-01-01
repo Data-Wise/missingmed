@@ -253,6 +253,19 @@ Two problems are in every version up to 0.28.0:
   robust ones that regmedint reports. The estimates are right. Refit such an
   analysis with medfit 0.29.0 or later.
 
+Two more problems need a covariate that is far from 0 for its spread, such as a raw
+calendar year or day number, together with its square. Rounding can then make standard
+errors wrong, often without a warning, or `NaN`. The estimates are right. Center the
+covariate and fit again.
+
+* **`method = "ipw"` with `se_type = "sandwich"`** (the default) and medfit before 0.30.0.
+  With a treatment-by-mediator interaction, the standard errors of `nde`, `te` and
+  `int_ref` could be wrong. With a raw day number, so could those of `a`, `b` and
+  `c_prime` and the intervals of `infer(type = "mc")`, also without an interaction.
+* **A treatment-by-mediator interaction and a raw day number**, with `method = "mi"` or
+  `"ipw"` and any medfit version. The standard errors of `int_ref`, `nde` and `te` in the
+  pooled result can be wrong. Updating medfit does not fix this one.
+
 Check your version with `packageVersion("medfit")`. medfit's
 [changelog](https://data-wise.github.io/medfit/news/index.html) has the details.
 

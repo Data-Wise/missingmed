@@ -30,8 +30,8 @@ The **S4 API was removed in 0.6.0**: `set_sem`/`run_sem`/`pool_sem`/`fit_model`/
 
 ## Dependencies (gotchas)
 
-- Imports: `S7`, **`medfit (>= 0.19.0)`** (the MBCO refits of structural equation models read its outcome record; CI pins 0.29.0), **`RMediation (>= 1.12.0)`** (the t draws need its `df` argument; CI pins the v1.12.2 commit), `mice`, **`lavaan (>= 0.7-3)`**, `sandwich`, `tibble`, `broom`, `rlang`.
-- **medfit and RMediation are on CRAN** (0.21.3 and 1.11.3, checked 2026-12-26), but the RMediation floor is above CRAN's version, so `DESCRIPTION` has `Remotes: RMediation=Data-Wise/rmediation@v1.12.2`; drop it when CRAN has 1.12.0 or later. `Remotes:` must **name-qualify RMediation** (the repo is `rmediation`, the package `RMediation`, and the plain form breaks pak).
+- Imports: `S7`, **`medfit (>= 0.19.0)`** (the MBCO refits of structural equation models read its outcome record; CI pins 0.31.0), **`RMediation (>= 1.12.0)`** (the t draws need its `df` argument; CI pins the v1.13.0 commit), `mice`, **`lavaan (>= 0.7-3)`**, `sandwich`, `tibble`, `broom`, `rlang`.
+- **medfit and RMediation are on CRAN** (0.21.3 and 1.11.3, checked 2026-12-26), but the RMediation floor is above CRAN's version, so `DESCRIPTION` has `Remotes: RMediation=Data-Wise/rmediation@v1.13.0`; drop it when CRAN has 1.12.0 or later. `Remotes:` must **name-qualify RMediation** (the repo is `rmediation`, the package `RMediation`, and the plain form breaks pak).
 - Inference namespace is **`RMediation`** (capital), not `rmediation`.
 
 ## Build / test / check
