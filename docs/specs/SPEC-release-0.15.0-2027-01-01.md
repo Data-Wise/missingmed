@@ -66,8 +66,8 @@ interval for `pie` and `treatment_level = 1` the one for `nie`. `int_med = nie -
 - B7. The few-imputations warning applies as before. So does the link-scale warning, with the same class and frequency, but it
   names `a * theta3`.
 - B8. The help page says what is estimated: the mediated interaction for a one-unit increase in treatment. It does not
-  depend on where a continuous treatment has its zero, if the intercepts and main effects are estimated freely, but it does depend on its unit (the
-  square of the unit).
+  depend on where a continuous treatment has its zero, if the intercepts and main effects are estimated
+  freely, but it does depend on its unit (the square of the unit).
 
 **Evidence needed.** All four numbers equal a direct call to `RMediation::ci()` on the two coefficients for both kinds of
 draws, in a case where the df of `a`, `b`, `theta3` and `int_med` differ and are small, and the covariance is not 0. The
