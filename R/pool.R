@@ -36,6 +36,9 @@
 #' interval are `NA`. For `nie` and `pie` use [infer()] with `treatment_level = 1` and
 #' `0`; missingmed has no interval for `int_med` alone. The standard errors take the covariate means of
 #' each completed dataset as known.
+#' When rounding has destroyed the standard errors of `int_ref`, `nde` and the total
+#' effect, which can happen with a covariate far from 0 and its square, they are `NA`
+#' with a warning of class `missingmed_lost_variance_warning`.
 #'
 #' @references Rubin, D. B. (1987). *Multiple Imputation for Nonresponse in
 #'   Surveys*. Wiley.
@@ -343,13 +346,23 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     do.call(rbind, lapply(aligned, `[[`, "est")),
     vapply(fits, .interaction_m_ref, numeric(1))
   )
-  within <- Reduce(`+`, Map(function(x, w) {
-    A <- rbind(diag(length(w)), w)
-    A %*% x$vcov %*% t(A)
-  }, aligned, weights)) / m
+  within <- Reduce(`+`, Map(function(fit, x, w) {
+    v <- .m_ref_cov(fit, x$vcov, w)
+    rbind(cbind(x$vcov, v[nms]), c(v[nms], v[["m_ref"]]))
+  }, fits, aligned, weights)) / m
+  k <- length(nms) + 1L # the row of m_ref
+  # A term that could not be estimated has NA in U as well: nothing was lost there.
+  lost <- is.na(within[k, k]) && !anyNA(U)
+  if (lost) {
+    within[k, ] <- within[, k] <- 0
+    warning(structure(class = c("missingmed_lost_variance_warning", "warning", "condition"), list(
+      message = paste0("The standard errors of int_ref, nde and total_effect are NA, because rounding ",
+        "has destroyed them. Center the covariates that are far from 0, such as a calendar year or ",
+        "a day number, before you square or multiply them, and fit again. For method = \"ipw\" with ",
+        "medfit before 0.30.0, updating medfit and fitting again also helps."), call = NULL)))
+  }
   between <- if (m > 1) stats::cov(Q) else 0 * within
 
-  k <- length(nms) + 1L # the row of m_ref
   m_star <- fits[[1]]@m_star
   gradient <- function(...) {
     g <- c(...)
@@ -366,6 +379,7 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   rows <- c(nms, .effect_rows)
   enlarge <- function(S, coefs) {
     V <- jac %*% unname(S) %*% t(jac)
+    if (lost) V[jac[, k] != 0, ] <- V[, jac[, k] != 0] <- NA_real_
     dimnames(V) <- list(rows, rows)
     V[nms, nms] <- coefs # unchanged to the last bit
     V
@@ -387,6 +401,91 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   if ("b0" %in% nms) w[["b0"]] <- 1
   w[paste0("m_", covs, recycle0 = TRUE)] <- cbar[covs]
   w
+}
+
+# Covariance of the reference mean w'q of one fit with its estimates q, and its
+# variance (the element "m_ref").
+#
+# w'Vw is a small difference of huge terms when a covariate is far from 0 for its
+# spread and its square is in the model too, such as a raw day number. `loss` is the
+# largest value that w'Vw could have, over the value it has: about 16 - log10(loss)
+# digits are right. A negative variance in V means that V itself is lost. When too
+# few digits are right, the numbers come from the rows of the mediator model instead
+# (.m_ref_cov_rows()). If those cannot be used and nothing reliable is left, all are NA.
+.m_ref_cov <- function(fit, V, w) {
+  cov <- stats::setNames(drop(V %*% w), colnames(V))
+  v <- sum(w * cov)
+  out <- c(cov, m_ref = v)
+  used <- diag(V)[w != 0]
+  if (anyNA(out) || all(used == 0)) return(out)
+  largest <- sum(abs(w[w != 0]) * sqrt(pmax(used, 0)))^2
+  loss <- if (any(used < 0)) -Inf else largest / v
+  if (loss > 0 && loss < 1e6) return(out)
+  exact <- .m_ref_cov_rows(fit, V, w)
+  if (!is.null(exact)) return(exact)
+  unusable <- loss < 0 || loss > 1e10
+  if (unusable && identical(fit@source_package, "lavaan") && all(used >= 0)) {
+    # A constraint can make the variance 0, and w'Vw is then rounding error of either
+    # sign. What matters is whether that error is small in the direct effect,
+    # c_prime + theta3 * m_ref, next to the variance from the paths.
+    out[["m_ref"]] <- max(v, 0)
+    t3 <- fit@interaction^2
+    unusable <- 1e-14 * largest * t3 > 1e-4 * (V["c_prime", "c_prime"] + t3 * V["a", "a"])
+  }
+  if (unusable) out[] <- NA_real_
+  out
+}
+
+# The same from the rows of the mediator regression, which medfit keeps with @data.
+# The covariates are shifted to their reference values, so the intercept of the
+# shifted model is the reference mean, and its variance is not a difference. NULL
+# when the rows do not give the coefficients and the standard error of the fit.
+.m_ref_cov_rows <- function(fit, V, w) {
+  data <- fit@data
+  covs <- attr(data, "medfit_covariate_rows")
+  x <- data[[fit@treatment]]
+  y <- data[[fit@mediator]]
+  nms <- c("b0", paste0("m_", c(fit@treatment, colnames(covs))))
+  if (is.null(covs) || !is.numeric(x) || !is.numeric(y) || nrow(covs) != length(y) ||
+    !all(nms %in% names(w)) || !all(names(w)[w != 0] %in% nms)) {
+    return(NULL)
+  }
+  wt <- attr(data, "medfit_weights")
+  if (is.null(wt)) wt <- rep(1, length(y))
+  offset <- attr(data, "medfit_offset_rows")
+  if (!is.null(offset)) y <- y - offset
+  Z <- cbind(1, x, sweep(covs, 2, w[nms[-(1:2)]]))
+  used <- wt > 0
+  if (anyNA(Z) || anyNA(y) || anyNA(wt)) return(NULL)
+  Z <- sqrt(wt[used]) * Z[used, , drop = FALSE]
+  y <- sqrt(wt[used]) * y[used]
+  size <- sqrt(colSums(Z^2))
+  # the stored rows of a treatment-by-covariate term are those without treatment, all 0
+  if (any(size == 0)) return(NULL)
+  qz <- qr(sweep(Z, 2, size, "/"), tol = 1e-12)
+  if (qz$rank < ncol(Z) || nrow(Z) <= ncol(Z)) return(NULL)
+  # rows: coefficients of the shifted model; columns: observations. qr() moves
+  # columns only when the rank is deficient.
+  P <- backsolve(qr.R(qz), t(qr.Q(qz))) / size
+  beta <- drop(P %*% y)
+  e <- qr.resid(qz, y)
+  candidates <- list(
+    model = tcrossprod(P) * sum(e^2) / (nrow(Z) - ncol(Z)),
+    sandwich = tcrossprod(P * rep(e / (1 - rowSums(qr.Q(qz)^2)), each = nrow(P)))
+  )
+  same <- function(new, old) isTRUE(abs(new - old) <= 1e-5 * abs(old))
+  if (!same(beta[[2]], fit@a_path)) return(NULL)
+  ok <- vapply(candidates, function(S) same(S[2, 2], V["a", "a"]), logical(1))
+  if (!any(ok)) return(NULL)
+  S <- candidates[[which(ok)[[1]]]]
+  # Separate regressions: no covariance with the outcome model. The intercept of the
+  # fit is m_ref - sum(w * slopes).
+  cov <- stats::setNames(numeric(length(w)), names(w))
+  cov[nms[-1]] <- S[1, -1]
+  cov[["a"]] <- S[1, 2]
+  cov[["b0"]] <- S[1, 1] - sum(w[nms[-(1:2)]] * S[1, -(1:2)])
+  if ("m_(Intercept)" %in% names(w)) cov[["m_(Intercept)"]] <- cov[["b0"]]
+  c(cov, m_ref = S[1, 1])
 }
 
 # Per-coefficient interval at `level` on the Rubin t reference already in the

@@ -51,6 +51,7 @@ otherwise, each was caught on 2026-12-25 with medfit 0.27.0 by the tests named.
 | D4 | drop the square in `nu` (`R/mbco_mi.R`) | `test-mbco-df.R` |
 | `X:M` estimand | `b + theta3 * x` becomes `b - theta3 * x` (`R/infer.R`) | `test-pool-interaction.R`, `test-e2e-pipeline.R` |
 | `X:M` standard errors | no between-imputation variance for the reference mean, `m_star` left out, or a Wald test shown for `pie` (`R/pool.R`; 2026-12-27, medfit 0.29.0) | `test-pool-interaction.R` |
+| `X:M` standard errors, raw covariate | `.m_ref_cov()` always returns the covariance matrix result, the rows are not shifted, or the sandwich is used for a model-based fit (`R/pool.R`; 2027-01-01, medfit 0.31.0) | `test-pool-interaction.R` |
 | IPW weights | use `p` instead of `1 / p` (`R/ipw_run.R`) | `test-ipw-sequential.R`, `test-ipw-stack.R` |
 | IPW standard errors | multiply the fitted variance by 1.2 (`R/ipw_run.R`) | `test-ipw.R` |
 | IPW stacked variance | flip the sign of the weight-score term (`R/ipw_stack.R`) | `test-ipw-stack.R` |
