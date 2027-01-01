@@ -47,7 +47,7 @@ them. \code{int_med}, \code{pie} and \code{nie} are products of coefficients, so
 interval are \code{NA}. For \code{nie} and \code{pie} use \code{\link[=infer]{infer()}} with \code{treatment_level = 1} and
 \code{0}; missingmed has no interval for \code{int_med} alone. The standard errors take the covariate means of
 each completed dataset as known.
-When rounding has destroyed the standard errors of \code{int_ref}, \code{nde} and the total
+When rounding may have destroyed the standard errors of \code{int_ref}, \code{nde} and the total
 effect, which can happen with a covariate far from 0 and its square, they are \code{NA}
 with a warning of class \code{missingmed_lost_variance_warning}.
 }

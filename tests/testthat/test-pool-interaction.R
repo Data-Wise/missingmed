@@ -641,6 +641,26 @@ test_that("negative variances and unusable rows are not taken for a result", {
   covs <- which(p$w != 0)
   diag(bad$V)[covs] <- -abs(diag(bad$V)[covs])
   expect_true(all(is.na(do.call(missingmed:::.m_ref_cov, bad))))
+  # The rows are there, but the variance of `a` is not theirs: the matrix is lost, even
+  # when the loss looks small (sandwich of medfit before 0.30.0).
+  p <- m_ref_parts(shifted_fit(2000))
+  expect_false(anyNA(do.call(missingmed:::.m_ref_cov, p)))
+  p$V["a", "a"] <- 3 * p$V["a", "a"]
+  expect_identical(do.call(missingmed:::.m_ref_cov_rows, p), NA)
+  expect_true(all(is.na(do.call(missingmed:::.m_ref_cov, p))))
+  # The model and sandwich variances of `a` are close here and those of the reference
+  # mean are not, so an inexact variance of `a` does not say which one the fit used.
+  set.seed(3)
+  n <- 1000
+  d <- data.frame(z = sample(-5:5, n, TRUE), X = rbinom(n, 1, 0.5))
+  d$M <- 0.5 * d$X + 0.1 * d$z + rnorm(n) * (0.1 + (d$z / 2)^2)
+  d$Y <- 0.2 * d$X + 0.4 * d$M + 0.6 * d$X * d$M + rnorm(n)
+  p <- m_ref_parts(medfit::fit_mediation(Y ~ X * M + z + I(z^2), M ~ X + z + I(z^2), data = d,
+    treatment = "X", mediator = "M"))
+  expect_false(identical(do.call(missingmed:::.m_ref_cov_rows, p), NA))
+  hc <- sandwich::vcovHC(stats::lm(M ~ X + z + I(z^2), d), type = "HC3")["X", "X"]
+  p$V["a", "a"] <- (hc + p$V["a", "a"]) / 2
+  expect_identical(do.call(missingmed:::.m_ref_cov_rows, p), NA)
   # a term of the treatment by a covariate is stored as a column of 0 (medfit warns
   # that the paths are then those at covariate 0)
   by_cov <- function(shift) suppressWarnings(shifted_fit(shift, formula_m = M ~ X * o + z + I(z^2)))
