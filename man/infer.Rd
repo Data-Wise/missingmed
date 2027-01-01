@@ -19,8 +19,8 @@ object's \verb{@conf_level}, itself \code{0.95} unless set in \code{\link[=set_m
 constrained fit chose; \code{"own"} uses each imputation's own winning branch,
 matches the \code{D4} and \code{r4} of missingmed 0.4.0 on full-rank designs, and
 can be liberal at high missingness; see \code{\link[=mbco_d4]{mbco_d4()}}),
-and \code{treatment_level} (for \code{"mc"} on a model with an \code{X:M} term, and
-only there: the treatment level \eqn{x} at which the indirect effect
+and \code{treatment_level} (for \code{"mc"} with \code{effect = "indirect"} on a model with an
+\code{X:M} term, and only there: the treatment level \eqn{x} at which the indirect effect
 \eqn{a (b + \theta_3 x)} is evaluated, that is, the effect of a one-unit
 increase in X through M with X held at \eqn{x} in the outcome model. For
 a 0/1 treatment, \code{1} gives the total natural indirect effect and \code{0} the
@@ -113,16 +113,20 @@ one of those classes muffles the entire combined warning.
 \section{The mediated interaction (\code{int_med})}{
 
 In a model with an \code{X:M} term, \code{effect = "int_med"} gives the interval for \eqn{a \theta_3},
-the part of the indirect effect that comes from the interaction: the total natural
-indirect effect (\code{treatment_level = 1}) minus the pure one (\code{treatment_level = 0};
-VanderWeele, 2014). It is for a one-unit increase in the treatment. If both models have an
-intercept it does not depend on where the treatment has its zero, but it does depend on
-its unit: with the treatment in half units it is a quarter as large.
+for a one-unit increase in the treatment. With normal models it is the mediated interaction of
+VanderWeele (2014): the part of the indirect effect that comes from the interaction, or the
+total natural indirect effect (\code{treatment_level = 1}) minus the pure one
+(\code{treatment_level = 0}). With a \code{yreg} such as \code{"logistic"} it is the same product of
+coefficients on the link scale, which need not equal that difference.
+
+It does not depend on where the treatment has its zero, if both models have an intercept
+and no fixed coefficients. It does depend on the unit of the treatment: with the treatment
+in half units it is a quarter as large.
 
 The draws are those of the next section, for \eqn{a} and \eqn{\theta_3}. In a simulation with
 the mediator missing for about a third of the cases, 5 or 20 imputations and \code{n} of 100 or 300,
 95\% intervals covered the true value in 94.5\% to 100\% of datasets. When the effect was not zero,
-most misses were intervals below it. \code{Estimate} is the mean of the product under normal
+most misses were intervals between zero and the effect. \code{Estimate} is the mean of the product under normal
 draws, \eqn{a \theta_3} plus the pooled covariance of the two, so it can differ from the
 \code{int_med} row of \code{\link[=pool]{pool()}}.
 }

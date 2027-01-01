@@ -68,16 +68,20 @@
 #'
 #' @section The mediated interaction (`int_med`):
 #' In a model with an `X:M` term, `effect = "int_med"` gives the interval for \eqn{a \theta_3},
-#' the part of the indirect effect that comes from the interaction: the total natural
-#' indirect effect (`treatment_level = 1`) minus the pure one (`treatment_level = 0`;
-#' VanderWeele, 2014). It is for a one-unit increase in the treatment. If both models have an
-#' intercept it does not depend on where the treatment has its zero, but it does depend on
-#' its unit: with the treatment in half units it is a quarter as large.
+#' for a one-unit increase in the treatment. With normal models it is the mediated interaction of
+#' VanderWeele (2014): the part of the indirect effect that comes from the interaction, or the
+#' total natural indirect effect (`treatment_level = 1`) minus the pure one
+#' (`treatment_level = 0`). With a `yreg` such as `"logistic"` it is the same product of
+#' coefficients on the link scale, which need not equal that difference.
+#'
+#' It does not depend on where the treatment has its zero, if both models have an intercept
+#' and no fixed coefficients. It does depend on the unit of the treatment: with the treatment
+#' in half units it is a quarter as large.
 #'
 #' The draws are those of the next section, for \eqn{a} and \eqn{\theta_3}. In a simulation with
 #' the mediator missing for about a third of the cases, 5 or 20 imputations and `n` of 100 or 300,
 #' 95% intervals covered the true value in 94.5% to 100% of datasets. When the effect was not zero,
-#' most misses were intervals below it. `Estimate` is the mean of the product under normal
+#' most misses were intervals between zero and the effect. `Estimate` is the mean of the product under normal
 #' draws, \eqn{a \theta_3} plus the pooled covariance of the two, so it can differ from the
 #' `int_med` row of [pool()].
 #'
@@ -119,8 +123,8 @@
 #'   constrained fit chose; `"own"` uses each imputation's own winning branch,
 #'   matches the `D4` and `r4` of missingmed 0.4.0 on full-rank designs, and
 #'   can be liberal at high missingness; see [mbco_d4()]),
-#'   and `treatment_level` (for `"mc"` on a model with an `X:M` term, and
-#'   only there: the treatment level \eqn{x} at which the indirect effect
+#'   and `treatment_level` (for `"mc"` with `effect = "indirect"` on a model with an
+#'   `X:M` term, and only there: the treatment level \eqn{x} at which the indirect effect
 #'   \eqn{a (b + \theta_3 x)} is evaluated, that is, the effect of a one-unit
 #'   increase in X through M with X held at \eqn{x} in the outcome model. For
 #'   a 0/1 treatment, `1` gives the total natural indirect effect and `0` the
@@ -179,7 +183,8 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   draws <- match.arg(draws)
   effect <- match.arg(effect)
   .check_infer_dots(...)
-  .check_effect(effect, type)
+  xm <- length(object@per_imputation) > 0L && .has_xm(object@per_imputation[[1L]])
+  .check_effect(effect, type, xm, treatment_level)
   .warn_ignored(supplied, type)
   # NULL (not 0.95) is the default so that "unspecified" is distinguishable from
   # "specified as 0.95": an explicit level= still wins, and otherwise the level
@@ -393,7 +398,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   type <- match.arg(type)
   draws <- match.arg(draws)
   effect <- match.arg(effect)
-  .check_effect(effect, type)
+  .check_effect(effect, type, .has_xm(object@pooled), treatment_level)
   level <- level %||% object@conf_level
   if (type == "mbco") {
     stop("MBCO does not commute with Rubin's rules; it needs the per-imputation ",
@@ -404,14 +409,25 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   .mc_interval(object, level, n.mc, treatment_level, draws, effect)
 }
 
-# MBCO tests the whole indirect effect. Its p-value next to a request for the
-# mediated interaction would be read as a test of that, so it is refused.
-.check_effect <- function(effect, type) {
-  if (identical(effect, "int_med") && identical(type, "mbco")) {
+# `effect = "int_med"` where it has no meaning. MBCO tests the whole indirect
+# effect, and its p-value next to a request for the mediated interaction would be
+# read as a test of that. Called before any warning.
+.check_effect <- function(effect, type, has_xm, treatment_level) {
+  if (!identical(effect, "int_med")) return(invisible(TRUE))
+  if (identical(type, "mbco")) {
     stop("The MBCO test does not test `int_med`: its null is that the whole ",
       "indirect effect is zero. Use type = \"mc\" for an interval for `int_med`.",
       call. = FALSE
     )
+  }
+  if (!has_xm) {
+    stop("`effect = \"int_med\"` needs a treatment-by-mediator interaction in the ",
+      "outcome model (`Y ~ X * M + ...`). This model has none, so its mediated ",
+      "interaction is 0.", call. = FALSE)
+  }
+  if (!is.null(treatment_level)) {
+    stop("`int_med` does not depend on the treatment level: it is a * theta3. ",
+      "Drop `treatment_level`.", call. = FALSE)
   }
   invisible(TRUE)
 }
@@ -522,15 +538,6 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   }
   is_int <- .has_xm(pooled)
   int_med <- identical(effect, "int_med")
-  if (int_med && !is_int) {
-    stop("`effect = \"int_med\"` needs a treatment-by-mediator interaction in the ",
-      "outcome model (`Y ~ X * M + ...`). This model has none, so its mediated ",
-      "interaction is 0.", call. = FALSE)
-  }
-  if (int_med && !is.null(treatment_level)) {
-    stop("`int_med` does not depend on the treatment level: it is a * theta3. ",
-      "Drop `treatment_level`.", call. = FALSE)
-  }
   .warn_link_scale(pooled, .outcome_link(object), effect)
   # An aliased path coefficient (its predictor collinear with others, or
   # constant, in some imputation) pools to NA, and RMediation then fails

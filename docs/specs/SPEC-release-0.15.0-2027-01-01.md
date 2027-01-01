@@ -66,7 +66,7 @@ interval for `pie` and `treatment_level = 1` the one for `nie`. `int_med = nie -
 - B7. The few-imputations warning applies as before. So does the link-scale warning, with the same class and frequency, but it
   names `a * theta3`.
 - B8. The help page says what is estimated: the mediated interaction for a one-unit increase in treatment. It does not
-  depend on where a continuous treatment has its zero, if both models have an intercept, but it does depend on its unit (the
+  depend on where a continuous treatment has its zero, if both models have an intercept and no fixed coefficients, but it does depend on its unit (the
   square of the unit).
 
 **Evidence needed.** All four numbers equal a direct call to `RMediation::ci()` on the two coefficients for both kinds of
@@ -76,7 +76,7 @@ random and imputed by group, 5 and 20 imputations, n = 100 and 300, at least 2,0
 at least 93.5% in every setting: `a` 0, `theta3` 0, both 0, and neither 0.
 
 Result, 2027-01-01 (`dev/sim-int-med-interval.R`, 2,000 datasets in each of 16 settings): coverage 94.5% to 100%. If the
-effect is not 0, most misses are intervals that lie below it (up to 4.5%, against 2.5%), because the product is skewed.
+effect is not 0, most misses are intervals between 0 and the effect (up to 4.5%, against 2.5%), because the product is skewed.
 
 ## C. Two-level factor mediator
 
