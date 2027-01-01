@@ -34,6 +34,7 @@ small example.
 | `non-integer #successes` *(warning)* | `method = "ipw"` with a binomial model | nothing: `glm()` expects counts, and weights are not whole numbers. The estimates and robust standard errors are not affected |
 | `did not converge on imputation` | a lavaan fit did not converge | simplify the model, or `fit_args = list(control = list(iter.max = 5000))` |
 | `wrong for it with medfit` | `glm` with `X:M` and an offset in the mediator model, medfit before 0.27.0 | install medfit 0.27.0 or later |
+| `may have destroyed them` *(warning)* | `X:M` and a covariate far from 0 with its square, such as a raw year or day number; most often with `engine = "lavaan"`, or with `method = "ipw"` and medfit before 0.30.0 | center the covariate, or with `method = "ipw"` update medfit, and fit again |
 | `was deprecated in missingmed` *(warning)* | arguments passed through `run(...)` | set them with `fit_args` in `set_md_mediation()`; see [below](#passing-arguments-through-run-is-deprecated) |
 
 ## The interval and the test: `infer()`

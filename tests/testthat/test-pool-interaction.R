@@ -525,3 +525,221 @@ test_that("a repeated lavaan label is pooled, and refused when the order is uncl
   fit@per_imputation[[2]] <- o
   expect_error(missingmed::pool(fit), "no matching names")
 })
+
+# A covariate far from 0 with its square, such as a raw day number: the variance of
+# the reference mean is lost in rounding when it is computed from the covariance
+# matrix of the coefficients. Centering the covariate does not change the model, so
+# both fits must give the same standard errors.
+raw_and_centered <- function(seed = 2, method = "ipw", base = 20000, ...) {
+  set.seed(seed)
+  n <- 300
+  z <- sample(0:2, n, TRUE) - 1
+  X <- rbinom(n, 1, 0.5)
+  M <- 0.5 * X + 0.2 * z + rnorm(n)
+  Y <- 0.2 * X + 0.4 * M + 0.1 * X * M + 0.1 * z + rnorm(n)
+  Y[sample(n, 45)] <- NA
+  d <- data.frame(X, M, Y, z, wt = runif(n, 0.5, 2))
+  lapply(c(raw = base + 1, centered = 0), function(shift) {
+    if (method == "mi") {
+      data <- mice::mice(d, m = 3, maxit = 1, method = "norm", printFlag = FALSE, seed = 1)
+      data$data$z <- data$data$z + shift
+    } else {
+      data <- transform(d, z = z + shift)
+    }
+    spec <- set_md_mediation(data, Y ~ X * M + z + I(z^2), M ~ X + z + I(z^2),
+      treatment = "X", mediator = "M", method = method, ...)
+    missingmed::pool(run(spec))
+  })
+}
+effect_se <- function(res) {
+  tab <- tidy(res)
+  stats::setNames(tab$std_error, tab$term)[c("int_ref", "nde", "total_effect")]
+}
+
+test_that("a raw day number with its square gives the standard errors of the centered fit", {
+  specs <- list(
+    list(method = "mi"), list(method = "ipw", se_type = "model"), list(method = "ipw", se_type = "sandwich")
+  )
+  # medfit before 0.30.0 has wrong sandwich standard errors for the paths as well
+  if (utils::packageVersion("medfit") < "0.30.0") specs <- specs[1:2]
+  for (s in specs) {
+    for (seed in 2:3) {
+      expect_no_warning(res <- do.call(raw_and_centered, c(list(seed = seed), s)))
+      expect_equal(effect_se(res$raw), effect_se(res$centered), tolerance = 1e-5)
+      # the enlarged covariance matrix too, for what medfit computes from it
+      rows <- c("a", "b", "theta3", "nde", "total_effect")
+      expect_equal(res$raw@pooled@vcov[rows, rows], res$centered@pooled@vcov[rows, rows], tolerance = 1e-5)
+    }
+  }
+})
+
+test_that("a lost variance that cannot be recomputed is NA with a warning", {
+  spec_fit <- function(shift) {
+    set.seed(4)
+    d <- data.frame(X = rbinom(200, 1, 0.5), z = sample(0:2, 200, TRUE) + shift)
+    d$M <- d$X + rnorm(200)
+    d$Y <- d$M + d$X + rnorm(200)
+    run(set_md_mediation(d, Y ~ X * M + z + I(z^2), M ~ X + z + I(z^2),
+      treatment = "X", mediator = "M", method = "ipw", se_type = "model"))
+  }
+  strip <- function(fit) {
+    one <- fit@per_imputation[[1]]
+    data <- one@data
+    attr(data, "medfit_covariate_rows") <- NULL
+    one@data <- data
+    fit@per_imputation <- list(one)
+    fit
+  }
+  expect_warning(bad <- missingmed::pool(strip(spec_fit(20000))), class = "missingmed_lost_variance_warning")
+  tab <- tidy(bad)
+  lost <- tab$term %in% c("int_ref", "nde", "total_effect")
+  expect_true(all(is.na(tab$std_error[lost])))
+  expect_false(anyNA(tab$std_error[!lost]))
+  expect_false(anyNA(tab$estimate))
+  expect_no_error(print(bad))
+  expect_no_error(infer(bad, type = "mc", n.mc = 1e3, treatment_level = 1))
+  # without a loss nothing is refused
+  expect_no_warning(good <- missingmed::pool(strip(spec_fit(0))))
+  expect_false(anyNA(effect_se(good)))
+})
+
+# One fit with a covariate at `shift`, and its covariance of the reference mean.
+shifted_fit <- function(shift, formula_m = M ~ X + z + I(z^2), formula_y = Y ~ X * M + z + I(z^2), ...) {
+  set.seed(5)
+  n <- 200
+  d <- data.frame(X = rbinom(n, 1, 0.5), z = sample(0:2, n, TRUE) - 1, o = rnorm(n))
+  d$M <- d$X + 0.3 * d$z + 2 * d$o + rnorm(n)
+  d$Y <- d$M + d$X + rnorm(n)
+  d$z <- d$z + shift
+  medfit::fit_mediation(formula_y, formula_m, data = d, treatment = "X", mediator = "M", ...)
+}
+m_ref_parts <- function(fit) {
+  V <- fit@vcov
+  list(fit = fit, V = V, w = missingmed:::.m_ref_weights(fit, colnames(V)))
+}
+
+test_that("the rows of the mediator model give every element of the covariance", {
+  fits <- list(shifted_fit(0), shifted_fit(0, se_type = "sandwich"))
+  if (utils::packageVersion("medfit") >= "0.27.0") {
+    fits <- c(fits, list(shifted_fit(0, formula_m = M ~ X + z + I(z^2) + offset(2 * o))))
+  }
+  for (fit in fits) {
+    p <- m_ref_parts(fit)
+    rows <- do.call(missingmed:::.m_ref_cov_rows, p)
+    expect_false(is.null(rows))
+    direct <- drop(p$V %*% p$w)
+    expect_equal(rows, c(direct, m_ref = sum(p$w * direct)), tolerance = 1e-10)
+  }
+})
+
+test_that("negative variances and unusable rows are not taken for a result", {
+  p <- m_ref_parts(shifted_fit(0))
+  data <- p$fit@data
+  attr(data, "medfit_covariate_rows") <- NULL
+  p$fit@data <- data
+  bad <- p
+  covs <- which(p$w != 0)
+  diag(bad$V)[covs] <- -abs(diag(bad$V)[covs])
+  expect_true(all(is.na(do.call(missingmed:::.m_ref_cov, bad))))
+  # The rows are there, but the variance of `a` is not theirs: the matrix is lost, even
+  # when the loss looks small (sandwich of medfit before 0.30.0).
+  p <- m_ref_parts(shifted_fit(2000))
+  expect_false(anyNA(do.call(missingmed:::.m_ref_cov, p)))
+  p$V["a", "a"] <- 3 * p$V["a", "a"]
+  expect_identical(do.call(missingmed:::.m_ref_cov_rows, p), NA)
+  expect_true(all(is.na(do.call(missingmed:::.m_ref_cov, p))))
+  # The model and sandwich variances of `a` are close here and those of the reference
+  # mean are not, so an inexact variance of `a` does not say which one the fit used.
+  set.seed(3)
+  n <- 1000
+  d <- data.frame(z = sample(-5:5, n, TRUE), X = rbinom(n, 1, 0.5))
+  d$M <- 0.5 * d$X + 0.1 * d$z + rnorm(n) * (0.1 + (d$z / 2)^2)
+  d$Y <- 0.2 * d$X + 0.4 * d$M + 0.6 * d$X * d$M + rnorm(n)
+  p <- m_ref_parts(medfit::fit_mediation(Y ~ X * M + z + I(z^2), M ~ X + z + I(z^2), data = d,
+    treatment = "X", mediator = "M"))
+  expect_false(identical(do.call(missingmed:::.m_ref_cov_rows, p), NA))
+  hc <- sandwich::vcovHC(stats::lm(M ~ X + z + I(z^2), d), type = "HC3")["X", "X"]
+  p$V["a", "a"] <- (hc + p$V["a", "a"]) / 2
+  expect_identical(do.call(missingmed:::.m_ref_cov_rows, p), NA)
+  # a term of the treatment by a covariate is stored as a column of 0 (medfit warns
+  # that the paths are then those at covariate 0)
+  by_cov <- function(shift) suppressWarnings(shifted_fit(shift, formula_m = M ~ X * o + z + I(z^2)))
+  expect_no_error(v <- do.call(missingmed:::.m_ref_cov, m_ref_parts(by_cov(2000))))
+  centered <- do.call(missingmed:::.m_ref_cov, m_ref_parts(by_cov(0)))
+  # either right, or refused
+  expect_true(is.na(v[["m_ref"]]) || isTRUE(all.equal(v[["m_ref"]], centered[["m_ref"]], tolerance = 1e-3)))
+})
+
+test_that("a term that cannot be estimated is not reported as lost in rounding", {
+  skip_if(utils::packageVersion("medfit") < "0.30.0", "this medfit cannot fit the model with sandwich standard errors")
+  set.seed(6)
+  d <- data.frame(X = rbinom(150, 1, 0.5), C = rnorm(150))
+  d$M <- d$X + d$C + rnorm(150)
+  d$Y <- d$M + d$X + rnorm(150)
+  fit <- run(set_md_mediation(d, Y ~ X * M + C + I(2 * C), M ~ X + C,
+    treatment = "X", mediator = "M", method = "ipw"))
+  expect_no_warning(missingmed::pool(fit), class = "missingmed_lost_variance_warning")
+})
+
+test_that("a lavaan constraint that fixes the reference mean is not taken for a loss", {
+  skip_if_not_installed("lavaan")
+  set.seed(7)
+  n <- 200
+  d <- data.frame(X = rbinom(n, 1, 0.5), z = sample(4:6, n, TRUE))
+  d$M <- d$X + 0.3 * (d$z - mean(d$z)) + rnorm(n)
+  d$Y <- d$M + d$X + rnorm(n)
+  d$Y[1:20] <- NA
+  long <- mice::complete(mice::mice(d, m = 3, method = "norm", printFlag = FALSE, seed = 1),
+    "long", include = TRUE)
+  long[["X:M"]] <- long$X * long$M
+  imp <- mice::as.mids(long)
+  model <- paste0("M ~ X + bz*z + k*1\n k + ", format(mean(d$z), digits = 17), "*bz == 0\nY ~ X + M + X:M + z")
+  fit <- run(set_md_mediation(imp, model = model, treatment = "X", mediator = "M", outcome = "Y",
+    engine = "lavaan"))
+  expect_no_warning(res <- missingmed::pool(fit), class = "missingmed_lost_variance_warning")
+  expect_false(anyNA(effect_se(res)))
+})
+
+test_that("a lavaan model with a fixed treatment path and a raw year keeps its standard errors", {
+  skip_if_not_installed("lavaan")
+  set.seed(8)
+  n <- 300
+  d <- data.frame(X = rbinom(n, 1, 0.5), year = sample(-4:4, n, TRUE))
+  d$M <- 0.1 * d$year + rnorm(n)
+  d$Y <- 0.3 * d$M + 0.2 * d$X + 0.2 * d$X * d$M + rnorm(n)
+  d$Y[1:30] <- NA
+  imp <- mice::mice(d, m = 3, method = "norm", printFlag = FALSE, seed = 1)
+  se_at <- function(shift) {
+    long <- mice::complete(imp, "long", include = TRUE)
+    long$year <- long$year + shift
+    long[["X:M"]] <- long$X * long$M
+    fit <- run(set_md_mediation(mice::as.mids(long), model = "M ~ 0*X + year\nY ~ X + M + X:M + year",
+      treatment = "X", mediator = "M", outcome = "Y", engine = "lavaan",
+      fit_args = list(meanstructure = TRUE)))
+    expect_no_warning(res <- missingmed::pool(fit), class = "missingmed_lost_variance_warning")
+    effect_se(res)
+  }
+  expect_equal(se_at(2020), se_at(0), tolerance = 1e-4)
+})
+
+test_that("a factor level seen once does not cost the standard errors", {
+  # Its row has leverage 1, up to rounding. Where it is exactly 1, the sandwich of the
+  # mediator model is 0/0, which must not hide that the model variance fits.
+  set.seed(229)
+  n <- sample(c(20, 40, 60, 200), 1)
+  d <- data.frame(z = sample(-3:3, n, TRUE), X = rbinom(n, 1, 0.5))
+  d$M <- 0.5 * d$X + 0.2 * d$z + rnorm(n)
+  d$Y <- 0.4 * d$M + 0.3 * d$X * d$M + rnorm(n)
+  d$Y[3] <- NA
+  imp <- mice::mice(d[c("X", "M", "Y")], m = 3, method = "norm", printFlag = FALSE, seed = 1)
+  long <- mice::complete(imp, "long", include = TRUE)
+  se_at <- function(shift) {
+    long$z <- rep(d$z + shift, 4)
+    long$f <- rep(factor(c("b", rep("a", n - 1))), 4)
+    fit <- run(set_md_mediation(mice::as.mids(long), Y ~ X * M + z + I(z^2) + f, M ~ X + z + I(z^2) + f,
+      treatment = "X", mediator = "M"))
+    effect_se(missingmed::pool(fit))
+  }
+  expect_no_warning(raw <- se_at(2020), class = "missingmed_lost_variance_warning")
+  expect_equal(raw, se_at(0), tolerance = 1e-5)
+})

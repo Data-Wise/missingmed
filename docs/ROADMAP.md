@@ -74,9 +74,15 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   for the direct and total effects, and the `pool()` table shows the seven effects. See
   the [release checklist](PLAN-release-0.13.0.md).
 
-- v0.14.0 is a release candidate. The MBCO test can use one error variance per treatment
+- [v0.14.0](https://github.com/Data-Wise/missingmed/releases/tag/v0.14.0)
+  released 2026-12-30 from `main` at `10035ac` ([PR #201](https://github.com/Data-Wise/missingmed/pull/201)).
+  The MBCO test can use one error variance per treatment
   group, and is right for variables with a large mean. See the
   [release checklist](PLAN-release-0.14.0.md).
+
+- v0.14.1 is a release candidate. `pool()` gives the right standard errors for the direct
+  and total effects with a raw covariate and its square. See the
+  [release checklist](PLAN-release-0.14.1.md).
 
 ## R-universe verification for v0.11.2
 

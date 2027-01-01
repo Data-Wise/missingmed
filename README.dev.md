@@ -44,9 +44,9 @@ options(repos = c(
 ))
 pak::pak(c(
   "deps::.",
-  "Data-Wise/medfit@v0.29.0",
+  "Data-Wise/medfit@v0.31.0",
   "S7@1.0.0",
-  "RMediation=Data-Wise/rmediation@v1.12.2"
+  "RMediation=Data-Wise/rmediation@v1.13.0"
 ))
 ```
 

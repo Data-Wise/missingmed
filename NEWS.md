@@ -1,3 +1,34 @@
+# missingmed 0.14.1
+
+* The install instructions and CI use medfit 0.31.0 and RMediation 1.13.0. The minimum
+  versions stay 0.19.0 and 1.12.0.
+* **Check your results** if a model has a covariate that is far from 0 for its spread, such
+  as a raw calendar year or day number, together with its square. Rounding can make standard
+  errors wrong, often without a warning, or `NaN`. The estimates are right, except that lavaan
+  can also get them wrong when it warns that a covariance matrix is not positive definite:
+  center the covariate for `engine = "lavaan"`. For the other engines there are two cases:
+    - **`method = "ipw"` with `se_type = "sandwich"`** (the default) and medfit before
+      0.30.0. With a treatment-by-mediator interaction, the standard errors of the direct
+      effect (`nde`), the total effect and `int_ref` could be wrong. With a raw day number,
+      so could those of `a`, `b` and `c_prime` and the intervals of `infer(type = "mc")`,
+      also without an interaction. Update medfit and fit again.
+    - **A treatment-by-mediator interaction and a raw day number**, with `method = "mi"` or
+      `"ipw"`, any medfit version, and missingmed 0.14.0 or earlier. The standard errors of
+      `int_ref`, `nde` and the total effect from `pool()` can be wrong, those of `int_ref`
+      many times too large. With a raw year, those of `int_ref` were up to about 4% off in
+      our examples with medfit 0.31.0. This is fixed: see below.
+
+## Bug fixes
+
+* `pool()` gives the right standard errors of `int_ref`, `nde` and the total effect for a
+  model with a covariate far from 0 and its square, without centering. Where they cannot be
+  computed, they are `NA`, with a warning of class `missingmed_lost_variance_warning` that
+  says what to do. This is common in two cases. With `method = "ipw"`, `se_type = "sandwich"`
+  and medfit before 0.30.0, update medfit and fit again, also without a warning: the check
+  does not find every wrong standard error of those versions. With `engine = "lavaan"` and a raw
+  year or day number with its square, center the covariate and fit again.
+  A saved result keeps its old table: run `pool()` on the fit again to update it.
+
 # missingmed 0.14.0
 
 ## New features

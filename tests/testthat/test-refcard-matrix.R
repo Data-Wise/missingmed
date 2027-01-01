@@ -185,6 +185,17 @@ triggers <- list(
     msg_of(sensitivity_mnar(glm_md(mids_of(dm, maxit = 0)), delta = c(0, 1), n.mc = 500))
   },
   "wrong for it with medfit" = function() src(missingmed:::.check_glm_offset_medfit),
+  "may have destroyed them" = function() {
+    far <- transform(d, Z = 20000 + rep(0:4, length.out = nrow(d)))
+    fit <- run(glm_md(far, Y ~ X * M + Z + I(Z^2), M ~ X + Z + I(Z^2), method = "ipw"))
+    # Without the rows of the mediator model the variance cannot be computed again.
+    one <- fit@per_imputation[[1]]
+    data <- one@data
+    attr(data, "medfit_covariate_rows") <- NULL
+    one@data <- data
+    fit@per_imputation <- list(one)
+    warn_of(pool(fit))
+  },
   "was deprecated in missingmed" = function() {
     w <- NULL
     rlang::local_options(lifecycle_verbosity = "warning")
