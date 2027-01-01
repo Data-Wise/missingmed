@@ -164,6 +164,21 @@ test_that("a factor mediator whose levels mice would reorder is refused", {
   expect_no_error(quiet(sensitivity_mnar(fm_md(imp), delta = 1, target = "Y", n.mc = 500)))
 })
 
+test_that("level names that sort as equal are refused, because mice may put either first", {
+  skip_if_not(capabilities("ICU"))
+  same <- c("e\u0301", "\u00e9")
+  old <- Sys.getlocale("LC_COLLATE")
+  # testthat sorts as in the C locale, where nothing is equal.
+  on.exit({
+    Sys.setlocale("LC_COLLATE", old)
+    icuSetCollate(locale = "ASCII")
+  })
+  suppressWarnings(Sys.setlocale("LC_COLLATE", "en_US.UTF-8"))
+  icuSetCollate(locale = "en_US")
+  skip_if(same[1] < same[2] || same[2] < same[1])
+  expect_error(sensitivity_mnar(fm_md(renamed(imps$factor, same)), delta = 1), "not in alphabetical order")
+})
+
 test_that("the sign of delta does not change for targets other than the mediator", {
   d <- fm_data
   d$M <- as.numeric(rbinom(nrow(d), 1, .5))
@@ -193,6 +208,17 @@ test_that("a mediator that cannot be fitted stops with what to do", {
   expect_error(fm_md(with_m(three)), "3 levels.*droplevels")
   expect_error(fm_md(with_m(factor(rep("a_event", nrow(d))))), "1 level")
   expect_error(fm_md(with_m(addNA(factor(rep("a_event", nrow(d)))))), "NA as a level")
+  # The remedy in the message keeps the order of the levels.
+  msg <- conditionMessage(expect_error(fm_md(with_m(addNA(d$M))), "NA as a level"))
+  fixed <- eval(parse(text = regmatches(msg, regexpr("droplevels[^)]*[)]", msg))), list(x = addNA(d$M)))
+  expect_identical(fixed, d$M)
+  # A family that cannot be read.
+  for (f in list(NULL, "binomial()", 42)) {
+    expect_error(fm_md(imps$factor, family_m = f), "so its model must be binomial")
+  }
+  # Each remedy for regmedint works, with and without an interaction.
+  expect_error(fm_md(imps$factor, engine = "regmedint"), "0/1 and use the default `family_m`, or use engine = \"glm\"")
+  expect_error(fm_md(imps$factor, y = Y ~ X * M + C, engine = "regmedint"), "without the interaction")
   for (imp in imps[c("factor", "ordered")]) {
     expect_error(fm_md(imp, family_m = gaussian()), "`family_m = binomial\\(\\)`")
     expect_error(fm_md(imp, family_m = "poisson"), "`family_m = binomial\\(\\)`")
@@ -262,6 +288,18 @@ test_that("run() repeats the checks for an object changed by hand", {
   one@data$M <- factor(rep("a_event", nrow(d)))
   one@data$Y[1:20] <- NA
   expect_error(run(one), "1 level")
+})
+
+test_that("missing values of the mediator stay missing", {
+  for (type in names(imps)) {
+    d <- imps[[type]]$data
+    expect_identical(is.na(.mediator_01(d, fm_md(imps[[type]]))$M), is.na(d$M))
+  }
+  # Not imputed: the models drop these rows.
+  imp <- mice::mice(imps$factor$data, m = 2, maxit = 1, method = "", printFlag = FALSE)
+  est <- few_ok(pool(suppressWarnings(run(fm_md(imp)))))@tidy_table
+  expect_equal(est$estimate[est$term == "a"], unname(stats::coef(stats::glm(M ~ X + C, binomial(), imps$factor$data))["X"]),
+    tolerance = 1e-8)
 })
 
 test_that("numeric mediators are passed on untouched", {

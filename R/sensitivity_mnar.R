@@ -21,9 +21,10 @@
 #' * `"logreg"` (a binary target): delegated to `mnar.logreg`, which offsets
 #'   the imputation model's linear predictor -- delta on the **log-odds** scale.
 #'   For a 0/1 or logical target a positive delta makes 1 or `TRUE` more likely, and for a factor
-#'   its second level, if the levels are in alphabetical order. If they are not, `mice` may
+#'   its second level, if it is ordered or its levels are in alphabetical order. If not, `mice` may
 #'   apply delta to the first level of an unordered factor. Such a mediator is refused (except with
-#'   `engine = "lavaan"`); for any other such target, check that `msp` rises with delta.
+#'   `engine = "lavaan"`); for any other such target, check that `msp` rises with delta (`msp`
+#'   is for the first target only, so put that variable first).
 #' * anything else continuous (`pmm`, `norm.nob`, `cart`, ...), and `norm` with
 #'   a numeric `delta`: the drawn values are shifted through `mice`'s `post`
 #'   argument, delta in raw units.
@@ -601,11 +602,12 @@ sensitivity_mnar <- function(object, delta, target = NULL,
 # alphabet before mnar.logreg adds the offset (mice:::augment), so for levels such
 # as c("no", "maybe") a positive delta can act on the first one. run() codes the
 # second level of a factor mediator as 1, so such a mediator is refused. Other
-# targets keep the behavior of mice.
+# targets keep the behavior of mice. `<` also refuses two names that the locale
+# sorts as equal: mice then puts the one first that comes first in the data.
 .mnar_check_levels <- function(mids, targets, object) {
   x <- mids$data[[object@mediator]]
   if (!object@mediator %in% targets || object@engine == "lavaan" || !is.factor(x) ||
-    is.ordered(x) || identical(levels(as.factor(levels(x))), levels(x))) {
+    is.ordered(x) || isTRUE(levels(x)[1L] < levels(x)[2L])) {
     return(invisible(TRUE))
   }
   stop("The levels of the mediator '", object@mediator, "' (", paste0("\"", levels(x), "\"", collapse = ", "),

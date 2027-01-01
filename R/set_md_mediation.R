@@ -266,7 +266,7 @@ set_md_mediation <- function(data, formula_y, formula_m,
   if (!is.factor(x)) return(is.logical(x))
   if (anyNA(levels(x))) {
     stop(who, "factor with NA as a level, so its missing values would count as observed. ",
-      "Remove that level, for example with factor(as.character(x)), before you impute or fit.",
+      "Remove that level, for example with droplevels(x, exclude = NA), before you impute or fit.",
       call. = FALSE)
   }
   if (nlevels(x) != 2L) {
@@ -275,15 +275,17 @@ set_md_mediation <- function(data, formula_y, formula_m,
       "drop them with droplevels() before you impute or fit.", call. = FALSE)
   }
   if (engine == "regmedint") { # not identical(): `engine` can carry a name
-    stop(who, "factor, and engine = \"regmedint\" needs a numeric mediator. Use engine = ",
-      "\"glm\" with `family_m = binomial()`, or code it 0/1.", call. = FALSE)
+    stop(who, "factor, and engine = \"regmedint\" needs a numeric mediator. Code it 0/1 and use ",
+      "the default `family_m`, or use engine = \"glm\" with `family_m = binomial()`",
+      if (has_xm) " and without the interaction", ".", call. = FALSE)
   }
   if (has_xm) {
     stop(who, "factor, and a model with a treatment-by-mediator interaction needs a numeric ",
       "mediator and normal models. Code it 0/1 and use the default `family_m` and `family_y`, ",
       "or drop the interaction and set `family_m = binomial()`.", call. = FALSE)
   }
-  if (!.mm_family(family_m)$family %in% c("binomial", "quasibinomial")) {
+  fam <- tryCatch(.mm_family(family_m)$family, error = function(e) "")
+  if (!fam %in% c("binomial", "quasibinomial")) {
     stop(who, "factor, so its model must be binomial: set `family_m = binomial()`.",
       call. = FALSE)
   }

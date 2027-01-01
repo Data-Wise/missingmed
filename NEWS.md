@@ -18,8 +18,8 @@
   as 1, and it needs a binomial or quasibinomial `family_m`. A logical mediator can be used with
   `engine = "glm"` or `"regmedint"`, and is the same as 0/1. Before, `run()` usually stopped with an
   error from medfit about the coefficient names. The results are those of the same completed data
-  coded 0/1 (with `method = "ipw"`, for the same weights), also for the MBCO test and in
-  `sensitivity_mnar()`. The two models do not use the contrasts of the factor. A mediator that cannot
+  coded 0/1 (with `method = "ipw"`, for the same weights), also in `sensitivity_mnar()` and for the
+  MBCO test where it is defined, which it is not for quasibinomial models. The two models do not use the contrasts of the factor. A mediator that cannot
   be fitted stops in `set_md_mediation()` with a message that says what to do: a character column,
   a factor with another number of levels or with `NA` as a level, or a factor with another
   `family_m`, an `X:M` term or `engine = "regmedint"`. Numeric mediators give the same results as
@@ -27,7 +27,7 @@
 
 * `sensitivity_mnar()` refuses to shift a mediator that is an unordered factor if its levels are not
   in alphabetical order, because `mice` may then apply `delta` to the first level instead of the
-  second. Ordered factors are not affected.
+  second. Ordered factors and `engine = "lavaan"` are not affected.
 
 # missingmed 0.14.1
 
