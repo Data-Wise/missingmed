@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Using missingmed with medfit</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.14.0/vignettes/articles/medfit-integration.Rmd" class="external-link"><code>vignettes/articles/medfit-integration.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/medfit-integration.Rmd" class="external-link"><code>vignettes/articles/medfit-integration.Rmd</code></a></small>
       <div class="d-none name"><code>medfit-integration.Rmd</code></div>
     </div>
 
@@ -489,6 +489,33 @@ errors: update it and run <code><a href="../reference/pool.html">pool()</a></cod
 model are too large for a binary outcome, because they are not the
 robust ones that regmedint reports. The estimates are right. Refit such
 an analysis with medfit 0.29.0 or later.</li>
+</ul>
+<p>Two more problems need a covariate that is far from 0 for its spread,
+such as a raw calendar year or day number, together with its square.
+Rounding can then make standard errors wrong, often without a warning,
+or <code>NaN</code>. The estimates are right, except that lavaan can
+also get them wrong when it warns that a covariance matrix is not
+positive definite: center the covariate for
+<code>engine = "lavaan"</code>.</p>
+<ul>
+<li>
+<strong><code>method = "ipw"</code> with
+<code>se_type = "sandwich"</code></strong> (the default) and medfit
+before 0.30.0. With a treatment-by-mediator interaction, the standard
+errors of <code>nde</code>, <code>te</code> and <code>int_ref</code>
+could be wrong. With a raw day number, so could those of <code>a</code>,
+<code>b</code> and <code>c_prime</code> and the intervals of
+<code>infer(type = "mc")</code>, also without an interaction. Update
+medfit, or center the covariate, and fit again.</li>
+<li>
+<strong>A treatment-by-mediator interaction and a raw day
+number</strong>, with <code>method = "mi"</code> or <code>"ipw"</code>,
+any medfit version, and missingmed 0.14.0 or earlier. The standard
+errors of <code>int_ref</code>, <code>nde</code> and <code>te</code> in
+the pooled result can be wrong. Update missingmed and run
+<code><a href="../reference/pool.html">pool()</a></code> again, or center the covariate and fit again. If
+<code><a href="../reference/pool.html">pool()</a></code> then gives <code>NA</code> with a warning, which is
+common with the first problem, update medfit too and fit again.</li>
 </ul>
 <p>Check your version with <code>packageVersion("medfit")</code>.
 medfit’s <a href="https://data-wise.github.io/medfit/news/index.html" class="external-link">changelog</a>

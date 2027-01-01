@@ -246,6 +246,29 @@ Two problems are in every version up to 0.28.0:
   estimates are right. Refit such an analysis with medfit 0.29.0 or
   later.
 
+Two more problems need a covariate that is far from 0 for its spread,
+such as a raw calendar year or day number, together with its square.
+Rounding can then make standard errors wrong, often without a warning,
+or `NaN`. The estimates are right, except that lavaan can also get them
+wrong when it warns that a covariance matrix is not positive definite:
+center the covariate for `engine = "lavaan"`.
+
+- **`method = "ipw"` with `se_type = "sandwich"`** (the default) and
+  medfit before 0.30.0. With a treatment-by-mediator interaction, the
+  standard errors of `nde`, `te` and `int_ref` could be wrong. With a
+  raw day number, so could those of `a`, `b` and `c_prime` and the
+  intervals of `infer(type = "mc")`, also without an interaction. Update
+  medfit, or center the covariate, and fit again.
+- **A treatment-by-mediator interaction and a raw day number**, with
+  `method = "mi"` or `"ipw"`, any medfit version, and missingmed 0.14.0
+  or earlier. The standard errors of `int_ref`, `nde` and `te` in the
+  pooled result can be wrong. Update missingmed and run
+  [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+  again, or center the covariate and fit again. If
+  [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+  then gives `NA` with a warning, which is common with the first
+  problem, update medfit too and fit again.
+
 Check your version with `packageVersion("medfit")`. medfit’s
 [changelog](https://data-wise.github.io/medfit/news/index.html) has the
 details.

@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,9 +67,25 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.14.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.14.1" id="missingmed-0141">missingmed 0.14.1<a class="anchor" aria-label="anchor" href="#missingmed-0141"></a></h2>
+<ul><li>The install instructions and CI use medfit 0.31.0 and RMediation 1.13.0. The minimum versions stay 0.19.0 and 1.12.0.</li>
+<li>
+<strong>Check your results</strong> if a model has a covariate that is far from 0 for its spread, such as a raw calendar year or day number, together with its square. Rounding can make standard errors wrong, often without a warning, or <code>NaN</code>. The estimates are right, except that lavaan can also get them wrong when it warns that a covariance matrix is not positive definite: center the covariate for <code>engine = "lavaan"</code>. For the other engines there are two cases:
+<ul><li>
+<strong><code>method = "ipw"</code> with <code>se_type = "sandwich"</code></strong> (the default) and medfit before 0.30.0. With a treatment-by-mediator interaction, the standard errors of the direct effect (<code>nde</code>), the total effect and <code>int_ref</code> could be wrong. With a raw day number, so could those of <code>a</code>, <code>b</code> and <code>c_prime</code> and the intervals of <code>infer(type = "mc")</code>, also without an interaction. Update medfit and fit again.</li>
+<li>
+<strong>A treatment-by-mediator interaction and a raw day number</strong>, with <code>method = "mi"</code> or <code>"ipw"</code>, any medfit version, and missingmed 0.14.0 or earlier. The standard errors of <code>int_ref</code>, <code>nde</code> and the total effect from <code><a href="../reference/pool.html">pool()</a></code> can be wrong, those of <code>int_ref</code> many times too large. With a raw year, those of <code>int_ref</code> were up to about 4% off in our examples with medfit 0.31.0. This is fixed: see below.</li>
+</ul></li>
+</ul><div class="section level3">
+<h3 id="bug-fixes-0-14-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-14-1"></a></h3>
+<ul><li>
+<code><a href="../reference/pool.html">pool()</a></code> gives the right standard errors of <code>int_ref</code>, <code>nde</code> and the total effect for a model with a covariate far from 0 and its square, without centering. Where they cannot be computed, they are <code>NA</code>, with a warning of class <code>missingmed_lost_variance_warning</code> that says what to do. This is common in two cases. With <code>method = "ipw"</code>, <code>se_type = "sandwich"</code> and medfit before 0.30.0, update medfit and fit again, also without a warning: the check does not find every wrong standard error of those versions. With <code>engine = "lavaan"</code> and a raw year or day number with its square, center the covariate and fit again. A saved result keeps its old table: run <code><a href="../reference/pool.html">pool()</a></code> on the fit again to update it.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.14.0" id="missingmed-0140">missingmed 0.14.0<a class="anchor" aria-label="anchor" href="#missingmed-0140"></a></h2>
 <div class="section level3">
