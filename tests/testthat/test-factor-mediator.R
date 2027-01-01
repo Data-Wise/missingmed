@@ -286,6 +286,9 @@ test_that("binary imputed values of a logical mediator count in every form", {
     expect_equal(infer(fit, type = "mbco")[["D4"]], test[["D4"]], tolerance = 1e-12)
     expect_identical(fit@source@data, imp)
   }
+  old <- options(scipen = -5)
+  on.exit(options(old))
+  expect_no_error(fm_md(imps$logical))
 })
 
 test_that("an engine given with a name gets the same checks", {

@@ -322,7 +322,8 @@ set_md_mediation <- function(data, formula_y, formula_m,
   object@method == "mi" && object@engine != "lavaan" && is.logical(object@data$data[[object@mediator]])
 }
 .as_binary <- function(x, mediator) {
-  s <- as.character(x)
+  # Not as.character() for numbers: options(scipen) can make it "1e+00".
+  s <- if (is.numeric(x)) ifelse(x == 1, "1", ifelse(x == 0, "0", "other")) else as.character(x)
   out <- as.logical(ifelse(s %in% "1", "TRUE", ifelse(s %in% "0", "FALSE", s)))
   if (any(is.na(out) & !is.na(s))) {
     stop("`mediator` '", mediator, "' is logical and has imputed values other than TRUE and FALSE. ",
