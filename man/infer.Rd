@@ -60,8 +60,8 @@ set \code{treatment_level} to choose it. The interval then comes from
 \eqn{a} and \eqn{b + \theta_3 x}, and the second path has the degrees of
 freedom of that sum.
 With a non-identity link (\code{family_m} or \code{family_y} binomial, poisson, ...,
-or a \code{yreg} such as \code{"logistic"} in \code{engine_args}) the interval is on that
-link scale, and a warning of class
+or a \code{yreg} such as \code{"logistic"} in \code{engine_args}) the interval is for a
+product of paths, each on the link scale of its own model, and a warning of class
 \code{missingmed_link_scale_warning} says so once per session.
 \item \code{type = "mbco"} — \strong{D4-stacked MBCO} likelihood-ratio test of
 \eqn{H_0: a b = 0} (with an \code{X:M} term, \eqn{a = 0} or \eqn{b = \theta_3 = 0}),

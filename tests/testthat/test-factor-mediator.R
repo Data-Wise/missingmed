@@ -270,6 +270,10 @@ test_that("a logical mediator keeps imputed values other than 0 and 1", {
     }
     # As for 0/1 data: values below 0 or above 1 do not fit a binary model.
     if (method == "norm") expect_error(suppressWarnings(run(fm_md(imp))), "y values must be")
+    # glm() rounds such values in the likelihood, so the test would be wrong.
+    if (method == "mean") {
+      expect_error(infer(suppressWarnings(run(fm_md(imp))), type = "mbco"), "imputed values other than 0 and 1.*logreg")
+    }
   }
 })
 

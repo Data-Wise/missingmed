@@ -41,7 +41,7 @@ a \code{data.frame} (may contain \code{NA}s; complete cases are reweighted).}
 \item{mediator}{Name of the mediator variable: numeric, logical, or (for \code{engine = "glm"}) a
 factor with two levels. A logical mediator is fitted as 0/1. So is a factor, with 1 for the
 second level, as \code{\link[stats:glm]{stats::glm()}} reads a binary response; the two models do not use its
-contrasts. The results are those of the same completed data coded 0/1, and with
+contrasts. The results are those of the same data and imputed values coded 0/1, and with
 \code{method = "ipw"} of the same weights: the weight models use the variable as it is. A factor
 needs a binomial or quasibinomial \code{family_m}, and cannot be used with an \code{X:M} term: code it
 0/1 for that. \code{engine = "lavaan"} has its own rules for factors and logical variables.}

@@ -16,8 +16,8 @@
 #'   \eqn{a} and \eqn{b + \theta_3 x}, and the second path has the degrees of
 #'   freedom of that sum.
 #'   With a non-identity link (`family_m` or `family_y` binomial, poisson, ...,
-#'   or a `yreg` such as `"logistic"` in `engine_args`) the interval is on that
-#'   link scale, and a warning of class
+#'   or a `yreg` such as `"logistic"` in `engine_args`) the interval is for a
+#'   product of paths, each on the link scale of its own model, and a warning of class
 #'   `missingmed_link_scale_warning` says so once per session.
 #' * `type = "mbco"` — **D4-stacked MBCO** likelihood-ratio test of
 #'   \eqn{H_0: a b = 0} (with an `X:M` term, \eqn{a = 0} or \eqn{b = \theta_3 = 0}),
@@ -220,7 +220,9 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   }
   # The data that run() fitted; without an intercept a factor is another model.
   # A fit saved by missingmed 0.14.1 or earlier can hold the factor itself.
-  if (!is.factor(object@per_imputation[[1L]]@data[[src@mediator]])) implist <- .completed_01(src)
+  fitted <- if (length(object@per_imputation)) object@per_imputation[[1L]]@data[[src@mediator]]
+  if (!is.factor(fitted)) implist <- .completed_01(src)
+  .check_mbco_logical(src, implist)
   r <- .mm_d4_mbco(implist,
     .expand_dot(src@formula_y, src@original_data),
     .expand_dot(src@formula_m, src@original_data),
@@ -238,31 +240,54 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   r
 }
 
+# A logical mediator imputed by a method such as "mean" can hold 0.4. In a
+# binomial model glm() fits that value but rounds it in the log-likelihood.
+.check_mbco_logical <- function(src, implist) {
+  v <- src@mediator
+  if (is.logical(src@data$data[[v]]) && identical(.mm_family(src@family_m)$family, "binomial") &&
+    !all(unlist(lapply(implist, `[[`, v)) %in% c(0, 1, NA))) {
+    stop("The logical mediator '", v, "' has imputed values other than 0 and 1, so the likelihood of ",
+      "its binomial model is not defined. Impute it with method \"logreg\".", call. = FALSE)
+  }
+}
+
 # Did `fit_args` ask for robust standard errors? The MBCO test ignores them. For
 # medfit's engines the argument name and its value match partially, as in the
 # call to fit_mediation(). lavaan reads `se` in any case, "sandwich" included.
 .robust_se_asked <- function(fit_args, engine) {
-  nms <- as.character(names(fit_args))
-  if (!length(nms)) return(FALSE)
-  se <- if (identical(engine, "lavaan")) {
-    fit_args[.lav_key(nms) %in% "se"]
-  } else {
-    # As R does: an exact name wins, and only arguments before `...` match partially.
-    args <- names(formals(fit_mediation))
-    args <- args[seq_len(match("...", args, nomatch = length(args) + 1L) - 1L)]
-    exact <- nms %in% "se_type"
-    fit_args[if (any(exact)) exact else args[pmatch(nms, args, duplicates.ok = TRUE)] %in% "se_type"]
-  }
+  se <- fit_args[.is_se_arg(fit_args, engine)]
   if (!length(se)) return(FALSE)
   se <- se[[1L]]
-  # run() passes the arguments with do.call(), which evaluates a call.
-  if (is.call(se)) se <- tryCatch(eval(se, globalenv()), error = function(e) NULL)
   if (!is.character(se) || length(se) != 1L || is.na(se) || !nzchar(se)) return(FALSE)
   if (identical(engine, "lavaan")) {
     grepl("^robust|^sandwich$", tolower(se))
   } else {
     startsWith("sandwich", se)
   }
+}
+
+# Which elements of `fit_args` set the kind of standard error?
+.is_se_arg <- function(fit_args, engine) {
+  nms <- as.character(names(fit_args))
+  if (!length(nms)) return(rep(FALSE, length(fit_args)))
+  if (identical(engine, "lavaan")) return(.lav_key(nms) %in% "se")
+  # As R does: an exact name wins, and only arguments before `...` match partially.
+  args <- names(formals(fit_mediation))
+  args <- args[seq_len(match("...", args, nomatch = length(args) + 1L) - 1L)]
+  exact <- nms %in% "se_type"
+  if (any(exact)) exact else args[pmatch(nms, args, duplicates.ok = TRUE)] %in% "se_type"
+}
+
+# Evaluate a quoted one (a call or a name) once, before the fits, so that the
+# object records what was fitted. do.call() would evaluate it for every fit.
+# One that cannot be evaluated is left for the engine to report.
+.eval_se_arg <- function(fit_args, engine) {
+  for (k in which(.is_se_arg(fit_args, engine))) {
+    if (is.call(fit_args[[k]]) || is.name(fit_args[[k]])) {
+      fit_args[k] <- list(tryCatch(eval(fit_args[[k]], globalenv()), error = function(e) fit_args[[k]]))
+    }
+  }
+  fit_args
 }
 
 # Would `variance = "by_treatment"` accept this model? Asks its own checks.

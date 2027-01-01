@@ -142,6 +142,11 @@ sensitivity_mnar <- function(object, delta, target = NULL,
                              ariv = c("fixed", "own"),
                              on_error = c("stop", "continue"), ...,
                              draws = c("t", "normal")) {
+  if ("effect" %in% ...names() ||
+    (S7::S7_inherits(object, MDMediationData) && "effect" %in% names(object@fit_args))) {
+    stop("`sensitivity_mnar()` has no argument `effect`: it repeats the analysis of the indirect effect.",
+      call. = FALSE)
+  }
   on_error <- match.arg(on_error)
   # missing() is only reliable before an argument is reassigned. `level` is not
   # listed: under "mbco" it still sets the test size for the tipping point.
@@ -308,10 +313,6 @@ sensitivity_mnar <- function(object, delta, target = NULL,
   # The stored `fit_args` reach every refit through `obj_i`; extra `...` are
   # folded in once here, so the deprecation is raised once, not once per rung.
   if (...length() > 0L) {
-    if ("effect" %in% names(list(...))) {
-      stop("`sensitivity_mnar()` has no argument `effect`: it repeats the analysis of the indirect effect.",
-        call. = FALSE)
-    }
     if (identical(object@engine, "lavaan")) {
       stop("`sensitivity_mnar()` takes no extra arguments for engine = ",
         "\"lavaan\"; set them with `fit_args` in set_md_mediation().",

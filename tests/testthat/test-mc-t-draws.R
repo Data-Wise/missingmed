@@ -524,6 +524,12 @@ test_that("a sensitivity sweep refuses `effect`, which it would ignore", {
   imp <- mice::mice(d, m = 2, maxit = 1, method = "norm", printFlag = FALSE, seed = 1)
   md <- set_md_mediation(imp, Y ~ X * M, M ~ X, treatment = "X", mediator = "M")
   for (type in c("mc", "mbco")) {
-    expect_error(sensitivity_mnar(md, delta = 0, type = type, effect = "int_med"), "no argument `effect`")
+    # Before any warning or other argument.
+    expect_no_warning(expect_error(
+      sensitivity_mnar(md, delta = 0, type = type, n.mc = 100, ariv = "own", effect = "int_med", x = stop("x")),
+      "no argument `effect`"))
+    md@fit_args <- list(effect = "int_med", control = list(maxit = 30))
+    expect_error(sensitivity_mnar(md, delta = 0, type = type), "no argument `effect`")
+    md@fit_args <- list()
   }
 })

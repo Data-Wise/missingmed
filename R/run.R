@@ -64,8 +64,9 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   extra <- if (identical(object@engine, "lavaan")) {
     list()
   } else {
-    .md_extra_args(object, list(...))
+    .eval_se_arg(.md_extra_args(object, list(...)), object@engine)
   }
+  if (identical(object@engine, "lavaan")) object@fit_args <- .eval_se_arg(object@fit_args, "lavaan")
   .check_regmedint_medfit(object, extra)
   .check_glm_offset_medfit(object, extra)
   per_imp <- vector("list", m)

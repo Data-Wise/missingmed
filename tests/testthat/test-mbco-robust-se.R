@@ -72,6 +72,24 @@ test_that("every spelling the engine honors counts, and no other value does", {
     expect_equal(se(args), model, label = deparse1(args))
     expect_equal(p_warn(args), 0L, label = deparse1(args))
   }
+  # The request is read once, when the model is fitted.
+  old <- options(mm_test_se = "sandwich")
+  on.exit(options(old))
+  for (args in list(list(se_type = quote(getOption("mm_test_se"))), list(se = quote(getOption("mm_test_se"))))) {
+    options(mm_test_se = "sandwich")
+    fit <- run(rs_md(args))
+    options(mm_test_se = "model")
+    expect_equal(pool(fit)@tidy_table$std_error, sandwich)
+    expect_length(caught(infer(fit, type = "mbco"))$warnings, 1L)
+    fit <- run(rs_md(args))
+    options(mm_test_se = "sandwich")
+    expect_equal(pool(fit)@tidy_table$std_error, model)
+    expect_null(caught(infer(fit, type = "mbco"))$warnings)
+  }
+  # A name is evaluated too.
+  assign("mm_test_se", "sandwich", envir = globalenv())
+  on.exit(rm("mm_test_se", envir = globalenv()), add = TRUE)
+  expect_equal(p_warn(list(se_type = quote(mm_test_se))), 1L)
   # Given through run(...), which is deprecated but still honored.
   fit <- suppressWarnings(run(rs_md(), se_type = "sandwich"))
   expect_length(caught(infer(fit, type = "mbco"))$warnings, 1L)
