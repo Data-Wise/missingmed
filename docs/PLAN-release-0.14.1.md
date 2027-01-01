@@ -28,3 +28,14 @@ arguments:
 Check counts and the review outcome are in the release PR. Hosted workflows do not run on
 PRs to `main`, so the local gate runs on the exact release commit and the hosted checks
 follow the merge.
+
+## Publication
+
+Published 2027-01-01 on GitHub. CRAN submission is on hold.
+
+- [PR #207](https://github.com/Data-Wise/missingmed/pull/207) merged into `main`
+  at `58b3069`. R CMD check (3,443 passes, three skips, zero failures), lint and
+  pkgdown passed there.
+- Pages serves the 0.14.1 site. R-universe had not built 0.14.1 when this was written.
+- `v0.14.1` tags `58b3069`. The attached `missingmed_0.14.1.tar.gz` has SHA-256
+  `f73948542f27899bb342d015603eea5ad0f5d5c1f4e8ebf9e502615540aaac03`.
