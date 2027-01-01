@@ -163,7 +163,7 @@ triggers <- list(
     b <- mids_of(transform(dm, Y = as.numeric(Y > 0)))
     warn_of(infer(run(glm_md(b, family_y = binomial())), type = "mc", n.mc = 500))
   },
-  "is NA, so the indirect effect has no interval" = function() {
+  "has no interval. A coefficient is NA" = function() {
     a <- mids_of(transform(dm, X2 = X))
     msg_of(infer(run(glm_md(a, Y ~ X2 + X + M, M ~ X2 + X)), type = "mc", n.mc = 500))
   },
@@ -209,6 +209,15 @@ triggers <- list(
   "did not converge on imputation" = function() {
     # An observed model can converge in one iteration; a latent one cannot.
     msg_of(run(lat_md_of(list(control = list(iter.max = 1)))))
+  },
+  "needs a treatment-by-mediator interaction" = function() {
+    msg_of(infer(run(glm_md(imp)), type = "mc", effect = "int_med"))
+  },
+  "does not depend on the treatment level" = function() {
+    msg_of(infer(run(glm_md(imp, Y ~ X * M + C)), effect = "int_med", treatment_level = 1))
+  },
+  "does not test `int_med`" = function() {
+    msg_of(infer(run(glm_md(imp, Y ~ X * M + C)), type = "mbco", effect = "int_med"))
   },
   "does not use the robust standard errors" = function() {
     warn_of(infer(run(glm_md(imp, fit_args = list(se_type = "sandwich"))), type = "mbco"))
