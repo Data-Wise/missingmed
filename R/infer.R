@@ -207,12 +207,11 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   }
   if (!identical(object@engine, "lavaan")) .check_mbco_fit_args(src@fit_args)
   if (identical(object@engine, "regmedint")) .check_mbco_engine_args(src)
-  implist <- mice::complete(src@data, action = "all")
   if (identical(object@engine, "lavaan")) {
     if (variance != "equal") {
       stop("`variance = \"by_treatment\"` is not available for lavaan models.", call. = FALSE)
     }
-    r <- .mm_d4_pool(implist, .mm_sem_provider(
+    r <- .mm_d4_pool(mice::complete(src@data, action = "all"), .mm_sem_provider(
       src@model, src@treatment, src@mediator, src@outcome, src@fit_args
     ), ariv)
     if (.robust_se_asked(src@fit_args, "lavaan")) .warn_mbco_robust_se()
@@ -220,8 +219,16 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   }
   # The data that run() fitted; without an intercept a factor is another model.
   # A fit saved by missingmed 0.14.1 or earlier can hold the factor itself.
-  fitted <- if (length(object@per_imputation)) object@per_imputation[[1L]]@data[[src@mediator]]
-  if (!is.factor(fitted)) implist <- .completed_01(src)
+  fitted <- lapply(object@per_imputation, function(f) f@data[[src@mediator]])
+  if (.has_logical_mediator(src) && !all(unlist(fitted) %in% c(0, 1, NA))) {
+    stop("This fit used values other than 0 and 1 for the logical mediator '", src@mediator,
+      "'. Fit it with run() again before the MBCO test.", call. = FALSE)
+  }
+  implist <- if (length(fitted) && is.factor(fitted[[1L]])) {
+    mice::complete(src@data, action = "all")
+  } else {
+    .completed_01(src)
+  }
   r <- .mm_d4_mbco(implist,
     .expand_dot(src@formula_y, src@original_data),
     .expand_dot(src@formula_m, src@original_data),

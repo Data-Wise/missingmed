@@ -347,6 +347,13 @@ test_that("MBCO tests a saved fit on the data it was fitted to", {
   expect_gt(abs(infer(fit, type = "mbco")[["D4"]] - want[["D4"]]), 1)
 })
 
+test_that("MBCO stops for a saved fit of a logical mediator that was not fitted as 0/1", {
+  # mice before 3.20.0 put the codes 1 and 2 of a factor in a logical column.
+  fit <- run(fm_md(imps$logical))
+  S7::prop(fit@per_imputation[[2L]], "data")$M <- S7::prop(fit@per_imputation[[2L]], "data")$M + 1
+  expect_error(infer(fit, type = "mbco"), "values other than 0 and 1.*run\\(\\) again")
+})
+
 test_that("missing values of the mediator stay missing", {
   for (type in names(imps)) {
     d <- imps[[type]]$data
