@@ -80,6 +80,10 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   group, and is right for variables with a large mean. See the
   [release checklist](PLAN-release-0.14.0.md).
 
+- v0.14.1 is a release candidate. `pool()` gives the right standard errors for the direct
+  and total effects with a raw covariate and its square. See the
+  [release checklist](PLAN-release-0.14.1.md).
+
 ## R-universe verification for v0.11.2
 
 [Data-Wise R-universe](https://data-wise.r-universe.dev/missingmed) published
