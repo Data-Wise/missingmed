@@ -216,6 +216,8 @@
 .ipw_run <- function(object, ...) {
   .check_engine(object@engine, "ipw")
   data <- as.data.frame(object@data)
+  # Recoded here but not for the weights: a `weight_formula` may name a level.
+  if (object@engine != "lavaan") data <- .mediator_01(data, object)
   w_full <- .ipw_weights(object)
   cc <- !is.na(w_full)
   cc_data <- data[cc, , drop = FALSE]

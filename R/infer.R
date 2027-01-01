@@ -216,6 +216,8 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     if (.robust_se_asked(src@fit_args, "lavaan")) .warn_mbco_robust_se()
     return(r)
   }
+  # The data that run() fitted; without an intercept a factor is another model.
+  implist <- lapply(implist, .mediator_01, object = src)
   r <- .mm_d4_mbco(implist,
     .expand_dot(src@formula_y, src@original_data),
     .expand_dot(src@formula_m, src@original_data),

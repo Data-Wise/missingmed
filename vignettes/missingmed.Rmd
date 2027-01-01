@@ -137,6 +137,9 @@ mdb <- set_md_mediation(impb, Y ~ X + M + C, M ~ X + C,
 infer(pool(run(mdb)), type = "mc")
 ```
 
+The mediator can also be a factor with two levels, or logical. The second level, or `TRUE`, counts
+as 1.
+
 **Mind the scale.** The effect is now a change in `Y` per log-odds of `M`, not a
 difference in probabilities. See [*Reading the pooled
 results*](https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models).

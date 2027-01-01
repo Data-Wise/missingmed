@@ -23,6 +23,10 @@ small example.
 | `must be a numeric column` | the treatment is a factor, text or logical | recode it to 0 and 1 **before** you impute |
 | `is not a predictor in` | the treatment is missing from a formula, or the mediator from `formula_y`; often a spelling difference | use the same names in the formulas and in `treatment` and `mediator` |
 | `as a main effect` | the treatment or mediator enters only as a transform or a product, such as `log(M)` | make the transformed variable a column before you impute, or write `X * M`, which includes both main effects |
+| `is a character column` | the mediator is text | make it a factor with two levels, or code it 0/1, before you impute |
+| `only a factor with two levels can be a mediator` | the mediator has one level, or three or more | drop unused levels with `droplevels()`, or combine levels, before you impute |
+| `so its model must be binomial` | the mediator is a factor, and `family_m` is the default | set `family_m = binomial()` |
+| `needs a numeric mediator and normal models` | a factor mediator in a model with an `X:M` term | code it 0/1 before you impute and use the default families, or drop the interaction and set `family_m = binomial()` |
 
 ## Fitting and pooling: `run()` and `pool()`
 

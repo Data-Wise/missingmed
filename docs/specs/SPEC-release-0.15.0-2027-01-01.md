@@ -85,7 +85,8 @@ effect is positive, most misses are intervals that end below it (up to 4.5%, aga
 A `TRUE`/`FALSE` mediator fails in the same way. With the default `family_m` a factor gives `NA/NaN/Inf in 'y'`.
 
 **New.**
-- C1. For `engine = "glm"` a mediator that is a two-level factor (also an ordered one) or logical is recoded to 0 for the
+- C1. For `engine = "glm"` a mediator that is a two-level factor (also an ordered one), and for any engine but lavaan a
+  logical one, is recoded to 0 for the
   first level or `FALSE` and 1 for the second or `TRUE`, as `glm()` reads a binary response. Missing values stay missing. This
   happens in every completed dataset that `run()` fits or `infer(type = "mbco")` refits, and in the complete cases that
   `method = "ipw"` fits. The stored data keep their type, so `sensitivity_mnar()` can still impute with `logreg`. The IPW
@@ -94,9 +95,16 @@ A `TRUE`/`FALSE` mediator fails in the same way. With the default `family_m` a f
   hand, with the same coefficient names. In `sensitivity_mnar()` this holds at each delta for the imputations made there.
   With `method = "ipw"` it holds for the same weights.
 - C3. A clear message, naming the column and what to do, stops: a character mediator; a factor without exactly two levels
-  (`droplevels()` before imputing if some are unused) or with `NA` as a level; a factor or logical mediator with
-  `engine = "regmedint"`; and one whose `family_m` is not binomial or quasibinomial. The checks run in this order, in
-  `set_md_mediation()` and again in `run()`, for objects built by hand. None of these models could be fitted before.
+  (`droplevels()` before imputing if some are unused) or with `NA` as a level; a factor with
+  `engine = "regmedint"` or with an `X:M` term; and one whose `family_m` is not binomial or quasibinomial. The checks run in
+  this order, in `set_md_mediation()` and again in `run()`, for objects built by hand.
+- C7. `sensitivity_mnar()` refuses to shift a mediator that is an unordered factor if its levels are not in alphabetical
+  order; an ordered one keeps its order in `mice`. `mice` sorts the levels of an
+  unordered factor before it adds delta, except without predictors or with one missing value, so for levels such as
+  `c("no", "maybe")` a positive delta could make the second level less likely. Found while testing C2. Other targets,
+  such as a factor outcome, keep the existing behavior, now described in the help page.
+- C8. A logical mediator is the same as 0/1 in every model that takes 0/1, also normal ones, an `X:M` term and `regmedint`:
+  with mice before 3.20.0 it reached `run()` as 0/1 already.
 - C4. The help page says which level counts as 1. Numeric mediators take the same path as before.
 - C5. `engine = "lavaan"` and a direct call to `mbco_d4()` do not change.
 - C6. The help page says that `a` and `b` are on the link scales of their own models (log odds for a logit link).

@@ -4,7 +4,7 @@ Spec: [SPEC-release-0.15.0-2027-01-01.md](specs/SPEC-release-0.15.0-2027-01-01.m
 
 - [x] Spec questioned and reviewed by Codex and Gemini
 - [x] A merged into `dev` (#209)
-- [ ] B merged into `dev` (`feature/int-med-interval`)
+- [x] B merged into `dev` (#210)
 - [ ] C merged into `dev` (`feature/factor-mediator`)
 - [ ] `release/0.15.0`: version, NEWS, README, `.STATUS`, `CLAUDE.md`, roadmap
 - [ ] Release checks: `make ci`; the suite with medfit 0.19.0, 0.29.0 and 0.31.0; review of the exact commit

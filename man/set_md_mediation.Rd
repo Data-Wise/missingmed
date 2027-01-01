@@ -38,7 +38,13 @@ a \code{data.frame} (may contain \code{NA}s; complete cases are reweighted).}
 
 \item{treatment}{Name of the treatment/exposure variable.}
 
-\item{mediator}{Name of the mediator variable.}
+\item{mediator}{Name of the mediator variable: numeric, logical, or (for \code{engine = "glm"}) a
+factor with two levels. A logical mediator is fitted as 0/1. So is a factor, with 1 for the
+second level, as \code{\link[stats:glm]{stats::glm()}} reads a binary response; the two models do not use its
+contrasts. The results are those of the same completed data coded 0/1, and with
+\code{method = "ipw"} of the same weights: the weight models use the variable as it is. A factor
+needs a binomial or quasibinomial \code{family_m}, and cannot be used with an \code{X:M} term: code it
+0/1 for that. \code{engine = "lavaan"} has its own rules for factors and logical variables.}
 
 \item{engine}{Fitting engine: \code{"glm"} (default), \code{"regmedint"} (needs
 medfit 0.4.0 or later and the regmedint package; \code{method = "mi"} only), or
@@ -48,7 +54,8 @@ with \code{method = "ipw"} too: complete cases are weighted and the SEs are
 robust).}
 
 \item{family_y, family_m}{\code{stats::family} objects for the outcome and mediator
-models. Default \code{stats::gaussian()}.}
+models. Default \code{stats::gaussian()}. Each path is on the link scale of its own model: with
+\code{family_m = binomial()}, \code{a} is a difference in log odds.}
 
 \item{method}{Estimator axis: \code{"mi"} (default) or \code{"ipw"}.}
 

@@ -103,6 +103,10 @@ method:
 \code{post} shift below -- for a constant delta the two give identical draws.
 \item \code{"logreg"} (a binary target): delegated to \code{mnar.logreg}, which offsets
 the imputation model's linear predictor -- delta on the \strong{log-odds} scale.
+For a 0/1 or logical target a positive delta makes 1 or \code{TRUE} more likely, and for a factor
+its second level, if the levels are in alphabetical order. If they are not, \code{mice} may
+apply delta to the first level of an unordered factor. Such a mediator is refused (except with
+\code{engine = "lavaan"}); for any other such target, check that \code{msp} rises with delta.
 \item anything else continuous (\code{pmm}, \code{norm.nob}, \code{cart}, ...), and \code{norm} with
 a numeric \code{delta}: the drawn values are shifted through \code{mice}'s \code{post}
 argument, delta in raw units.

@@ -50,6 +50,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   # MI: fit every imputation.
   implist <- mice::complete(object@data, action = "all")
   m <- length(implist)
+  if (object@engine != "lavaan") implist <- lapply(implist, .mediator_01, object = object)
   .warn_unimputed(object, implist)
   if (identical(object@engine, "lavaan") && ...length() > 0L) {
     stop("`run()` takes no extra arguments for engine = \"lavaan\"; set them ",
