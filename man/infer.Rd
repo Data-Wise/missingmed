@@ -127,8 +127,8 @@ The draws are those of the next section, for \eqn{a} and \eqn{\theta_3}. In a si
 the mediator missing for about a third of the cases, 5 or 20 imputations and \code{n} of 100 or 300,
 95\% intervals covered the true value in 94.5\% to 100\% of datasets. For the positive
 effects simulated, most misses were intervals that ended below the true value.
-\code{Estimate} is the mean of the product under normal draws, \eqn{a \theta_3} plus the pooled covariance of the two, so it can differ from the
-\code{int_med} row of \code{\link[=pool]{pool()}}.
+\code{Estimate} is the mean of the product under normal draws, \eqn{a \theta_3} plus the pooled
+covariance of the two, so it can differ from the \code{int_med} row of \code{\link[=pool]{pool()}}.
 }
 
 \section{Draws for the Monte Carlo interval}{

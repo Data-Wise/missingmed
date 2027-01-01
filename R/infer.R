@@ -82,8 +82,8 @@
 #' the mediator missing for about a third of the cases, 5 or 20 imputations and `n` of 100 or 300,
 #' 95% intervals covered the true value in 94.5% to 100% of datasets. For the positive
 #' effects simulated, most misses were intervals that ended below the true value.
-#' `Estimate` is the mean of the product under normal draws, \eqn{a \theta_3} plus the pooled covariance of the two, so it can differ from the
-#' `int_med` row of [pool()].
+#' `Estimate` is the mean of the product under normal draws, \eqn{a \theta_3} plus the pooled
+#' covariance of the two, so it can differ from the `int_med` row of [pool()].
 #'
 #' @section Draws for the Monte Carlo interval:
 #' With few imputations and many missing values, the pooled standard errors are
