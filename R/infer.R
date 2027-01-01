@@ -214,10 +214,11 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   se <- if (identical(engine, "lavaan")) {
     fit_args[.lav_key(nms) %in% "se"]
   } else {
-    # Only arguments before `...` match partially.
+    # As R does: an exact name wins, and only arguments before `...` match partially.
     args <- names(formals(fit_mediation))
     args <- args[seq_len(match("...", args, nomatch = length(args) + 1L) - 1L)]
-    fit_args[args[pmatch(nms, args, duplicates.ok = TRUE)] %in% "se_type"]
+    exact <- nms %in% "se_type"
+    fit_args[if (any(exact)) exact else args[pmatch(nms, args, duplicates.ok = TRUE)] %in% "se_type"]
   }
   if (!length(se)) return(FALSE)
   se <- se[[1L]]
@@ -252,10 +253,12 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
         if (grouped) "constant error variance within each treatment group" else "constant error variance",
         "in a normal model."),
       i = paste("For inference with robust standard errors, fit with run() and use the Monte Carlo",
-        "interval, infer(type = \"mc\"); a model with an X:M term also needs `treatment_level`."),
+        "interval, infer(type = \"mc\"). With an X:M term it also needs `treatment_level`, and is",
+        "for the effect at that level."),
       i = if (by_treatment) {
         paste("To allow a different error variance in each treatment group, use",
-          "variance = \"by_treatment\". It does not cover a variance that changes within a group.")
+          "variance = \"by_treatment\". It does not cover a variance that changes within a group,",
+          "and it stops if a model fits a group exactly.")
       }
     ),
     class = "missingmed_mbco_robust_se_warning"

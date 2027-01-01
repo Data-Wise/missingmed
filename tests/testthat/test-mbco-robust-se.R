@@ -54,7 +54,10 @@ test_that("every spelling the engine honors counts, and no other value does", {
   se <- function(args) pool(run(rs_md(args)))@tidy_table$std_error
   model <- se(list())
   for (args in list(list(se_type = "sandwich"), list(se_type = "sand"), list(se = "sandwich"),
-    list(s = "s"), list(se_type = "model"), list(se = "m"), list(control = list(maxit = 30)))) {
+    list(s = "s"), list(se_type = "model"), list(se = "m"), list(control = list(maxit = 30)),
+    # An exact name wins over an abbreviation, in either order.
+    list(se = "model", se_type = "sandwich", control = list(maxit = 30)),
+    list(se = "sandwich", se_type = "model", control = list(maxit = 30)))) {
     honored <- !isTRUE(all.equal(se(args), model))
     expect_equal(p_warn(args), as.integer(honored), label = deparse1(args))
   }
