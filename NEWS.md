@@ -1,3 +1,13 @@
+# missingmed (development version)
+
+* `infer(type = "mbco")` now warns if the fit asked for robust standard errors, with
+  `fit_args = list(se_type = "sandwich")` or a robust `se` for `engine = "lavaan"`. The test is
+  a likelihood-ratio test and never used them, but earlier versions did not say so. The result
+  is the same as before. For a robust analysis use `type = "mc"`. If only the two treatment
+  groups differ in error variance, `variance = "by_treatment"` can help. `mbco_d4()` with
+  `model` and `sensitivity_mnar(type = "mbco")` warn too. The warning has the class
+  `missingmed_mbco_robust_se_warning`.
+
 # missingmed 0.14.1
 
 * The install instructions and CI use medfit 0.31.0 and RMediation 1.13.0. The minimum

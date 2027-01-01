@@ -76,6 +76,10 @@ Models that regmedint cannot fit (an \code{offset()}, a removed intercept, a
 transformed outcome or a non-default link) stop before this test, in
 \code{\link[=set_md_mediation]{set_md_mediation()}} or \code{\link[=run]{run()}}. A fit saved by missingmed 0.11.3 or earlier
 is not checked again: call \code{\link[=run]{run()}} again.
+The test uses no standard errors. If the fit has robust ones (\code{se_type = "sandwich"}
+in \code{fit_args}, or a robust \code{se} for lavaan), a warning of class
+\code{missingmed_mbco_robust_se_warning} says that the test ignores them; the result is the
+same as without them.
 At least two imputations are required. It also works for
 \code{engine = "lavaan"} fits (including a latent mediator), with medfit doing
 the refits: the tested paths are the structural regressions \code{mediator ~ treatment} and \code{outcome ~ mediator}. Only \code{estimator = "ML"} (the default)

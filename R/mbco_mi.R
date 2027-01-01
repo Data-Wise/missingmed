@@ -840,8 +840,8 @@
 #'   structural rows, and its measurement model and any direct effects of its
 #'   indicators on the outcome stay free. Only `estimator = "ML"` (the default)
 #'   is supported, with no `group`, `ordered` or `sampling.weights`.
-#'   Refitting uses medfit, not lavaan's optimizer. The ignored
-#'   options and syntax restrictions are described in [infer()]. `fit_args`
+#'   Refitting uses medfit, not lavaan's optimizer. A robust `se` is ignored with a
+#'   warning. The other ignored options and syntax restrictions are described in [infer()]. `fit_args`
 #'   must be a list: use `list()`, not `NULL`.
 #' @param variance `"equal"` (default) gives each normal model one error variance.
 #'   `"by_treatment"` gives it one per treatment group; see *Unequal error variances* in Details.
@@ -917,9 +917,11 @@ mbco_d4 <- function(implist, formula_y, formula_m,
         if (mediator %in% ov) mediator, vars = ov
       )
     }
-    return(.mm_d4_pool(unname(implist), .mm_sem_provider(
+    r <- .mm_d4_pool(unname(implist), .mm_sem_provider(
       model, treatment, mediator, outcome, fit_args
-    ), ariv))
+    ), ariv)
+    if (.robust_se_asked(fit_args, "lavaan")) .warn_mbco_robust_se()
+    return(r)
   }
   if (!is.null(outcome) || length(fit_args)) {
     stop("`outcome` and `fit_args` apply to `model` (lavaan) only.", call. = FALSE)

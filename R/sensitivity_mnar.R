@@ -73,6 +73,7 @@
 #'   for `engine = "glm"` and for `engine = "lavaan"` (maximum likelihood only,
 #'   see [infer()]). If a refit does not converge at a rung, the sweep stops by
 #'   default and the error names the rung and its delta (see `on_error`).
+#'   `"mbco"` ignores robust standard errors, with one warning for the sweep.
 #' @param seed Integer seed pinned across rungs. Defaults to the seed stored in
 #'   the `mids` object, or `20260822L` when that is `NA`. A fractional value is
 #'   truncated, as [set.seed()] does, and the result records the integer used.
@@ -314,6 +315,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
   failed <- rep(NA_character_, nrow(grid))
   msp <- numeric(nrow(grid))
   few_warned <- FALSE
+  robust_ignored <- FALSE
   for (i in seq_len(nrow(grid))) {
     imp_i <- .mnar_reimpute(mids, grid[i, , drop = FALSE], seed)
     .mnar_check_finite(imp_i, targets, i, grid[i, , drop = FALSE])
@@ -341,7 +343,14 @@ sensitivity_mnar <- function(object, delta, target = NULL,
             }
           )
         } else {
-          infer(fit_i, type = "mbco", ariv = ariv)
+          # One warning for the sweep, raised below.
+          withCallingHandlers(
+            infer(fit_i, type = "mbco", ariv = ariv),
+            missingmed_mbco_robust_se_warning = function(w) {
+              robust_ignored <<- TRUE
+              rlang::cnd_muffle(w)
+            }
+          )
         }
       },
       error = function(e) {
@@ -361,6 +370,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
       rungs[[i]] <- res_i
     }
   }
+  if (robust_ignored) .warn_mbco_robust_se()
   if (!all(is.na(failed))) {
     n_bad <- sum(!is.na(failed))
     if (n_bad == nrow(grid)) {

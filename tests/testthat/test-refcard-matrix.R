@@ -210,6 +210,9 @@ triggers <- list(
     # An observed model can converge in one iteration; a latent one cannot.
     msg_of(run(lat_md_of(list(control = list(iter.max = 1)))))
   },
+  "does not use the robust standard errors" = function() {
+    warn_of(infer(run(glm_md(imp, fit_args = list(se_type = "sandwich"))), type = "mbco"))
+  },
   "model did not converge" = function() {
     msg_of(mbco_d4(list(sep[[1]], sep[[2]], sep[[1]]), Y ~ M + X, M ~ X,
       family_y = stats::binomial(), treatment = "X", mediator = "M"))
