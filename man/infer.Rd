@@ -24,8 +24,8 @@ and \code{treatment_level} (for \code{"mc"} with \code{effect = "indirect"} on a
 \eqn{a (b + \theta_3 x)} is evaluated, that is, the effect of a one-unit
 increase in X through M with X held at \eqn{x} in the outcome model. For
 a 0/1 treatment, \code{1} gives the total natural indirect effect and \code{0} the
-pure natural indirect effect. Required there; an error
-otherwise), \code{draws} (for \code{"mc"}: \code{"t"} (default) or \code{"normal"}; must be
+pure natural indirect effect. Required there; otherwise an error, or for \code{"mbco"}
+ignored with a warning), \code{draws} (for \code{"mc"}: \code{"t"} (default) or \code{"normal"}; must be
 named), and \code{variance} (for \code{"mbco"}, except with lavaan models: \code{"equal"} (default) or
 \code{"by_treatment"}, one error variance per treatment group; must be named; see
 \code{\link[=mbco_d4]{mbco_d4()}}), and \code{effect} (for \code{"mc"}: \code{"indirect"} (default) or, for a model with an
@@ -64,7 +64,8 @@ or a \code{yreg} such as \code{"logistic"} in \code{engine_args}) the interval i
 link scale, and a warning of class
 \code{missingmed_link_scale_warning} says so once per session.
 \item \code{type = "mbco"} — \strong{D4-stacked MBCO} likelihood-ratio test of
-\eqn{H_0: a b = 0}, computed from the per-imputation datasets (MBCO does not
+\eqn{H_0: a b = 0} (with an \code{X:M} term, \eqn{a = 0} or \eqn{b = \theta_3 = 0}),
+computed from the per-imputation datasets (MBCO does not
 commute with Rubin's rules; see \code{\link[=per_imputation_list]{per_imputation_list()}}). The engine is
 \code{\link[=mbco_d4]{mbco_d4()}}; see there for \code{ariv}, the branch diagnostics and the cost.
 Every imputation is refit without weights, by the algorithm of \code{\link[stats:glm]{stats::glm()}} or,
@@ -127,8 +128,9 @@ The draws are those of the next section, for \eqn{a} and \eqn{\theta_3}. In a si
 the mediator missing for about a third of the cases, 5 or 20 imputations and \code{n} of 100 or 300,
 95\% intervals covered the true value in 94.5\% to 100\% of datasets. For the positive
 effects simulated, most misses were intervals that ended below the true value.
-\code{Estimate} is the mean of the product under normal draws, \eqn{a \theta_3} plus the pooled
-covariance of the two, so it can differ from the \code{int_med} row of \code{\link[=pool]{pool()}}.
+\code{Estimate} is the mean of the simulated products under normal draws. Apart from simulation error
+that is \eqn{a \theta_3} plus the pooled covariance of the two, so it can differ from the
+\code{int_med} row of \code{\link[=pool]{pool()}}.
 }
 
 \section{Draws for the Monte Carlo interval}{

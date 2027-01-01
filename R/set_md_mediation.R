@@ -276,7 +276,8 @@ set_md_mediation <- function(data, formula_y, formula_m,
   }
   if (engine == "regmedint") { # not identical(): `engine` can carry a name
     stop(who, "factor, and engine = \"regmedint\" needs a numeric mediator. Code it 0/1 and use ",
-      "the default `family_m`, or use engine = \"glm\" with `family_m = binomial()`",
+      "the default `family_m`", if (has_xm) " and `family_y`",
+      ", or use engine = \"glm\" with `family_m = binomial()`",
       if (has_xm) " and without the interaction", ".", call. = FALSE)
   }
   if (has_xm) {
@@ -302,6 +303,16 @@ set_md_mediation <- function(data, formula_y, formula_m,
     data[[object@mediator]] <- as.numeric(x) - is.factor(x)
   }
   data
+}
+
+# The completed datasets as fitted. A logical mediator becomes 0/1 first: in
+# mice::complete() every imputed value other than 0 would become TRUE, also the
+# values of a normal model such as 0.3.
+.completed_01 <- function(object) {
+  mids <- object@data
+  v <- object@mediator
+  if (is.logical(mids$data[[v]])) mids$data[[v]] <- as.numeric(mids$data[[v]])
+  lapply(mice::complete(mids, action = "all"), .mediator_01, object = object)
 }
 
 # Role checks shared by set_md_mediation() and mbco_d4(): two-sided formulas,

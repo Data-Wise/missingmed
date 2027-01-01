@@ -516,3 +516,14 @@ test_that("an IPW fit has an int_med interval too", {
   set.seed(38)
   expect_lt(tail_z(im(ipw, n.mc = N_MC)$CI, ref, N_MC), 5)
 })
+
+test_that("a sensitivity sweep refuses `effect`, which it would ignore", {
+  skip_if_not_installed("mice")
+  d <- data.frame(X = rep(0:1, 40), M = rnorm(80), Y = rnorm(80))
+  d$M[1:10] <- NA
+  imp <- mice::mice(d, m = 2, maxit = 1, method = "norm", printFlag = FALSE, seed = 1)
+  md <- set_md_mediation(imp, Y ~ X * M, M ~ X, treatment = "X", mediator = "M")
+  for (type in c("mc", "mbco")) {
+    expect_error(sensitivity_mnar(md, delta = 0, type = type, effect = "int_med"), "no argument `effect`")
+  }
+})

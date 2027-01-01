@@ -20,7 +20,8 @@
 #'   link scale, and a warning of class
 #'   `missingmed_link_scale_warning` says so once per session.
 #' * `type = "mbco"` — **D4-stacked MBCO** likelihood-ratio test of
-#'   \eqn{H_0: a b = 0}, computed from the per-imputation datasets (MBCO does not
+#'   \eqn{H_0: a b = 0} (with an `X:M` term, \eqn{a = 0} or \eqn{b = \theta_3 = 0}),
+#'   computed from the per-imputation datasets (MBCO does not
 #'   commute with Rubin's rules; see [per_imputation_list()]). The engine is
 #'   [mbco_d4()]; see there for `ariv`, the branch diagnostics and the cost.
 #'   Every imputation is refit without weights, by the algorithm of [stats::glm()] or,
@@ -82,8 +83,9 @@
 #' the mediator missing for about a third of the cases, 5 or 20 imputations and `n` of 100 or 300,
 #' 95% intervals covered the true value in 94.5% to 100% of datasets. For the positive
 #' effects simulated, most misses were intervals that ended below the true value.
-#' `Estimate` is the mean of the product under normal draws, \eqn{a \theta_3} plus the pooled
-#' covariance of the two, so it can differ from the `int_med` row of [pool()].
+#' `Estimate` is the mean of the simulated products under normal draws. Apart from simulation error
+#' that is \eqn{a \theta_3} plus the pooled covariance of the two, so it can differ from the
+#' `int_med` row of [pool()].
 #'
 #' @section Draws for the Monte Carlo interval:
 #' With few imputations and many missing values, the pooled standard errors are
@@ -128,8 +130,8 @@
 #'   \eqn{a (b + \theta_3 x)} is evaluated, that is, the effect of a one-unit
 #'   increase in X through M with X held at \eqn{x} in the outcome model. For
 #'   a 0/1 treatment, `1` gives the total natural indirect effect and `0` the
-#'   pure natural indirect effect. Required there; an error
-#'   otherwise), `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must be
+#'   pure natural indirect effect. Required there; otherwise an error, or for `"mbco"`
+#'   ignored with a warning), `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must be
 #'   named), and `variance` (for `"mbco"`, except with lavaan models: `"equal"` (default) or
 #'   `"by_treatment"`, one error variance per treatment group; must be named; see
 #'   [mbco_d4()]), and `effect` (for `"mc"`: `"indirect"` (default) or, for a model with an
@@ -217,7 +219,8 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     return(r)
   }
   # The data that run() fitted; without an intercept a factor is another model.
-  implist <- lapply(implist, .mediator_01, object = src)
+  # A fit saved by missingmed 0.14.1 or earlier can hold the factor itself.
+  if (!is.factor(object@per_imputation[[1L]]@data[[src@mediator]])) implist <- .completed_01(src)
   r <- .mm_d4_mbco(implist,
     .expand_dot(src@formula_y, src@original_data),
     .expand_dot(src@formula_m, src@original_data),
@@ -252,6 +255,8 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   }
   if (!length(se)) return(FALSE)
   se <- se[[1L]]
+  # run() passes the arguments with do.call(), which evaluates a call.
+  if (is.call(se)) se <- tryCatch(eval(se, globalenv()), error = function(e) NULL)
   if (!is.character(se) || length(se) != 1L || is.na(se) || !nzchar(se)) return(FALSE)
   if (identical(engine, "lavaan")) {
     grepl("^robust|^sandwich$", tolower(se))
