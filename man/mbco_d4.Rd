@@ -46,8 +46,8 @@ family arguments. The tested paths are the regressions \code{mediator ~ treatmen
 structural rows, and its measurement model and any direct effects of its
 indicators on the outcome stay free. Only \code{estimator = "ML"} (the default)
 is supported, with no \code{group}, \code{ordered} or \code{sampling.weights}.
-Refitting uses medfit, not lavaan's optimizer. The ignored
-options and syntax restrictions are described in \code{\link[=infer]{infer()}}. \code{fit_args}
+Refitting uses medfit, not lavaan's optimizer. A robust \code{se} is ignored with a
+warning. The other ignored options and syntax restrictions are described in \code{\link[=infer]{infer()}}. \code{fit_args}
 must be a list: use \code{list()}, not \code{NULL}.}
 
 \item{variance}{\code{"equal"} (default) gives each normal model one error variance.

@@ -33,7 +33,8 @@ be \code{NULL} when \code{delta} is a data frame.}
 \item{type}{Inference per rung: \code{"mc"} (default) or \code{"mbco"}. \code{"mbco"} works
 for \code{engine = "glm"} and for \code{engine = "lavaan"} (maximum likelihood only,
 see \code{\link[=infer]{infer()}}). If a refit does not converge at a rung, the sweep stops by
-default and the error names the rung and its delta (see \code{on_error}).}
+default and the error names the rung and its delta (see \code{on_error}).
+\code{"mbco"} ignores robust standard errors, with one warning for the sweep.}
 
 \item{seed}{Integer seed pinned across rungs. Defaults to the seed stored in
 the \code{mids} object, or \code{20260822L} when that is \code{NA}. A fractional value is

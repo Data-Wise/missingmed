@@ -57,6 +57,7 @@ small example.
 | `at least 2 imputations` | only one imputation | impute again with `m = 20` |
 | `which the MBCO constraint drops` | a variable of the model still has missing values | impute every model variable |
 | `that the constrained model keeps` | `mbco_d4()`: a dropped term such as `log(M)` is undefined in some rows | impute on the log scale, or with `method = "pmm"` |
+| `does not use the robust standard errors` *(warning)* | the fit has robust standard errors, which a likelihood-ratio test cannot use | use `infer(type = "mc")`; or, in `infer()` with a normal glm model, `variance = "by_treatment"` if only the two treatment groups differ in variance; see [the vignette on the MBCO test](mbco-mi.html) |
 | `model did not converge` | a `glm()` refit did not converge | see [below](#the-test-stopped-with-model-did-not-converge) |
 | `non-finite log-likelihood` | a `glm()` refit broke down | check the data for degenerate columns |
 | `has a higher likelihood than the full model` | a refit is numerically unreliable | in the dataset named, check whether the mediator or outcome is an exact function of the other variables; if not, rescale the variables or merge sparse factor levels |
