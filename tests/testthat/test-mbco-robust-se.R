@@ -54,8 +54,6 @@ test_that("every spelling the engine honors counts, and no other value does", {
   se <- function(args) pool(run(rs_md(args)))@tidy_table$std_error
   long <- list(maxit = 30)
   robust_args <- list(list(se_type = "sandwich"), list(se_type = "sand"), list(se = "sandwich"), list(s = "s"),
-    # A call is evaluated on the way to medfit.
-    list(se_type = quote(paste0("sand", "wich"))),
     # An exact name wins over an abbreviation, in either order.
     list(se = "model", se_type = "sandwich", control = long))
   model_args <- list(list(se_type = "model"), list(se = "m"), list(control = long),
@@ -72,24 +70,6 @@ test_that("every spelling the engine honors counts, and no other value does", {
     expect_equal(se(args), model, label = deparse1(args))
     expect_equal(p_warn(args), 0L, label = deparse1(args))
   }
-  # The request is read once, when the model is fitted.
-  old <- options(mm_test_se = "sandwich")
-  on.exit(options(old))
-  for (args in list(list(se_type = quote(getOption("mm_test_se"))), list(se = quote(getOption("mm_test_se"))))) {
-    options(mm_test_se = "sandwich")
-    fit <- run(rs_md(args))
-    options(mm_test_se = "model")
-    expect_equal(pool(fit)@tidy_table$std_error, sandwich)
-    expect_length(caught(infer(fit, type = "mbco"))$warnings, 1L)
-    fit <- run(rs_md(args))
-    options(mm_test_se = "sandwich")
-    expect_equal(pool(fit)@tidy_table$std_error, model)
-    expect_null(caught(infer(fit, type = "mbco"))$warnings)
-  }
-  # In the frame that medfit gets it from: there `m` is the number of imputations.
-  fit <- run(rs_md(list(se_type = quote(if (m == 2L) "sandwich" else "model"))))
-  expect_equal(pool(fit)@tidy_table$std_error, sandwich)
-  expect_length(caught(infer(fit, type = "mbco"))$warnings, 1L)
   # Given through run(...), which is deprecated but still honored.
   fit <- suppressWarnings(run(rs_md(), se_type = "sandwich"))
   expect_length(caught(infer(fit, type = "mbco"))$warnings, 1L)

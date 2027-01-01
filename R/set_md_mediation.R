@@ -249,7 +249,7 @@ set_md_mediation <- function(data, formula_y, formula_m,
     n_imputations = n_imputations,
     original_data = original_data
   )
-  .check_logical_imputed(md)
+  if (.has_logical_mediator(md)) lapply(data$imp[[mediator]], .as_binary, mediator = mediator)
   .check_regmedint_medfit(md)
   .check_glm_offset_medfit(md)
   md
@@ -306,23 +306,29 @@ set_md_mediation <- function(data, formula_y, formula_m,
   data
 }
 
-# The completed datasets as fitted. A logical mediator must have binary imputed
-# values: mice::complete() would make TRUE of every other value, such as 0.3.
+# The completed datasets as fitted. The imputed values of a logical mediator
+# must be binary: mice::complete() makes TRUE of a value such as 0.3, and
+# depending on its version uses the codes 1 and 2 of a factor. So they are made
+# logical first. `data` stays as it is.
 .completed_01 <- function(object) {
-  .check_logical_imputed(object)
-  lapply(mice::complete(object@data, action = "all"), .mediator_01, object = object)
+  mids <- object@data
+  if (.has_logical_mediator(object)) {
+    v <- object@mediator
+    for (k in seq_along(mids$imp[[v]])) mids$imp[[v]][[k]] <- .as_binary(mids$imp[[v]][[k]], v)
+  }
+  lapply(mice::complete(mids, action = "all"), .mediator_01, object = object)
 }
-.check_logical_imputed <- function(object) {
-  v <- object@mediator
-  if (!identical(object@method, "mi") || object@engine == "lavaan" || !is.logical(object@data$data[[v]])) {
-    return(invisible(TRUE))
+.has_logical_mediator <- function(object) {
+  object@method == "mi" && object@engine != "lavaan" && is.logical(object@data$data[[object@mediator]])
+}
+.as_binary <- function(x, mediator) {
+  s <- as.character(x)
+  out <- as.logical(ifelse(s %in% "1", "TRUE", ifelse(s %in% "0", "FALSE", s)))
+  if (any(is.na(out) & !is.na(s))) {
+    stop("`mediator` '", mediator, "' is logical and has imputed values other than TRUE and FALSE. ",
+      "Impute it with method \"logreg\", or code it 0/1 before you impute.", call. = FALSE)
   }
-  values <- unlist(lapply(object@data$imp[[v]], as.character))
-  if (!all(values %in% c("0", "1", "TRUE", "FALSE", NA))) {
-    stop("`mediator` '", v, "' is logical and has imputed values other than TRUE and FALSE. Impute it with ",
-      "method \"logreg\", or code it 0/1 before you impute.", call. = FALSE)
-  }
-  invisible(TRUE)
+  out
 }
 
 # Role checks shared by set_md_mediation() and mbco_d4(): two-sided formulas,

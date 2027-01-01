@@ -267,16 +267,25 @@ test_that("a logical mediator with imputed values that are not binary is refused
     md@data <- imp
     expect_error(run(md), "imputed values other than TRUE and FALSE")
   }
-  # Binary values stored as a factor are fine.
-  start <- transform(d, M = factor(ifelse(is.na(M), X == 1, M)))
-  imp <- mice::mice(d, m = 2, maxit = 0, data.init = start, seed = 1, printFlag = FALSE)
-  hand <- lapply(mice::complete(imp, "all"), function(x) transform(x, M = as.numeric(ifelse(is.na(d$M), X == 1, d$M))))
-  got <- few_ok(run(fm_md(imp, family_m = gaussian())))
-  want <- lapply(hand, function(x) stats::coef(stats::lm(M ~ X + C, x))[["X"]])
-  est <- few_ok(pool(got))@tidy_table
-  expect_equal(est$estimate[est$term == "a"], mean(unlist(want)), tolerance = 1e-12)
-  expect_equal(infer(got, type = "mbco")[["D4"]],
-    mbco_d4(hand, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M")[["D4"]], tolerance = 1e-12)
+  # A method given with a name gets the same check.
+  md@method <- c(x = "mi")
+  expect_error(run(md), "imputed values other than TRUE and FALSE")
+})
+
+test_that("binary imputed values of a logical mediator count in every form", {
+  d <- transform(fm_data, M = M == 1)
+  full <- ifelse(is.na(d$M), d$X == 1, d$M)
+  hand <- transform(d, M = as.numeric(full))
+  a <- stats::coef(stats::lm(M ~ X + C, hand))[["X"]]
+  test <- mbco_d4(list(hand, hand), Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M")
+  for (form in list(full, as.numeric(full), factor(full), factor(as.integer(full)), ifelse(full, "T", "F"))) {
+    imp <- mice::mice(d, m = 2, maxit = 0, data.init = transform(d, M = form), seed = 1, printFlag = FALSE)
+    fit <- few_ok(run(fm_md(imp, family_m = gaussian())))
+    est <- few_ok(pool(fit))@tidy_table
+    expect_equal(est$estimate[est$term == "a"], a, tolerance = 1e-12)
+    expect_equal(infer(fit, type = "mbco")[["D4"]], test[["D4"]], tolerance = 1e-12)
+    expect_identical(fit@source@data, imp)
+  }
 })
 
 test_that("an engine given with a name gets the same checks", {

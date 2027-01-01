@@ -243,7 +243,17 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 # medfit's engines the argument name and its value match partially, as in the
 # call to fit_mediation(). lavaan reads `se` in any case, "sandwich" included.
 .robust_se_asked <- function(fit_args, engine) {
-  se <- fit_args[.is_se_arg(fit_args, engine)]
+  nms <- as.character(names(fit_args))
+  if (!length(nms)) return(FALSE)
+  se <- if (identical(engine, "lavaan")) {
+    fit_args[.lav_key(nms) %in% "se"]
+  } else {
+    # As R does: an exact name wins, and only arguments before `...` match partially.
+    args <- names(formals(fit_mediation))
+    args <- args[seq_len(match("...", args, nomatch = length(args) + 1L) - 1L)]
+    exact <- nms %in% "se_type"
+    fit_args[if (any(exact)) exact else args[pmatch(nms, args, duplicates.ok = TRUE)] %in% "se_type"]
+  }
   if (!length(se)) return(FALSE)
   se <- se[[1L]]
   if (!is.character(se) || length(se) != 1L || is.na(se) || !nzchar(se)) return(FALSE)
@@ -252,18 +262,6 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   } else {
     startsWith("sandwich", se)
   }
-}
-
-# Which elements of `fit_args` set the kind of standard error?
-.is_se_arg <- function(fit_args, engine) {
-  nms <- as.character(names(fit_args))
-  if (!length(nms)) return(rep(FALSE, length(fit_args)))
-  if (identical(engine, "lavaan")) return(.lav_key(nms) %in% "se")
-  # As R does: an exact name wins, and only arguments before `...` match partially.
-  args <- names(formals(fit_mediation))
-  args <- args[seq_len(match("...", args, nomatch = length(args) + 1L) - 1L)]
-  exact <- nms %in% "se_type"
-  if (any(exact)) exact else args[pmatch(nms, args, duplicates.ok = TRUE)] %in% "se_type"
 }
 
 # Would `variance = "by_treatment"` accept this model? Asks its own checks.
