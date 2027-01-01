@@ -70,7 +70,8 @@ frames. The [cookbook](cookbook.html#test-a-moderated-model) shows an example.
 
 ### Binary mediator or outcome?
 
-Set `family_m = binomial()` or `family_y = binomial()`. The indirect effect is then on
+Set `family_m = binomial()` or `family_y = binomial()`. A binary mediator can be 0/1, logical or a
+factor with two levels. The indirect effect is then on
 the log-odds scale, not a difference in probabilities. See
 [*Reading the pooled results*](reading-results.html#binary-and-count-models).
 

@@ -114,6 +114,12 @@ mids_of <- function(d, ...) suppressWarnings(mice::mice(d, m = 2, printFlag = FA
 glm_md <- function(data, formula_y = Y ~ X + M + C, formula_m = M ~ X + C, ...) {
   set_md_mediation(data, formula_y, formula_m, treatment = "X", mediator = "M", ...)
 }
+# `imp` with a yes/no mediator of the type that `as` makes.
+binary_m <- function(as) {
+  b <- imp
+  b$data$M <- as(factor(ifelse(b$data$M > 0, "yes", "no")))
+  b
+}
 lav_md <- function(fit_args = list()) {
   set_md_mediation(imp, model = LMOD, treatment = "X", mediator = "M", outcome = "Y",
     engine = "lavaan", fit_args = fit_args)
@@ -210,6 +216,12 @@ triggers <- list(
     # An observed model can converge in one iteration; a latent one cannot.
     msg_of(run(lat_md_of(list(control = list(iter.max = 1)))))
   },
+  "is a character column" = function() msg_of(glm_md(binary_m(as.character))),
+  "only a factor with two levels can be a mediator" = function() {
+    msg_of(glm_md(binary_m(function(f) factor(f, levels = c("no", "yes", "unused")))))
+  },
+  "so its model must be binomial" = function() msg_of(glm_md(binary_m(identity))),
+  "needs a numeric mediator and normal models" = function() msg_of(glm_md(binary_m(identity), Y ~ X * M + C)),
   "needs a treatment-by-mediator interaction" = function() {
     msg_of(infer(run(glm_md(imp)), type = "mc", effect = "int_med"))
   },
