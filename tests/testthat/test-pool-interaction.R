@@ -641,6 +641,13 @@ test_that("negative variances and unusable rows are not taken for a result", {
   covs <- which(p$w != 0)
   diag(bad$V)[covs] <- -abs(diag(bad$V)[covs])
   expect_true(all(is.na(do.call(missingmed:::.m_ref_cov, bad))))
+  # The rows are there, but the variance of `a` is not theirs: the matrix is lost, even
+  # when the loss looks small (sandwich of medfit before 0.30.0).
+  p <- m_ref_parts(shifted_fit(2000))
+  expect_false(anyNA(do.call(missingmed:::.m_ref_cov, p)))
+  p$V["a", "a"] <- 3 * p$V["a", "a"]
+  expect_identical(do.call(missingmed:::.m_ref_cov_rows, p), NA)
+  expect_true(all(is.na(do.call(missingmed:::.m_ref_cov, p))))
   # a term of the treatment by a covariate is stored as a column of 0 (medfit warns
   # that the paths are then those at covariate 0)
   by_cov <- function(shift) suppressWarnings(shifted_fit(shift, formula_m = M ~ X * o + z + I(z^2)))

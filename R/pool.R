@@ -36,7 +36,7 @@
 #' interval are `NA`. For `nie` and `pie` use [infer()] with `treatment_level = 1` and
 #' `0`; missingmed has no interval for `int_med` alone. The standard errors take the covariate means of
 #' each completed dataset as known.
-#' When rounding has destroyed the standard errors of `int_ref`, `nde` and the total
+#' When rounding may have destroyed the standard errors of `int_ref`, `nde` and the total
 #' effect, which can happen with a covariate far from 0 and its square, they are `NA`
 #' with a warning of class `missingmed_lost_variance_warning`.
 #'
@@ -357,7 +357,7 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     within[k, ] <- within[, k] <- 0
     warning(structure(class = c("missingmed_lost_variance_warning", "warning", "condition"), list(
       message = paste0("The standard errors of int_ref, nde and total_effect are NA, because rounding ",
-        "has destroyed them. Center the covariates that are far from 0, such as a calendar year or ",
+        "may have destroyed them. Center the covariates that are far from 0, such as a calendar year or ",
         "a day number, before you square or multiply them, and fit again. For method = \"ipw\" with ",
         "medfit before 0.30.0, updating medfit and fitting again also helps."), call = NULL)))
   }
@@ -422,8 +422,10 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   loss <- if (any(used < 0)) -Inf else largest / v
   if (loss > 0 && loss < 1e6) return(out)
   exact <- .m_ref_cov_rows(fit, V, w)
-  if (!is.null(exact)) return(exact)
-  unusable <- loss < 0 || loss > 1e10
+  # NA: the rows are those of the fit, but its variances are not theirs, so V is lost
+  refused <- identical(exact, NA)
+  if (!is.null(exact) && !refused) return(exact)
+  unusable <- refused || loss < 0 || loss > 1e10
   if (unusable && identical(fit@source_package, "lavaan") && all(used >= 0)) {
     # A constraint can make the variance 0, and w'Vw is then rounding error of either
     # sign. What matters is whether that error is small in the direct effect,
@@ -439,7 +441,8 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # The same from the rows of the mediator regression, which medfit keeps with @data.
 # The covariates are shifted to their reference values, so the intercept of the
 # shifted model is the reference mean, and its variance is not a difference. NULL
-# when the rows do not give the coefficients and the standard error of the fit.
+# when the rows do not give the coefficients of the fit, and NA when they do but give
+# another variance of `a` (never for lavaan, whose variances are defined differently).
 .m_ref_cov_rows <- function(fit, V, w) {
   data <- fit@data
   covs <- attr(data, "medfit_covariate_rows")
@@ -473,11 +476,13 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     model = tcrossprod(P) * sum(e^2) / (nrow(Z) - ncol(Z)),
     sandwich = tcrossprod(P * rep(e / (1 - rowSums(qr.Q(qz)^2)), each = nrow(P)))
   )
-  same <- function(new, old) isTRUE(abs(new - old) <= 1e-5 * abs(old))
-  if (!same(beta[[2]], fit@a_path)) return(NULL)
-  ok <- vapply(candidates, function(S) same(S[2, 2], V["a", "a"]), logical(1))
-  if (!any(ok)) return(NULL)
-  S <- candidates[[which(ok)[[1]]]]
+  lavaan <- identical(fit@source_package, "lavaan")
+  if (!isTRUE(abs(beta[[2]] - fit@a_path) <= 1e-3 * sqrt(candidates$model[2, 2]))) return(NULL)
+  # Which of the two did the fit use? With medfit before 0.30.0 its sandwich can have
+  # lost some digits, so the nearest one counts when it is within 1%.
+  off <- vapply(candidates, function(S) abs(S[2, 2] / V["a", "a"] - 1), numeric(1))
+  if (!isTRUE(min(off) <= if (lavaan) 1e-5 else 0.01)) return(if (lavaan) NULL else NA)
+  S <- candidates[[which.min(off)]]
   # Separate regressions: no covariance with the outcome model. The intercept of the
   # fit is m_ref - sum(w * slopes).
   cov <- stats::setNames(numeric(length(w)), names(w))
