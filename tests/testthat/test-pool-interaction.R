@@ -721,3 +721,25 @@ test_that("a lavaan model with a fixed treatment path and a raw year keeps its s
   }
   expect_equal(se_at(2020), se_at(0), tolerance = 1e-4)
 })
+
+test_that("a factor level seen once does not cost the standard errors", {
+  # Its row has leverage 1, up to rounding. Where it is exactly 1, the sandwich of the
+  # mediator model is 0/0, which must not hide that the model variance fits.
+  set.seed(229)
+  n <- sample(c(20, 40, 60, 200), 1)
+  d <- data.frame(z = sample(-3:3, n, TRUE), X = rbinom(n, 1, 0.5))
+  d$M <- 0.5 * d$X + 0.2 * d$z + rnorm(n)
+  d$Y <- 0.4 * d$M + 0.3 * d$X * d$M + rnorm(n)
+  d$Y[3] <- NA
+  imp <- mice::mice(d[c("X", "M", "Y")], m = 3, method = "norm", printFlag = FALSE, seed = 1)
+  long <- mice::complete(imp, "long", include = TRUE)
+  se_at <- function(shift) {
+    long$z <- rep(d$z + shift, 4)
+    long$f <- rep(factor(c("b", rep("a", n - 1))), 4)
+    fit <- run(set_md_mediation(mice::as.mids(long), Y ~ X * M + z + I(z^2) + f, M ~ X + z + I(z^2) + f,
+      treatment = "X", mediator = "M"))
+    effect_se(missingmed::pool(fit))
+  }
+  expect_no_warning(raw <- se_at(2020), class = "missingmed_lost_variance_warning")
+  expect_equal(raw, se_at(0), tolerance = 1e-5)
+})

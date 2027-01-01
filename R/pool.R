@@ -481,6 +481,8 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   # Which of the two did the fit use? With medfit before 0.30.0 its sandwich can have
   # lost some digits, so the nearest one counts when it is within 1%.
   off <- vapply(candidates, function(S) abs(S[2, 2] / V["a", "a"] - 1), numeric(1))
+  # a row with leverage 1, such as a factor level seen once, has no sandwich: 0/0
+  off[is.na(off)] <- Inf
   if (!isTRUE(min(off) <= if (lavaan) 1e-5 else 0.01)) return(if (lavaan) NULL else NA)
   S <- candidates[[which.min(off)]]
   # Not an exact match, and the other type is as good: it must give the same answer.
