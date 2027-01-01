@@ -483,6 +483,9 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   off <- vapply(candidates, function(S) abs(S[2, 2] / V["a", "a"] - 1), numeric(1))
   if (!isTRUE(min(off) <= if (lavaan) 1e-5 else 0.01)) return(if (lavaan) NULL else NA)
   S <- candidates[[which.min(off)]]
+  # Not an exact match, and the other type is as good: it must give the same answer.
+  other <- candidates[[which.max(off)]]
+  if (min(off) > 1e-5 && max(off) <= 0.01 && abs(other[1, 1] / S[1, 1] - 1) > 0.01) return(NA)
   # Separate regressions: no covariance with the outcome model. The intercept of the
   # fit is m_ref - sum(w * slopes).
   cov <- stats::setNames(numeric(length(w)), names(w))

@@ -24,7 +24,8 @@
   model with a covariate far from 0 and its square, without centering. Where they cannot be
   computed, they are `NA`, with a warning of class `missingmed_lost_variance_warning` that
   says what to do. This is common in two cases. With `method = "ipw"`, `se_type = "sandwich"`
-  and medfit before 0.30.0, update medfit and fit again. With `engine = "lavaan"` and a raw
+  and medfit before 0.30.0, update medfit and fit again, also without a warning: the check
+  does not find every wrong standard error of those versions. With `engine = "lavaan"` and a raw
   year or day number with its square, center the covariate and fit again.
   A saved result keeps its old table: run `pool()` on the fit again to update it.
 
