@@ -255,7 +255,9 @@ Two problems are in every version up to 0.28.0:
 
 Two more problems need a covariate that is far from 0 for its spread, such as a raw
 calendar year or day number, together with its square. Rounding can then make standard
-errors wrong, often without a warning, or `NaN`. The estimates are right.
+errors wrong, often without a warning, or `NaN`. The estimates are right, except that lavaan
+can also get them wrong when it warns that a covariance matrix is not positive definite:
+center the covariate for `engine = "lavaan"`.
 
 * **`method = "ipw"` with `se_type = "sandwich"`** (the default) and medfit before 0.30.0.
   With a treatment-by-mediator interaction, the standard errors of `nde`, `te` and
