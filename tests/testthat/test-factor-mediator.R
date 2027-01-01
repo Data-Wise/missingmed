@@ -254,27 +254,29 @@ test_that("a logical mediator without missing values is fitted as 0/1, also by I
   expect_equal(rg(imp), rg(hand), tolerance = 1e-12)
 })
 
-test_that("a logical mediator keeps imputed values other than 0 and 1", {
-  # mice 3.20.0 completes a logical column with TRUE for every other value.
+test_that("a logical mediator with imputed values that are not binary is refused", {
+  # mice 3.20.0 completes a logical column with TRUE for every value but 0.
+  d <- transform(fm_data, M = M == 1)
   for (method in c("norm", "mean")) {
-    d <- transform(fm_data, M = M == 1)
-    imp <- suppressWarnings(mice::mice(d, m = 2, maxit = 1, method = c("", "", method, ""), seed = 6,
+    imp <- suppressWarnings(mice::mice(d, m = 3, maxit = 1, method = c("", "", method, ""), seed = 6,
       printFlag = FALSE))
-    hand <- imp
-    hand$data$M <- as.numeric(d$M)
-    for (y in list(Y ~ X + M + C, Y ~ X * M + C)) {
-      got <- few_ok(run(fm_md(imp, y = y, family_m = gaussian())))
-      want <- few_ok(run(fm_md(hand, y = y, family_m = gaussian())))
-      expect_equal(few_ok(pool(got))@tidy_table, few_ok(pool(want))@tidy_table, tolerance = 1e-12)
-      expect_equal(infer(got, type = "mbco"), infer(want, type = "mbco"), tolerance = 1e-12)
+    for (f in list(gaussian(), binomial())) {
+      expect_error(fm_md(imp, family_m = f), "logical.*imputed values other than TRUE and FALSE.*\"logreg\".*0/1")
     }
-    # As for 0/1 data: values below 0 or above 1 do not fit a binary model.
-    if (method == "norm") expect_error(suppressWarnings(run(fm_md(imp))), "y values must be")
-    # glm() rounds such values in the likelihood, so the test would be wrong.
-    if (method == "mean") {
-      expect_error(infer(suppressWarnings(run(fm_md(imp))), type = "mbco"), "imputed values other than 0 and 1.*logreg")
-    }
+    md <- fm_md(imps$logical)
+    md@data <- imp
+    expect_error(run(md), "imputed values other than TRUE and FALSE")
   }
+  # Binary values stored as a factor are fine.
+  start <- transform(d, M = factor(ifelse(is.na(M), X == 1, M)))
+  imp <- mice::mice(d, m = 2, maxit = 0, data.init = start, seed = 1, printFlag = FALSE)
+  hand <- lapply(mice::complete(imp, "all"), function(x) transform(x, M = as.numeric(ifelse(is.na(d$M), X == 1, d$M))))
+  got <- few_ok(run(fm_md(imp, family_m = gaussian())))
+  want <- lapply(hand, function(x) stats::coef(stats::lm(M ~ X + C, x))[["X"]])
+  est <- few_ok(pool(got))@tidy_table
+  expect_equal(est$estimate[est$term == "a"], mean(unlist(want)), tolerance = 1e-12)
+  expect_equal(infer(got, type = "mbco")[["D4"]],
+    mbco_d4(hand, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M")[["D4"]], tolerance = 1e-12)
 })
 
 test_that("an engine given with a name gets the same checks", {

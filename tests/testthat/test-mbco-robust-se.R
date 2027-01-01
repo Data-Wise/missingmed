@@ -86,10 +86,10 @@ test_that("every spelling the engine honors counts, and no other value does", {
     expect_equal(pool(fit)@tidy_table$std_error, model)
     expect_null(caught(infer(fit, type = "mbco"))$warnings)
   }
-  # A name is evaluated too.
-  assign("mm_test_se", "sandwich", envir = globalenv())
-  on.exit(rm("mm_test_se", envir = globalenv()), add = TRUE)
-  expect_equal(p_warn(list(se_type = quote(mm_test_se))), 1L)
+  # In the frame that medfit gets it from: there `m` is the number of imputations.
+  fit <- run(rs_md(list(se_type = quote(if (m == 2L) "sandwich" else "model"))))
+  expect_equal(pool(fit)@tidy_table$std_error, sandwich)
+  expect_length(caught(infer(fit, type = "mbco"))$warnings, 1L)
   # Given through run(...), which is deprecated but still honored.
   fit <- suppressWarnings(run(rs_md(), se_type = "sandwich"))
   expect_length(caught(infer(fit, type = "mbco"))$warnings, 1L)

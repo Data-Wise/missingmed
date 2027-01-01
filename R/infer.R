@@ -222,7 +222,6 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   # A fit saved by missingmed 0.14.1 or earlier can hold the factor itself.
   fitted <- if (length(object@per_imputation)) object@per_imputation[[1L]]@data[[src@mediator]]
   if (!is.factor(fitted)) implist <- .completed_01(src)
-  .check_mbco_logical(src, implist)
   r <- .mm_d4_mbco(implist,
     .expand_dot(src@formula_y, src@original_data),
     .expand_dot(src@formula_m, src@original_data),
@@ -238,17 +237,6 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     }
   }
   r
-}
-
-# A logical mediator imputed by a method such as "mean" can hold 0.4. In a
-# binomial model glm() fits that value but rounds it in the log-likelihood.
-.check_mbco_logical <- function(src, implist) {
-  v <- src@mediator
-  if (is.logical(src@data$data[[v]]) && identical(.mm_family(src@family_m)$family, "binomial") &&
-    !all(unlist(lapply(implist, `[[`, v)) %in% c(0, 1, NA))) {
-    stop("The logical mediator '", v, "' has imputed values other than 0 and 1, so the likelihood of ",
-      "its binomial model is not defined. Impute it with method \"logreg\".", call. = FALSE)
-  }
 }
 
 # Did `fit_args` ask for robust standard errors? The MBCO test ignores them. For
@@ -276,18 +264,6 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   args <- args[seq_len(match("...", args, nomatch = length(args) + 1L) - 1L)]
   exact <- nms %in% "se_type"
   if (any(exact)) exact else args[pmatch(nms, args, duplicates.ok = TRUE)] %in% "se_type"
-}
-
-# Evaluate a quoted one (a call or a name) once, before the fits, so that the
-# object records what was fitted. do.call() would evaluate it for every fit.
-# One that cannot be evaluated is left for the engine to report.
-.eval_se_arg <- function(fit_args, engine) {
-  for (k in which(.is_se_arg(fit_args, engine))) {
-    if (is.call(fit_args[[k]]) || is.name(fit_args[[k]])) {
-      fit_args[k] <- list(tryCatch(eval(fit_args[[k]], globalenv()), error = function(e) fit_args[[k]]))
-    }
-  }
-  fit_args
 }
 
 # Would `variance = "by_treatment"` accept this model? Asks its own checks.

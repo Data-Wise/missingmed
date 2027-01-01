@@ -64,9 +64,8 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   extra <- if (identical(object@engine, "lavaan")) {
     list()
   } else {
-    .eval_se_arg(.md_extra_args(object, list(...)), object@engine)
+    .md_extra_args(object, list(...))
   }
-  if (identical(object@engine, "lavaan")) object@fit_args <- .eval_se_arg(object@fit_args, "lavaan")
   .check_regmedint_medfit(object, extra)
   .check_glm_offset_medfit(object, extra)
   per_imp <- vector("list", m)
@@ -88,11 +87,20 @@ S7::method(run, MDMediationData) <- function(object, ...) {
 
   # `source` records what was fitted, including arguments given to run(...):
   # infer(type = "mbco") reads them to refuse a model it would not refit (#143).
-  # A NULL extra changes nothing, so it is not recorded.
+  # A quoted `se_type` or `se` is recorded as its value, evaluated in this frame
+  # as do.call() did above. A NULL extra changes nothing, so it is not recorded.
+  used <- if (identical(object@engine, "lavaan")) object@fit_args else extra
+  frame <- environment()
+  for (k in which(.is_se_arg(used, object@engine))) {
+    if (is.language(used[[k]])) {
+      used[k] <- list(tryCatch(eval(used[[k]], frame), error = function(e) used[[k]]))
+    }
+  }
+  object@fit_args <- used
   if (!identical(object@engine, "lavaan")) {
     # Except `se_type`: without it, an abbreviation beside it would count.
-    if ("se_type" %in% names(extra) && is.null(extra[["se_type"]])) extra[["se_type"]] <- "model"
-    object@fit_args <- extra[!vapply(extra, is.null, logical(1))]
+    if ("se_type" %in% names(used) && is.null(used[["se_type"]])) used[["se_type"]] <- "model"
+    object@fit_args <- used[!vapply(used, is.null, logical(1))]
   }
 
   MDMediationFit(
