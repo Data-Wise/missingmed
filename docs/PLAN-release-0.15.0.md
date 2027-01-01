@@ -3,7 +3,7 @@
 Spec: [SPEC-release-0.15.0-2027-01-01.md](specs/SPEC-release-0.15.0-2027-01-01.md).
 
 - [x] Spec questioned and reviewed by Codex and Gemini
-- [ ] A merged into `dev` (`feature/mbco-robust-se-warning`)
+- [x] A merged into `dev` (#209)
 - [ ] B merged into `dev` (`feature/int-med-interval`)
 - [ ] C merged into `dev` (`feature/factor-mediator`)
 - [ ] `release/0.15.0`: version, NEWS, README, `.STATUS`, `CLAUDE.md`, roadmap

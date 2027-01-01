@@ -101,7 +101,7 @@ the treatment:
 | `total_effect` | total effect, `nde + nie` | in the table |
 | `cde` | controlled direct effect, at the mediator level `m_star` (default 0) | in the table |
 | `int_ref` | reference interaction, `nde - cde` | in the table |
-| `int_med` | mediated interaction, `nie - pie` | not available |
+| `int_med` | mediated interaction, `nie - pie` | `infer(type = "mc", effect = "int_med")` |
 | `pie` | pure natural indirect effect | `infer(type = "mc", treatment_level = 0)` |
 
 ```{r interaction}

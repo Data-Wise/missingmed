@@ -44,6 +44,8 @@ small example.
 | `Unused argument in` | a misspelled argument, or one that `infer()` does not have | use a name from the list in the message; the confidence level is `level` |
 | `Ignored for type` *(warning)* | the argument belongs to the other type | see [below](#an-argument-was-ignored) |
 | `depends on the treatment level x` | the outcome model has a treatment-by-mediator interaction | set `treatment_level`; see [below](#infer-asks-for-treatment_level) |
+| `needs a treatment-by-mediator interaction` | `effect = "int_med"` for a model without an `X:M` term | leave `effect` out: without that term the mediated interaction is 0 |
+| `does not depend on the treatment level` | `effect = "int_med"` with a `treatment_level` | drop `treatment_level` |
 | `With fewer than 5` *(warning)* | 2 to 4 imputations: the interval can be very wide and unstable | impute at least 20 datasets |
 | `is on the link scale` *(warning)* | a binary or count model | the result is right, but it is not a difference in probabilities or counts; see [the scale of the effect](reading-results.html#binary-and-count-models) |
 | `is NA, so the indirect effect has no interval` | the treatment or mediator is an exact function of other predictors, or constant, in some imputation | remove the duplicate predictor; look at `pool(fit)@tidy_table` |
@@ -53,6 +55,7 @@ small example.
 | Message contains | Cause | Fix |
 |---|---|---|
 | `MBCO does not commute with Rubin's rules` | the test was called on the result of `pool()` | call it on the result of `run()` |
+| ``does not test `int_med` `` | `type = "mbco"` with `effect = "int_med"`; the test is about the whole indirect effect | use `type = "mc"` |
 | `MBCO inference for IPW is not yet implemented` | the fit used `method = "ipw"` | use `type = "mc"` |
 | `at least 2 imputations` | only one imputation | impute again with `m = 20` |
 | `which the MBCO constraint drops` | a variable of the model still has missing values | impute every model variable |

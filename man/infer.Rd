@@ -28,7 +28,9 @@ pure natural indirect effect. Required for such models; an error
 otherwise), \code{draws} (for \code{"mc"}: \code{"t"} (default) or \code{"normal"}; must be
 named), and \code{variance} (for \code{"mbco"}, except with lavaan models: \code{"equal"} (default) or
 \code{"by_treatment"}, one error variance per treatment group; must be named; see
-\code{\link[=mbco_d4]{mbco_d4()}}). Any other argument is an error, so a misspelled one (say
+\code{\link[=mbco_d4]{mbco_d4()}}), and \code{effect} (for \code{"mc"}: \code{"indirect"} (default) or, for a model with an
+\code{X:M} term, \code{"int_med"}, the mediated interaction \eqn{a \theta_3}; must be named, and
+\code{"int_med"} takes no \code{treatment_level}). Any other argument is an error, so a misspelled one (say
 \code{conf.level}) is not silently dropped.}
 }
 \value{
@@ -108,6 +110,23 @@ one warning that inherits their condition classes. A handler that muffles
 one of those classes muffles the entire combined warning.
 }
 }
+\section{The mediated interaction (\code{int_med})}{
+
+In a model with an \code{X:M} term, \code{effect = "int_med"} gives the interval for \eqn{a \theta_3},
+the part of the indirect effect that comes from the interaction: the total natural
+indirect effect (\code{treatment_level = 1}) minus the pure one (\code{treatment_level = 0};
+VanderWeele, 2014). It is for a one-unit increase in the treatment. If both models have an
+intercept it does not depend on where the treatment has its zero, but it does depend on
+its unit: with the treatment in half units it is a quarter as large.
+
+The draws are those of the next section, for \eqn{a} and \eqn{\theta_3}. In a simulation with
+the mediator missing for about a third of the cases, 5 or 20 imputations and \code{n} of 100 or 300,
+95\% intervals covered the true value in 94.5\% to 100\% of datasets. When the effect was not zero,
+most misses were intervals below it. \code{Estimate} is the mean of the product under normal
+draws, \eqn{a \theta_3} plus the pooled covariance of the two, so it can differ from the
+\code{int_med} row of \code{\link[=pool]{pool()}}.
+}
+
 \section{Draws for the Monte Carlo interval}{
 
 With few imputations and many missing values, the pooled standard errors are
@@ -152,6 +171,11 @@ fit <- run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
 r <- infer(fit, type = "mbco", ariv = "fixed")
 r
 r[["p"]]
+}
+\references{
+VanderWeele, T. J. (2014). A unification of mediation and interaction: a
+4-way decomposition. \emph{Epidemiology}, \emph{25}(5), 749--761.
+\doi{10.1097/EDE.0000000000000121}
 }
 \seealso{
 \code{\link[=run]{run()}}, \code{\link[=pool]{pool()}}, \code{\link[=per_imputation_list]{per_imputation_list()}}, \code{\link[=mbco_d4]{mbco_d4()}}

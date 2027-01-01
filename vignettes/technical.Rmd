@@ -197,7 +197,8 @@ Rubin's rules are applied to them directly.
 In the tidy table, the `theta3` row takes the df of its source row
 (`y_X:M`), and `b0` that of `m_(Intercept)`, like the `a`, `b` and `c_prime`
 aliases. The effect rows use the smaller \(\nu_{\text{com}}\) of the two models. `int_med`,
-`pie` and `nie` are products of coefficients, so they have no Wald test or interval.
+`pie` and `nie` are products of coefficients, so they have no Wald test or interval;
+`infer(type = "mc")` gives their intervals.
 
 # The MBCO test
 
