@@ -278,6 +278,8 @@ test_that("binary imputed values of a logical mediator count in every form", {
   hand <- transform(d, M = as.numeric(full))
   a <- stats::coef(stats::lm(M ~ X + C, hand))[["X"]]
   test <- mbco_d4(list(hand, hand), Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M")
+  old <- options(scipen = -5) # as.character(1) is then "1e+00"
+  on.exit(options(old))
   for (form in list(full, as.numeric(full), factor(full), factor(as.integer(full)), ifelse(full, "T", "F"))) {
     imp <- mice::mice(d, m = 2, maxit = 0, data.init = transform(d, M = form), seed = 1, printFlag = FALSE)
     fit <- few_ok(run(fm_md(imp, family_m = gaussian())))
@@ -286,9 +288,6 @@ test_that("binary imputed values of a logical mediator count in every form", {
     expect_equal(infer(fit, type = "mbco")[["D4"]], test[["D4"]], tolerance = 1e-12)
     expect_identical(fit@source@data, imp)
   }
-  old <- options(scipen = -5)
-  on.exit(options(old))
-  expect_no_error(fm_md(imps$logical))
 })
 
 test_that("an engine given with a name gets the same checks", {
@@ -347,11 +346,22 @@ test_that("MBCO tests a saved fit on the data it was fitted to", {
   expect_gt(abs(infer(fit, type = "mbco")[["D4"]] - want[["D4"]]), 1)
 })
 
-test_that("MBCO stops for a saved fit of a logical mediator that was not fitted as 0/1", {
+test_that("MBCO stops for a saved fit of a logical mediator with other values", {
   # mice before 3.20.0 put the codes 1 and 2 of a factor in a logical column.
   fit <- run(fm_md(imps$logical))
-  S7::prop(fit@per_imputation[[2L]], "data")$M <- S7::prop(fit@per_imputation[[2L]], "data")$M + 1
-  expect_error(infer(fit, type = "mbco"), "values other than 0 and 1.*run\\(\\) again")
+  m <- S7::prop(fit@per_imputation[[2L]], "data")$M
+  for (other in list(m + 1, replace(m, 1, 1 - m[1]))) {
+    S7::prop(fit@per_imputation[[2L]], "data")$M <- other
+    expect_error(infer(fit, type = "mbco"), "other values.*run\\(\\) again")
+  }
+  # Rows that the models dropped do not matter.
+  d <- transform(fm_data, M = M == 1)
+  d$C[c(1, 50, 200)] <- NA
+  pm <- mice::make.predictorMatrix(d)
+  pm["M", "C"] <- 0
+  imp <- mice::mice(d, m = 2, maxit = 1, method = c("", "", "logreg", ""), predictorMatrix = pm, seed = 6,
+    printFlag = FALSE)
+  expect_no_error(infer(few_ok(suppressWarnings(run(fm_md(imp)))), type = "mbco"))
 })
 
 test_that("missing values of the mediator stay missing", {

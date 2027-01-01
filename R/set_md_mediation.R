@@ -59,9 +59,9 @@
 #'   `engine = "lavaan"`.
 #' @param treatment Name of the treatment/exposure variable.
 #' @param mediator Name of the mediator variable: numeric, logical, or (for `engine = "glm"`) a
-#'   factor with two levels. A logical mediator is fitted as 0/1. So is a factor, with 1 for the
-#'   second level, as [stats::glm()] reads a binary response; the two models do not use its
-#'   contrasts. The results are those of the same completed data coded 0/1, and with
+#'   factor with two levels. A logical mediator is fitted as 0/1 (its imputed values must be binary,
+#'   as from the mice method `"logreg"`). So is a factor, with 1 for the second level, as
+#'   [stats::glm()] reads a binary response; the two models do not use its contrasts. The results are those of the same completed data coded 0/1, and with
 #'   `method = "ipw"` of the same weights: the weight models use the variable as it is. A factor
 #'   needs a binomial or quasibinomial `family_m`, and cannot be used with an `X:M` term: code it
 #'   0/1 for that. `engine = "lavaan"` has its own rules for factors and logical variables.

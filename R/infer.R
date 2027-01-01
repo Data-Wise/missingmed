@@ -219,16 +219,13 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   }
   # The data that run() fitted; without an intercept a factor is another model.
   # A fit saved by missingmed 0.14.1 or earlier can hold the factor itself.
-  fitted <- lapply(object@per_imputation, function(f) f@data[[src@mediator]])
-  if (.has_logical_mediator(src) && !all(unlist(fitted) %in% c(0, 1, NA))) {
-    stop("This fit used values other than 0 and 1 for the logical mediator '", src@mediator,
-      "'. Fit it with run() again before the MBCO test.", call. = FALSE)
-  }
-  implist <- if (length(fitted) && is.factor(fitted[[1L]])) {
+  fits <- object@per_imputation
+  implist <- if (length(fits) && is.factor(fits[[1L]]@data[[src@mediator]])) {
     mice::complete(src@data, action = "all")
   } else {
     .completed_01(src)
   }
+  if (.has_logical_mediator(src)) .check_fitted_mediator(fits, implist, src@mediator)
   r <- .mm_d4_mbco(implist,
     .expand_dot(src@formula_y, src@original_data),
     .expand_dot(src@formula_m, src@original_data),
@@ -244,6 +241,18 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     }
   }
   r
+}
+
+# A saved fit of a logical mediator must hold the values that are tested now:
+# mice before 3.20.0 completed such a column differently.
+.check_fitted_mediator <- function(fits, implist, mediator) {
+  for (i in seq_along(fits)) {
+    used <- fits[[i]]@data
+    if (!isTRUE(all.equal(as.numeric(used[[mediator]]), implist[[i]][rownames(used), mediator]))) {
+      stop("This fit used other values of the logical mediator '", mediator, "' than its imputations give ",
+        "now. Fit it with run() again before the MBCO test.", call. = FALSE)
+    }
+  }
 }
 
 # Did `fit_args` ask for robust standard errors? The MBCO test ignores them. For
