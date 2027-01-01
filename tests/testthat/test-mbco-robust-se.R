@@ -96,14 +96,27 @@ test_that("`by_treatment` is named only where it can run", {
   # The advice is right in the first case and would fail in the others.
   fit <- run(rs_md(ok))
   expect_null(caught(infer(fit, type = "mbco", variance = "by_treatment"))$warnings)
-  expect_error(infer(run(md), type = "mbco", variance = "by_treatment"), "identity link")
+  late <- caught(tryCatch(infer(run(md), type = "mbco", variance = "by_treatment"), error = identity))
+  expect_match(conditionMessage(late$value), "identity link")
+  expect_null(late$warnings)
 })
 
 test_that("with by_treatment, a model that is not normal still warns", {
-  md <- rs_md(list(se_type = "sandwich"), y = B ~ X + M + C, family_y = binomial())
-  w <- caught(infer(run(md), type = "mbco", variance = "by_treatment"))$warnings
-  expect_length(w, 1L)
-  expect_no_match(w, "by_treatment")
+  ok <- list(se_type = "sandwich")
+  bin_y <- rs_md(ok, y = B ~ X + M + C, family_y = binomial())
+  d <- transform(rs_data, M = as.numeric(M > 0))
+  imp <- suppressWarnings(mice::mice(d, m = 2, maxit = 2, method = "pmm", printFlag = FALSE, seed = 4))
+  bin_m <- rs_md(ok, imp = imp, family_m = binomial())
+  for (md in list(bin_y, bin_m)) {
+    fit <- run(md)
+    w <- caught(infer(fit, type = "mbco", variance = "by_treatment"))$warnings
+    expect_length(w, 1L)
+    expect_no_match(w, 'variance = "by_treatment"', fixed = TRUE)
+    expect_match(w, "within each treatment group")
+    w <- caught(infer(fit, type = "mbco"))$warnings
+    expect_match(w, 'variance = "by_treatment"', fixed = TRUE)
+    expect_match(w, "constant error variance in a normal model")
+  }
 })
 
 test_that("a model without a normal part is not told about by_treatment", {
@@ -132,7 +145,9 @@ test_that("lavaan fits warn for robust `se`, in infer() and mbco_d4()", {
     caught(mbco_d4(L, treatment = "X", mediator = "M", outcome = "Y", model = rs_model, fit_args = list(...)))
   }
   expect_length(d4(se = "robust")$warnings, 1L)
+  expect_identical(d4(se = "robust")$value, d4()$value)
   expect_null(d4()$warnings)
+  expect_null(d4(se = "sandwiches")$warnings)
   expect_null(d4(se = NULL)$warnings)
 })
 
@@ -148,6 +163,12 @@ test_that("a refused call gives its error and no robust-SE warning", {
   skip_if_not_installed("lavaan")
   L <- mice::complete(rs_imp, "all")
   one <- list(L[[1]])
+  refused(infer(run(rs_lav("robust")), type = "mbco", variance = "by_treatment"), "not available")
+  local({
+    local_mocked_bindings(.mm_d4_pool = function(...) stop("planted failure"))
+    refused(infer(run(rs_lav("robust")), type = "mbco"), "planted failure")
+    refused(infer(run(rs_md(list(se_type = "sandwich"))), type = "mbco"), "planted failure")
+  })
   refused(mbco_d4(one, treatment = "X", mediator = "M", outcome = "Y", model = rs_model,
     fit_args = list(se = "robust")), "imputation|dataset")
   refused(mbco_d4(L, treatment = "X", mediator = "M", outcome = "Y", model = rs_model,
@@ -162,7 +183,19 @@ test_that("a sensitivity sweep warns once and does not name an argument it lacks
   plain <- caught(suppressMessages(sensitivity_mnar(rs_md(), delta = c(0, .3, .6), type = "mbco")))
   expect_null(plain$warnings)
   expect_identical(s$value@rungs, plain$value@rungs)
-  expect_null(caught(suppressMessages(suppressWarnings(
+  expect_null(caught(suppressMessages(
     sensitivity_mnar(md, delta = 0, type = "mc", n.mc = 1000)
-  )))$warnings)
+  ))$warnings)
+  # A sweep that stops at a later delta gives its error alone.
+  calls <- 0L
+  real <- .mm_d4_mbco
+  local_mocked_bindings(.mm_d4_mbco = function(...) {
+    calls <<- calls + 1L
+    if (calls == 2L) stop("planted failure")
+    real(...)
+  })
+  w <- caught(tryCatch(suppressMessages(sensitivity_mnar(md, delta = c(0, .3), type = "mbco")),
+    error = function(e) e))
+  expect_match(conditionMessage(w$value), "planted failure")
+  expect_null(w$warnings)
 })

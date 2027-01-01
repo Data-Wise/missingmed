@@ -37,7 +37,8 @@
 #'   The test uses no standard errors. If the fit has robust ones (`se_type = "sandwich"`
 #'   in `fit_args`, or a robust `se` for lavaan), a warning of class
 #'   `missingmed_mbco_robust_se_warning` says that the test ignores them; the result is the
-#'   same as without them.
+#'   same as without them. There is no warning with `variance = "by_treatment"` if both models
+#'   are normal.
 #'   At least two imputations are required. It also works for
 #'   `engine = "lavaan"` fits (including a latent mediator), with medfit doing
 #'   the refits: the tested paths are the structural regressions `mediator ~
@@ -53,7 +54,8 @@
 #'   the affected null. An escaping fit error stops inference.
 #'   SEM MBCO refits with medfit; [run()] still uses lavaan. MBCO ignores
 #'   `std.lv`, `std.ov = FALSE`, `fixed.x`, `conditional.x`, `meanstructure`,
-#'   `information`, `missing`, `se` and `test`, and always uses `fixed_x = FALSE`.
+#'   `information`, `missing`, `se` (with a warning if it is robust) and `test`, and
+#'   always uses `fixed_x = FALSE`.
 #'   `std.ov = TRUE` is refused because standardizing observed variables can
 #'   change equality-constrained models; this restriction applies to SEM MBCO.
 #'   All other options (including `control`, `auto.*` and `likelihood`) are
@@ -197,7 +199,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     if (variance == "equal") {
       .warn_mbco_robust_se(by_treatment = .by_treatment_runs(src, implist, fams))
     } else if (!all(normal)) {
-      .warn_mbco_robust_se()
+      .warn_mbco_robust_se(grouped = TRUE)
     }
   }
   r
@@ -210,16 +212,18 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   nms <- as.character(names(fit_args))
   if (!length(nms)) return(FALSE)
   se <- if (identical(engine, "lavaan")) {
-    fit_args[.lav_key(nms) == "se"]
+    fit_args[.lav_key(nms) %in% "se"]
   } else {
+    # Only arguments before `...` match partially.
     args <- names(formals(fit_mediation))
+    args <- args[seq_len(match("...", args, nomatch = length(args) + 1L) - 1L)]
     fit_args[args[pmatch(nms, args, duplicates.ok = TRUE)] %in% "se_type"]
   }
   if (!length(se)) return(FALSE)
   se <- se[[1L]]
   if (!is.character(se) || length(se) != 1L || is.na(se) || !nzchar(se)) return(FALSE)
   if (identical(engine, "lavaan")) {
-    grepl("^(robust|sandwich)", tolower(se))
+    grepl("^robust|^sandwich$", tolower(se))
   } else {
     startsWith("sandwich", se)
   }
@@ -238,14 +242,17 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 }
 
 # Raised after the test has succeeded, on every call. sensitivity_mnar() catches
-# the class and raises one for the sweep.
-.warn_mbco_robust_se <- function(by_treatment = FALSE) {
+# the class and raises one for the sweep. `by_treatment`: name that option;
+# `grouped`: it is in use, and one model is not normal.
+.warn_mbco_robust_se <- function(by_treatment = FALSE, grouped = FALSE) {
   rlang::warn(
     c(
       paste("The MBCO test does not use the robust standard errors that were requested.",
         "It is a likelihood-ratio test and assumes that the models are right, including a",
-        "constant error variance in a normal model."),
-      i = "For inference with robust standard errors, use the Monte Carlo interval (type = \"mc\").",
+        if (grouped) "constant error variance within each treatment group" else "constant error variance",
+        "in a normal model."),
+      i = paste("For inference with robust standard errors, fit with run() and use the Monte Carlo",
+        "interval, infer(type = \"mc\"); a model with an X:M term also needs `treatment_level`."),
       i = if (by_treatment) {
         paste("To allow a different error variance in each treatment group, use",
           "variance = \"by_treatment\". It does not cover a variance that changes within a group.")
