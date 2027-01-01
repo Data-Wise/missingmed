@@ -348,9 +348,11 @@ test_that("int_med equals RMediation::ci() on the two coefficients", {
 test_that("the default effect gives the result and random stream of earlier versions", {
   skip_if_no_mc_df()
   for (xm in c(FALSE, TRUE)) {
-    fit <- mk(xm = xm)$fit
+    x <- mk(xm = xm)
+    fit <- x$fit
     res <- pool(fit)
     lev <- if (xm) 1
+    ref <- ref_paths(x$imp, lev)
     # The RMediation call of 0.14.1, written out.
     earlier <- function(draws) {
       tt <- res@tidy_table
@@ -360,9 +362,11 @@ test_that("the default effect gives the result and random stream of earlier vers
           c(list(res@pooled, level = .95, type = "MC", n.mc = 1e4), df)))
       }
       r <- if (draws == "t") {
-        p <- .mc_paths(res, 1)
-        RMediation::ci(p$est, Sigma = p$vcov, quant = ~ a * b, alpha = .05, type = "MC",
-          n.mc = 1e4, df = p$df)
+        k <- c("a", "b", "theta3")
+        J <- rbind(a = c(1, 0, 0), b = c(0, 1, 1))
+        RMediation::ci(drop(J %*% res@pooled@estimates[k]), Sigma = J %*% res@cov_total[k, k] %*% t(J),
+          quant = ~ a * b, alpha = .05, type = "MC", n.mc = 1e4,
+          df = c(a = ref$df[1], b = ref$df[2]))
       } else {
         k <- c("a", "b", "theta3")
         RMediation::ci(res@pooled@estimates[k], Sigma = res@pooled@vcov[k, k],
@@ -495,6 +499,7 @@ test_that("warnings about few imputations and the link scale name int_med", {
   fit <- suppressWarnings(run(set_md_mediation(imp, Y ~ X * M + C, M ~ X + C, treatment = "X",
     mediator = "M", engine = "regmedint", fit_args = list(engine_args = list(yreg = "logistic")))))
   expect_warning(r <- im(fit), "a * theta3", fixed = TRUE, class = "missingmed_link_scale_warning")
+  expect_length(r$CI, 2L)
   expect_true(all(is.finite(r$CI)))
   expect_identical(r$Estimand, "a * theta3")
   w <- tryCatch(infer(fit, type = "mc", treatment_level = 1), missingmed_link_scale_warning = conditionMessage)

@@ -163,7 +163,7 @@ triggers <- list(
     b <- mids_of(transform(dm, Y = as.numeric(Y > 0)))
     warn_of(infer(run(glm_md(b, family_y = binomial())), type = "mc", n.mc = 500))
   },
-  "is NA, so the indirect effect has no interval" = function() {
+  "has no interval. A coefficient is NA" = function() {
     a <- mids_of(transform(dm, X2 = X))
     msg_of(infer(run(glm_md(a, Y ~ X2 + X + M, M ~ X2 + X)), type = "mc", n.mc = 500))
   },

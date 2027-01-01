@@ -74,14 +74,14 @@
 #' (`treatment_level = 0`). With a `yreg` such as `"logistic"` it is the same product of
 #' coefficients on the link scale, which need not equal that difference.
 #'
-#' It does not depend on where the treatment has its zero, if both models have an intercept
-#' and no fixed coefficients. It does depend on the unit of the treatment: with the treatment
+#' It does not depend on where the treatment has its zero, if the intercepts and main effects of
+#' both models are estimated freely. It does depend on the unit of the treatment: with the treatment
 #' in half units it is a quarter as large.
 #'
 #' The draws are those of the next section, for \eqn{a} and \eqn{\theta_3}. In a simulation with
 #' the mediator missing for about a third of the cases, 5 or 20 imputations and `n` of 100 or 300,
-#' 95% intervals covered the true value in 94.5% to 100% of datasets. When the effect was not zero,
-#' most misses were intervals between zero and the effect. `Estimate` is the mean of the product under normal
+#' 95% intervals covered the true value in 94.5% to 100% of datasets. For the positive
+#' effects simulated, most misses were intervals that ended below the true value. `Estimate` is the mean of the product under normal
 #' draws, \eqn{a \theta_3} plus the pooled covariance of the two, so it can differ from the
 #' `int_med` row of [pool()].
 #'
@@ -128,7 +128,7 @@
 #'   \eqn{a (b + \theta_3 x)} is evaluated, that is, the effect of a one-unit
 #'   increase in X through M with X held at \eqn{x} in the outcome model. For
 #'   a 0/1 treatment, `1` gives the total natural indirect effect and `0` the
-#'   pure natural indirect effect. Required for such models; an error
+#'   pure natural indirect effect. Required there; an error
 #'   otherwise), `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must be
 #'   named), and `variance` (for `"mbco"`, except with lavaan models: `"equal"` (default) or
 #'   `"by_treatment"`, one error variance per treatment group; must be named; see

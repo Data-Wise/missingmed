@@ -48,7 +48,7 @@ small example.
 | `does not depend on the treatment level` | `effect = "int_med"` with a `treatment_level` | drop `treatment_level` |
 | `With fewer than 5` *(warning)* | 2 to 4 imputations: the interval can be very wide and unstable | impute at least 20 datasets |
 | `is on the link scale` *(warning)* | a binary or count model | the result is right, but it is not a difference in probabilities or counts; see [the scale of the effect](reading-results.html#binary-and-count-models) |
-| `is NA, so the indirect effect has no interval` | (with `effect = "int_med"` the message names `int_med`) the treatment, the mediator or their product is an exact function of other predictors, or constant, in some imputation | remove the duplicate predictor; look at `pool(fit)@tidy_table` |
+| `has no interval. A coefficient is NA` | the treatment, the mediator or their product is an exact function of other predictors, or constant, in some imputation | remove the duplicate predictor; look at `pool(fit)@tidy_table` |
 
 ## The test only: `infer(type = "mbco")` and `mbco_d4()`
 
