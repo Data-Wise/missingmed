@@ -52,14 +52,23 @@ test_that("a robust request warns on every call and changes nothing in the resul
 test_that("every spelling the engine honors counts, and no other value does", {
   p_warn <- function(args) length(caught(infer(run(rs_md(args)), type = "mbco"))$warnings)
   se <- function(args) pool(run(rs_md(args)))@tidy_table$std_error
-  model <- se(list())
-  for (args in list(list(se_type = "sandwich"), list(se_type = "sand"), list(se = "sandwich"),
-    list(s = "s"), list(se_type = "model"), list(se = "m"), list(control = list(maxit = 30)),
+  long <- list(maxit = 30)
+  robust_args <- list(list(se_type = "sandwich"), list(se_type = "sand"), list(se = "sandwich"), list(s = "s"),
     # An exact name wins over an abbreviation, in either order.
-    list(se = "model", se_type = "sandwich", control = list(maxit = 30)),
-    list(se = "sandwich", se_type = "model", control = list(maxit = 30)))) {
-    honored <- !isTRUE(all.equal(se(args), model))
-    expect_equal(p_warn(args), as.integer(honored), label = deparse1(args))
+    list(se = "model", se_type = "sandwich", control = long))
+  model_args <- list(list(se_type = "model"), list(se = "m"), list(control = long),
+    list(se = "sandwich", se_type = "model", control = long),
+    list(se_type = NULL, se = "sandwich", control = long))
+  model <- se(list())
+  sandwich <- se(robust_args[[1]])
+  expect_false(isTRUE(all.equal(sandwich, model)))
+  for (args in robust_args) {
+    expect_equal(se(args), sandwich, label = deparse1(args))
+    expect_equal(p_warn(args), 1L, label = deparse1(args))
+  }
+  for (args in model_args) {
+    expect_equal(se(args), model, label = deparse1(args))
+    expect_equal(p_warn(args), 0L, label = deparse1(args))
   }
   # Given through run(...), which is deprecated but still honored.
   fit <- suppressWarnings(run(rs_md(), se_type = "sandwich"))

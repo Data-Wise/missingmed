@@ -176,7 +176,8 @@ knitr::kable(
 - [ ] Both paths, the direct effect and the indirect effect, each with an interval
 - [ ] The kind of interval (Monte Carlo) and its level
 - [ ] For the test: D4, both degrees of freedom, the p-value and the `ariv` setting
-- [ ] For a binary or count model: that the indirect effect is on the log-odds or log scale
+- [ ] For a binary or count model: that the indirect effect is a product of paths, each on the scale of
+      its own model (log-odds, log or mean)
 - [ ] The whole sensitivity curve, not only the shift where the conclusion changes
 
 **Software**

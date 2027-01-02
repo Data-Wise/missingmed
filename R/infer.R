@@ -16,11 +16,12 @@
 #'   \eqn{a} and \eqn{b + \theta_3 x}, and the second path has the degrees of
 #'   freedom of that sum.
 #'   With a non-identity link (`family_m` or `family_y` binomial, poisson, ...,
-#'   or a `yreg` such as `"logistic"` in `engine_args`) the interval is on that
-#'   link scale, and a warning of class
+#'   or a `yreg` such as `"logistic"` in `engine_args`) the interval is for a
+#'   product of paths, each on the link scale of its own model, and a warning of class
 #'   `missingmed_link_scale_warning` says so once per session.
 #' * `type = "mbco"` — **D4-stacked MBCO** likelihood-ratio test of
-#'   \eqn{H_0: a b = 0}, computed from the per-imputation datasets (MBCO does not
+#'   \eqn{H_0: a b = 0} (with an `X:M` term, \eqn{a = 0} or \eqn{b = \theta_3 = 0}),
+#'   computed from the per-imputation datasets (MBCO does not
 #'   commute with Rubin's rules; see [per_imputation_list()]). The engine is
 #'   [mbco_d4()]; see there for `ariv`, the branch diagnostics and the cost.
 #'   Every imputation is refit without weights, by the algorithm of [stats::glm()] or,
@@ -82,8 +83,9 @@
 #' the mediator missing for about a third of the cases, 5 or 20 imputations and `n` of 100 or 300,
 #' 95% intervals covered the true value in 94.5% to 100% of datasets. For the positive
 #' effects simulated, most misses were intervals that ended below the true value.
-#' `Estimate` is the mean of the product under normal draws, \eqn{a \theta_3} plus the pooled
-#' covariance of the two, so it can differ from the `int_med` row of [pool()].
+#' `Estimate` is the mean of the simulated products under normal draws. Apart from simulation error
+#' that is \eqn{a \theta_3} plus the pooled covariance of the two, so it can differ from the
+#' `int_med` row of [pool()].
 #'
 #' @section Draws for the Monte Carlo interval:
 #' With few imputations and many missing values, the pooled standard errors are
@@ -128,8 +130,8 @@
 #'   \eqn{a (b + \theta_3 x)} is evaluated, that is, the effect of a one-unit
 #'   increase in X through M with X held at \eqn{x} in the outcome model. For
 #'   a 0/1 treatment, `1` gives the total natural indirect effect and `0` the
-#'   pure natural indirect effect. Required there; an error
-#'   otherwise), `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must be
+#'   pure natural indirect effect. Required there; otherwise an error, or for `"mbco"`
+#'   ignored with a warning), `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must be
 #'   named), and `variance` (for `"mbco"`, except with lavaan models: `"equal"` (default) or
 #'   `"by_treatment"`, one error variance per treatment group; must be named; see
 #'   [mbco_d4()]), and `effect` (for `"mc"`: `"indirect"` (default) or, for a model with an
@@ -205,19 +207,25 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   }
   if (!identical(object@engine, "lavaan")) .check_mbco_fit_args(src@fit_args)
   if (identical(object@engine, "regmedint")) .check_mbco_engine_args(src)
-  implist <- mice::complete(src@data, action = "all")
   if (identical(object@engine, "lavaan")) {
     if (variance != "equal") {
       stop("`variance = \"by_treatment\"` is not available for lavaan models.", call. = FALSE)
     }
-    r <- .mm_d4_pool(implist, .mm_sem_provider(
+    r <- .mm_d4_pool(mice::complete(src@data, action = "all"), .mm_sem_provider(
       src@model, src@treatment, src@mediator, src@outcome, src@fit_args
     ), ariv)
     if (.robust_se_asked(src@fit_args, "lavaan")) .warn_mbco_robust_se()
     return(r)
   }
   # The data that run() fitted; without an intercept a factor is another model.
-  implist <- lapply(implist, .mediator_01, object = src)
+  # A fit saved by missingmed 0.14.1 or earlier can hold the factor itself.
+  fits <- object@per_imputation
+  implist <- if (length(fits) && is.factor(fits[[1L]]@data[[src@mediator]])) {
+    mice::complete(src@data, action = "all")
+  } else {
+    .completed_01(src)
+  }
+  if (.has_logical_mediator(src)) .check_fitted_mediator(fits, implist, src@mediator)
   r <- .mm_d4_mbco(implist,
     .expand_dot(src@formula_y, src@original_data),
     .expand_dot(src@formula_m, src@original_data),
@@ -233,6 +241,18 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     }
   }
   r
+}
+
+# A saved fit of a logical mediator must hold the values that are tested now:
+# mice before 3.20.0 completed such a column differently.
+.check_fitted_mediator <- function(fits, implist, mediator) {
+  for (i in seq_along(fits)) {
+    used <- fits[[i]]@data
+    if (!isTRUE(all.equal(as.numeric(used[[mediator]]), implist[[i]][rownames(used), mediator]))) {
+      stop("This fit used other values of the logical mediator '", mediator, "' than its imputations give ",
+        "now. Fit it with run() again before the MBCO test.", call. = FALSE)
+    }
+  }
 }
 
 # Did `fit_args` ask for robust standard errors? The MBCO test ignores them. For

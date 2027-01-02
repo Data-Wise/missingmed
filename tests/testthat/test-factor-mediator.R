@@ -171,7 +171,7 @@ test_that("level names that sort as equal are refused, because mice may put eith
   # testthat sorts as in the C locale, where nothing is equal.
   on.exit({
     Sys.setlocale("LC_COLLATE", old)
-    icuSetCollate(locale = "ASCII")
+    icuSetCollate(locale = if (old %in% c("C", "POSIX")) "ASCII" else "default")
   })
   suppressWarnings(Sys.setlocale("LC_COLLATE", "en_US.UTF-8"))
   icuSetCollate(locale = "en_US")
@@ -218,7 +218,9 @@ test_that("a mediator that cannot be fitted stops with what to do", {
   }
   # Each remedy for regmedint works, with and without an interaction.
   expect_error(fm_md(imps$factor, engine = "regmedint"), "0/1 and use the default `family_m`, or use engine = \"glm\"")
-  expect_error(fm_md(imps$factor, y = Y ~ X * M + C, engine = "regmedint"), "without the interaction")
+  expect_error(fm_md(imps$factor, y = Y ~ X * M + C, family_y = binomial(), engine = "regmedint"),
+    "default `family_m` and `family_y`, or.*without the interaction")
+  expect_no_error(fm_md(by_hand(imps$factor), y = Y ~ X * M + C, family_m = gaussian(), engine = "regmedint"))
   for (imp in imps[c("factor", "ordered")]) {
     expect_error(fm_md(imp, family_m = gaussian()), "`family_m = binomial\\(\\)`")
     expect_error(fm_md(imp, family_m = "poisson"), "`family_m = binomial\\(\\)`")
@@ -250,6 +252,42 @@ test_that("a logical mediator without missing values is fitted as 0/1, also by I
   skip_if_not_installed("regmedint")
   rg <- function(imp) pool(run(fm_md(imp, family_m = gaussian(), engine = "regmedint")))@tidy_table
   expect_equal(rg(imp), rg(hand), tolerance = 1e-12)
+})
+
+test_that("a logical mediator with imputed values that are not binary is refused", {
+  # mice 3.20.0 completes a logical column with TRUE for every value but 0.
+  d <- transform(fm_data, M = M == 1)
+  for (method in c("norm", "mean")) {
+    imp <- suppressWarnings(mice::mice(d, m = 3, maxit = 1, method = c("", "", method, ""), seed = 6,
+      printFlag = FALSE))
+    for (f in list(gaussian(), binomial())) {
+      expect_error(fm_md(imp, family_m = f), "logical.*imputed values other than TRUE and FALSE.*\"logreg\".*0/1")
+    }
+    md <- fm_md(imps$logical)
+    md@data <- imp
+    expect_error(run(md), "imputed values other than TRUE and FALSE")
+  }
+  # A method given with a name gets the same check.
+  md@method <- c(x = "mi")
+  expect_error(run(md), "imputed values other than TRUE and FALSE")
+})
+
+test_that("binary imputed values of a logical mediator count in every form", {
+  d <- transform(fm_data, M = M == 1)
+  full <- ifelse(is.na(d$M), d$X == 1, d$M)
+  hand <- transform(d, M = as.numeric(full))
+  a <- stats::coef(stats::lm(M ~ X + C, hand))[["X"]]
+  test <- mbco_d4(list(hand, hand), Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M")
+  old <- options(scipen = -5) # as.character(1) is then "1e+00"
+  on.exit(options(old))
+  for (form in list(full, as.numeric(full), factor(full), factor(as.integer(full)), ifelse(full, "T", "F"))) {
+    imp <- mice::mice(d, m = 2, maxit = 0, data.init = transform(d, M = form), seed = 1, printFlag = FALSE)
+    fit <- few_ok(run(fm_md(imp, family_m = gaussian())))
+    est <- few_ok(pool(fit))@tidy_table
+    expect_equal(est$estimate[est$term == "a"], a, tolerance = 1e-12)
+    expect_equal(infer(fit, type = "mbco")[["D4"]], test[["D4"]], tolerance = 1e-12)
+    expect_identical(fit@source@data, imp)
+  }
 })
 
 test_that("an engine given with a name gets the same checks", {
@@ -288,6 +326,42 @@ test_that("run() repeats the checks for an object changed by hand", {
   one@data$M <- factor(rep("a_event", nrow(d)))
   one@data$Y[1:20] <- NA
   expect_error(run(one), "1 level")
+})
+
+test_that("MBCO tests a saved fit on the data it was fitted to", {
+  # medfit accepted a factor whose coefficient was named like the mediator, here
+  # by an empty level name. Without an intercept that is another model than 0/1.
+  d <- data.frame(X = rep(0:1, each = 80),
+    M = factor(rep(c(0, 1, 0, 1), c(60, 20, 20, 60)), levels = 0:1, labels = c("", "yes")))
+  d$Y <- 2 * (1 - d$X) * (d$M == "") + rep(c(-1, 1), 80)
+  d$Y[1:8] <- NA
+  imp <- mice::mice(d, m = 3, method = "norm", maxit = 2, printFlag = FALSE, seed = 6)
+  y <- Y ~ 0 + X + M
+  fit <- run(set_md_mediation(imp, y, M ~ X, treatment = "X", mediator = "M", family_m = binomial()))
+  old <- fit
+  lists <- mice::complete(imp, "all")
+  for (i in seq_along(lists)) S7::prop(old@per_imputation[[i]], "data") <- lists[[i]]
+  want <- mbco_d4(lists, y, M ~ X, family_m = binomial(), treatment = "X", mediator = "M")
+  expect_equal(infer(old, type = "mbco")[["D4"]], want[["D4"]], tolerance = 1e-12)
+  expect_gt(abs(infer(fit, type = "mbco")[["D4"]] - want[["D4"]]), 1)
+})
+
+test_that("MBCO stops for a saved fit of a logical mediator with other values", {
+  # mice before 3.20.0 put the codes 1 and 2 of a factor in a logical column.
+  fit <- run(fm_md(imps$logical))
+  m <- S7::prop(fit@per_imputation[[2L]], "data")$M
+  for (other in list(m + 1, replace(m, 1, 1 - m[1]))) {
+    S7::prop(fit@per_imputation[[2L]], "data")$M <- other
+    expect_error(infer(fit, type = "mbco"), "other values.*run\\(\\) again")
+  }
+  # Rows that the models dropped do not matter.
+  d <- transform(fm_data, M = M == 1)
+  d$C[c(1, 50, 200)] <- NA
+  pm <- mice::make.predictorMatrix(d)
+  pm["M", "C"] <- 0
+  imp <- mice::mice(d, m = 2, maxit = 1, method = c("", "", "logreg", ""), predictorMatrix = pm, seed = 6,
+    printFlag = FALSE)
+  expect_no_error(infer(few_ok(suppressWarnings(run(fm_md(imp)))), type = "mbco"))
 })
 
 test_that("missing values of the mediator stay missing", {
