@@ -152,6 +152,13 @@
   if (any(vapply(extra[.is_se_type(nms)], is.language, logical(1)))) {
     stop("`se_type` must be a string, such as \"sandwich\", not an expression.", call. = FALSE)
   }
+  # Evaluated once, so that the fit records the values it used.
+  for (i in which(.full_glm_args(nms) %in% c("weights", "subset"))) {
+    if (is.language(extra[[i]])) {
+      value <- tryCatch(eval(extra[[i]], globalenv()), error = function(e) NULL)
+      if (!is.null(value)) extra[[i]] <- value
+    }
+  }
   if (identical(unname(object@engine), "regmedint")) .unname_regmedint(extra) else extra
 }
 

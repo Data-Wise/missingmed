@@ -26,6 +26,18 @@ test_that("a target in two imputation blocks is shifted in both", {
   imp <- kl_mice(d, c("", "", "logreg", "", "logreg"), blocks = blocks)
   s <- quiet_kl(sensitivity_mnar(kl_md(imp, family_m = binomial()), delta = c(-2, 0, 2), n.mc = 500))
   expect_gt(min(diff(s@msp)), 0.1)
+  # With Y imputed between the two blocks, each of them matters.
+  d$Y[41:90] <- NA
+  replay <- function(method, blots) {
+    kl_mice(d, method, blocks = blocks, visitSequence = c("M", "Y", "again"), blots = blots)
+  }
+  imp <- replay(c("", "", "logreg", "norm", "logreg"), list())
+  s <- quiet_kl(sensitivity_mnar(kl_md(imp, family_m = binomial()), delta = 2, n.mc = 500, seed = 4))
+  share <- function(imp) mean(unlist(imp$imp$M)) - mean(d$M, na.rm = TRUE)
+  both <- replay(c("", "", "mnar.logreg", "norm", "mnar.logreg"), list(M = list(ums = "2"), again = list(ums = "2")))
+  last <- replay(c("", "", "logreg", "norm", "mnar.logreg"), list(again = list(ums = "2")))
+  expect_equal(s@msp, share(both))
+  expect_false(isTRUE(all.equal(share(both), share(last))))
   # The same for a `ums` string of a continuous target.
   d <- kl_data
   d$M[1:60] <- NA
@@ -131,6 +143,9 @@ test_that("a variance with a label of its own has no p-value", {
   expect_true(is.na(v$p_value) && is.na(v$statistic))
   expect_true(is.finite(labeled$p_value[labeled$term == "k"]))
   expect_true(is.finite(labeled$p_value[labeled$term == "a"]))
+  lav <- set_md_mediation(imp, model = "M ~ X + C\nY ~ M + X + C", treatment = "X", mediator = "M", outcome = "Y",
+    engine = "lavaan")
+  expect_identical(pool(run(lav))@dfcom_y, Inf)
 })
 
 test_that("the printed MBCO result does not state the null of another model", {
@@ -193,6 +208,27 @@ test_that("zero weights and aliased coefficients take no degrees of freedom", {
   expect_equal(interval(Y ~ X * M + C + D), interval(Y ~ X * M + C))
 })
 
+test_that("each model counts its own rows, and a fit keeps the weights it used", {
+  d <- kl_data
+  d$M[1:60] <- NA
+  imp <- kl_mice(d, c("", "", "norm", ""))
+  # The mediator model alone drops the rows that have weight 0.
+  md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + log(ifelse(C > 0, C, NA)), treatment = "X", mediator = "M",
+    fit_args = list(weights = as.numeric(d$C > 0)))
+  expect_equal(quiet_kl(pool(run(md)))@dfcom_y, sum(d$C > 0) - 4)
+  # Repeated rows.
+  w <- as.numeric(seq_len(200) > 90)
+  s <- rep(81:200, 2)
+  got <- quiet_kl(pool(run(kl_md(imp, fit_args = list(weights = w, subset = s)))))
+  expect_equal(got@dfcom_y, 2 * 110 - 4)
+  # An expression is evaluated when the model is fitted, not again by pool().
+  assign("kl_w", rep(1, 200), globalenv())
+  on.exit(rm("kl_w", envir = globalenv()))
+  fit <- quiet_kl(run(kl_md(imp, fit_args = list(weights = quote(kl_w)))))
+  assign("kl_w", w, globalenv())
+  expect_equal(pool(fit)@dfcom_y, 196)
+})
+
 test_that("rows that were not fitted are not taken off twice", {
   # The rows without C have weight 0 and are left out of the fit anyway.
   d <- kl_data
@@ -239,6 +275,15 @@ test_that("imputations that miss values in different rows are not pooled for the
   post["M"] <- "imp[[j]][imp[[j]][, i] < -1, i] <- NA"
   imp <- kl_mice(d, c("", "", "norm", ""), post = post)
   expect_error(infer(quiet_kl(run(kl_md(imp))), type = "mbco"), "missing values of the model variables in different rows")
+  # A term that is undefined for other rows in each imputation.
+  d <- transform(kl_data, C = abs(C))
+  d$C[1:60] <- NA
+  d$M[61:70] <- NA
+  p <- mice::make.predictorMatrix(d)
+  p[, "M"] <- 0
+  imp <- kl_mice(d, c("", "norm", "", ""), predictorMatrix = p)
+  fit <- quiet_kl(run(set_md_mediation(imp, Y ~ X + M + log(C), M ~ X + log(C), treatment = "X", mediator = "M")))
+  expect_error(quiet_kl(infer(fit, type = "mbco")), "in different rows")
 })
 
 test_that("a target that mice() left unimputed is refused", {
@@ -249,7 +294,10 @@ test_that("a target that mice() left unimputed is refused", {
   p[, "M"] <- 0
   where <- is.na(d)
   where[, "M"] <- FALSE
+  observed_only <- where
+  observed_only[, "M"] <- !is.na(d$M)
   for (imp in list(kl_mice(d, c("", "", "norm", "norm"), predictorMatrix = p, visitSequence = c("X", "Y")),
+    kl_mice(d, c("", "", "norm", "norm"), predictorMatrix = p, where = observed_only),
     kl_mice(d, c("", "", "", "norm"), predictorMatrix = p),
     kl_mice(d, c("", "", "norm", "norm"), predictorMatrix = p, where = where))) {
     for (type in c("mc", "mbco")) {

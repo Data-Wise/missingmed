@@ -550,7 +550,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
       )
     }
     meths <- unlist(mids$method[blks], use.names = FALSE)
-    active <- NROW(mids$imp[[v]]) > 0L && any(nzchar(meths) & blks %in% mids$visitSequence)
+    active <- any(mids$where[, v] & is.na(d[[v]])) && any(nzchar(meths) & blks %in% mids$visitSequence)
     if (isTRUE(mids$nmis[[v]] > 0) && !active) {
       stop("Target '", v, "' was left unimputed by mice(), so a delta on it would do nothing. Impute it: ",
         "check `method`, `visitSequence` and `where`.", call. = FALSE)

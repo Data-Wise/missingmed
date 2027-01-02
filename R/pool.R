@@ -545,31 +545,45 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # poisson model. An aliased coefficient is NA and takes no df. Which one is
 # aliased can differ between imputations, so `fit` is one fit, not the pooled one.
 .dfcom <- function(fit, outcome_link = "identity", source = NULL) {
-  n <- fit@n_obs - .n_zero_weights(fit, source)
+  if (identical(fit@source_package, "lavaan")) return(c(m = Inf, y = Inf)) # z-tests
+  n <- .n_weighted(source) %||% c(m = fit@n_obs, y = fit@n_obs)
   est <- fit@estimates
-  one <- function(prefix, family) {
+  one <- function(model, family) {
     fam <- if (is.null(family)) "gaussian" else family$family
-    if (fam %in% c("binomial", "poisson")) Inf else n - sum(startsWith(names(est), prefix) & !is.na(est))
+    if (fam %in% c("binomial", "poisson")) return(Inf)
+    n[[model]] - sum(startsWith(names(est), paste0(model, "_")) & !is.na(est))
   }
   # medfit::InteractionMediationData has no family properties, so a missing
   # property reads as gaussian. The outcome model of an X:M fit can still be
   # nonlinear through regmedint's `yreg`, which `outcome_link` reports.
   family_of <- function(nm) if (nm %in% S7::prop_names(fit)) S7::prop(fit, nm)
-  c(m = one("m_", family_of("family_m")),
-    y = if (outcome_link == "identity") one("y_", family_of("family_y")) else Inf)
+  c(m = one("m", family_of("family_m")),
+    y = if (outcome_link == "identity") one("y", family_of("family_y")) else Inf)
 }
 
-# Fitted rows with a prior weight of zero, which glm() does not count either.
-# medfit 0.26.0 and later record the weights of each equation.
-.n_zero_weights <- function(fit, source) {
-  w <- if (S7::prop_exists(fit, "equations")) fit@equations[["y"]][["weights"]]
-  if (is.null(w) && S7::S7_inherits(source, MDMediationData) && inherits(source@data, "mids")) {
-    w <- source@fit_args[.full_glm_args(as.character(names(source@fit_args))) %in% "weights"]
-    w <- if (length(w)) w[[1L]]
-    if (is.language(w)) w <- tryCatch(eval(w, globalenv()), error = function(e) NULL)
-    w <- w[match(rownames(fit@data), rownames(source@data$data))]
+# The rows that count in each model if some prior weights are zero, as in the
+# residual df of glm(); NULL if none is. From the data, because what a fit records
+# of its rows and weights depends on the version of medfit.
+.n_weighted <- function(source) {
+  if (!S7::S7_inherits(source, MDMediationData) || !identical(unname(source@method), "mi")) return(NULL)
+  arg <- function(name) {
+    hit <- .full_glm_args(as.character(names(source@fit_args))) %in% name
+    if (any(hit)) source@fit_args[hit][[1L]]
   }
-  sum(w %in% 0)
+  w <- arg("weights")
+  if (!is.numeric(w) || !any(w %in% 0)) return(NULL)
+  d <- mice::complete(source@data, 1L)
+  rows <- seq_len(nrow(d))
+  subset <- arg("subset")
+  if (is.language(subset)) return(NULL)
+  if (!is.null(subset)) rows <- stats::setNames(rows, rownames(d))[subset]
+  vars <- intersect(.model_vars(source), names(d))
+  rows <- rows[!is.na(rows) & stats::complete.cases(d[rows, vars, drop = FALSE])]
+  vapply(list(m = source@formula_m, y = source@formula_y), function(f) {
+    f <- .expand_dot(f, source@original_data)
+    frame <- suppressWarnings(stats::model.frame(f, d[rows, , drop = FALSE], na.action = stats::na.pass))
+    sum(w[rows] != 0 & stats::complete.cases(frame))
+  }, numeric(1))
 }
 
 # The labels that a lavaan model gives to variances, such as v in `M ~~ v*M`.

@@ -240,6 +240,16 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   # which matters if mice left one of them unimputed.
   vars <- intersect(.model_vars(src), names(implist[[1L]]))
   rows <- lapply(implist, function(d) unname(stats::complete.cases(d[vars])))
+  # A term such as log(C) can drop more rows, other ones in each imputation.
+  if (!all(rows[[1L]])) {
+    used <- function(d, f) {
+      f <- .expand_dot(f, src@original_data)
+      mf <- suppressWarnings(stats::model.frame(f, d, na.action = stats::na.pass))
+      unname(stats::complete.cases(mf))
+    }
+    terms <- lapply(implist, function(d) list(used(d, src@formula_m), used(d, src@formula_y)))
+    if (length(unique(terms)) > 1L) rows <- terms
+  }
   if (length(unique(rows)) > 1L) {
     stop("The imputations have missing values of the model variables in different rows, so their fits use ",
       "different rows and cannot be pooled for the MBCO test. Impute every model variable.", call. = FALSE)

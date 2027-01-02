@@ -56,8 +56,9 @@ within-imputation covariance matrices, with the rows of \code{tidy_table}.}
 \code{family_y}; \code{"identity"} for other engines. It is kept here because a
 treatment-by-mediator fit from medfit does not carry it.}
 
-\item{dfcom_y}{Complete-data degrees of freedom of the outcome model, or
-\code{numeric(0)} in a result that was pooled by missingmed 0.15.1 or earlier.}
+\item{dfcom_y}{Complete-data degrees of freedom of the outcome model:
+\code{Inf} for lavaan and for binomial and poisson models. A result that was pooled by
+missingmed 0.15.1 or earlier has no such property.}
 }
 \value{
 An \code{MDMediationResult} S7 object.
