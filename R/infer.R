@@ -238,7 +238,13 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   if (.has_logical_mediator(src)) .check_fitted_mediator(fits, implist, src@mediator)
   # run() fits both models on the rows that are complete in every model variable,
   # which matters if mice left one of them unimputed.
-  vars <- intersect(.model_vars(src), names(implist[[1L]]))
+  # regmedint leaves out a variable that the formula takes away, as in `. - Z`.
+  formulas <- lapply(list(m = src@formula_m, y = src@formula_y), function(f) {
+    f <- .expand_dot(f, src@original_data)
+    if (!identical(unname(object@engine), "regmedint")) return(f)
+    stats::reformulate(attr(stats::terms(f), "term.labels"), f[[2L]], env = environment(f))
+  })
+  vars <- intersect(unique(unlist(lapply(formulas, all.vars))), names(implist[[1L]]))
   rows <- lapply(implist, function(d) unname(stats::complete.cases(d[vars])))
   other_rows <- function() {
     stop("The imputations have missing values of the model variables in different rows, so their fits use ",
@@ -250,18 +256,15 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   if (!all(rows[[1L]])) {
     # A term such as log(C) can drop more rows, other ones in each imputation.
     used <- function(d, f) {
-      f <- .expand_dot(f, src@original_data)
       mf <- suppressWarnings(stats::model.frame(f, d, na.action = stats::na.pass))
       unname(stats::complete.cases(mf))
     }
-    terms <- lapply(implist, function(d) list(used(d, src@formula_m), used(d, src@formula_y)))
+    terms <- lapply(implist, function(d) lapply(formulas, used, d = d))
     if (length(unique(terms)) > 1L) other_rows()
   }
   observed <- src@original_data
   if (nrow(observed)) observed <- observed[rows[[1L]], , drop = FALSE]
-  r <- .mm_d4_mbco(implist,
-    .expand_dot(src@formula_y, src@original_data),
-    .expand_dot(src@formula_m, src@original_data),
+  r <- .mm_d4_mbco(implist, formulas$y, formulas$m,
     src@family_y, src@family_m, src@treatment, src@mediator, ariv = ariv, variance = variance,
     observed = observed)
   if (.robust_se_asked(src@fit_args, object@engine)) {

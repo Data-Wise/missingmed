@@ -555,6 +555,10 @@ sensitivity_mnar <- function(object, delta, target = NULL,
       stop("Target '", v, "' was left unimputed by mice(), so a delta on it would do nothing. Impute it: ",
         "check `method`, `visitSequence` and `where`.", call. = FALSE)
     }
+    if (any(startsWith(meths, "~"))) {
+      stop("Target '", v, "' is computed from other variables (passive imputation, method '", meths[1L],
+        "'), and mice() does not apply a delta to it. Shift one of those variables instead.", call. = FALSE)
+    }
     meths <- unique(meths)
     if (length(meths) > 1L) {
       stop("Target '", v, "' is imputed by several blocks with different methods (",

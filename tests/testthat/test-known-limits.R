@@ -56,7 +56,8 @@ test_that("a target in two imputation blocks is shifted in both", {
   d$Y <- kl_data$Y
   # A block that imputes nothing does not count, and different methods are refused.
   imp <- kl_mice(d, c("", "", "", "", "norm"), blocks = blocks)
-  s <- quiet_kl(sensitivity_mnar(kl_md(imp), delta = c(0, 2), n.mc = 500))
+  s <- quiet_kl(sensitivity_mnar(kl_md(imp), ums = c("0", "2"), n.mc = 500))
+  expect_identical(s@method_target, "norm")
   expect_equal(diff(s@msp), 2)
   imp <- kl_mice(d, c("", "", "pmm", "", "norm"), blocks = blocks)
   expect_error(sensitivity_mnar(kl_md(imp), delta = 1), "several blocks with different methods \\('pmm', 'norm'\\)")
@@ -238,6 +239,15 @@ test_that("each model counts its own rows, and a fit keeps the weights it used",
     got <- quiet_kl(pool(run(kl_md(part, fit_args = list(weights = w, sub = 1:30)))))
     expect_equal(got@tidy_table, quiet_kl(pool(run(kl_md(part, fit_args = list(subset = 41:70)))))@tidy_table)
   }
+  # A model that needs the starting values of the fit.
+  g <- kl_data
+  set.seed(4)
+  g$Y <- rgamma(200, 1.5, rate = exp(-0.25 * g$M - 0.1 * g$C))
+  g$M[1:60] <- NA
+  w <- as.numeric(seq_len(200) > 90)
+  gam <- kl_mice(g, c("", "", "norm", ""))
+  got <- quiet_kl(run(kl_md(gam, family_y = Gamma("identity"), fit_args = list(weights = w, etastart = rep(1, 200)))))
+  expect_equal(quiet_kl(pool(got))@dfcom_y, 110 - 4)
   # Repeated rows.
   w <- as.numeric(seq_len(200) > 90)
   s <- rep(81:200, 2)
@@ -288,6 +298,28 @@ test_that("the group variances of the MBCO test work if a variable is left unimp
   want <- mbco_d4(lapply(mice::complete(imp, "all"), function(x) x[!is.na(x$C), ]), Y ~ X + M + C, M ~ X + C,
     treatment = "X", mediator = "M", variance = "by_treatment")
   expect_equal(infer(quiet_kl(run(kl_md(imp))), type = "mbco", variance = "by_treatment"), want)
+})
+
+test_that("with regmedint, a variable that the formula takes away drops no rows from the MBCO test", {
+  skip_if_not_installed("regmedint")
+  d <- kl_data
+  d$M[1:60] <- NA
+  d$aux <- replace(1:200, 1:140, NA)
+  p <- mice::make.predictorMatrix(d)
+  p[, "aux"] <- 0
+  imp <- kl_mice(d, c("", "", "norm", "", ""), predictorMatrix = p)
+  fit <- quiet_kl(run(kl_md(imp, Y ~ . - aux, engine = "regmedint")))
+  expect_equal(infer(fit, type = "mbco"), infer(run(kl_md(imp, engine = "regmedint")), type = "mbco"))
+})
+
+test_that("a target that mice() computes from other variables is refused", {
+  d <- kl_data
+  d$S <- d$M + rnorm(200)
+  d$S[1:60] <- NA
+  d$M <- d$S / 2
+  imp <- kl_mice(d, c("", "", "~I(S / 2)", "", "norm"))
+  expect_error(sensitivity_mnar(kl_md(imp), delta = 1), "is computed from other variables")
+  expect_error(sensitivity_mnar(kl_md(imp), ums = "1"), "is computed from other variables")
 })
 
 test_that("imputations that miss values in different rows are not pooled for the MBCO test", {

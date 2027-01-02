@@ -575,8 +575,6 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   w <- if (any(nms %in% "weights")) args[nms %in% "weights"][[1L]]
   if (!is.numeric(w) || !any(w %in% 0)) return(NULL)
   dots <- args[is.na(nms)]
-  dots <- dots[names(formals(stats::glm))[pmatch(names(dots), names(formals(stats::glm)))] %in%
-    c("offset", "subset", "na.action")]
   d <- .completed_01(source)[[1L]]
   tryCatch({
     rows <- stats::setNames(seq_len(nrow(d)), rownames(d))
@@ -584,7 +582,9 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     dots[["subset"]] <- NULL
     rows <- unname(rows[!is.na(rows)])
     rows <- rows[stats::complete.cases(d[rows, intersect(.model_vars(source), names(d)), drop = FALSE])]
-    if (!is.null(dots[["offset"]])) dots[["offset"]] <- dots[["offset"]][rows]
+    for (one in c("offset", "etastart", "mustart")) {
+      if (!is.null(dots[[one]])) dots[[one]] <- dots[[one]][rows]
+    }
     df <- function(formula, family) {
       formula <- .expand_dot(formula, source@original_data)
       call <- list(formula, data = d[rows, , drop = FALSE], family = family, weights = w[rows])
