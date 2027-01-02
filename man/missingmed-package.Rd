@@ -9,6 +9,8 @@
 missingmed runs regression-based mediation analysis across multiply imputed datasets
 and pools with Rubin's rules. It is a thin orchestration layer: it \strong{fits}
 each imputation with \link[medfit:medfit]{medfit} and delegates \strong{inference} to \link[RMediation:RMediation]{RMediation}.
+It also has an inverse probability weighting estimator, and it fits structural equation
+models with lavaan; see \code{\link[=set_md_mediation]{set_md_mediation()}}.
 }
 \section{S7 pipeline}{
 
@@ -18,6 +20,8 @@ each imputation with \link[medfit:medfit]{medfit} and delegates \strong{inferenc
 \item \code{\link[=pool]{pool()}} -> \link{MDMediationResult}: Rubin's-rules pooled named \link[medfit:MediationData]{medfit::MediationData}
 \item \code{\link[=infer]{infer()}}: indirect-effect CI (\code{\link[RMediation:ci_mediation_data]{RMediation::ci_mediation_data()}}) or D4-stacked MBCO
 \item \code{\link[=per_imputation_list]{per_imputation_list()}}: per-imputation fits for MBCO (which does not commute with Rubin's rules)
+\item \code{\link[=mbco_d4]{mbco_d4()}}: the same MBCO test on a plain list of completed data frames
+\item \code{\link[=sensitivity_mnar]{sensitivity_mnar()}}: repeats the analysis under departures from missing at random
 }
 }
 

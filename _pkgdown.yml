@@ -26,6 +26,9 @@ template:
     code_font: {google: {family: Fira Code, wght: [400, 700]}}
 
 home:
+  description: >-
+    Mediation analysis with missing data: fit the model to every imputed dataset,
+    pool the fits, and get an interval or a test for the indirect effect.
   sidebar:
     structure: [links, package, license, community, citation, authors]
     components:

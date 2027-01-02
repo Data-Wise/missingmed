@@ -160,9 +160,19 @@
 #' fit <- run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
 #'   treatment = "X", mediator = "M"
 #' ))
+#' # A 95% Monte Carlo interval (the default type)
+#' infer(fit, type = "mc", n.mc = 1e4)$CI
+#' # The MBCO test
 #' r <- infer(fit, type = "mbco", ariv = "fixed")
 #' r
 #' r[["p"]]
+#' # With an X:M term: the effect at one treatment level, and the mediated interaction.
+#' # (In a real analysis, the imputation model must allow for the interaction.)
+#' fit_xm <- run(set_md_mediation(imp, Y ~ X * M + C, M ~ X + C,
+#'   treatment = "X", mediator = "M"
+#' ))
+#' infer(fit_xm, treatment_level = 1, n.mc = 1e4)$CI
+#' infer(fit_xm, effect = "int_med", n.mc = 1e4)$CI
 #' @importFrom RMediation ci_mediation_data
 #' @export
 #' @name infer

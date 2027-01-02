@@ -1,3 +1,10 @@
+# missingmed (development version)
+
+* Documentation fixes after an audit of the help pages, the articles and the website. `?set_md_mediation`
+  says that `se_type` is ignored with `method = "mi"` and how to get robust standard errors there.
+  `?infer` has examples of the intervals. The example on the home page shows the interval that its
+  code gives, and the troubleshooting page has more of the messages.
+
 # missingmed 0.15.0
 
 * `infer(type = "mbco")` now warns if the fit asked for robust standard errors, with

@@ -11,7 +11,7 @@ help_text <- paste(
         "Commands:",
         "  doc      - generate roxygen documentation (roxygen2::roxygenise)",
         "  lint     - run lintr on the package (lintr::lint_package)",
-        "  test     - run tests (testthat::test_package)",
+        "  test     - run tests (testthat::test_local)",
         "  check    - run devtools::check()",
         "  build    - build package tarball (devtools::build)",
         "  site     - build pkgdown site (pkgdown::build_site)",
@@ -62,11 +62,11 @@ res <- switch(
     },
     lint = {
         install_if_missing(c("lintr"))
-        run_safe(function() lintr::lint_package(pkg_dir()))
+        run_safe(function() print(lintr::lint_package(pkg_dir())))
     },
     test = {
         install_if_missing(c("testthat"))
-        run_safe(function() testthat::test_package(pkg_dir()))
+        run_safe(function() testthat::test_local(pkg_dir()))
     },
     check = {
         install_if_missing(c("devtools"))

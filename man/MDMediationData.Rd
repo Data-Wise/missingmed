@@ -76,8 +76,8 @@ string); \code{NULL}-equivalent (\code{character(0)}) otherwise.}
 
 \item{outcome}{For \code{engine = "lavaan"}, the name of the outcome variable.}
 
-\item{fit_args}{For \code{engine = "lavaan"}, a named list of extra arguments
-for \code{\link[lavaan:sem]{lavaan::sem()}}. Empty otherwise.}
+\item{fit_args}{Named list of extra arguments for the engine: for \code{\link[lavaan:sem]{lavaan::sem()}} with
+\code{engine = "lavaan"}, otherwise for \code{\link[medfit:fit_mediation]{medfit::fit_mediation()}}. See \code{\link[=set_md_mediation]{set_md_mediation()}}.}
 
 \item{original_data}{The original data (pre-imputation for MI; the supplied
 frame for IPW).}
