@@ -151,10 +151,10 @@
 }
 
 # medfit reads the values of `engine_args` by position and compares some with
-# identical(), so a name on one, such as yreg = c(sel = "linear"), would change
+# identical(), so a name or class on one, such as yreg = c(sel = "linear"), would change
 # the standard errors or stop the fit.
 .unname_regmedint <- function(extra) {
-  plain <- function(v) if (is.atomic(v)) unname(v) else v
+  plain <- function(v) if (is.atomic(v)) as.vector(v) else v
   lapply(extra, function(v) if (is.list(v)) lapply(v, plain) else v)
 }
 

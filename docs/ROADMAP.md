@@ -92,6 +92,9 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   errors, `infer(effect = "int_med")` gives an interval for the mediated interaction, and the
   mediator can be a factor with two levels. See the [release checklist](PLAN-release-0.15.0.md).
 
+- v0.15.1 is a release candidate. An `engine` given with a name is now checked like any other, and the
+  help pages, articles and website are corrected. See the [release checklist](PLAN-release-0.15.1.md).
+
 ## R-universe verification for v0.11.2
 
 [Data-Wise R-universe](https://data-wise.r-universe.dev/missingmed) published
