@@ -18,7 +18,7 @@ It is a patch release: a fix and documentation.
   run again. The website no longer serves pages of functions that were removed, and their addresses lead to
   the current ones.
 
-Calls without such names keep their results. The minimum versions of medfit and RMediation do
+Calls without names or classes on these values keep their results. The minimum versions of medfit and RMediation do
 not change.
 
 ## Known limits
@@ -40,6 +40,10 @@ These were there before this release and are not changed by it:
   is not valid because the null is on the boundary.
 - The printed MBCO result always says `H0: a*b = 0`. With an `X:M` term, the null is that there is no
   indirect effect at any treatment level.
+- With prior weights of zero, or a coefficient that cannot be estimated (`NA`), the degrees of freedom in
+  the `pool()` table count all rows and all coefficients.
+- With a `delta` for several targets, `summary()` of `sensitivity_mnar()` prints the shift of the first
+  target only. `tidy()` has all of them.
 - The warning about the link scale appears once per session, also if that call of `infer()` then stops.
 
 ## Verification

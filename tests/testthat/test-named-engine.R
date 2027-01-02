@@ -137,9 +137,11 @@ test_that("names inside `engine_args`, and a family given as text, do not upset 
     mediator = "M")
   for (engine in list("regmedint", named("regmedint"))) {
     for (args in list(list(yreg = "logistic"), list(yreg = c(a = "logistic")),
-      list(yreg = "logistic", interaction = c(a = FALSE)))) {
+      list(yreg = "logistic", interaction = c(a = FALSE)),
+      list(yreg = I(c(a = "logistic")), interaction = I(c(a = FALSE))))) {
       expect_equal(one(engine, binomial(), args)[["D4"]], want[["D4"]], tolerance = 1e-12)
       expect_equal(one(engine, "binomial", args)[["D4"]], want[["D4"]], tolerance = 1e-12)
+      expect_equal(one(engine, binomial, args)[["D4"]], want[["D4"]], tolerance = 1e-12)
     }
     # A disagreement is still refused.
     expect_error(one(engine, binomial(), list(yreg = c(a = "poisson"))), "yreg = \"poisson\"")
@@ -164,6 +166,10 @@ test_that("names on the values of `engine_args` do not change the fit", {
   se <- reg$std_error[match(both, reg$term)]
   expect_true(length(se) == length(both) && all(is.finite(se)))
   expect_equal(se, glm$std_error[match(both, glm$term)], tolerance = 0.02)
+  # A class or another attribute is dropped like a name.
+  for (yreg in list(I("linear"), structure("linear", label = "Outcome"), structure("linear", class = "glue"))) {
+    expect_equal(pool(xm(list(yreg = yreg)))@tidy_table, reg)
+  }
   # An interaction that only `engine_args` asks for reaches the fit.
   add <- function(int) {
     run(ne_md("regmedint", B ~ X + M + C, family_y = binomial(),
@@ -172,7 +178,6 @@ test_that("names on the values of `engine_args` do not change the fit", {
   with_xm <- pool(suppressWarnings(add(TRUE)))@tidy_table
   expect_true("theta3" %in% with_xm$term)
   expect_equal(pool(suppressWarnings(add(c(a = TRUE))))@tidy_table, with_xm)
-  # A class is dropped like a name.
   plain <- suppressWarnings(add(FALSE))
   classed <- suppressWarnings(add(I(c(a = FALSE))))
   expect_equal(pool(classed)@tidy_table, pool(plain)@tidy_table)

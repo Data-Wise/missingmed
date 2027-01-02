@@ -1,15 +1,16 @@
 # missingmed 0.15.1
 
 * **Check your results** if you gave `engine` with a name, such as `engine = c(x = "regmedint")` or an
-  element of a named vector taken with `[`, or a value in `engine_args` in that way. Some checks then did
-  not see the value. The names are now ignored. With `engine = "regmedint"`:
+  element of a named vector taken with `[`, or a value in `engine_args` in that way. The same holds for an
+  `engine_args` value with a class or other attribute, such as text made with `glue::glue()`. Some
+  checks then did not see the value. Names and attributes are now ignored. With `engine = "regmedint"`:
     - with a `yreg` such as `"logistic"`, or `family_y = binomial()` and `interaction = TRUE` in
       `engine_args`, a named `engine` could give wrong degrees of freedom in the `pool()` table and a
       wrong interval of `infer(type = "mc")`, without the warning about the scale;
     - with `yreg`, `mreg`, `interaction` or `cvar` in `engine_args`, a named `engine` could make the
       MBCO test use another model than the one fitted;
-    - a named `yreg`, such as `yreg = c(x = "linear")`, gave wrong standard errors for `int_ref`, `nde`
-      and `total_effect` in a linear model with a treatment-by-mediator interaction;
+    - a `yreg` with a name or class, such as `yreg = c(x = "linear")`, gave wrong standard errors for
+      `int_ref`, `nde` and `total_effect` in a linear model with a treatment-by-mediator interaction;
     - with medfit before 0.27.0, a named `engine` could fit models that missingmed refuses, also with
       `engine = "glm"`, a treatment-by-mediator interaction and an offset in the mediator model.
 
@@ -17,15 +18,15 @@
   the weights. `sensitivity_mnar()` was affected in the same ways. Start again with `run()` or
   `sensitivity_mnar()`; a saved fit can keep the wrong numbers.
 
-* With `engine = "regmedint"`, the MBCO test accepts a family given as text or as a function, such as
-  `family_y = "binomial"`, and `run()` and the test accept names on the values in `engine_args`.
-  Before, they could stop.
+* With `engine = "regmedint"`, the MBCO test accepts a family given as text, such as `family_y =
+  "binomial"`, or as a function if `run()` could fit it, and `run()` and the test accept names on the
+  values in `engine_args`. Before, they could stop.
 
 * Documentation fixes after an audit of the help pages, the articles and the website. `?set_md_mediation`
   says that `se_type` is ignored with `method = "mi"` and how to get robust standard errors there.
-  `?infer` has examples of the intervals. The example on the home page shows the interval that its
-  code gives, and the troubleshooting page has more of the messages. `?pool` no longer
-  sends the pooled object to `RMediation::medci()`, which does not take it. Links to the help pages of the
+  `?infer` has examples of the intervals. The example on the home page shows the interval that its code
+  gives, and the troubleshooting page has more of the messages. `?pool` no longer sends the pooled object
+  to `RMediation::medci()`, which does not take it. The web addresses (`.html`) of the help pages of
   functions removed in 0.7.0 now lead to the article on moving from the S4 API.
 
 # missingmed 0.15.0

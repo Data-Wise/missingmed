@@ -7,9 +7,8 @@
 #' mediation path names (`a`, `b`, `c_prime`, ...), the pooled object is valid
 #' input to [RMediation::ci_mediation_data()].
 #' For a model with a treatment-by-mediator interaction, use
-#' [infer()]`(type = "mc", treatment_level = )` instead. By
-#' default, the RMediation function gives the interval of \eqn{a (b + \theta_3)}, the
-#' indirect effect at treatment level 1.
+#' [infer()]`(type = "mc", treatment_level = )` instead: what the RMediation
+#' function gives for such a model depends on its version.
 #'
 #' Pooling math (migrated from the S4 `pool_sem` / `pool_tidy` / `pool_cov`):
 #' \deqn{\bar Q = \frac{1}{m}\sum_i Q_i, \quad \bar U = \frac{1}{m}\sum_i U_i,

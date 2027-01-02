@@ -132,7 +132,7 @@ warning.
 | Continuous, roughly normal | `"norm"` | draws from a linear regression |
 | Continuous, skewed or bounded | `"pmm"`, the default for numbers | reuses observed values |
 | Yes/no, coded 0 and 1 | `"logreg"` | ask for it: `mice` uses `"pmm"` for a numeric 0/1 column |
-| Yes/no, a factor with two levels | `"logreg"`, the default for such a factor | as the mediator of a formula model, only with `engine = "glm"`, a binomial or quasibinomial `family_m` and no `X:M` term; the second level counts as 1. `engine = "lavaan"` needs `fit_args = list(ordered = )` with its name |
+| Yes/no, a factor with two levels | `"logreg"`, the default for such a factor | as the mediator of a formula model, only with `engine = "glm"`, a binomial or quasibinomial `family_m` and no `X:M` term; the second level counts as 1. with `engine = "lavaan"`, an unordered mediator must be named in `fit_args = list(ordered = )` |
 | Count | `"pmm"` | keeps whole numbers |
 
 Set one method per column, and keep the treatment numeric, as missingmed needs:
