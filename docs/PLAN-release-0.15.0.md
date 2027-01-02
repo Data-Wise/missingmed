@@ -21,21 +21,30 @@ It is a minor release, because it adds an argument and accepts new data.
 - [PR #210](https://github.com/Data-Wise/missingmed/pull/210): `infer(type = "mc", effect = "int_med")`
   gives an interval for the mediated interaction, `a * theta3`.
 - [PR #211](https://github.com/Data-Wise/missingmed/pull/211): with `engine = "glm"` the mediator can be a
-  factor with two levels, or logical. Mediators that cannot be fitted stop with what to do.
+  factor with two levels, and with `"glm"` or `"regmedint"` it can be logical. Mediators that cannot
+  be fitted stop with what to do.
+- [PR #213](https://github.com/Data-Wise/missingmed/pull/213): the findings of the release review. It also
+  corrects what the articles say about `a * b` for a binary mediator.
 
-Numeric mediators and existing calls to `infer()` keep their results. The minimum versions of medfit
-and RMediation do not change.
+Numeric mediators keep their results, and so do existing calls to `infer()`, with one exception: the
+MBCO test stops for a saved fit of a logical mediator if its imputations now give other values, and asks
+to run the fit again. The minimum versions of medfit and RMediation do not change.
 
 ## Known limits
 
 These were there before this release and are not changed by it:
 
-- `sensitivity_mnar()` with a target in two imputation blocks of `mice`: the second block overwrites the
-  shifted values, so every delta gives the same result.
-- An `engine` given with a name, such as `c(x = "glm")`, skips some checks of the medfit version.
+- `sensitivity_mnar()` with a target in two imputation blocks of `mice`: for a binary target imputed with
+  `logreg`, and for any `ums`, the second block overwrites the shifted values, so every delta gives the
+  same result.
+- An `engine` given with a name, such as `c(x = "glm")`, skips some checks. With `"regmedint"` the
+  interval and the MBCO test can then be wrong.
 - The MBCO test can use other rows than `run()` if a variable of the model still has missing values.
+- The MBCO test of a 0/1 mediator with fractional imputations, such as 0.4, in a binomial model is not
+  valid. Impute it with `logreg`.
 - For a factor outcome or covariate whose levels are not in alphabetical order, `mice` may apply delta to
   the first level. Check that `msp` rises with delta.
+- The warning about robust standard errors does not recognize a quoted `se_type` in `fit_args`.
 
 ## Verification
 

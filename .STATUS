@@ -3,7 +3,7 @@ priority: --
 progress: 100
 kind: package
 updated: 2027-01-01
-release_0150: 2027-01-01 - Candidate on release/0.15.0 (dev c6fd3bf plus the bump); ships #209, #210 and #211. Not merged or published. See docs/PLAN-release-0.15.0.md.
+release_0150: 2027-01-01 - Candidate on release/0.15.0 (dev 446fa71 plus the bump); ships #209, #210, #211 and #213. Not merged or published. See docs/PLAN-release-0.15.0.md.
 release_0141: 2027-01-01 - Published v0.14.1 at 58b3069 (PR #207; ships #203, #204, #205 and #206). Hosted R CMD check (3,443 passes, 3 skips), lint and pkgdown passed; Pages serves 0.14.1; R-universe had not built it yet. See docs/PLAN-release-0.14.1.md.
 release_0140: 2026-12-30 - Published v0.14.0 at 10035ac (PR #201; ships #198, #199 and #200). Hosted R CMD check (3,395 passes, 3 skips), lint and pkgdown passed; Pages serves 0.14.0; R-universe had not built it yet. See docs/PLAN-release-0.14.0.md.
 release_0130: 2026-12-27 - Published v0.13.0 at c7507f5 (PR #195; ships #194). Hosted R CMD check (3,148 passes, 3 skips), lint and pkgdown passed; Pages serves 0.13.0; R-universe had not built it yet. See docs/PLAN-release-0.13.0.md.

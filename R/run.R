@@ -48,9 +48,12 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   .check_engine(object@engine, object@method)
 
   # MI: fit every imputation.
-  implist <- mice::complete(object@data, action = "all")
+  implist <- if (object@engine == "lavaan") {
+    mice::complete(object@data, action = "all")
+  } else {
+    .completed_01(object)
+  }
   m <- length(implist)
-  if (object@engine != "lavaan") implist <- lapply(implist, .mediator_01, object = object)
   .warn_unimputed(object, implist)
   if (identical(object@engine, "lavaan") && ...length() > 0L) {
     stop("`run()` takes no extra arguments for engine = \"lavaan\"; set them ",
@@ -84,8 +87,10 @@ S7::method(run, MDMediationData) <- function(object, ...) {
 
   # `source` records what was fitted, including arguments given to run(...):
   # infer(type = "mbco") reads them to refuse a model it would not refit (#143).
-  # A NULL extra changes nothing, so it is not recorded.
+  # A NULL extra changes nothing, so it is not recorded, except `se_type`:
+  # without it, an abbreviation beside it would count.
   if (!identical(object@engine, "lavaan")) {
+    if ("se_type" %in% names(extra) && is.null(extra[["se_type"]])) extra[["se_type"]] <- "model"
     object@fit_args <- extra[!vapply(extra, is.null, logical(1))]
   }
 

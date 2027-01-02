@@ -142,6 +142,11 @@ sensitivity_mnar <- function(object, delta, target = NULL,
                              ariv = c("fixed", "own"),
                              on_error = c("stop", "continue"), ...,
                              draws = c("t", "normal")) {
+  if ("effect" %in% ...names() ||
+    (S7::S7_inherits(object, MDMediationData) && "effect" %in% names(object@fit_args))) {
+    stop("`sensitivity_mnar()` has no argument `effect`: it repeats the analysis of the indirect effect.",
+      call. = FALSE)
+  }
   on_error <- match.arg(on_error)
   # missing() is only reliable before an argument is reassigned. `level` is not
   # listed: under "mbco" it still sets the test size for the tipping point.

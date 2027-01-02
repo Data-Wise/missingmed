@@ -59,9 +59,10 @@
 #'   `engine = "lavaan"`.
 #' @param treatment Name of the treatment/exposure variable.
 #' @param mediator Name of the mediator variable: numeric, logical, or (for `engine = "glm"`) a
-#'   factor with two levels. A logical mediator is fitted as 0/1. So is a factor, with 1 for the
-#'   second level, as [stats::glm()] reads a binary response; the two models do not use its
-#'   contrasts. The results are those of the same completed data coded 0/1, and with
+#'   factor with two levels. A logical mediator is fitted as 0/1 (its imputed values must be binary,
+#'   as from the mice method `"logreg"`). So is a factor, with 1 for the second level, as
+#'   [stats::glm()] reads a binary response; the two models do not use its contrasts.
+#'   The results are those of the same completed data coded 0/1, and with
 #'   `method = "ipw"` of the same weights: the weight models use the variable as it is. A factor
 #'   needs a binomial or quasibinomial `family_m`, and cannot be used with an `X:M` term: code it
 #'   0/1 for that. `engine = "lavaan"` has its own rules for factors and logical variables.
@@ -249,6 +250,7 @@ set_md_mediation <- function(data, formula_y, formula_m,
     n_imputations = n_imputations,
     original_data = original_data
   )
+  if (.has_logical_mediator(md)) lapply(data$imp[[mediator]], .as_binary, mediator = mediator)
   .check_regmedint_medfit(md)
   .check_glm_offset_medfit(md)
   md
@@ -276,7 +278,8 @@ set_md_mediation <- function(data, formula_y, formula_m,
   }
   if (engine == "regmedint") { # not identical(): `engine` can carry a name
     stop(who, "factor, and engine = \"regmedint\" needs a numeric mediator. Code it 0/1 and use ",
-      "the default `family_m`, or use engine = \"glm\" with `family_m = binomial()`",
+      "the default `family_m`", if (has_xm) " and `family_y`",
+      ", or use engine = \"glm\" with `family_m = binomial()`",
       if (has_xm) " and without the interaction", ".", call. = FALSE)
   }
   if (has_xm) {
@@ -302,6 +305,32 @@ set_md_mediation <- function(data, formula_y, formula_m,
     data[[object@mediator]] <- as.numeric(x) - is.factor(x)
   }
   data
+}
+
+# The completed datasets as fitted. The imputed values of a logical mediator
+# must be binary: mice::complete() makes TRUE of a value such as 0.3, and
+# depending on its version uses the codes 1 and 2 of a factor. So they are made
+# logical first. `data` stays as it is.
+.completed_01 <- function(object) {
+  mids <- object@data
+  if (.has_logical_mediator(object)) {
+    v <- object@mediator
+    for (k in seq_along(mids$imp[[v]])) mids$imp[[v]][[k]] <- .as_binary(mids$imp[[v]][[k]], v)
+  }
+  lapply(mice::complete(mids, action = "all"), .mediator_01, object = object)
+}
+.has_logical_mediator <- function(object) {
+  object@method == "mi" && object@engine != "lavaan" && is.logical(object@data$data[[object@mediator]])
+}
+.as_binary <- function(x, mediator) {
+  # Not as.character() for numbers: options(scipen) can make it "1e+00".
+  s <- if (is.numeric(x)) ifelse(x == 1, "1", ifelse(x == 0, "0", "other")) else as.character(x)
+  out <- as.logical(ifelse(s %in% "1", "TRUE", ifelse(s %in% "0", "FALSE", s)))
+  if (any(is.na(out) & !is.na(s))) {
+    stop("`mediator` '", mediator, "' is logical and has imputed values other than TRUE and FALSE. ",
+      "Impute it with method \"logreg\", or code it 0/1 before you impute.", call. = FALSE)
+  }
+  out
 }
 
 # Role checks shared by set_md_mediation() and mbco_d4(): two-sided formulas,
