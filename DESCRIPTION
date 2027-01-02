@@ -1,7 +1,7 @@
 Package: missingmed
 Type: Package
 Title: Mediation Analysis with Multiple Imputation for Missing Data
-Version: 0.15.2
+Version: 0.15.2.9000
 Date: 2027-01-02
 Authors@R: person("Davood", "Tofighi",
         email = "dtofighi@gmail.com",

@@ -246,6 +246,8 @@ test_that("each model counts its own rows, and a fit keeps the weights it used",
   br <- c(-1, 0, 1)
   expect_identical(pool(fit)@tidy_table, want)
   fit <- quiet_kl(run(kl_md(imp, Y ~ X + M + cut(C, br))))
+  used <- sum(d$C > -1 & d$C <= 1)
+  expect_equal(pool(fit)@dfcom_y, used - 4)
   want <- pool(fit)@tidy_table
   br <- c(-Inf, 0, Inf)
   expect_identical(pool(fit)@tidy_table, want)
@@ -259,14 +261,13 @@ test_that("each model counts its own rows, and a fit keeps the weights it used",
   expect_equal(tab$df[match(c("a", "b"), tab$term)], c(sum(d$C[61:200] > -1) - 3, 140 - 4))
   # Arguments of run() count as those of `fit_args`.
   ipw <- function(...) {
-    f <- function(y, x) as.formula(paste(y, "~", x, "+ cut(C, c(-1, 0, 1))"))
-    set_md_mediation(d, f("Y", "X + M"), f("M", "X"), treatment = "X", mediator = "M", method = "ipw",
-      weight_formula = ~ X + C, ...)
+    set_md_mediation(d, Y ~ X + M + cut(C, c(-1, 0, 1)), M ~ X + C, treatment = "X", mediator = "M",
+      method = "ipw", weight_formula = ~ X + C, ...)
   }
   tab <- quiet_kl(pool(run(ipw(), subset = 1:100)))@tidy_table
   expect_equal(tab, quiet_kl(pool(run(ipw(fit_args = list(subset = 1:100)))))@tidy_table)
   one <- d[61:160, ]
-  expect_equal(tab$df[match(c("a", "b"), tab$term)], sum(one$C > -1 & one$C <= 1) - c(3, 4))
+  expect_equal(tab$df[match(c("a", "b"), tab$term)], c(100 - 3, sum(one$C > -1 & one$C <= 1) - 4))
   # An offset with missing values, and `sub`, which glm() applies to the complete rows.
   w <- as.numeric(seq_len(200) > 10)
   got <- quiet_kl(pool(run(kl_md(imp, fit_args = list(weights = w, offset = replace(d$C, 1:40, NA))))))

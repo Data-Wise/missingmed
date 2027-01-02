@@ -4,9 +4,9 @@
 - [x] Fixes of the known limits of 0.15.1 merged into `dev` (#219)
 - [x] Pooled object without values of the first imputation merged into `dev` (#221)
 - [x] `release/0.15.2`: version, NEWS, `.STATUS`, `CLAUDE.md`, roadmap (README names no version)
-- [ ] Release checks: `make ci`; the suite with medfit 0.19.0, 0.29.0 and 0.31.0; review of the exact commit
-- [ ] Merged into `main`, checks passed there, tag `v0.15.2`, GitHub release with the source archive
-- [ ] `main` merged back into `dev`, version 0.15.2.9000
+- [x] Release checks: `make ci`; the suite with medfit 0.19.0, 0.29.0 and 0.31.0; review of the exact commit
+- [x] Merged into `main`, checks passed there, tag `v0.15.2`, GitHub release with the source archive
+- [x] `main` merged back into `dev`, version 0.15.2.9000
 
 ## What ships
 
@@ -42,3 +42,12 @@ These were there before this release and are not changed by it:
 Check counts and the review outcome are in the release PR. Hosted workflows do not run on
 PRs to `main`, so the local gate runs on the exact release commit and the hosted checks
 follow the merge.
+
+## Publication
+
+Published 2027-01-02 on GitHub. CRAN submission is on hold.
+
+- [PR #222](https://github.com/Data-Wise/missingmed/pull/222) merged into `main`
+  at `8342a2a`. R CMD check (4,088 passes, 3 skips), lint and pkgdown passed there.
+- `v0.15.2` tags `8342a2a`. The attached `missingmed_0.15.2.tar.gz` has SHA-256
+  `91d90b81686406eaa71446962695ecebd45d7a5029f1cadb7c5095e969481ccf`.
