@@ -62,7 +62,7 @@ An \code{MDMediationResult} S7 object.
 An S7 class holding the Rubin's-rules pooled mediation result. Its defining
 feature is \code{pooled}: a single \strong{named} \link[medfit:MediationData]{medfit::MediationData} built from the
 pooled estimates and total variance-covariance, valid as input to
-\code{\link[RMediation:ci_mediation_data]{RMediation::ci_mediation_data()}} / \code{\link[RMediation:medci]{RMediation::medci()}} (path coefficients
+\code{\link[RMediation:ci_mediation_data]{RMediation::ci_mediation_data()}} (path coefficients
 resolve by name). It is the S7 successor of the removed S4 \code{PooledSEMResults} class.
 }
 \seealso{

@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this package is
 
-**missingmed** — "Mediation Analysis with Multiple Imputation for Missing Data" (latest release **v0.15.0**). A **thin orchestration layer** (the missing-data middle): it runs mediation across incomplete data and pools with Rubin's rules — **delegating fitting to `medfit`** and **inference to `RMediation`**, with simulation in `medsim`. **S7-first.**
+**missingmed** — "Mediation Analysis with Multiple Imputation for Missing Data" (latest release **v0.15.1**). A **thin orchestration layer** (the missing-data middle): it runs mediation across incomplete data and pools with Rubin's rules — **delegating fitting to `medfit`** and **inference to `RMediation`**, with simulation in `medsim`. **S7-first.**
 
-> **🟢 v0.3.0 roadmap complete; later work (to 0.10.0) is in `NEWS.md` and `docs/specs/PLAN-*`.** S7 rewrite + IPW (v0.2.0, 2026-06-12), then GLM family coverage (PR #5) and MNAR sensitivity `sensitivity_mnar()` (PR #6) landed 2026-08. Released on GitHub, the [pkgdown site](https://data-wise.github.io/missingmed/), and the [Data-Wise r-universe](https://data-wise.r-universe.dev). Post-release backlog: `docs/specs/PLAN-pre-v0.3.0-review-fixes-2026-08-29.md` (parked section). Forward plan and open gates: `docs/ROADMAP.md`.
+> **🟢 v0.3.0 roadmap complete; later work is in `NEWS.md` and `docs/specs/PLAN-*`.** S7 rewrite + IPW (v0.2.0, 2026-06-12), then GLM family coverage (PR #5) and MNAR sensitivity `sensitivity_mnar()` (PR #6) landed 2026-08. Released on GitHub, the [pkgdown site](https://data-wise.github.io/missingmed/), and the [Data-Wise r-universe](https://data-wise.r-universe.dev). Post-release backlog: `docs/specs/PLAN-pre-v0.3.0-review-fixes-2026-08-29.md` (parked section). Forward plan and open gates: `docs/ROADMAP.md`.
 
 ## Core workflow (S7)
 
@@ -15,10 +15,10 @@ Four verbs over three S7 classes:
 
 - **`run()`** fits each imputation via `medfit::fit_mediation()` → a list of **named** `medfit::MediationData`.
 - **`pool()`** applies Rubin's rules to the named (estimates, vcov) → a **named pooled** `medfit::MediationData` (valid input to `RMediation::ci_mediation_data()`).
-- **`infer(type = c("mc","mbco"))`** — `mc`: Monte-Carlo CI via RMediation (an `X:M` model needs `treatment_level`, the x in a(b + theta3 x)); `mbco`: **D4-stacked MBCO** (`R/mbco_mi.R` — MBCO does **not** commute with Rubin's rules). `per_imputation_list()` exposes the per-imputation fits MBCO needs. **`ariv = c("fixed", "own")`**, default `"fixed"` (#19): `"fixed"` tests every imputation on the stacked fit's branch; `"own"` has the `D4`/`r4`/branch of v0.4.0 and the research prototype (`nu` and `p` differ since the df switched to Chan & Meng eq. 2.15, #62) and **can be liberal** at high missingness (size up to 0.083 Gaussian, 0.138 count outcomes; `docs/specs/SPEC-glm-mbco-calibration-2026-10-09.md`). Returns an **`MbcoMIResult`** (S7, parent `class_double`; index with `r["p"]`/`r[["p"]]`, `$` errors). The exported **`mbco_d4(implist, ...)`** is the same engine on a plain list of data frames. D4-MBCO under MI lives here by decision; RMediation keeps complete-data MBCO.
+- **`infer(type = c("mc","mbco"))`** — `mc`: Monte-Carlo CI via RMediation (an `X:M` model needs `treatment_level`, the x in a(b + theta3 x), unless `effect = "int_med"`, which gives a * theta3); `mbco`: **D4-stacked MBCO** (`R/mbco_mi.R` — MBCO does **not** commute with Rubin's rules; `variance = "by_treatment"` gives normal models one error variance per treatment group, not for lavaan models). `per_imputation_list()` exposes the per-imputation fits MBCO needs. **`ariv = c("fixed", "own")`**, default `"fixed"` (#19): `"fixed"` tests every imputation on the stacked fit's branch; `"own"` has the `D4`/`r4`/branch of v0.4.0 and the research prototype (`nu` and `p` differ since the df switched to Chan & Meng eq. 2.15, #62) and **can be liberal** at high missingness (size up to 0.083 Gaussian, 0.138 count outcomes; `docs/specs/SPEC-glm-mbco-calibration-2026-10-09.md`). Returns an **`MbcoMIResult`** (S7, parent `class_double`; index with `r["p"]`/`r[["p"]]`, `$` errors). The exported **`mbco_d4(implist, ...)`** is the same engine on a plain list of data frames. D4-MBCO under MI lives here by decision; RMediation keeps complete-data MBCO.
 - **Two estimators (orthogonal `method` axis):** `"mi"` (default; `data` = `mice::mids`) and `"ipw"` (`data` = `data.frame`; reweighted complete cases, stabilized weights, trimming, `se_type = "sandwich"`).
 
-The **S4 API was removed in 0.6.0**: `set_sem`/`run_sem`/`pool_sem`/`fit_model`/`lav_mice`/`mx_mice` were `.Defunct()` stubs in 0.6.0 and are deleted (0.7.0 line); the S4 classes, predicates and OpenMx tidiers are gone. **`engine = "lavaan"`** (`R/lavaan_spec.R`, the lavaan branch of `R/run.R`) takes `model` + `outcome` (+ `fit_args`) instead of formulas; MBCO works for it (ML only via medfit >= 0.10.0; `R/mbco_sem.R`; MLR, `group`, `ordered`, `sampling.weights` refuse).
+The **S4 API was removed in 0.6.0**: `set_sem`/`run_sem`/`pool_sem`/`fit_model`/`lav_mice`/`mx_mice` were `.Defunct()` stubs in 0.6.0 and are deleted (0.7.0 line); the S4 classes, predicates and OpenMx tidiers are gone. **`engine = "lavaan"`** (`R/lavaan_spec.R`, the lavaan branch of `R/run.R`) takes `model` + `outcome` (+ `fit_args`) instead of formulas; MBCO works for it (ML only, via medfit; `R/mbco_sem.R`; MLR, `group`, `ordered`, `sampling.weights` refuse).
 
 ## Architecture
 
@@ -26,11 +26,12 @@ The **S4 API was removed in 0.6.0**: `set_sem`/`run_sem`/`pool_sem`/`fit_model`/
 - `R/set_md_mediation.R`, `R/run.R`, `R/pool.R`, `R/infer.R`, `R/accessors.R` — the S7 pipeline.
 - `R/ipw_run.R` — IPW weight estimation + fit; `R/mbco_mi.R` — D4-stacked MBCO + `mbco_d4()`; `.mm_d4_pool()` is the estimator-free pooling and takes a **log-likelihood provider** (one dataset -> `c(full, a, b, k_a, k_b)`): `.mm_glm_provider()` here, `.mm_sem_provider()` in `R/mbco_sem.R` (medfit ML refits with both null branches checked; `run()` still uses lavaan); `R/MbcoMIResult.R` — its result class. That class is **not** `S4_register()`ed (fails for a `class_double` parent), so its `print` is registered on `base::print` (the namespace `print` is an S4 generic via the S4 classes (removed in 0.6.0)), and `[`/`[[`/`print` use the functional `` S7::`method<-`() `` form.
 - `R/sensitivity_mnar.R` — `sensitivity_mnar()` (MNAR delta-adjustment sensitivity; result class in `R/MDSensitivityResult.R`).
+- `R/mbco_groups.R` — likelihood for `variance = "by_treatment"`; `R/ipw_stack.R` — stacked IPW variance, not yet used by `run()`.
 - `R/methods-output.R` (print/summary/tidy), `R/reexports.R` (`broom::tidy`).
 
 ## Dependencies (gotchas)
 
-- Imports: `S7`, **`medfit (>= 0.19.0)`** (the MBCO refits of structural equation models read its outcome record; CI pins 0.31.0), **`RMediation (>= 1.12.0)`** (the t draws need its `df` argument; CI pins the v1.13.0 commit), `mice`, **`lavaan (>= 0.7-3)`**, `sandwich`, `tibble`, `broom`, `rlang`.
+- Imports: `S7`, **`medfit (>= 0.19.0)`** (the MBCO refits of structural equation models read its outcome record; CI pins 0.31.0), **`RMediation (>= 1.12.0)`** (the t draws need its `df` argument; CI pins the v1.13.0 commit), `mice`, **`lavaan (>= 0.7-3)`**, `sandwich`, `tibble`, `broom`, `rlang`, `lifecycle`.
 - **medfit and RMediation are on CRAN** (0.21.3 and 1.11.3, checked 2026-12-26), but the RMediation floor is above CRAN's version, so `DESCRIPTION` has `Remotes: RMediation=Data-Wise/rmediation@v1.13.0`; drop it when CRAN has 1.12.0 or later. `Remotes:` must **name-qualify RMediation** (the repo is `rmediation`, the package `RMediation`, and the plain form breaks pak).
 - Inference namespace is **`RMediation`** (capital), not `rmediation`.
 
@@ -47,8 +48,8 @@ Part of the **mediationverse** ecosystem (Data-Wise org), coordinated via `~/pro
 
 ## Workflow
 
-For PR #102 evidence work, `tasks/plan.md` and `tasks/todo.md` own the current
-checkpoint and T5 acceptance gates. Source-load
+The PR #102 evidence work is closed (T5 accepted 2026-11-25); its record is in
+`tasks/plan.md` and `tasks/todo.md`. Source-load
 the pinned isolated medfit dependency for deterministic tests: stored inputs,
 single starts and a random-retry trap. A typed covariance-stage partial payload
 is not a public SEMFit; D5 integration must use documented evidence, not private

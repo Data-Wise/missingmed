@@ -3,7 +3,7 @@
 #' An S7 class holding the Rubin's-rules pooled mediation result. Its defining
 #' feature is `pooled`: a single **named** [medfit::MediationData] built from the
 #' pooled estimates and total variance-covariance, valid as input to
-#' [RMediation::ci_mediation_data()] / [RMediation::medci()] (path coefficients
+#' [RMediation::ci_mediation_data()] (path coefficients
 #' resolve by name). It is the S7 successor of the removed S4 `PooledSEMResults` class.
 #'
 #' @param pooled A named [medfit::MediationData] carrying the pooled estimates

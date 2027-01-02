@@ -148,7 +148,8 @@ triggers <- list(
   "as a main effect" = function() msg_of(glm_md(imp, Y ~ X + exp(M) + C)),
   # mice's own message, met when mice masks missingmed's pool()
   "Argument 'object' not a list" = function() msg_of(mice::pool(run(glm_md(imp)))),
-  "still has missing values after imputation" = function() {
+  # "still has" for one variable, "still have" for more.
+  "missing values after imputation" = function() {
     meth <- mice::make.method(dm)
     meth["M"] <- ""
     warn_of(run(glm_md(mids_of(dm, method = meth))))
@@ -222,6 +223,33 @@ triggers <- list(
   },
   "so its model must be binomial" = function() msg_of(glm_md(binary_m(identity))),
   "needs a numeric mediator and normal models" = function() msg_of(glm_md(binary_m(identity), Y ~ X * M + C)),
+  "engine = \"regmedint\" needs a numeric mediator" = function() {
+    msg_of(glm_md(binary_m(identity), engine = "regmedint"))
+  },
+  "imputed values other than TRUE and FALSE" = function() {
+    meth <- replace(mice::make.method(dm), "M", "norm")
+    msg_of(glm_md(mids_of(transform(dm, M = M > 0), method = meth)))
+  },
+  "factor with NA as a level" = function() msg_of(glm_md(binary_m(function(f) addNA(f, ifany = FALSE)))),
+  "may enter only as main effects" = function() msg_of(glm_md(imp, Y ~ X + M * C)),
+  "needs Gaussian models with an identity link" = function() {
+    msg_of(glm_md(imp, Y ~ X * M + C, family_y = binomial()))
+  },
+  "applies only to models with a treatment-by-" = function() {
+    msg_of(infer(run(glm_md(imp)), type = "mc", treatment_level = 1))
+  },
+  "Unsupported SEM MBCO" = function() {
+    msg_of(infer(run(lav_md(list(control = list(iter.max = 500)))), type = "mbco"))
+  },
+  "used other values of the logical mediator" = function() {
+    fit <- run(glm_md(mids_of(transform(dm, M = M > 0)), family_m = binomial()))
+    fit@per_imputation[[1]]@data$M <- 1 - fit@per_imputation[[1]]@data$M
+    msg_of(infer(fit, type = "mbco"))
+  },
+  "are not in alphabetical order" = function() {
+    b <- mids_of(transform(dm, M = factor(M > 0, levels = c(TRUE, FALSE), labels = c("yes", "no"))))
+    msg_of(sensitivity_mnar(glm_md(b, family_m = binomial()), delta = c(0, 1), n.mc = 500))
+  },
   "needs a treatment-by-mediator interaction" = function() {
     msg_of(infer(run(glm_md(imp)), type = "mc", effect = "int_med"))
   },

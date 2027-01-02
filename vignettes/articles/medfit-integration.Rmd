@@ -170,7 +170,8 @@ stopifnot(all.equal(
 |---|---|---|
 | `confint()`, or `tidy(conf_int = TRUE)`, for a path | the table from `pool()`, with `conf_int = TRUE` in `set_md_mediation()` | medfit uses a normal interval and ignores Rubin's degrees of freedom |
 | `tidy(conf_int = TRUE)` for the indirect effect | `infer(res, type = "mc")` | the product of two paths is not normally distributed |
-| `tidy(conf_int = TRUE)` for `nde`, `te` or `int_ref`, with `X:M` | the rows `nde`, `total_effect` and `int_ref` of the table from `pool()`, with `conf_int = TRUE` in `set_md_mediation()` | medfit uses a normal interval and ignores Rubin's degrees of freedom. For the standard errors in older versions see [below](#which-medfit-version-you-need) |
+| `tidy(conf_int = TRUE)` for `nde`, `te` or `int_ref`, with `X:M` | the rows `nde`, `total_effect` and `int_ref` of the table from `pool()`, with `conf_int = TRUE` in `set_md_mediation()` | medfit uses a normal interval and ignores Rubin's degrees of freedom. For wrong standard errors with missingmed 0.12.3 and earlier see [below](#which-medfit-version-you-need) |
+| `tidy(conf_int = TRUE)` for `nie`, `pie` or `int_med`, with `X:M` | `infer(res, type = "mc")` with `treatment_level = 1` (`nie`), `treatment_level = 0` (`pie`) or `effect = "int_med"` | these are products of coefficients too |
 | a likelihood-ratio test | `infer(fit, type = "mbco")` | the test needs the fit to each imputation; it is not available with `method = "ipw"` |
 | `medfit::bootstrap_mediation()` with `method = "nonparametric"` | `infer(res, type = "mc")` | the pooled object holds no data to resample |
 

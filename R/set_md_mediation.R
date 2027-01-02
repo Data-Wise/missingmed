@@ -31,6 +31,8 @@
 #'   `M:W` or `X:M:W`, transforms such as `I(X^2)`, `poly(X, 2)` or `log(M)`,
 #'   and offsets involving either variable are refused. For moderated models,
 #'   [mbco_d4()] tests the indirect effect on the completed datasets;
+#' * a character mediator, or a factor mediator that the model cannot use, such as one
+#'   with three levels; see the `mediator` argument;
 #' * an `X:M` term when `family_y` or `family_m` is not Gaussian with an
 #'   identity link;
 #' * a treatment column that is not numeric. Factor, character and logical
@@ -92,7 +94,10 @@
 #'   With one incomplete variable the three agree.
 #' @param weight_stabilize (IPW) Use stabilized weights? Default `TRUE`.
 #' @param weight_trim (IPW) Upper quantile to cap weights; `1` (default) = none.
-#' @param se_type (IPW) `"sandwich"` (default, HC robust) or `"model"`.
+#' @param se_type (IPW) `"sandwich"` (default, HC robust) or `"model"`. Ignored for
+#'   `method = "mi"`. For robust standard errors there, use
+#'   `fit_args = list(se_type = "sandwich")` with `engine = "glm"`, or
+#'   `fit_args = list(se = "robust")` with `engine = "lavaan"`.
 #' @param model (`engine = "lavaan"`) lavaan model syntax, a single string, for
 #'   example `"M ~ a*X + C\nY ~ b*M + cp*X + C"`. A latent mediator
 #'   (`"Mlat =~ m1 + m2 + m3"`) is allowed. Must be `NULL` for other engines.
@@ -162,6 +167,8 @@ set_md_mediation <- function(data, formula_y, formula_m,
   if (missing(treatment) || missing(mediator)) {
     stop("Both 'treatment' and 'mediator' must be supplied.", call. = FALSE)
   }
+  # A name on it, as in c(x = "glm"), would be stored and shown.
+  engine <- as.vector(engine)
   lav <- identical(engine, "lavaan")
   .check_engine_args(lav,
     formula_y = if (missing(formula_y)) NULL else formula_y,
@@ -562,7 +569,7 @@ set_md_mediation <- function(data, formula_y, formula_m,
     stop("`weight_trim` must be a single number in (0, 1].", call. = FALSE)
   }
   wf <- weight_formula
-  if (is.null(wf) || !identical(method, "ipw")) {
+  if (is.null(wf) || !identical(unname(method), "ipw")) {
     return(invisible(TRUE))
   }
   # Anything else (a string, an unnamed list) used to fall through to the

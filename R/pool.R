@@ -5,10 +5,10 @@
 #' pooled named [medfit::MediationData] (the `pooled` slot of the returned
 #' [MDMediationResult]). Because the estimates and variance-covariance carry the
 #' mediation path names (`a`, `b`, `c_prime`, ...), the pooled object is valid
-#' input to [RMediation::ci_mediation_data()] / [RMediation::medci()].
+#' input to [RMediation::ci_mediation_data()].
 #' For a model with a treatment-by-mediator interaction, use
-#' [infer()]`(type = "mc", treatment_level = )` instead: those RMediation
-#' functions use only \eqn{a b}, the indirect effect at treatment level 0.
+#' [infer()]`(type = "mc", treatment_level = )` instead: what the RMediation
+#' function gives for such a model depends on its version.
 #'
 #' Pooling math (migrated from the S4 `pool_sem` / `pool_tidy` / `pool_cov`):
 #' \deqn{\bar Q = \frac{1}{m}\sum_i Q_i, \quad \bar U = \frac{1}{m}\sum_i U_i,
@@ -195,7 +195,7 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     cov_between = B,
     cov_within = Ubar,
     m = m,
-    engine = object@engine,
+    engine = unname(object@engine),
     conf_int = object@conf_int,
     conf_level = object@conf_level,
     outcome_link = outcome_link
@@ -525,7 +525,7 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # for other engines, whose fits carry their family and whose X:M models are
 # Gaussian.
 .yreg_link <- function(source) {
-  if (!S7::S7_inherits(source, MDMediationData) || !identical(source@engine, "regmedint")) {
+  if (!S7::S7_inherits(source, MDMediationData) || !identical(unname(source@engine), "regmedint")) {
     return("identity")
   }
   yreg <- .fit_engine_args(source@fit_args)$yreg

@@ -117,7 +117,7 @@ infer(fit_lat, type = "mc", n.mc = 20000)
 ## Passing options to lavaan
 
 `fit_args` is a named list of extra arguments for `lavaan::sem()`. It is stored on
-the object, so every later refit (including the ones inside
+the object, so every later lavaan refit (including the ones inside
 `sensitivity_mnar()`) uses it. `model` and `data` cannot be overridden.
 
 ```{r fit-args}
@@ -278,6 +278,7 @@ constraints, `c()` or `label()` modifiers, or several variables on the left of o
 regression. The tested paths must be free. Columns must be numeric or two-level
 factors, and the treatment numeric.
 
-The test refits with medfit, so lavaan options such as `control` do not reach it, and
-most are refused by name. `?infer` lists the options that are ignored and those that
-are refused.
+The test refits with medfit, not lavaan, and stops if `fit_args` has most other lavaan
+options, including `control`. For the test, leave them out of `fit_args` in
+`set_md_mediation()` and call `run()` again. `?infer` lists the
+options that are ignored and those that are refused.

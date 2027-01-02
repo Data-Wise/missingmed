@@ -7,9 +7,9 @@ Spec: [SPEC-release-0.15.0-2027-01-01.md](specs/SPEC-release-0.15.0-2027-01-01.m
 - [x] B merged into `dev` (#210)
 - [x] C merged into `dev` (#211)
 - [x] `release/0.15.0`: version, NEWS, `.STATUS`, `CLAUDE.md`, roadmap (README names no version)
-- [ ] Release checks: `make ci`; the suite with medfit 0.19.0, 0.29.0 and 0.31.0; review of the exact commit
-- [ ] Merged into `main`, checks passed there, tag `v0.15.0`, GitHub release with the source archive
-- [ ] `main` merged back into `dev`, version 0.15.0.9000
+- [x] Release checks: `make ci`; the suite with medfit 0.19.0, 0.29.0 and 0.31.0; review of the exact commit
+- [x] Merged into `main`, checks passed there, tag `v0.15.0`, GitHub release with the source archive
+- [x] `main` merged back into `dev`, version 0.15.0.9000
 
 ## What ships
 
@@ -51,3 +51,14 @@ These were there before this release and are not changed by it:
 Check counts and the review outcome are in the release PR. Hosted workflows do not run on
 PRs to `main`, so the local gate runs on the exact release commit and the hosted checks
 follow the merge.
+
+## Publication
+
+Published 2027-01-01 on GitHub. CRAN submission is on hold.
+
+- [PR #212](https://github.com/Data-Wise/missingmed/pull/212) merged into `main`
+  at `10414e1`. R CMD check (3,804 passes, three skips, zero failures), lint and
+  pkgdown passed there.
+- Pages serves the 0.15.0 site. R-universe had not built 0.15.0 when this was written.
+- `v0.15.0` tags `10414e1`. The attached `missingmed_0.15.0.tar.gz` has SHA-256
+  `a105331b16e7633edeaba7b626d2cb80bf35f679fe1a696c3226e36bbadd71cd`.

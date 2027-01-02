@@ -40,8 +40,8 @@
 #' @param model For `engine = "lavaan"`, the lavaan model syntax (a single
 #'   string); `NULL`-equivalent (`character(0)`) otherwise.
 #' @param outcome For `engine = "lavaan"`, the name of the outcome variable.
-#' @param fit_args For `engine = "lavaan"`, a named list of extra arguments
-#'   for [lavaan::sem()]. Empty otherwise.
+#' @param fit_args Named list of extra arguments for the engine: for [lavaan::sem()] with
+#'   `engine = "lavaan"`, otherwise for [medfit::fit_mediation()]. See [set_md_mediation()].
 #' @param n_imputations Number of imputations (MI) or `1` (IPW).
 #' @param original_data The original data (pre-imputation for MI; the supplied
 #'   frame for IPW).
@@ -86,7 +86,7 @@ MDMediationData <- S7::new_class(
     if (self@method == "ipw" && !is.data.frame(self@data)) {
       return("@data must be a data.frame when method = 'ipw'.")
     }
-    lav <- identical(self@engine, "lavaan")
+    lav <- identical(unname(self@engine), "lavaan")
     if (lav) {
       # A lavaan model is one syntax string; there are no formulas.
       if (length(self@model) != 1L || is.na(self@model) || !nzchar(self@model)) {

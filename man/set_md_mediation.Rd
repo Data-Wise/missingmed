@@ -80,7 +80,10 @@ With one incomplete variable the three agree.}
 
 \item{weight_trim}{(IPW) Upper quantile to cap weights; \code{1} (default) = none.}
 
-\item{se_type}{(IPW) \code{"sandwich"} (default, HC robust) or \code{"model"}.}
+\item{se_type}{(IPW) \code{"sandwich"} (default, HC robust) or \code{"model"}. Ignored for
+\code{method = "mi"}. For robust standard errors there, use
+\code{fit_args = list(se_type = "sandwich")} with \code{engine = "glm"}, or
+\code{fit_args = list(se = "robust")} with \code{engine = "lavaan"}.}
 
 \item{conf_int}{Logical; if \code{TRUE}, \code{\link[=pool]{pool()}} adds per-coefficient
 \code{conf_low} and \code{conf_high} columns to the pooled tidy table, at
@@ -153,6 +156,8 @@ interaction (\code{X:M}, \code{M:X} or from \code{X * M}). Products such as \cod
 \code{M:W} or \code{X:M:W}, transforms such as \code{I(X^2)}, \code{poly(X, 2)} or \code{log(M)},
 and offsets involving either variable are refused. For moderated models,
 \code{\link[=mbco_d4]{mbco_d4()}} tests the indirect effect on the completed datasets;
+\item a character mediator, or a factor mediator that the model cannot use, such as one
+with three levels; see the \code{mediator} argument;
 \item an \code{X:M} term when \code{family_y} or \code{family_m} is not Gaussian with an
 identity link;
 \item a treatment column that is not numeric. Factor, character and logical

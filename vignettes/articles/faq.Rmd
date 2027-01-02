@@ -107,8 +107,7 @@ structural equation model, including a latent mediator, use
 Yes. `pool(fit)@pooled` is a medfit object, so `medfit::nie()`, `medfit::pm()`,
 `medfit::paths()` and others work on it. Take intervals from `pool()` or
 `infer()`, not from `confint()`. Those two use Rubin's degrees of freedom and
-`confint()` does not. With `X:M` and covariates, do not use the standard error of the
-direct or total effect from `tidy()`. Use at least 20 imputations. See
+`confint()` does not. Use at least 20 imputations. See
 [*Using missingmed with medfit*](medfit-integration.html).
 
 ### Which medfit version do I need?
@@ -116,7 +115,9 @@ direct or total effect from `tidy()`. Use at least 20 imputations. See
 0.19.0 is the minimum. Use 0.27.0 or later with `engine = "regmedint"`, or with
 a treatment-by-mediator interaction and an `offset()` in the mediator model:
 older versions can give wrong results for some of these models, and missingmed
-stops for them. See
+stops for them. Two cases need a newer version, because older ones can give wrong standard
+errors: 0.29.0 for `engine = "regmedint"` with `yreg = "loglinear"`, and 0.30.0 for
+`method = "ipw"` with a covariate far from 0, such as a raw year, and its square. See
 [*Which medfit version you need*](medfit-integration.html#which-medfit-version-you-need).
 
 ### Why does `run()` or `sensitivity_mnar()` warn that passing arguments is deprecated?
