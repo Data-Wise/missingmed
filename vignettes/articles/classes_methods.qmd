@@ -142,7 +142,7 @@ missingmed, so there is no cycle. What it needs from them is **names**:
 
 - **The MBCO test for imputed data lives here** (`R/mbco_mi.R`; issue #19), and RMediation
   keeps the test for complete data. With `ariv = "own"`, the statistic, `r4` and the
-  branch choice match the research prototype. The default, `"fixed"`, gives another `r4` when some
+  branch choice match the research prototype. The default, `"fixed"`, can give another `r4` when some
   imputations favor a different branch than the stacked data. The degrees of freedom follow Chan and Meng's eq. 2.15, as
   `mitml::testModels(method = "D4")` does, and so differ slightly from the prototype's.
 - **`pool()` copies and changes one fit.** The pooled `MediationData` keeps the roles,

@@ -21,10 +21,11 @@ Applies Rubin's (1987) rules to the list of per-imputation \strong{named}
 pooled named \link[medfit:MediationData]{medfit::MediationData} (the \code{pooled} slot of the returned
 \link{MDMediationResult}). Because the estimates and variance-covariance carry the
 mediation path names (\code{a}, \code{b}, \code{c_prime}, ...), the pooled object is valid
-input to \code{\link[RMediation:ci_mediation_data]{RMediation::ci_mediation_data()}} / \code{\link[RMediation:medci]{RMediation::medci()}}.
+input to \code{\link[RMediation:ci_mediation_data]{RMediation::ci_mediation_data()}}.
 For a model with a treatment-by-mediator interaction, use
-\code{\link[=infer]{infer()}}\verb{(type = "mc", treatment_level = )} instead: those RMediation
-functions use only \eqn{a b}, the indirect effect at treatment level 0.
+\code{\link[=infer]{infer()}}\verb{(type = "mc", treatment_level = )} instead. By
+default, the RMediation function gives the interval of \eqn{a (b + \theta_3)}, the
+indirect effect at treatment level 1.
 }
 \details{
 Pooling math (migrated from the S4 \code{pool_sem} / \code{pool_tidy} / \code{pool_cov}):

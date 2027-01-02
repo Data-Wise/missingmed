@@ -34,11 +34,13 @@ These were there before this release and are not changed by it:
 - For a factor outcome or covariate whose levels are not in alphabetical order, `mice` may apply delta to
   the first level. Check that `msp` rises with delta.
 - The warning about robust standard errors does not recognize a quoted `se_type` in `fit_args`.
-- With `engine = "regmedint"`, a `yreg` such as `"logistic"`, no interaction and the default `family_y`,
-  there is no warning about the scale of the indirect effect. With `yreg = "linear"` and
-  `family_y = binomial()` there is one that does not apply, and the degrees of freedom are infinite.
 - With `method = "ipw"`, a `weight_formula` that removes the intercept, such as `~ 0 + X + C`, is fitted
-  with one.
+  with one, and an `offset()` in it is ignored.
+- With `engine = "lavaan"`, a variance with a label of your own, such as `M ~~ v*M`, gets a p-value, which
+  is not valid because the null is on the boundary.
+- The printed MBCO result always says `H0: a*b = 0`. With an `X:M` term, the null is that there is no
+  indirect effect at any treatment level.
+- The warning about the link scale appears once per session, also if that call of `infer()` then stops.
 
 ## Verification
 

@@ -63,10 +63,11 @@ So "the people with missing values average half a point lower" is a statement ab
 al. (2018), using a marginal difference as `delta` cut coverage from 95% to 49%.
 
 `msp` is usually not zero at `delta = 0`. The people with missing values differ from the
-others in what you did observe, so their imputed values differ too. `delta = 0` promises
-only that the analysis is the one you already have, and only if you gave `mice()` a `seed` and do not
-give `sensitivity_mnar()` a different one. Otherwise it draws new imputations, and the numbers differ
-from your main analysis.
+others in what you did observe, so their imputed values differ too. `delta = 0` only
+runs the imputation again without a shift. It gives your main analysis again if you gave `mice()` a
+`seed`, do not give `sensitivity_mnar()` a different one, and used no option of an imputation method,
+such as `donors`, in the call to `mice()`. Otherwise the imputations are new, and the numbers differ.
+Compare the row for `delta = 0` with your main analysis.
 
 ## Choosing the range
 

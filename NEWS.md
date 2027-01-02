@@ -14,16 +14,18 @@
       `engine = "glm"`, a treatment-by-mediator interaction and an offset in the mediator model.
 
   With `engine = "lavaan"`, an object whose `method` was set by hand to a named `"ipw"` was fitted without
-  the weights. Start again with `run()`; a saved fit can keep the wrong numbers.
+  the weights. `sensitivity_mnar()` was affected in the same ways. Start again with `run()` or
+  `sensitivity_mnar()`; a saved fit can keep the wrong numbers.
 
-* With `engine = "regmedint"`, the MBCO test accepts a family given as text, such as
-  `family_y = "binomial"`, and `run()` and the test accept names on the values in `engine_args`. Before,
-  they could stop.
+* With `engine = "regmedint"`, the MBCO test accepts a family given as text or as a function, such as
+  `family_y = "binomial"`, and `run()` and the test accept names on the values in `engine_args`.
+  Before, they could stop.
 
 * Documentation fixes after an audit of the help pages, the articles and the website. `?set_md_mediation`
   says that `se_type` is ignored with `method = "mi"` and how to get robust standard errors there.
   `?infer` has examples of the intervals. The example on the home page shows the interval that its
-  code gives, and the troubleshooting page has more of the messages. Links to the help pages of the
+  code gives, and the troubleshooting page has more of the messages. `?pool` no longer
+  sends the pooled object to `RMediation::medci()`, which does not take it. Links to the help pages of the
   functions removed in 0.7.0 now lead to the article on moving from the S4 API.
 
 # missingmed 0.15.0

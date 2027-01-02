@@ -384,7 +384,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   links <- c(gaussian = "identity", binomial = "logit", poisson = "log")
   for (nm in c("yreg", "mreg")) {
     fam <- if (nm == "yreg") "family_y" else "family_m"
-    type <- unname(ea[[nm]])
+    type <- as.vector(ea[[nm]])
     stored <- .mm_family(S7::prop(src, fam))
     if (is.null(type) || (identical(type, unname(types[stored$family])) &&
       identical(stored$link, unname(links[stored$family])))) {
@@ -404,7 +404,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
         new_family, "` in set_md_mediation().")
     })
   }
-  if (!is.null(ea$interaction) && !identical(unname(ea$interaction), has_xm)) {
+  if (!is.null(ea$interaction) && !identical(as.vector(ea$interaction), has_xm)) {
     if (!has_xm && !identical(.mm_family(src@family_y)$family, "gaussian")) {
       # set_md_mediation() refuses X:M for this family.
       refuse("interaction = TRUE", paste0("Use mbco_d4() on the completed ",

@@ -164,6 +164,19 @@ test_that("names on the values of `engine_args` do not change the fit", {
   se <- reg$std_error[match(both, reg$term)]
   expect_true(length(se) == length(both) && all(is.finite(se)))
   expect_equal(se, glm$std_error[match(both, glm$term)], tolerance = 0.02)
+  # An interaction that only `engine_args` asks for reaches the fit.
+  add <- function(int) {
+    run(ne_md("regmedint", B ~ X + M + C, family_y = binomial(),
+      fit_args = list(engine_args = list(yreg = "logistic", interaction = int))))
+  }
+  with_xm <- pool(suppressWarnings(add(TRUE)))@tidy_table
+  expect_true("theta3" %in% with_xm$term)
+  expect_equal(pool(suppressWarnings(add(c(a = TRUE))))@tidy_table, with_xm)
+  # A class is dropped like a name.
+  plain <- suppressWarnings(add(FALSE))
+  classed <- suppressWarnings(add(I(c(a = FALSE))))
+  expect_equal(pool(classed)@tidy_table, pool(plain)@tidy_table)
+  expect_equal(infer(classed, type = "mbco"), infer(plain, type = "mbco"))
   # Abbreviated, or given to run(), or empty.
   md <- ne_md("regmedint", Y ~ X * M + C)
   for (fit in list(suppressWarnings(run(md, engine_args = list(yreg = c(sel = "linear")))),
@@ -194,5 +207,6 @@ test_that("a named `method` keeps the weights and the refusals", {
   fit <- run(glm)
   expect_identical(fit@engine, "glm")
   expect_identical(pool(rename_engine(fit))@engine, "glm")
-  expect_true(.robust_se_asked(list(se = "robust.sem"), named("lavaan")))
+  expect_true(.robust_se_asked(list(SE = "robust.sem"), named("lavaan")))
+  expect_false(.robust_se_asked(list(se_type = "robust"), named("lavaan")))
 })
