@@ -112,6 +112,9 @@ test_that("lavaan options are read as such", {
     expect_equal(test, want)
     expect_equal(got@source@fit_args, fit@source@fit_args)
   }
+  # An option given as NULL is kept, as for an engine without a name.
+  null <- ne_lav("lavaan", fit_args = list(se = "robust.sem", group = NULL))
+  expect_identical(run(rename_engine(null))@source@fit_args, null@fit_args)
   d <- transform(ne_imp$data, m1 = M, m2 = M + C / 2, m3 = M + B)
   d$m1[1:10] <- NA
   imp <- suppressWarnings(mice::mice(d[c("X", "m1", "m2", "m3", "Y")], m = 2, maxit = 1, method = "norm",
@@ -158,7 +161,9 @@ test_that("names on the values of `engine_args` do not change the fit", {
   reg <- pool(xm(list(yreg = c(sel = "linear"))))@tidy_table
   both <- intersect(glm$term, reg$term)
   expect_true(all(c("nde", "int_ref") %in% both))
-  expect_equal(reg$std.error[match(both, reg$term)], glm$std.error[match(both, glm$term)], tolerance = 0.02)
+  se <- reg$std_error[match(both, reg$term)]
+  expect_true(length(se) == length(both) && all(is.finite(se)))
+  expect_equal(se, glm$std_error[match(both, glm$term)], tolerance = 0.02)
   # Abbreviated, or given to run(), or empty.
   md <- ne_md("regmedint", Y ~ X * M + C)
   for (fit in list(suppressWarnings(run(md, engine_args = list(yreg = c(sel = "linear")))),
@@ -186,7 +191,8 @@ test_that("a named `method` keeps the weights and the refusals", {
   expect_error(infer(run(ipw), type = "mbco"), "IPW is not yet implemented")
   expect_error(.check_engine("regmedint", c(est = "ipw")), "takes no case weights")
   glm@engine <- named("glm")
-  expect_identical(run(glm)@engine, "glm")
-  expect_identical(pool(run(glm))@engine, "glm")
+  fit <- run(glm)
+  expect_identical(fit@engine, "glm")
+  expect_identical(pool(rename_engine(fit))@engine, "glm")
   expect_true(.robust_se_asked(list(se = "robust.sem"), named("lavaan")))
 })

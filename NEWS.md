@@ -13,7 +13,8 @@
     - with medfit before 0.27.0, a named `engine` could fit models that missingmed refuses, also with
       `engine = "glm"`, a treatment-by-mediator interaction and an offset in the mediator model.
 
-  Start again with `run()`; a saved fit can keep the wrong numbers.
+  With `engine = "lavaan"`, an object whose `method` was set by hand to a named `"ipw"` was fitted without
+  the weights. Start again with `run()`; a saved fit can keep the wrong numbers.
 
 * With `engine = "regmedint"`, the MBCO test accepts a family given as text, such as
   `family_y = "binomial"`, and `run()` and the test accept names on the values in `engine_args`. Before,
