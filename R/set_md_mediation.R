@@ -91,7 +91,8 @@
 #'   order (its names) and the predictors (its formulas). A single formula fits
 #'   **one** model for "every model variable is observed", which is right when the
 #'   variables go missing together and biased when they go missing separately.
-#'   With one incomplete variable the three agree. A formula can remove the intercept
+#'   With one incomplete variable the three agree if they have the same predictors and
+#'   intercept setting. A formula can remove the intercept
 #'   (`~ 0 + X`), but cannot have an `offset()`.
 #' @param weight_stabilize (IPW) Use stabilized weights? Default `TRUE`.
 #' @param weight_trim (IPW) Upper quantile to cap weights; `1` (default) = none.
@@ -598,9 +599,7 @@ set_md_mediation <- function(data, formula_y, formula_m,
       call. = FALSE
     )
   }
-  if (any(vapply(fs, function(f) length(attr(stats::terms(f), "offset")) > 0L, logical(1)))) {
-    .stop_weight_offset()
-  }
+  .check_weight_offset(fs)
   absent <- unique(unlist(lapply(fs, function(f) {
     rhs <- setdiff(all.vars(f[[length(f)]]), names(data))
     .not_in_env(rhs, f)

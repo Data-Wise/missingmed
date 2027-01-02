@@ -330,3 +330,20 @@ test_that("hc defaults to HC0 and rejects an unknown variant", {
     missingmed:::.ipw_stacked_vcov(sf$fits, info, hc = "HC0"))
   expect_error(missingmed:::.ipw_stacked_vcov(sf$fits, info, hc = "HC2"), "should be one of")
 })
+
+test_that("a missingness model without coefficients adds nothing to the stacked variance", {
+  set.seed(5)
+  d <- data.frame(X = rbinom(300, 1, 0.5), C = rnorm(300))
+  d$M <- 0.5 * d$X + rnorm(300)
+  d$Y <- 0.4 * d$M + rnorm(300)
+  d$M[1:90] <- NA
+  md <- set_md_mediation(d, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M", method = "ipw",
+    weight_stabilize = FALSE, weight_formula = ~ 0)
+  info <- missingmed:::.ipw_weights_info(md)
+  expect_equal(unique(info$w[!is.na(info$w)]), 2)
+  cc <- stats::na.omit(d)
+  cc$w <- 2
+  fits <- list(m = stats::glm(M ~ X + C, data = cc, weights = w), y = stats::glm(Y ~ X + M + C, data = cc, weights = w))
+  V <- missingmed:::.ipw_stacked_vcov(fits, info$info)
+  expect_equal(unname(sqrt(diag(V))[1:3]), unname(sqrt(diag(sandwich::vcovHC(fits$m, type = "HC0")))))
+})

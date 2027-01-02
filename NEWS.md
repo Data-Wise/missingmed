@@ -1,9 +1,13 @@
 # missingmed (development version)
 
-* **Check your results** if you used `method = "ipw"` with a `weight_formula` that removes the intercept,
-  such as `~ 0 + X + C`, or that has an `offset()`. The missingness model was fitted with an intercept and
-  without the offset, and there was no warning. The intercept setting is now kept: run `run()` again. An
-  `offset()` now stops. Other formulas give the same weights as before.
+* **Check your results** if you used `method = "ipw"` with one of these in `weight_formula`. The
+  missingness model was another one than you wrote, and there was no warning. Run `run()` again.
+    - A formula that removes the intercept, such as `~ 0 + X + C`, was fitted with one.
+    - A comparison in parentheses next to another term, such as `~ X + (C > 0)`, was read as `(X + C) > 0`.
+      A comparison inside `I()` was right.
+    - An `offset()` was left out. It now stops.
+
+  Other formulas give the same weights as before.
 
 # missingmed 0.15.1
 

@@ -181,6 +181,8 @@ test_that("the missingness models keep the intercept setting of weight_formula",
     expect_equal(w(weight_formula = list(Y = f, M = ~ X + C)), 1 / den[cc])
     num <- p(with_int[, 1:2], y) * p(with_int[, 1:2], !is.na(d$M), y)
     expect_equal(w(stabilize = TRUE, weight_formula = list(Y = f, M = ~ X + C)), (num / den)[cc])
+    den <- p(with_int, y) * p(none, !is.na(d$M), y)
+    expect_equal(w(weight_formula = list(Y = ~ X + C, M = f)), 1 / den[cc])
   }
   expect_gt(max(abs(1 / p(none, cc)[cc] - 1 / p(with_int, cc)[cc])), 0.01)
   expect_equal(w(weight_formula = ~ 1), rep(1 / mean(cc), sum(cc)))
@@ -189,18 +191,45 @@ test_that("the missingness models keep the intercept setting of weight_formula",
   # A constant from the place where the formula was written.
   scaled <- local({
     n <- 0.5
-    ~ 0 + X + I(C * n)
+    ~ 0 + X + I(C > n)
   })
-  expect_equal(w(weight_formula = scaled), 1 / p(none, cc)[cc])
+  expect_equal(w(weight_formula = scaled), 1 / p(cbind(d$X, d$C <= 0.5, d$C > 0.5), cc)[cc])
+})
+
+test_that("the missingness model keeps the parentheses of a comparison", {
+  d <- seq_data(300)
+  d$G <- ifelse(d$C > 0.3, "a", "b")
+  d$hot <- as.numeric(d$C > 0)
+  d$a <- as.numeric(d$G == "a")
+  w <- function(...) missingmed:::.ipw_weights(seq_md(d, ...))
+  same <- list(
+    list(~ X + (C > 0), ~ X + hot), list(~ (C > 0) + X, ~ hot + X), list(~ X * (C > 0), ~ X * hot),
+    list(~ X + (G == "a"), ~ X + a), list(~ (C > 0), ~ hot), list(~ 0 + X + (G == "a"), ~ X + a),
+    list(~ X + (C > 0 | X == 1), ~ X + I(C > 0 | X == 1))
+  )
+  for (f in same) {
+    expect_equal(w(weight_formula = f[[1]]), w(weight_formula = f[[2]]), label = deparse1(f[[1]]))
+    expect_equal(w(weight_formula = list(M = f[[1]], Y = ~ X)), w(weight_formula = list(M = f[[2]], Y = ~ X)))
+  }
 })
 
 test_that("an offset() in weight_formula is refused", {
   d <- seq_data(300)
-  for (f in list(~ X + offset(C), ~ offset(C), list(M = ~ X, Y = ~ X + offset(C / 2)))) {
+  for (f in list(~ X + offset(C), ~ X + stats::offset(C), ~ offset(C), list(M = ~ X, Y = ~ X + offset(C / 2)))) {
     expect_error(seq_md(d, weight_formula = f), "`weight_formula` cannot have an offset")
   }
   # An object built by hand.
   md <- seq_md(d, weight_formula = ~ X + C)
   md@weight_formula <- ~ X + offset(C)
   expect_error(run(md), "`weight_formula` cannot have an offset")
+  # Also if the formula would not be fitted: no missing values, or a factor that is always observed.
+  md@data <- stats::na.omit(d)
+  expect_error(run(md), "`weight_formula` cannot have an offset")
+  md <- seq_md(seq_data(300, mech = "sim"), weight_formula = list(M = ~ X, Y = ~ X))
+  md@weight_formula$Y <- ~ X + offset(C)
+  expect_error(run(md), "`weight_formula` cannot have an offset")
+  # A column of that name is a predictor like any other.
+  d$offset <- d$C
+  expect_equal(missingmed:::.ipw_weights(seq_md(d, weight_formula = ~ X + offset)),
+    missingmed:::.ipw_weights(seq_md(d, weight_formula = ~ X + C)))
 })

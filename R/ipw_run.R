@@ -51,6 +51,7 @@
   treatment <- object@treatment
   stabilize <- isTRUE(object@weight_stabilize)
   wf <- object@weight_formula
+  if (!is.null(wf)) .check_weight_offset(wf)
   per_var <- is.list(wf) && !is.null(names(wf))
   if (per_var) {
     unknown <- setdiff(names(wf), names(data))
@@ -254,21 +255,36 @@
 # The user's missingness formula with the indicator `response` on the left: its
 # terms and its intercept setting, and its environment, so that a name in it (a
 # constant `k` in `I(C * k)`) is found, and not shadowed by a local of
-# .ipw_weights_info() such as `n`.
+# .ipw_weights_info() such as `n`. It is built from the parsed terms, because
+# their labels lack parentheses: `X + (C > 0)` would become `(X + C) > 0`.
 .ipw_miss_formula <- function(f, response) {
   tt <- stats::terms(f)
-  if (length(attr(tt, "offset"))) .stop_weight_offset()
-  rhs <- attr(tt, "term.labels")
-  if (!attr(tt, "intercept")) {
-    rhs <- c("0", rhs)
-  } else if (!length(rhs)) {
-    rhs <- "1"
+  vars <- as.list(attr(tt, "variables"))[-1L]
+  used <- attr(tt, "factors")
+  rhs <- if (length(used)) {
+    lapply(seq_len(ncol(used)), function(j) Reduce(function(a, b) call(":", a, b), vars[used[, j] > 0]))
   }
-  stats::reformulate(rhs, response, env = environment(f))
+  if (!attr(tt, "intercept")) {
+    rhs <- c(list(0), rhs)
+  } else if (!length(rhs)) {
+    rhs <- list(1)
+  }
+  rhs <- Reduce(function(a, b) call("+", a, b), rhs)
+  stats::as.formula(call("~", as.name(response), rhs), env = environment(f))
 }
-.stop_weight_offset <- function() {
-  stop("`weight_formula` cannot have an offset(). Write its variable as a predictor, whose coefficient is ",
-    "then estimated.", call. = FALSE)
+
+# An offset() would fix a coefficient of the missingness model. terms() does not
+# see stats::offset().
+.check_weight_offset <- function(wf) {
+  fs <- if (inherits(wf, "formula")) list(wf) else wf
+  has <- vapply(fs, function(f) {
+    rhs <- f[[length(f)]]
+    "offset" %in% setdiff(all.names(rhs), all.vars(rhs))
+  }, logical(1))
+  if (any(has)) {
+    stop("`weight_formula` cannot have an offset(). Write its variable as a predictor, whose coefficient is ",
+      "then estimated.", call. = FALSE)
+  }
 }
 
 # Full-length P(R = 1 | Z): predict() on the original frame keeps one value per
