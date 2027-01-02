@@ -288,9 +288,9 @@ Let \(R = 1\) mark a complete case over the model variables.
   observed, a product of two logistic probabilities, which is not.
 - **Joint complete-case model (a single `formula`).** One model, \(\text{logit
   }P(R=1\mid Z)\), with the formula's predictors. Correct when the incomplete
-  variables go missing together or only one is incomplete; biased at any \(n\)
+  variables go missing together or only one is incomplete; in general biased at any \(n\)
   when they go missing separately, because \(P(R=1\mid Z)\) is then a product
-  of logistics.
+  of logistics, which only a saturated model of categorical predictors can represent.
 - The earlier marginal form (each variable on **all** rows, weights from the
   product) is not offered: it is biased at any \(n\) when the variables go
   missing together or one after another.

@@ -15,6 +15,9 @@
 #' @param conf_level Numeric in (0, 1); confidence level.
 #' @param weights (IPW) Full-length numeric IPW weight vector (`NA` for dropped
 #'   rows); `NULL` for MI fits.
+#' @param df_residual Residual degrees of freedom of the mediator and the outcome model (`m`, `y`),
+#'   recorded by [run()] with `engine = "glm"` if the number of rows of the fit does not give them, such
+#'   as with prior weights of zero; else `NULL`.
 #' @param source The originating [MDMediationData] (retained so MBCO can refit
 #'   constrained/unconstrained models against the imputed data).
 #'
@@ -32,7 +35,8 @@ MDMediationFit <- S7::new_class(
     conf_int = S7::new_property(S7::class_logical, default = FALSE),
     conf_level = S7::new_property(S7::class_numeric, default = 0.95),
     weights = S7::class_any,
-    source = S7::class_any
+    source = S7::class_any,
+    df_residual = S7::class_any
   ),
   validator = function(self) {
     if (length(self@conf_level) != 1L || is.na(self@conf_level) ||

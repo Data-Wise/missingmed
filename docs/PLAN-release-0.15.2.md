@@ -18,8 +18,8 @@ It is a patch release of fixes. NEWS says which results to check.
   about `weight_formula`. Some calls that could mislead now stop.
 - [PR #221](https://github.com/Data-Wise/missingmed/pull/221): the pooled object no longer holds the
   residual variances, or the dispersion, of the first imputation.
-  The degrees of freedom count the rows of each model, and the MBCO test stops if the fits use different
-  rows.
+  The degrees of freedom count the rows of each model, and `infer(type = "mbco")` stops if the fits use
+  different rows.
 
 The minimum versions of medfit and RMediation do not change.
 
@@ -32,6 +32,8 @@ These were there before this release and are not changed by it:
   such a variable before the call.
 - The degrees of freedom take the number of rows from the first imputation. They can be off if a
   transformed term, such as `log(Z)`, is undefined in other rows in each imputation.
+- `mbco_d4()` called directly does not check that a term such as `log(C)` is undefined in the same rows of
+  each imputation. `infer(type = "mbco")` does.
 - With a treatment-by-mediator interaction, the standard errors of the effects are `NA` if the outcome
   model has a covariate whose coefficient cannot be estimated. Leave it out.
 

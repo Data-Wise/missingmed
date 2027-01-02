@@ -248,7 +248,8 @@
     conf_int = object@conf_int,
     conf_level = object@conf_level,
     weights = w_full,
-    source = object
+    source = object,
+    df_residual = .df_own_rows(object, cc_data, w_cc)
   )
 }
 

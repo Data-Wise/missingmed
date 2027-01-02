@@ -17,8 +17,9 @@
     - `infer(type = "mbco")` if `mice()` left a variable of only one of the two models unimputed: the test
       now uses the rows that `run()` used.
     - The degrees of freedom in the `pool()` table, and the intervals that use them, with prior weights of
-      zero, with a coefficient that cannot be estimated (`NA`), or with a term such as `log(C)` that is
-      undefined in some rows and is in one of the two models only.
+      zero, a missing weight or offset, a coefficient that cannot be estimated (`NA`), or a term such as
+      `log(C)` that is undefined in some rows and is in one of the two models only. Run `run()` again, not
+      only `pool()`.
     - `infer(type = "mbco")` if such a term is undefined in other rows in each imputation: the test pooled
       fits of different rows. It now stops and says how to impute the variable.
     - The p-value of a variance with a label of its own in a lavaan model, such as `M ~~ v*M`. It is now
@@ -43,8 +44,8 @@
 
 * With medfit 0.32.0 or later and `engine = "lavaan"`, `pool(fit)@pooled@residual_params` held the residual
   variances of the first imputation. It is now `NULL`. For a negative binomial outcome of `engine =
-  "regmedint"`, `family_y` held the dispersion of the first imputation; it is now `NULL` if the imputations
-  differ. No estimate, test or interval of missingmed used either of them.
+  "regmedint"`, `family_y` held the dispersion of the first imputation; it is now `NULL` if the
+  dispersions differ. No estimate, test or interval of missingmed used either of them.
 
 # missingmed 0.15.1
 

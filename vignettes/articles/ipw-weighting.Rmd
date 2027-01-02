@@ -96,7 +96,7 @@ cannot show:
 | Several incomplete, together | correct | correct |
 | Several incomplete, one after another | correct if ordered right | biased |
 
-"Biased" here means at any sample size. "Separately" means each variable's
+"Biased" here means at any sample size, unless the formula can represent the product explained below. "Separately" means each variable's
 missingness depends only on the observed predictors, not on the others';
 "together" means one event drops a row's values.
 

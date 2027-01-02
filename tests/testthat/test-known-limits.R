@@ -223,13 +223,36 @@ test_that("each model counts its own rows, and a fit keeps the weights it used",
     fit_args = list(weights = as.numeric(d$C > 0)))
   expect_equal(quiet_kl(pool(run(md)))@dfcom_y, sum(d$C > 0) - 4)
   md@fit_args <- list(weights = as.numeric(seq_len(200) > 10))
-  expect_equal(.dfcom(quiet_kl(run(md))@per_imputation[[1]], source = md),
-    c(m = sum(d$C[11:200] > 0) - 3, y = 190 - 4))
+  expect_equal(quiet_kl(run(md))@df_residual, list(m = sum(d$C[11:200] > 0) - 3, y = 190 - 4))
   # Without weights.
   md@fit_args <- list()
-  got <- quiet_kl(pool(run(md)))
-  expect_equal(.dfcom(quiet_kl(run(md))@per_imputation[[1]], source = md), c(m = sum(d$C > 0) - 3, y = 200 - 4))
-  expect_equal(got@dfcom_y, 200 - 4)
+  fit <- quiet_kl(run(md))
+  expect_equal(fit@df_residual, list(m = sum(d$C > 0) - 3, y = 200 - 4))
+  # The df of the table are those of each model pooled alone.
+  alone <- function(formula, term, k) {
+    one <- lapply(seq_len(imp$m), function(i) summary(glm(formula, data = mice::complete(imp, i)))$coefficients[term, 1:2])
+    one <- do.call(rbind, one)
+    mice::pool.scalar(one[, 1], one[, 2]^2, n = k, k = 0)$df
+  }
+  tab <- quiet_kl(pool(fit))@tidy_table
+  expect_equal(tab$df[match(c("a", "b"), tab$term)], c(alone(M ~ X + log(ifelse(C > 0, C, NA)), "X", sum(d$C > 0) - 3),
+    alone(Y ~ X + M + C, "M", 200 - 4)))
+  md <- set_md_mediation(imp, Y ~ X + M + log(ifelse(C > 0, C, NA)), M ~ X + C, treatment = "X", mediator = "M")
+  expect_equal(quiet_kl(pool(run(md)))@dfcom_y, sum(d$C > 0) - 4)
+  # A value that the formula names can change after run().
+  br <- c(-Inf, 0, Inf)
+  fit <- quiet_kl(run(kl_md(imp, Y ~ X + M + cut(C, br))))
+  want <- pool(fit)@tidy_table
+  br <- c(-1, 0, 1)
+  expect_identical(pool(fit)@tidy_table, want)
+  # An offset with missing values.
+  got <- quiet_kl(pool(run(kl_md(imp, fit_args = list(offset = replace(d$C, 1:40, NA))))))
+  expect_equal(got@dfcom_y, 160 - 4)
+  # IPW, where the table has the df of the two weighted regressions.
+  md <- set_md_mediation(transform(d, C = C + 1), Y ~ X + M + C, M ~ X + log(ifelse(C > 0, C, NA)), treatment = "X",
+    mediator = "M", method = "ipw", weight_formula = ~ X + C)
+  tab <- quiet_kl(pool(run(md)))@tidy_table
+  expect_equal(tab$df[match(c("a", "b"), tab$term)], c(sum(d$C[61:200] > -1) - 3, 140 - 4))
   # An offset with missing values, and `sub`, which glm() applies to the complete rows.
   w <- as.numeric(seq_len(200) > 10)
   got <- quiet_kl(pool(run(kl_md(imp, fit_args = list(weights = w, offset = replace(d$C, 1:40, NA))))))
@@ -270,7 +293,7 @@ test_that("each model counts its own rows, and a fit keeps the weights it used",
   b$M[1:60] <- NA
   md <- kl_md(kl_mice(b, c("", "", "norm", "")), family_y = binomial("log"),
     fit_args = list(weights = w, etastart = rep(1, 200)))
-  expect_identical(.df_own_rows(md), list(m = 110L - 3L, y = NULL))
+  expect_identical(.df_own_rows(md, .completed_01(md)[[1L]]), list(m = 110L - 3L, y = NULL))
 })
 
 test_that("rows that were not fitted are not taken off twice", {

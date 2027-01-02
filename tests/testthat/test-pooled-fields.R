@@ -61,6 +61,9 @@ test_that("the pooled object keeps nothing of one imputation: regmedint", {
   # The name shows few digits, so equal names do not mean equal dispersions.
   for (i in seq_along(one)) fit@per_imputation[[i]]@family_y$family <- "Negative Binomial(2)"
   expect_null(pool(fit)@pooled@family_y)
+  # Equal ones are kept.
+  fit@per_imputation <- one[c(1L, 1L, 1L)]
+  expect_identical(pool(fit)@pooled@family_y$family, one[[1L]]@family_y$family)
   fit@per_imputation <- one
   res <- pool(fit)
   expect_null(res@pooled@family_y)

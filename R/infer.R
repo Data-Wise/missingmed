@@ -268,7 +268,9 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     fams <- lapply(list(src@family_m, src@family_y), .mm_family)
     normal <- vapply(fams, function(f) identical(f$family, "gaussian"), NA)
     if (variance == "equal") {
-      .warn_mbco_robust_se(by_treatment = .by_treatment_runs(src, implist, fams, observed))
+      .warn_mbco_robust_se(
+        by_treatment = .by_treatment_runs(formulas, src@treatment, implist, fams, observed)
+      )
     } else if (!all(normal)) {
       .warn_mbco_robust_se(grouped = TRUE)
     }
@@ -315,12 +317,10 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 }
 
 # Would `variance = "by_treatment"` accept this model? Asks its own checks.
-.by_treatment_runs <- function(src, implist, fams, observed) {
+.by_treatment_runs <- function(formulas, treatment, implist, fams, observed) {
   tryCatch(
-    suppressWarnings(.mm_check_groups(implist,
-      .expand_dot(src@formula_y, src@original_data),
-      .expand_dot(src@formula_m, src@original_data),
-      family_y = fams[[2L]], family_m = fams[[1L]], by = src@treatment,
+    suppressWarnings(.mm_check_groups(implist, formulas$y, formulas$m,
+      family_y = fams[[2L]], family_m = fams[[1L]], by = treatment,
       observed = observed)),
     error = function(e) FALSE
   )

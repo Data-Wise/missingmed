@@ -331,6 +331,26 @@ triggers <- list(
   },
   "sensitivity rung" = function() src(sensitivity_mnar),
   "rung(s) failed" = function() src(sensitivity_mnar),
+  "cannot have an offset()" = function() {
+    msg_of(run(glm_md(dm, method = "ipw", weight_formula = ~ X + offset(C))))
+  },
+  "must be a string, such as" = function() {
+    msg_of(run(glm_md(imp, fit_args = list(se_type = quote(robust)))))
+  },
+  "undefined terms of the models in different rows" = function() {
+    a <- transform(d, C = replace(abs(C), 1:60, NA))
+    fit <- suppressWarnings(run(glm_md(mids_of(a, method = "norm"), Y ~ X + M + log(C), M ~ X + log(C))))
+    msg_of(suppressWarnings(infer(fit, type = "mbco")))
+  },
+  "was left unimputed by mice()" = function() {
+    left <- mids_of(dm, method = replace(mice::make.method(dm), "M", ""))
+    msg_of(sensitivity_mnar(glm_md(left), delta = 1))
+  },
+  "is computed from other variables" = function() {
+    a <- transform(dm, S = 2 * M)
+    passive <- mids_of(a, method = c(X = "", C = "", M = "~I(S / 2)", Y = "", S = "norm"))
+    msg_of(sensitivity_mnar(glm_md(passive), delta = 1))
+  },
   "`target` is required" = function() {
     msg_of(sensitivity_mnar(lat_md_of(), delta = c(0, 0.5), n.mc = 500))
   }
