@@ -73,7 +73,7 @@ x ..., each factor on the rows where the earlier variables are observed.
 values and predicts with the fully observed model variables; a list gives the
 order (its names) and the predictors (its formulas). A single formula fits
 \strong{one} model for "every model variable is observed", which is right when the
-variables go missing together and biased when they go missing separately.
+variables go missing together and in general biased when they go missing separately.
 With one incomplete variable the three agree if they have the same predictors and
 intercept setting. A formula can remove the intercept
 (\code{~ 0 + X}), but cannot have an \code{offset()}.}

@@ -556,7 +556,8 @@ sensitivity_mnar <- function(object, delta, target = NULL,
         "check `method`, `visitSequence` and `where`.", call. = FALSE)
     }
     if (any(startsWith(meths, "~"))) {
-      stop("Target '", v, "' is computed from other variables (passive imputation, method '", meths[1L],
+      stop("Target '", v, "' is computed from other variables (passive imputation, method '",
+        meths[startsWith(meths, "~")][1L],
         "'), and mice() does not apply a delta to it. Shift one of those variables instead.", call. = FALSE)
     }
     meths <- unique(meths)

@@ -161,6 +161,17 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   # the MDMediationFit. NULL is medfit's "not recorded". Older versions have no
   # such property.
   if (S7::prop_exists(pooled, "equations")) pooled@equations <- NULL
+  # So are the residual variances that medfit 0.32.0 records of a lavaan fit.
+  if (S7::prop_exists(pooled, "residual_params")) pooled@residual_params <- NULL
+  # The family of a negative binomial outcome holds the dispersion of one fit.
+  for (nm in intersect(c("family_m", "family_y"), S7::prop_names(pooled))) {
+    # Its name shows the dispersion rounded, and its variance function has all digits.
+    fams <- lapply(object@per_imputation, function(x) {
+      f <- S7::prop(x, nm)
+      list(f$family, if (is.function(f$variance)) f$variance(1))
+    })
+    if (length(unique(fams)) > 1L) S7::prop(pooled, nm) <- NULL
+  }
   # @n_obs is deliberately NOT blanked. mice::complete() returns full-n frames,
   # so it is normally identical across imputations. It can differ when a term is
   # undefined for some imputed values (log(C) with C < 0): the value kept is then
@@ -546,12 +557,12 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # aliased can differ between imputations, so `fit` is one fit, not the pooled one.
 .dfcom <- function(fit, outcome_link = "identity", source = NULL) {
   if (identical(fit@source_package, "lavaan")) return(c(m = Inf, y = Inf)) # z-tests
-  weighted <- .df_zero_weights(source)
+  own <- .df_own_rows(source)
   est <- fit@estimates
   one <- function(model, family) {
     fam <- if (is.null(family)) "gaussian" else family$family
     if (fam %in% c("binomial", "poisson")) return(Inf)
-    weighted[[model]] %||% (fit@n_obs - sum(startsWith(names(est), paste0(model, "_")) & !is.na(est)))
+    own[[model]] %||% (fit@n_obs - sum(startsWith(names(est), paste0(model, "_")) & !is.na(est)))
   }
   # medfit::InteractionMediationData has no family properties, so a missing
   # property reads as gaussian. The outcome model of an X:M fit can still be
@@ -561,11 +572,13 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     y = if (outcome_link == "identity") one("y", family_of("family_y")) else Inf)
 }
 
-# The residual df of both models if some prior weights are zero, which glm() does
-# not count; NULL if none is. What a fit records of its rows and weights depends
-# on the version of medfit, so this fits the first imputation again with glm(),
-# on the rows that medfit::fit_mediation() selects.
-.df_zero_weights <- function(source) {
+# The residual df of both models if the number of rows of the fit does not give
+# them: some prior weights are zero, which glm() does not count, or a term such as
+# log(C) is undefined in some rows, which one model can drop and the other keep.
+# NULL otherwise. What a fit records of its rows and weights depends on the version
+# of medfit, so this fits the first imputation again with glm(), on the rows that
+# medfit::fit_mediation() selects.
+.df_own_rows <- function(source) {
   if (!S7::S7_inherits(source, MDMediationData) || !identical(unname(source@method), "mi")) return(NULL)
   args <- source@fit_args
   # As in the call to fit_mediation(): `wei` is its `weights`, but `sub` goes on to glm().
@@ -573,26 +586,36 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   own <- own[seq_len(match("...", own) - 1L)]
   nms <- own[pmatch(as.character(names(args)), own, duplicates.ok = TRUE)]
   w <- if (any(nms %in% "weights")) args[nms %in% "weights"][[1L]]
-  if (!is.numeric(w) || !any(w %in% 0)) return(NULL)
   dots <- args[is.na(nms)]
   d <- .completed_01(source)[[1L]]
+  formulas <- lapply(list(m = source@formula_m, y = source@formula_y), .expand_dot, source@original_data)
   tryCatch({
     rows <- stats::setNames(seq_len(nrow(d)), rownames(d))
     if (!is.null(dots[["subset"]])) rows <- rows[dots[["subset"]]]
     dots[["subset"]] <- NULL
     rows <- unname(rows[!is.na(rows)])
     rows <- rows[stats::complete.cases(d[rows, intersect(.model_vars(source), names(d)), drop = FALSE])]
+    zero <- is.numeric(w) && any(w %in% 0)
+    undefined <- !identical(unname(source@engine), "regmedint") &&
+      !all(unlist(lapply(formulas, .defined_rows, d[rows, , drop = FALSE])))
+    if (!zero && !undefined) return(NULL)
     for (one in c("offset", "etastart", "mustart")) {
       if (!is.null(dots[[one]])) dots[[one]] <- dots[[one]][rows]
     }
     df <- function(formula, family) {
-      formula <- .expand_dot(formula, source@original_data)
-      call <- list(formula, data = d[rows, , drop = FALSE], family = family, weights = w[rows])
+      call <- list(formula, data = d[rows, , drop = FALSE], family = family)
+      call$weights <- w[rows]
       # `dots` can hold starting values that fit only one of the models.
       tryCatch(suppressWarnings(do.call(stats::glm, c(call, dots)))$df.residual, error = function(e) NULL)
     }
-    list(m = df(source@formula_m, source@family_m), y = df(source@formula_y, source@family_y))
+    list(m = df(formulas$m, source@family_m), y = df(formulas$y, source@family_y))
   }, error = function(e) NULL)
+}
+
+# The rows of `d` in which every term of the formula is defined.
+.defined_rows <- function(formula, d) {
+  mf <- suppressWarnings(stats::model.frame(formula, d, na.action = stats::na.pass))
+  unname(stats::complete.cases(mf))
 }
 
 # The labels that a lavaan model gives to variances, such as v in `M ~~ v*M`.

@@ -101,8 +101,8 @@ missingness depends only on the observed predictors, not on the others';
 "together" means one event drops a row's values.
 
 When the variables go missing separately the probability that all are observed
-is a *product* of logistic probabilities, which one logistic model cannot
-represent. When they go missing together, `Y` is observed on every row where `M`
+is a *product* of logistic probabilities, which one logistic model in general
+cannot represent (with only categorical predictors, a model with all their interactions can). When they go missing together, `Y` is observed on every row where `M`
 is, so its factor is 1: the sequence reduces to one model and fits nothing for
 `Y`. When one drops out after another, the order matters: the factor of the
 variable that drops out second is the one that is logistic given the first, so
