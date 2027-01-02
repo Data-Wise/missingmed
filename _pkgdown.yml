@@ -11,6 +11,42 @@ development:
 # is via the gh-pages branch (see .github/workflows/pkgdown.yaml).
 destination: pkgdown-site
 
+# Help pages of the S4 functions and classes removed in 0.7.0. The deploy deletes
+# pages that are no longer built, so old links go to the migration article.
+redirects:
+  - ["reference/fit_model.html", "articles/s4-migration.html"]
+  - ["reference/is_fit.html", "articles/s4-migration.html"]
+  - ["reference/is_lav_syntax.html", "articles/s4-migration.html"]
+  - ["reference/is_lavaan.html", "articles/s4-migration.html"]
+  - ["reference/is_pd.html", "articles/s4-migration.html"]
+  - ["reference/is_valid_lav_syntax.html", "articles/s4-migration.html"]
+  - ["reference/lav_mice.html", "articles/s4-migration.html"]
+  - ["reference/missingmed-defunct.html", "articles/s4-migration.html"]
+  - ["reference/mx_mice.html", "articles/s4-migration.html"]
+  - ["reference/pool_sem.html", "articles/s4-migration.html"]
+  - ["reference/PooledSEMResults-class.html", "articles/s4-migration.html"]
+  - ["reference/run_sem.html", "articles/s4-migration.html"]
+  - ["reference/SemImputedData.html", "articles/s4-migration.html"]
+  - ["reference/SemImputedData-class.html", "articles/s4-migration.html"]
+  - ["reference/SemResults.html", "articles/s4-migration.html"]
+  - ["reference/SemResults-class.html", "articles/s4-migration.html"]
+  - ["reference/set_sem.html", "articles/s4-migration.html"]
+  - ["reference/tidy_logLik.html", "articles/s4-migration.html"]
+  - ["reference/tidy_MxModel.html", "articles/s4-migration.html"]
+  - ["reference/valid_lav_syntax.html", "articles/s4-migration.html"]
+  - ["reference/ANY-method.html", "articles/s4-migration.html"]
+  - ["reference/is_fit,ANY-method.html", "articles/s4-migration.html"]
+  - ["reference/is_fit,MxModel-method.html", "articles/s4-migration.html"]
+  - ["reference/is_fit,lavaan-method.html", "articles/s4-migration.html"]
+  - ["reference/is_pd,matrix-method.html", "articles/s4-migration.html"]
+  - ["reference/pool_sem,SemResults-method.html", "articles/s4-migration.html"]
+  - ["reference/run_sem,SemImputedData-method.html", "articles/s4-migration.html"]
+  - ["reference/set_sem,mids-method.html", "articles/s4-migration.html"]
+  - ["reference/show-SemImputedData-method.html", "articles/s4-migration.html"]
+  - ["reference/summary-SemImputedData-method.html", "articles/s4-migration.html"]
+  - ["reference/n_imp,ANY-method.html", "reference/n_imp.html"]
+  - ["reference/n_imp,mids-method.html", "reference/n_imp.html"]
+
 # The Yazd site standard, shared with the other mediationverse packages.
 # pkgdown/extra.scss holds its styles; edit only the package-local block there.
 template:

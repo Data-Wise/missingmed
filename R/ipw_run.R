@@ -223,7 +223,7 @@
   cc_data <- data[cc, , drop = FALSE]
   w_cc <- w_full[cc]
 
-  if (identical(object@engine, "lavaan")) {
+  if (identical(unname(object@engine), "lavaan")) {
     if (...length() > 0L) {
       stop("`run()` takes no extra arguments for engine = \"lavaan\"; set ",
         "them with `fit_args` in set_md_mediation().",
@@ -253,7 +253,7 @@
   MDMediationFit(
     per_imputation = list(med),
     m = 1,
-    engine = object@engine,
+    engine = unname(object@engine),
     conf_int = object@conf_int,
     conf_level = object@conf_level,
     weights = w_full,

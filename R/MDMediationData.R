@@ -86,7 +86,7 @@ MDMediationData <- S7::new_class(
     if (self@method == "ipw" && !is.data.frame(self@data)) {
       return("@data must be a data.frame when method = 'ipw'.")
     }
-    lav <- identical(self@engine, "lavaan")
+    lav <- identical(unname(self@engine), "lavaan")
     if (lav) {
       # A lavaan model is one syntax string; there are no formulas.
       if (length(self@model) != 1L || is.na(self@model) || !nzchar(self@model)) {

@@ -211,13 +211,13 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     stop("MBCO needs the originating MDMediationData (imputed datasets). ",
       "Run infer() on the MDMediationFit returned by run().", call. = FALSE)
   }
-  if (identical(src@method, "ipw")) {
+  if (identical(unname(src@method), "ipw")) {
     stop("MBCO inference for IPW is not yet implemented. Use type = \"mc\" for ",
       "IPW objects (weighted Monte-Carlo CI).", call. = FALSE)
   }
-  if (!identical(object@engine, "lavaan")) .check_mbco_fit_args(src@fit_args)
-  if (identical(object@engine, "regmedint")) .check_mbco_engine_args(src)
-  if (identical(object@engine, "lavaan")) {
+  if (!identical(unname(object@engine), "lavaan")) .check_mbco_fit_args(src@fit_args)
+  if (identical(unname(object@engine), "regmedint")) .check_mbco_engine_args(src)
+  if (identical(unname(object@engine), "lavaan")) {
     if (variance != "equal") {
       stop("`variance = \"by_treatment\"` is not available for lavaan models.", call. = FALSE)
     }
@@ -271,7 +271,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 .robust_se_asked <- function(fit_args, engine) {
   nms <- as.character(names(fit_args))
   if (!length(nms)) return(FALSE)
-  se <- if (identical(engine, "lavaan")) {
+  se <- if (identical(unname(engine), "lavaan")) {
     fit_args[.lav_key(nms) %in% "se"]
   } else {
     # As R does: an exact name wins, and only arguments before `...` match partially.
@@ -283,7 +283,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   if (!length(se)) return(FALSE)
   se <- se[[1L]]
   if (!is.character(se) || length(se) != 1L || is.na(se) || !nzchar(se)) return(FALSE)
-  if (identical(engine, "lavaan")) {
+  if (identical(unname(engine), "lavaan")) {
     grepl("^robust|^sandwich$", tolower(se))
   } else {
     startsWith("sandwich", se)
@@ -384,8 +384,8 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   links <- c(gaussian = "identity", binomial = "logit", poisson = "log")
   for (nm in c("yreg", "mreg")) {
     fam <- if (nm == "yreg") "family_y" else "family_m"
-    type <- ea[[nm]]
-    stored <- S7::prop(src, fam)
+    type <- unname(ea[[nm]])
+    stored <- .mm_family(S7::prop(src, fam))
     if (is.null(type) || (identical(type, unname(types[stored$family])) &&
       identical(stored$link, unname(links[stored$family])))) {
       next
@@ -404,8 +404,8 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
         new_family, "` in set_md_mediation().")
     })
   }
-  if (!is.null(ea$interaction) && !identical(ea$interaction, has_xm)) {
-    if (!has_xm && !identical(src@family_y$family, "gaussian")) {
+  if (!is.null(ea$interaction) && !identical(unname(ea$interaction), has_xm)) {
+    if (!has_xm && !identical(.mm_family(src@family_y)$family, "gaussian")) {
       # set_md_mediation() refuses X:M for this family.
       refuse("interaction = TRUE", paste0("Use mbco_d4() on the completed ",
         "datasets, with ", xm[1L], " in `formula_y` and the same `family_y`."))

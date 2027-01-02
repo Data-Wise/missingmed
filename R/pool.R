@@ -195,7 +195,7 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     cov_between = B,
     cov_within = Ubar,
     m = m,
-    engine = object@engine,
+    engine = unname(object@engine),
     conf_int = object@conf_int,
     conf_level = object@conf_level,
     outcome_link = outcome_link
@@ -525,7 +525,7 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # for other engines, whose fits carry their family and whose X:M models are
 # Gaussian.
 .yreg_link <- function(source) {
-  if (!S7::S7_inherits(source, MDMediationData) || !identical(source@engine, "regmedint")) {
+  if (!S7::S7_inherits(source, MDMediationData) || !identical(unname(source@engine), "regmedint")) {
     return("identity")
   }
   yreg <- .fit_engine_args(source@fit_args)$yreg

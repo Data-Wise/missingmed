@@ -162,7 +162,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
       call. = FALSE
     )
   }
-  if (identical(object@method, "ipw")) {
+  if (identical(unname(object@method), "ipw")) {
     stop("MNAR sensitivity analysis is not available for method = \"ipw\": ",
       "delta adjustment shifts imputed values, and IPW has none. A weighting ",
       "analogue would perturb the missingness model instead -- a different ",
@@ -176,7 +176,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
       call. = FALSE
     )
   }
-  if (identical(object@engine, "lavaan")) {
+  if (identical(unname(object@engine), "lavaan")) {
     .check_lavaan_sensitivity(object, target, type, delta, ums, mids)
   }
 
@@ -313,7 +313,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
   # The stored `fit_args` reach every refit through `obj_i`; extra `...` are
   # folded in once here, so the deprecation is raised once, not once per rung.
   if (...length() > 0L) {
-    if (identical(object@engine, "lavaan")) {
+    if (identical(unname(object@engine), "lavaan")) {
       stop("`sensitivity_mnar()` takes no extra arguments for engine = ",
         "\"lavaan\"; set them with `fit_args` in set_md_mediation().",
         call. = FALSE
