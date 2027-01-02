@@ -220,7 +220,7 @@ together, then corrects for the extra variance due to imputation.
 
 mbco <- infer(fit, type = "mbco", ariv = "fixed")
 mbco
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 20 imputations)
 #>   D4 = 9.227 on F(1, 459.2), p = 0.00252
 #>   r4 = 0.2553 (ariv = "fixed") | d_S = 11.58 
 #>   stacked constrained fit: a = 0 branch
@@ -267,7 +267,7 @@ handles that.
 fixed <- infer(fit_w, type = "mbco", ariv = "fixed")
 own <- infer(fit_w, type = "mbco", ariv = "own")
 fixed
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 20 imputations)
 #>   D4 = 0.0809 on F(1, 150.2), p = 0.7765
 #>   r4 = 0.5519 (ariv = "fixed") | d_S = 0.1255 
 #>   stacked constrained fit: b = 0 branch
@@ -311,7 +311,7 @@ summary(sens)
 #> 5  -2   -1.82    0.0393 -0.00286    0.0886 post      raw  
 #> 
 #> Tipping point: the smallest departure at which the null is
-#>   retained is delta = -2 (realized msp = -1.8206 ).
+#>  retained is delta = -2 (realized msp = -1.8206).
 #> A CSP-scale tipping point has no direct clinical reading -- judge
 #> plausibility on the realized msp, and only call the result fragile if
 #> that departure from MAR is itself plausible.
@@ -482,7 +482,7 @@ summary(sens_mbco)
 #> 3    -2 -1.82   3.25 0.0718  post      raw  
 #> 
 #> Tipping point: the smallest departure at which the null is
-#>   retained is delta = -2 (realized msp = -1.8206 ).
+#>  retained is delta = -2 (realized msp = -1.8206).
 #> A CSP-scale tipping point has no direct clinical reading -- judge
 #> plausibility on the realized msp, and only call the result fragile if
 #> that departure from MAR is itself plausible.

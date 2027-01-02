@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>When something fails</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.1/vignettes/articles/troubleshooting.Rmd" class="external-link"><code>vignettes/articles/troubleshooting.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/troubleshooting.Rmd" class="external-link"><code>vignettes/articles/troubleshooting.Rmd</code></a></small>
       <div class="d-none name"><code>troubleshooting.Rmd</code></div>
     </div>
 
@@ -206,6 +206,24 @@ impute</td>
 observed</td>
 <td>remove the level with <code>droplevels(x, exclude = NA)</code>
 before you impute</td>
+</tr>
+<tr class="even">
+<td><code>cannot have an offset()</code></td>
+<td>
+<code>weight_formula</code> has an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code>
+</td>
+<td>write its variable as a predictor; its coefficient is then
+estimated</td>
+</tr>
+<tr class="odd">
+<td><code>must be a string, such as</code></td>
+<td>
+<code>se_type</code> (lavaan: <code>se</code>) in
+<code>fit_args</code> is an expression, as from
+<code><a href="https://rdrr.io/r/base/substitute.html" class="external-link">quote()</a></code>
+</td>
+<td>give the text itself, such as <code>"sandwich"</code>
+</td>
 </tr>
 <tr class="even">
 <td><code>may enter only as main effects</code></td>
@@ -447,11 +465,20 @@ test is about the whole indirect effect</td>
 </td>
 </tr>
 <tr class="odd">
-<td><code>which the MBCO constraint drops</code></td>
-<td>a variable of the model still has missing values</td>
-<td>impute every model variable</td>
+<td><code>undefined terms of the models in different rows</code></td>
+<td>a variable still has missing values, or a term such as
+<code>log(C)</code> is undefined, in other rows in each imputation</td>
+<td>impute every model variable; impute <code>log(C)</code> itself, or
+<code>C</code> with <code>method = "pmm"</code>
+</td>
 </tr>
 <tr class="even">
+<td><code>has values other than 0 and 1</code></td>
+<td>a binomial model of a variable with imputed values such as 0.4</td>
+<td>impute it with <code>"logreg"</code>
+</td>
+</tr>
+<tr class="odd">
 <td><code>that the constrained model keeps</code></td>
 <td>
 <code><a href="../reference/mbco_d4.html">mbco_d4()</a></code>: a dropped term such as <code>log(M)</code>
@@ -459,7 +486,7 @@ is undefined in some rows</td>
 <td>impute on the log scale, or with <code>method = "pmm"</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>does not use the robust standard errors</code>
 <em>(warning)</em>
@@ -471,99 +498,99 @@ with a normal glm model, <code>variance = "by_treatment"</code> if only
 the two treatment groups differ in variance; see <a href="mbco-mi.html">the vignette on the MBCO test</a>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>model did not converge</code></td>
 <td>a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> refit did not converge</td>
 <td>see <a href="#the-test-stopped-with-model-did-not-converge">below</a>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>non-finite log-likelihood</code></td>
 <td>a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> refit broke down</td>
 <td>check the data for degenerate columns</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>has a higher likelihood than the full model</code></td>
 <td>a refit is numerically unreliable</td>
 <td>in the dataset named, check whether the mediator or outcome is an
 exact function of the other variables; if not, rescale the variables or
 merge sparse factor levels</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>is mostly rounding error</code></td>
 <td>a power of a variable whose mean is very large for its spread, such
 as a year cubed</td>
 <td>center the variable before you take the power</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>is too close to a combination of the other terms</code></td>
 <td>the same, or the mediator almost repeats another variable</td>
 <td>center the variable, or drop the repeated one</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>The MBCO test leaves out</code> <em>(warning)</em>
 </td>
 <td>the same, for a covariate term</td>
 <td>center the variable if you want the term in the model</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>changes when the imputations are stacked</code></td>
 <td>an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> computed from all rows, such as
 <code>offset(scale(C))</code>
 </td>
 <td>compute it as a column before you impute</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>depends on other rows, such as a lag</code></td>
 <td>a lag or difference inside the formula</td>
 <td>compute it as a column before you impute</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>is not a special case of the full model</code></td>
 <td>no intercept, and an interaction without the main effects of its
 factors</td>
 <td>add the intercept or the main effects</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>fits every row of a treatment group exactly</code></td>
 <td>
 <code>variance = "by_treatment"</code> with a very small group</td>
 <td>use <code>variance = "equal"</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>Under ariv = "fixed"</code></td>
 <td>the constraint removes a different number of parameters in some
 imputation</td>
 <td>drop or merge the sparse factor level</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>must be "ML"</code></td>
 <td>a lavaan estimator other than maximum likelihood</td>
 <td>use <code>type = "mc"</code>, or refit with ML</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>Unsupported SEM MBCO</code></td>
 <td>a lavaan option in <code>fit_args</code> that the test cannot
 use</td>
 <td>fit without it, or use <code>type = "mc"</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>used other values of the logical mediator</code></td>
 <td>a saved fit does not match its imputations as they are completed
 now</td>
 <td>fit again with <code><a href="../reference/run.html">run()</a></code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>The full model did not converge or is unresolved</code></td>
 <td>a structural equation refit failed</td>
 <td>simplify or check the model; lavaan’s control settings do not apply
 here</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>improper solution</code> <em>(warning)</em>
 </td>
@@ -616,32 +643,53 @@ imputations</em></a>
 </td>
 </tr>
 <tr class="odd">
+<td><code>was left unimputed by mice()</code></td>
+<td>
+<code>mice()</code> did not impute the target, so a shift would do
+nothing</td>
+<td>check <code>method</code>, <code>visitSequence</code> and
+<code>where</code>, and impute it</td>
+</tr>
+<tr class="even">
+<td><code>is computed from other variables</code></td>
+<td>the target has a passive method (<code>~ I(...)</code>), which takes
+no shift</td>
+<td>shift one of the variables it is computed from</td>
+</tr>
+<tr class="odd">
+<td><code>is imputed by several blocks</code></td>
+<td>
+<code>mice()</code> imputes the target in more than one block, with
+different methods</td>
+<td>impute it in one block</td>
+</tr>
+<tr class="even">
 <td><code>are not in alphabetical order</code></td>
-<td>the mediator is an unordered factor, and <code>mice</code> may shift
+<td>the target is an unordered factor, and <code>mice</code> may shift
 the wrong level</td>
 <td>rename the levels so that the second also comes last in the
 alphabet, or code it 0/1, and impute again with
 <code>"logreg"</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>built with maxit = 0</code></td>
 <td>mice was set up but never ran</td>
 <td>impute again without <code>maxit = 0</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>`target` is required</code></td>
 <td>the mediator is latent</td>
 <td>name an observed indicator in <code>target</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>sensitivity rung</code></td>
 <td>a refit failed at one shift</td>
 <td>use smaller shifts; the message names the rung and the shift</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>rung(s) failed</code> <em>(warning)</em>
 </td>

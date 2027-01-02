@@ -21,7 +21,7 @@ MBCO-MI path consumes, because MBCO does not commute with Rubin's rules
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,7 @@ MBCO-MI path consumes, because MBCO does not commute with Rubin's rules
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>MDMediationFit: per-imputation mediation fits (S7)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.1/R/MDMediationFit.R" class="external-link"><code>R/MDMediationFit.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/MDMediationFit.R" class="external-link"><code>R/MDMediationFit.R</code></a></small>
       <div class="d-none name"><code>MDMediationFit.Rd</code></div>
     </div>
 
@@ -96,7 +96,8 @@ MBCO-MI path consumes, because MBCO does not commute with Rubin's rules
 <span>  conf_int <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  source <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  source <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  df_residual <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -132,6 +133,12 @@ rows); <code>NULL</code> for MI fits.</p></dd>
 <dt id="arg-source">source<a class="anchor" aria-label="anchor" href="#arg-source"></a></dt>
 <dd><p>The originating <a href="MDMediationData.html">MDMediationData</a> (retained so MBCO can refit
 constrained/unconstrained models against the imputed data).</p></dd>
+
+
+<dt id="arg-df-residual">df_residual<a class="anchor" aria-label="anchor" href="#arg-df-residual"></a></dt>
+<dd><p>Residual degrees of freedom of the mediator and the outcome model (<code>m</code>, <code>y</code>) in the
+first dataset. <code><a href="run.html">run()</a></code> records them with <code>engine = "glm"</code> if the number of rows of the fit may not
+give them, such as with prior weights of zero; else <code>NULL</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

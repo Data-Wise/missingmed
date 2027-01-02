@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Testing an indirect effect with incomplete data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.1/vignettes/mbco-mi.Rmd" class="external-link"><code>vignettes/mbco-mi.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/mbco-mi.Rmd" class="external-link"><code>vignettes/mbco-mi.Rmd</code></a></small>
       <div class="d-none name"><code>mbco-mi.Rmd</code></div>
     </div>
 
@@ -218,7 +218,7 @@ at the precision you report.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mbco"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span><span class="op">)</span></span>
 <span><span class="va">res</span></span>
-<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
+<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of the indirect effect (m = 20 imputations)</span></span>
 <span><span class="co">#&gt;   D4 = 17.13 on F(1, 126.7), p = 6.307e-05</span></span>
 <span><span class="co">#&gt;   r4 = 0.6319 (ariv = "fixed") | d_S = 27.96 </span></span>
 <span><span class="co">#&gt;   stacked constrained fit: b = 0 branch</span></span>
@@ -321,7 +321,7 @@ option.</p>
 <span><span class="fu"><a href="../reference/mbco_d4.html">mbco_d4</a></span><span class="op">(</span><span class="va">implist</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">M</span> <span class="op">+</span> <span class="va">C</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">C</span>,</span>
 <span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
+<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of the indirect effect (m = 20 imputations)</span></span>
 <span><span class="co">#&gt;   D4 = 17.13 on F(1, 126.7), p = 6.307e-05</span></span>
 <span><span class="co">#&gt;   r4 = 0.6319 (ariv = "fixed") | d_S = 27.96 </span></span>
 <span><span class="co">#&gt;   stacked constrained fit: b = 0 branch</span></span>
@@ -335,7 +335,7 @@ arguments):</p>
 <span>  model <span class="op">=</span> <span class="st">"M ~ X + C\nY ~ M + X + C"</span>,</span>
 <span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
+<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of the indirect effect (m = 20 imputations)</span></span>
 <span><span class="co">#&gt;   D4 = 17.13 on F(1, 126.7), p = 6.307e-05</span></span>
 <span><span class="co">#&gt;   r4 = 0.6319 (ariv = "fixed") | d_S = 27.96 </span></span>
 <span><span class="co">#&gt;   stacked constrained fit: b = 0 branch</span></span>
@@ -397,7 +397,7 @@ With a 0/1 treatment, impute each arm separately and join the results
 <span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">res2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit2</span>, type <span class="op">=</span> <span class="st">"mbco"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span><span class="op">)</span></span>
 <span><span class="va">res2</span></span>
-<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
+<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of the indirect effect (m = 20 imputations)</span></span>
 <span><span class="co">#&gt;   D4 = 22.98 on F(1, 252.2), p = 2.795e-06</span></span>
 <span><span class="co">#&gt;   r4 = 0.3784 (ariv = "fixed") | d_S = 31.68 </span></span>
 <span><span class="co">#&gt;   stacked constrained fit: a = 0 branch</span></span>
@@ -448,7 +448,7 @@ the same feature:</p>
 <span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="fu"><a href="../reference/run.html">run</a></span><span class="op">(</span><span class="va">md_v</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"mbco"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span>, variance <span class="op">=</span> <span class="st">"by_treatment"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
+<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of the indirect effect (m = 20 imputations)</span></span>
 <span><span class="co">#&gt;   D4 = 7.127 on F(1, 453.8), p = 0.007865</span></span>
 <span><span class="co">#&gt;   r4 = 0.2573 (ariv = "fixed") | d_S = 8.961 </span></span>
 <span><span class="co">#&gt;   error variance: one per treatment group (normal models)</span></span>

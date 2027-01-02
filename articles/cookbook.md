@@ -56,7 +56,7 @@ mbco_d4(mice::complete(imp_l, "all"),
   model = "Ml =~ m1 + m2 + m3\nMl ~ X\nY ~ Ml + X",
   treatment = "X", mediator = "Ml", outcome = "Y"
 )
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 3 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 3 imputations)
 #>   D4 = 11.98 on F(1, 151.4), p = 0.0006998
 #>   r4 = 0.1299 (ariv = "fixed") | d_S = 13.53 
 #>   stacked constrained fit: a = 0 branch
@@ -96,7 +96,7 @@ with the mediator is dropped together with the mediator under the null.
 mbco_d4(mice::complete(imp, "all"), Y ~ X + M * W, M ~ X + W,
   treatment = "X", mediator = "M"
 )
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 5 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 5 imputations)
 #>   D4 = 7.42 on F(1, 327.8), p = 0.006796
 #>   r4 = 0.1242 (ariv = "fixed") | d_S = 8.341 
 #>   stacked constrained fit: a = 0 branch

@@ -18,7 +18,8 @@ MDMediationFit(
   conf_int = FALSE,
   conf_level = 0.95,
   weights = NULL,
-  source = NULL
+  source = NULL,
+  df_residual = NULL
 )
 ```
 
@@ -57,6 +58,14 @@ MDMediationFit(
   [MDMediationData](https://data-wise.github.io/missingmed/reference/MDMediationData.md)
   (retained so MBCO can refit constrained/unconstrained models against
   the imputed data).
+
+- df_residual:
+
+  Residual degrees of freedom of the mediator and the outcome model
+  (`m`, `y`) in the first dataset.
+  [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
+  records them with `engine = "glm"` if the number of rows of the fit
+  may not give them, such as with prior weights of zero; else `NULL`.
 
 ## Value
 

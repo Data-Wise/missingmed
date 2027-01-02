@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Structural equation models: the lavaan engine</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.1/vignettes/articles/lavaan-sem.Rmd" class="external-link"><code>vignettes/articles/lavaan-sem.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/lavaan-sem.Rmd" class="external-link"><code>vignettes/articles/lavaan-sem.Rmd</code></a></small>
       <div class="d-none name"><code>lavaan-sem.Rmd</code></div>
     </div>
 
@@ -420,7 +420,7 @@ on <code>Y</code> free, so each branch tests exactly one parameter
 (<code>k = 1</code>).</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit_lat</span>, type <span class="op">=</span> <span class="st">"mbco"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 5 imputations)</span></span>
+<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of the indirect effect (m = 5 imputations)</span></span>
 <span><span class="co">#&gt;   D4 = 30.38 on F(1, Inf), p = 3.547e-08</span></span>
 <span><span class="co">#&gt;   r4 = 0 (ariv = "fixed") | d_S = 30.38 </span></span>
 <span><span class="co">#&gt;   stacked constrained fit: a = 0 branch</span></span>

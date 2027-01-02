@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Inverse probability weighting, step by step</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.1/vignettes/articles/ipw-weighting.Rmd" class="external-link"><code>vignettes/articles/ipw-weighting.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/ipw-weighting.Rmd" class="external-link"><code>vignettes/articles/ipw-weighting.Rmd</code></a></small>
       <div class="d-none name"><code>ipw-weighting.Rmd</code></div>
     </div>
 
@@ -245,21 +245,23 @@ missing, which the data cannot show:</p>
 </tr>
 </tbody>
 </table>
-<p>“Biased” here means at any sample size. “Separately” means each
+<p>“Biased” here means at any sample size, unless the formula can
+represent the product explained below. “Separately” means each
 variable’s missingness depends only on the observed predictors, not on
 the others’; “together” means one event drops a row’s values.</p>
 <p>When the variables go missing separately the probability that all are
 observed is a <em>product</em> of logistic probabilities, which one
-logistic model cannot represent. When they go missing together,
-<code>Y</code> is observed on every row where <code>M</code> is, so its
-factor is 1: the sequence reduces to one model and fits nothing for
-<code>Y</code>. When one drops out after another, the order matters: the
-factor of the variable that drops out second is the one that is logistic
-given the first, so list the variables in the order in which they drop
-out if the default (fewest missing first) is not that order. If several
-variables are incomplete, name every one of them in a list
-(<code><a href="../reference/run.html">run()</a></code> refuses a list that omits an incomplete
-variable).</p>
+logistic model in general cannot represent (with only categorical
+predictors, a model with all their interactions can). When they go
+missing together, <code>Y</code> is observed on every row where
+<code>M</code> is, so its factor is 1: the sequence reduces to one model
+and fits nothing for <code>Y</code>. When one drops out after another,
+the order matters: the factor of the variable that drops out second is
+the one that is logistic given the first, so list the variables in the
+order in which they drop out if the default (fewest missing first) is
+not that order. If several variables are incomplete, name every one of
+them in a list (<code><a href="../reference/run.html">run()</a></code> refuses a list that omits an
+incomplete variable).</p>
 <p>With the default predictors, these models predict missingness from
 the variables that are fully observed. The probability of being complete
 is then assumed to depend on those only, not on the observed values of
@@ -283,7 +285,7 @@ by every form.</p>
 <p><code>weight_stabilize = TRUE</code> (the default) multiplies by the
 probability of being observed given the treatment alone. When the
 outcome regression is correctly specified this leaves the estimate’s
-target unchanged, and it shrinks the weights’ spread.
+target unchanged, and it usually shrinks the weights’ spread.
 <code>weight_trim</code> is an upper quantile: <code>0.95</code> caps
 the largest 5% of weights at the 95th percentile. <code>1</code>
 (default) means no trimming.</p>

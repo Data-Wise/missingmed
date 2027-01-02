@@ -8,16 +8,16 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/Data-Wise/missingmed/blob/v0.15.1/inst/CITATION)
+[`inst/CITATION`](https://github.com/Data-Wise/missingmed/blob/main/inst/CITATION)
 
 Tofighi D (2027). *missingmed: Mediation Analysis with Multiple
-Imputation for Missing Data*. R package version 0.15.1,
+Imputation for Missing Data*. R package version 0.15.2,
 <https://github.com/Data-Wise/missingmed>.
 
     @Manual{,
       title = {{missingmed}: Mediation Analysis with Multiple Imputation for Missing Data},
       author = {Davood Tofighi},
       year = {2027},
-      note = {R package version 0.15.1},
+      note = {R package version 0.15.2},
       url = {https://github.com/Data-Wise/missingmed},
     }

@@ -143,16 +143,17 @@ target's imputation method:
 - `"logreg"` (a binary target): delegated to `mnar.logreg`, which
   offsets the imputation model's linear predictor – delta on the
   **log-odds** scale. For a 0/1 or logical target a positive delta makes
-  1 or `TRUE` more likely, and for a factor its second level, if it is
-  ordered or its levels are in alphabetical order. If not, `mice` may
-  apply delta to the first level of an unordered factor. Such a mediator
-  is refused (except with `engine = "lavaan"`); for any other such
-  target, check that `msp` rises with delta (`msp` is for the first
-  target only, so put that variable first).
+  1 or `TRUE` more likely, and for a factor its second level. An
+  unordered factor whose levels are not in alphabetical order is
+  refused, because `mice` may apply delta to its first level.
 
 - anything else continuous (`pmm`, `norm.nob`, `cart`, ...), and `norm`
   with a numeric `delta`: the drawn values are shifted through `mice`'s
   `post` argument, delta in raw units.
+
+A target that `mice()` left unimputed, computes from other variables
+(passive imputation) or imputes in blocks with different methods is
+refused.
 
 Each rung re-imputes from the `mids` object's stored settings – never
 from its recorded `call`, which does not resolve outside the function

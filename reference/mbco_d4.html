@@ -21,7 +21,7 @@ other packages can call it on a plain list of completed datasets."><meta propert
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,7 @@ other packages can call it on a plain list of completed datasets."><meta propert
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>D4-stacked MBCO test of an indirect effect across imputed datasets</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.1/R/mbco_mi.R" class="external-link"><code>R/mbco_mi.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/mbco_mi.R" class="external-link"><code>R/mbco_mi.R</code></a></small>
       <div class="d-none name"><code>mbco_d4.Rd</code></div>
     </div>
 
@@ -113,7 +113,9 @@ other packages can call it on a plain list of completed datasets.</p>
 <dd><p>A list of at least two completed data frames, e.g.
 <code>mice::complete(imp, "all")</code>. They must share the same columns (in any
 order) and number of rows, contain the treatment and mediator, and have
-no missing values in the model variables.</p></dd>
+no missing values in the model variables. A term that is undefined for some values, such as <code>log(C)</code>
+with <code>C &lt; 0</code>, should be undefined in the same rows of each: unlike <code><a href="infer.html">infer()</a></code>, this function does not
+check it.</p></dd>
 
 
 <dt id="arg-formula-y-formula-m">formula_y, formula_m<a class="anchor" aria-label="anchor" href="#arg-formula-y-formula-m"></a></dt>
@@ -227,7 +229,8 @@ every row the constrained model keeps. For example, <code>log(M)</code> in <code
 is <code>NaN</code> for a negative imputed <code>M</code>: the full model would lose that row and
 the <code>b = 0</code> model would keep it, so the test stops with an error. Impute on
 the log scale or with <code>method = "pmm"</code>. A covariate term such as <code>log(C)</code>
-drops the same rows from both models and is allowed.</p>
+drops the same rows from both models and is allowed
+(if they are the same rows in every imputation, see <code>implist</code>).</p>
 <p><strong>Large means.</strong> Center a variable whose mean is large for its spread, such as a
 calendar year, before you take its powers. The models are centered before they are
 fitted, but digits that <code>I(year^3)</code> lost when it was computed cannot come back. The
@@ -291,7 +294,7 @@ Methods</em>, <em>28</em>(5), 1207–1221. <a href="https://doi.org/10.1037/met0
 <span class="r-in"><span><span class="fu">mbco_d4</span><span class="op">(</span><span class="va">implist</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">M</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span>,</span></span>
 <span class="r-in"><span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 3 imputations)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;MbcoMIResult&gt; D4-stacked MBCO test of the indirect effect (m = 3 imputations)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   D4 = 11.14 on F(1, 513.1), p = 0.0009083</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   r4 = 0.06659 (ariv = "fixed") | d_S = 11.88 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   stacked constrained fit: b = 0 branch</span>
@@ -301,7 +304,7 @@ Methods</em>, <em>28</em>(5), 1207–1221. <a href="https://doi.org/10.1037/met0
 <span class="r-in"><span><span class="fu">mbco_d4</span><span class="op">(</span><span class="va">implist</span>,</span></span>
 <span class="r-in"><span>  model <span class="op">=</span> <span class="st">"M ~ X\nY ~ M + X"</span>, treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 3 imputations)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;MbcoMIResult&gt; D4-stacked MBCO test of the indirect effect (m = 3 imputations)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   D4 = 11.14 on F(1, 513.1), p = 0.0009083</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   r4 = 0.06659 (ariv = "fixed") | d_S = 11.88 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   stacked constrained fit: b = 0 branch</span>

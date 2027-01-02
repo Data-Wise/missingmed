@@ -1,5 +1,89 @@
 # Changelog
 
+## missingmed 0.15.2
+
+- **Check your results** if you used `method = "ipw"` with one of these
+  in `weight_formula`. The missingness model could be another one than
+  you wrote, without a warning. Run
+  [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
+  again.
+
+  - A formula that removes the intercept, such as `~ 0 + X + C`, was
+    fitted with one.
+  - An expression in parentheses with `>`, `==`, `&`, `|`, `!` or a
+    similar operator, next to another term, lost its parentheses:
+    `~ X + (C > 0)` was read as `(X + C) > 0`, and `~ X + (A & B)` as
+    `(X + A) & B`. The same expression inside
+    [`I()`](https://rdrr.io/r/base/AsIs.html) was right.
+  - An [`offset()`](https://rdrr.io/r/stats/offset.html) was left out,
+    and [`stats::offset()`](https://rdrr.io/r/stats/offset.html) was a
+    predictor like any other. Both now stop.
+
+  Other formulas give the same weights as before, except that a number
+  with more than 15 digits in a formula, such as a cut point of 1/3
+  written out, is no longer rounded.
+
+- **Check your results** in these cases, which gave a wrong answer
+  without an error:
+
+  - [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
+    with a target that `mice()` imputes in two blocks, if it is a binary
+    target imputed with `"logreg"`, or with `ums`: the later block
+    replaced the shifted values.
+  - `infer(type = "mbco")` if `mice()` left a variable of only one of
+    the two models unimputed: the test now uses the rows that
+    [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
+    used.
+  - The degrees of freedom in the
+    [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+    table, and the intervals that use them, with prior weights of zero,
+    a coefficient that cannot be estimated (`NA`), or a term such as
+    `log(C)` that is undefined in some rows and is in one of the two
+    models only. Run
+    [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
+    again, not only
+    [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md).
+  - `infer(type = "mbco")` if such a term is undefined in other rows in
+    each imputation: the test pooled fits of different rows. It now
+    stops and says how to impute the variable.
+  - The p-value of a variance with a label of its own in a lavaan model,
+    such as `M ~~ v*M`. It is now `NA`, as for a variance without a
+    label.
+
+- Some calls that could mislead now stop, with a message that says what
+  to do:
+  [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
+  of any target that `mice()` left unimputed or computes from other
+  variables, of any unordered factor target whose levels are not in
+  alphabetical order (before, only the mediator, and not with
+  `engine = "lavaan"`), or of a target in blocks with different methods;
+  the MBCO test of a binomial model of a variable with values between 0
+  and 1, such as 0.4; that test, for `engine = "glm"` and `"regmedint"`,
+  if the imputations have missing values or undefined terms in different
+  rows; and a `se_type` (lavaan: `se`) in `fit_args` that is an
+  expression. Some of these calls gave a wrong result before. If one
+  that ran for you now stops, do not use its earlier result.
+
+- For `engine = "glm"` and `"regmedint"`, `infer(type = "mbco")` now
+  works if `mice()` left the treatment or the mediator unimputed. It
+  uses the rows that are complete in the model variables, as
+  [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
+  does.
+
+- The warning about the link scale comes only from a call that gives an
+  interval, and it names the right product for a model with a
+  treatment-by-mediator interaction. The printed MBCO result no longer
+  says `H0: a*b = 0`, which is not the null of such a model.
+  [`summary()`](https://rdrr.io/r/base/summary.html) of a sensitivity
+  analysis of several targets prints the shift of each of them.
+
+- With medfit 0.32.0 or later and `engine = "lavaan"`,
+  `pool(fit)@pooled@residual_params` held the residual variances of the
+  first imputation. It is now `NULL`. For a negative binomial outcome of
+  `engine = "regmedint"`, `family_y` held the dispersion of the first
+  imputation; it is now `NULL` if the dispersions differ. No estimate,
+  test or interval of missingmed used either of them.
+
 ## missingmed 0.15.1
 
 - **Check your results** if you gave `engine`, or a value in

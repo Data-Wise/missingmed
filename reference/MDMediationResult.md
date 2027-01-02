@@ -22,7 +22,8 @@ MDMediationResult(
   engine = "glm",
   conf_int = FALSE,
   conf_level = 0.95,
-  outcome_link = "identity"
+  outcome_link = "identity",
+  dfcom_y = numeric(0)
 )
 ```
 
@@ -86,6 +87,13 @@ MDMediationResult(
   `"logit"` or `"log"`), from `yreg` in `engine_args` or from
   `family_y`; `"identity"` for other engines. It is kept here because a
   treatment-by-mediator fit from medfit does not carry it.
+
+- dfcom_y:
+
+  Complete-data degrees of freedom of the outcome model: `Inf` for
+  lavaan, for binomial and poisson models and for a nonlinear `yreg` of
+  `engine = "regmedint"`. A result that was pooled by missingmed 0.15.1
+  or earlier has no such property.
 
 ## Value
 

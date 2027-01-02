@@ -125,20 +125,22 @@ the values go missing, which the data cannot show:
 | Several incomplete, together | correct | correct |
 | Several incomplete, one after another | correct if ordered right | biased |
 
-“Biased” here means at any sample size. “Separately” means each
-variable’s missingness depends only on the observed predictors, not on
-the others’; “together” means one event drops a row’s values.
+“Biased” here means at any sample size, unless the formula can represent
+the product explained below. “Separately” means each variable’s
+missingness depends only on the observed predictors, not on the others’;
+“together” means one event drops a row’s values.
 
 When the variables go missing separately the probability that all are
 observed is a *product* of logistic probabilities, which one logistic
-model cannot represent. When they go missing together, `Y` is observed
-on every row where `M` is, so its factor is 1: the sequence reduces to
-one model and fits nothing for `Y`. When one drops out after another,
-the order matters: the factor of the variable that drops out second is
-the one that is logistic given the first, so list the variables in the
-order in which they drop out if the default (fewest missing first) is
-not that order. If several variables are incomplete, name every one of
-them in a list
+model in general cannot represent (with only categorical predictors, a
+model with all their interactions can). When they go missing together,
+`Y` is observed on every row where `M` is, so its factor is 1: the
+sequence reduces to one model and fits nothing for `Y`. When one drops
+out after another, the order matters: the factor of the variable that
+drops out second is the one that is logistic given the first, so list
+the variables in the order in which they drop out if the default (fewest
+missing first) is not that order. If several variables are incomplete,
+name every one of them in a list
 ([`run()`](https://data-wise.github.io/missingmed/reference/run.md)
 refuses a list that omits an incomplete variable).
 
@@ -164,9 +166,9 @@ a few hundred complete cases (below) is shared by every form.
 `weight_stabilize = TRUE` (the default) multiplies by the probability of
 being observed given the treatment alone. When the outcome regression is
 correctly specified this leaves the estimate’s target unchanged, and it
-shrinks the weights’ spread. `weight_trim` is an upper quantile: `0.95`
-caps the largest 5% of weights at the 95th percentile. `1` (default)
-means no trimming.
+usually shrinks the weights’ spread. `weight_trim` is an upper quantile:
+`0.95` caps the largest 5% of weights at the 95th percentile. `1`
+(default) means no trimming.
 
 ``` r
 

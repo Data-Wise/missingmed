@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,9 +67,34 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.15.2" id="missingmed-0152">missingmed 0.15.2<a class="anchor" aria-label="anchor" href="#missingmed-0152"></a></h2>
+<ul><li>
+<p><strong>Check your results</strong> if you used <code>method = "ipw"</code> with one of these in <code>weight_formula</code>. The missingness model could be another one than you wrote, without a warning. Run <code><a href="../reference/run.html">run()</a></code> again.</p>
+<ul><li>A formula that removes the intercept, such as <code>~ 0 + X + C</code>, was fitted with one.</li>
+<li>An expression in parentheses with <code>&gt;</code>, <code>==</code>, <code>&amp;</code>, <code>|</code>, <code>!</code> or a similar operator, next to another term, lost its parentheses: <code>~ X + (C &gt; 0)</code> was read as <code>(X + C) &gt; 0</code>, and <code>~ X + (A &amp; B)</code> as <code>(X + A) &amp; B</code>. The same expression inside <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code> was right.</li>
+<li>An <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> was left out, and <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">stats::offset()</a></code> was a predictor like any other. Both now stop.</li>
+</ul><p>Other formulas give the same weights as before, except that a number with more than 15 digits in a formula, such as a cut point of 1/3 written out, is no longer rounded.</p>
+</li>
+<li>
+<p><strong>Check your results</strong> in these cases, which gave a wrong answer without an error:</p>
+<ul><li>
+<code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> with a target that <code>mice()</code> imputes in two blocks, if it is a binary target imputed with <code>"logreg"</code>, or with <code>ums</code>: the later block replaced the shifted values.</li>
+<li>
+<code>infer(type = "mbco")</code> if <code>mice()</code> left a variable of only one of the two models unimputed: the test now uses the rows that <code><a href="../reference/run.html">run()</a></code> used.</li>
+<li>The degrees of freedom in the <code><a href="../reference/pool.html">pool()</a></code> table, and the intervals that use them, with prior weights of zero, a coefficient that cannot be estimated (<code>NA</code>), or a term such as <code>log(C)</code> that is undefined in some rows and is in one of the two models only. Run <code><a href="../reference/run.html">run()</a></code> again, not only <code><a href="../reference/pool.html">pool()</a></code>.</li>
+<li>
+<code>infer(type = "mbco")</code> if such a term is undefined in other rows in each imputation: the test pooled fits of different rows. It now stops and says how to impute the variable.</li>
+<li>The p-value of a variance with a label of its own in a lavaan model, such as <code>M ~~ v*M</code>. It is now <code>NA</code>, as for a variance without a label.</li>
+</ul></li>
+<li><p>Some calls that could mislead now stop, with a message that says what to do: <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> of any target that <code>mice()</code> left unimputed or computes from other variables, of any unordered factor target whose levels are not in alphabetical order (before, only the mediator, and not with <code>engine = "lavaan"</code>), or of a target in blocks with different methods; the MBCO test of a binomial model of a variable with values between 0 and 1, such as 0.4; that test, for <code>engine = "glm"</code> and <code>"regmedint"</code>, if the imputations have missing values or undefined terms in different rows; and a <code>se_type</code> (lavaan: <code>se</code>) in <code>fit_args</code> that is an expression. Some of these calls gave a wrong result before. If one that ran for you now stops, do not use its earlier result.</p></li>
+<li><p>For <code>engine = "glm"</code> and <code>"regmedint"</code>, <code>infer(type = "mbco")</code> now works if <code>mice()</code> left the treatment or the mediator unimputed. It uses the rows that are complete in the model variables, as <code><a href="../reference/run.html">run()</a></code> does.</p></li>
+<li><p>The warning about the link scale comes only from a call that gives an interval, and it names the right product for a model with a treatment-by-mediator interaction. The printed MBCO result no longer says <code>H0: a*b = 0</code>, which is not the null of such a model. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of a sensitivity analysis of several targets prints the shift of each of them.</p></li>
+<li><p>With medfit 0.32.0 or later and <code>engine = "lavaan"</code>, <code>pool(fit)@pooled@residual_params</code> held the residual variances of the first imputation. It is now <code>NULL</code>. For a negative binomial outcome of <code>engine = "regmedint"</code>, <code>family_y</code> held the dispersion of the first imputation; it is now <code>NULL</code> if the dispersions differ. No estimate, test or interval of missingmed used either of them.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.15.1" id="missingmed-0151">missingmed 0.15.1<a class="anchor" aria-label="anchor" href="#missingmed-0151"></a></h2>
 <ul><li>

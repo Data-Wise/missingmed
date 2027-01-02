@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Technical reference</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.1/vignettes/technical.Rmd" class="external-link"><code>vignettes/technical.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/technical.Rmd" class="external-link"><code>vignettes/technical.Rmd</code></a></small>
       <div class="d-none name"><code>technical.Rmd</code></div>
     </div>
 
@@ -425,15 +425,17 @@ order matters when the factors are not all logistic. Under a monotone
 dropout the factor of the variable that drops out second is logistic
 given the first; in the reversed order the first factor is the
 probability that both are observed, a product of two logistic
-probabilities, which is not.</li>
+probabilities, which in general is not.</li>
 <li>
 <strong>Joint complete-case model (a single
 <code>formula</code>).</strong> One model, <span class="math inline">\(\text{logit
 }P(R=1\mid Z)\)</span>, with the formula’s predictors. Correct when the
-incomplete variables go missing together or only one is incomplete;
-biased at any <span class="math inline">\(n\)</span> when they go
-missing separately, because <span class="math inline">\(P(R=1\mid
-Z)\)</span> is then a product of logistics.</li>
+incomplete variables go missing together or only one is incomplete; in
+general biased at any <span class="math inline">\(n\)</span> when they
+go missing separately, because <span class="math inline">\(P(R=1\mid
+Z)\)</span> is then a product of logistics, which one logistic model in
+general cannot represent. A saturated model of categorical predictors
+can.</li>
 <li>The earlier marginal form (each variable on <strong>all</strong>
 rows, weights from the product) is not offered: it is biased at any
 <span class="math inline">\(n\)</span> when the variables go missing
@@ -591,11 +593,9 @@ continuous and is allowed; keep its raw-scale delta small and check
 <code>polyreg</code>/<code>polr</code>/<code>lda</code> error —
 <code>mice</code> has no NARFCS method for them — and so does
 <code>logreg.boot</code>. For a factor, a positive delta makes the
-second level more likely if it is an ordered factor or the levels are in
-alphabetical order. If not, <code>mice</code> may shift the first one:
-such a mediator is refused (except with <code>engine = "lavaan"</code>),
-and for another target check that <code>msp</code> rises with delta
-(<code>msp</code> is for the first target only).</td>
+second level more likely. An unordered factor whose levels are not in
+alphabetical order errors, because <code>mice</code> may shift its first
+level.</td>
 </tr>
 <tr class="even">
 <td>

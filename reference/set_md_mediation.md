@@ -115,8 +115,11 @@ set_md_mediation(
   model variables; a list gives the order (its names) and the predictors
   (its formulas). A single formula fits **one** model for "every model
   variable is observed", which is right when the variables go missing
-  together and biased when they go missing separately. With one
-  incomplete variable the three agree.
+  together and in general biased when they go missing separately. With
+  one incomplete variable the three agree if they have the same
+  predictors and intercept setting. A formula can remove the intercept
+  (`~ 0 + X`), but cannot have an
+  [`offset()`](https://rdrr.io/r/stats/offset.html).
 
 - weight_stabilize:
 
@@ -266,8 +269,9 @@ expanded against the data, so `Y ~ .` is checked as the model that
   [`run()`](https://data-wise.github.io/missingmed/reference/run.md);
 
 - a `weight_formula` that is not `NULL`, a formula or a named list of
-  formulas, or that uses a variable found neither in the data nor in its
-  environment.
+  formulas, that has a `.` or an
+  [`offset()`](https://rdrr.io/r/stats/offset.html), or that uses a
+  variable found neither in the data nor in its environment.
 
 ## See also
 

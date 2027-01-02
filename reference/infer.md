@@ -90,7 +90,11 @@ the named numeric `c(D4, p, r4, nu, d_S)` (index it with `r["p"]` or
   computed from the per-imputation datasets (MBCO does not commute with
   Rubin's rules; see
   [`per_imputation_list()`](https://data-wise.github.io/missingmed/reference/per_imputation_list.md)).
-  The engine is
+  For `engine = "glm"` and `"regmedint"` it uses the rows that are
+  complete in every model variable, as
+  [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
+  does, and stops if these rows, or the rows where a term such as
+  `log(C)` is defined, differ between imputations. The engine is
   [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md);
   see there for `ariv`, the branch diagnostics and the cost. Every
   imputation is refit without weights, by the algorithm of
@@ -235,7 +239,7 @@ infer(fit, type = "mc", n.mc = 1e4)$CI
 # The MBCO test
 r <- infer(fit, type = "mbco", ariv = "fixed")
 r
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 5 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 5 imputations)
 #>   D4 = 14.24 on F(1, 32.32), p = 0.0006523
 #>   r4 = 0.5427 (ariv = "fixed") | d_S = 21.96 
 #>   stacked constrained fit: b = 0 branch

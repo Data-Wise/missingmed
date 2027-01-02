@@ -38,8 +38,8 @@ class objects when this page is built.
 | class | parent | properties |
 |:---|:---|:---|
 | MDMediationData | S7_object | `data`, `formula_y`, `formula_m`, `treatment`, `mediator`, `engine`, `family_y`, `family_m`, `method`, `mechanism`, `weight_formula`, `weight_stabilize`, `weight_trim`, `se_type`, `conf_int`, `conf_level`, `n_imputations`, `model`, `outcome`, `fit_args`, `original_data` |
-| MDMediationFit | S7_object | `per_imputation`, `m`, `engine`, `conf_int`, `conf_level`, `weights`, `source` |
-| MDMediationResult | S7_object | `pooled`, `tidy_table`, `cov_total`, `cov_between`, `cov_within`, `m`, `engine`, `conf_int`, `conf_level`, `outcome_link` |
+| MDMediationFit | S7_object | `per_imputation`, `m`, `engine`, `conf_int`, `conf_level`, `weights`, `source`, `df_residual` |
+| MDMediationResult | S7_object | `pooled`, `tidy_table`, `cov_total`, `cov_between`, `cov_within`, `m`, `engine`, `conf_int`, `conf_level`, `outcome_link`, `dfcom_y` |
 | MbcoMIResult | class_double | `ariv`, `k`, `m`, `stacked_branch`, `branch_mix`, `p_branch_a`, `scaling`, `variance` |
 | MDSensitivityResult | S7_object | `rungs`, `failed`, `grid`, `msp`, `target`, `type`, `level`, `seed`, `seed_source`, `method_target`, `mechanism_used`, `scale`, `source` |
 
@@ -135,9 +135,11 @@ them is **names**:
   copies and changes one fit.** The pooled `MediationData` keeps the
   roles, predictors and families of the first imputation’s fit. What
   describes a single dataset (`@data`, `@sigma_m`, `@sigma_y`,
-  `@equations`) is cleared. With an interaction, the effects are extra
-  rows of `@estimates`, `@vcov` and the table: their standard errors
-  need the mean of the mediator without treatment, which
+  `@equations`, `@residual_params`) is cleared, and so is a family whose
+  dispersion differs between the imputations; `@outcome_link` keeps the
+  link. With an interaction, the effects are extra rows of `@estimates`,
+  `@vcov` and the table: their standard errors need the mean of the
+  mediator without treatment, which
   [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
   pools with Rubin’s rules like a coefficient.
 - **Weighting is a branch inside

@@ -155,7 +155,7 @@ explains why):
 ``` r
 
 infer(fit, type = "mbco", ariv = "fixed")
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 20 imputations)
 #>   D4 = 15.69 on F(1, 1361), p = 7.864e-05
 #>   r4 = 0.134 (ariv = "fixed") | d_S = 17.79 
 #>   stacked constrained fit: a = 0 branch

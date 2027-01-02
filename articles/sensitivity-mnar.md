@@ -86,7 +86,7 @@ do not give
 a different one. They can still differ if the call to `mice()` had
 settings that its result does not store, such as `data.init` or an
 option of an imputation method (`donors`). The limits of a Monte Carlo
-interval also vary a little from run to run. So compare the row for
+interval also depend on its own random draws. So compare the row for
 `delta = 0` with your main analysis.
 
 ## Choosing the range
@@ -134,17 +134,15 @@ Two cautions about a tipping point:
 For a 0/1 target imputed with `"logreg"`, `delta` is a difference in
 log-odds, given the other variables, and `msp` is a difference in
 proportions. For a factor with two levels, a positive `delta` makes the
-second level more likely, if it is an ordered factor or its levels are
-in alphabetical order, such as `"no"` and `"yes"`. For an unordered
-factor with another order `mice` may turn the direction around. Such a
-mediator is refused (except with `engine = "lavaan"`); for another
-variable, such as the outcome, check that `msp` rises with `delta`. If
-you shift several variables, `msp` is for the first column of `delta`
-only. A `delta` of 1 multiplies the odds by about 2.7. That is a large
-effect: do not use it by default, but because something outside the data
-supports it, such as a follow-up of the people who dropped out. The same
-step also moves the proportion less when it is already near 0 or 1.
-Judge it on `msp` here too.
+second level more likely. An unordered factor is refused if its levels
+are not in alphabetical order, such as `"yes"` before `"no"`, because
+`mice` may then turn the direction around. If you shift several
+variables, `msp` is for the first column of `delta` only. A `delta` of 1
+multiplies the odds by about 2.7. That is a large effect: do not use it
+by default, but because something outside the data supports it, such as
+a follow-up of the people who dropped out. The same step also moves the
+proportion less when it is already near 0 or 1. Judge it on `msp` here
+too.
 
 ## Several variables at once
 

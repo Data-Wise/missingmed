@@ -113,7 +113,7 @@ report.
 
 res <- infer(fit, type = "mbco", ariv = "fixed")
 res
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 20 imputations)
 #>   D4 = 17.13 on F(1, 126.7), p = 6.307e-05
 #>   r4 = 0.6319 (ariv = "fixed") | d_S = 27.96 
 #>   stacked constrained fit: b = 0 branch
@@ -207,7 +207,7 @@ implist <- mice::complete(imp, "all")
 mbco_d4(implist, Y ~ X + M + C, M ~ X + C,
   treatment = "X", mediator = "M", ariv = "fixed"
 )
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 20 imputations)
 #>   D4 = 17.13 on F(1, 126.7), p = 6.307e-05
 #>   r4 = 0.6319 (ariv = "fixed") | d_S = 27.96 
 #>   stacked constrained fit: b = 0 branch
@@ -224,7 +224,7 @@ mbco_d4(implist,
   model = "M ~ X + C\nY ~ M + X + C",
   treatment = "X", mediator = "M", outcome = "Y", ariv = "fixed"
 )
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 20 imputations)
 #>   D4 = 17.13 on F(1, 126.7), p = 6.307e-05
 #>   r4 = 0.6319 (ariv = "fixed") | d_S = 27.96 
 #>   stacked constrained fit: b = 0 branch
@@ -290,7 +290,7 @@ fit2 <- run(set_md_mediation(imp2, Y ~ X * M + C, M ~ X + C,
 ))
 res2 <- infer(fit2, type = "mbco", ariv = "fixed")
 res2
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 20 imputations)
 #>   D4 = 22.98 on F(1, 252.2), p = 2.795e-06
 #>   r4 = 0.3784 (ariv = "fixed") | d_S = 31.68 
 #>   stacked constrained fit: a = 0 branch
@@ -344,7 +344,7 @@ md_v <- set_md_mediation(imp_v, Y ~ X + M + C, M ~ X + C,
   treatment = "X", mediator = "M"
 )
 infer(run(md_v), type = "mbco", ariv = "fixed", variance = "by_treatment")
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 20 imputations)
 #>   D4 = 7.127 on F(1, 453.8), p = 0.007865
 #>   r4 = 0.2573 (ariv = "fixed") | d_S = 8.961 
 #>   error variance: one per treatment group (normal models)

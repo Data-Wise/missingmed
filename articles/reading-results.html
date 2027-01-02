@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Reading the pooled results</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.1/vignettes/articles/reading-results.Rmd" class="external-link"><code>vignettes/articles/reading-results.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/reading-results.Rmd" class="external-link"><code>vignettes/articles/reading-results.Rmd</code></a></small>
       <div class="d-none name"><code>reading-results.Rmd</code></div>
     </div>
 
@@ -217,14 +217,14 @@ outcome model’s <code>y_</code>; <code>a</code>, <code>b</code>,
 freedom, and so narrower intervals.</p>
 <p>With more than one imputation the reference is Student’s <em>t</em>
 with the Barnard–Rubin degrees of freedom. It uses the complete-data
-degrees of freedom of the model the coefficient belongs to
-(<code>n_obs</code> minus the number of that model’s terms), so a small
-sample is not treated as an infinite one. For binomial and Poisson
-models, for a nonlinear regmedint <code>yreg</code> (such as
-<code>"logistic"</code> or <code>"negbin"</code>), and for lavaan fits,
-the complete-data degrees of freedom are infinite and the reference is a
-large-sample <em>t</em> (with <code>m &gt; 1</code>) or a normal (with
-<code>m = 1</code>).</p>
+degrees of freedom of the model the coefficient belongs to (the rows
+with a weight above zero, minus the coefficients that the model could
+estimate), so a small sample is not treated as an infinite one. For
+binomial and Poisson models, for a nonlinear regmedint <code>yreg</code>
+(such as <code>"logistic"</code> or <code>"negbin"</code>), and for
+lavaan fits, the complete-data degrees of freedom are infinite and the
+reference is a large-sample <em>t</em> (with <code>m &gt; 1</code>) or a
+normal (with <code>m = 1</code>).</p>
 <p>With a single fit (<code>m = 1</code>) there is no between-imputation
 variance: <code>riv</code> and <code>fmi</code> are zero and
 <code>df</code> is the complete-data value, so the table is the ordinary
@@ -436,7 +436,7 @@ the fit, not on the pooled result:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infer.html">infer</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mbco"</span><span class="op">)</span></span>
 <span><span class="va">mb</span></span>
-<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
+<span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of the indirect effect (m = 20 imputations)</span></span>
 <span><span class="co">#&gt;   D4 = 9.245 on F(1, 97.98), p = 0.003029</span></span>
 <span><span class="co">#&gt;   r4 = 0.7868 (ariv = "fixed") | d_S = 16.52 </span></span>
 <span><span class="co">#&gt;   stacked constrained fit: b = 0 branch</span></span>

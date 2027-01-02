@@ -23,7 +23,7 @@ indirect effect is X&quot;."><meta property="og:image" content="https://data-wis
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,7 @@ indirect effect is X&quot;."><meta property="og:image" content="https://data-wis
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>MNAR sensitivity analysis by delta-adjusted imputation</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.1/R/sensitivity_mnar.R" class="external-link"><code>R/sensitivity_mnar.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/sensitivity_mnar.R" class="external-link"><code>R/sensitivity_mnar.R</code></a></small>
       <div class="d-none name"><code>sensitivity_mnar.Rd</code></div>
     </div>
 
@@ -211,14 +211,14 @@ method:</p><ul><li><p><code>"norm"</code> with a <code>ums</code> string: delega
 <li><p><code>"logreg"</code> (a binary target): delegated to <code>mnar.logreg</code>, which offsets
 the imputation model's linear predictor – delta on the <strong>log-odds</strong> scale.
 For a 0/1 or logical target a positive delta makes 1 or <code>TRUE</code> more likely, and for a factor
-its second level, if it is ordered or its levels are in alphabetical order. If not, <code>mice</code> may
-apply delta to the first level of an unordered factor. Such a mediator is refused (except with
-<code>engine = "lavaan"</code>); for any other such target, check that <code>msp</code> rises with delta (<code>msp</code>
-is for the first target only, so put that variable first).</p></li>
+its second level. An unordered factor whose levels are not in alphabetical order is refused,
+because <code>mice</code> may apply delta to its first level.</p></li>
 <li><p>anything else continuous (<code>pmm</code>, <code>norm.nob</code>, <code>cart</code>, ...), and <code>norm</code> with
 a numeric <code>delta</code>: the drawn values are shifted through <code>mice</code>'s <code>post</code>
 argument, delta in raw units.</p></li>
-</ul><p>Each rung re-imputes from the <code>mids</code> object's stored settings –
+</ul><p>A target that <code>mice()</code> left unimputed, computes from other variables (passive
+imputation) or imputes in blocks with different methods is refused.</p>
+<p>Each rung re-imputes from the <code>mids</code> object's stored settings –
 never from its recorded <code>call</code>, which does not resolve outside the function
 that built it.</p>
     </div>

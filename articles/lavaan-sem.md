@@ -333,7 +333,7 @@ each branch tests exactly one parameter (`k = 1`).
 ``` r
 
 infer(fit_lat, type = "mbco")
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 5 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 5 imputations)
 #>   D4 = 30.38 on F(1, Inf), p = 3.547e-08
 #>   r4 = 0 (ariv = "fixed") | d_S = 30.38 
 #>   stacked constrained fit: a = 0 branch

@@ -33,7 +33,11 @@ mbco_d4(
   A list of at least two completed data frames, e.g.
   `mice::complete(imp, "all")`. They must share the same columns (in any
   order) and number of rows, contain the treatment and mediator, and
-  have no missing values in the model variables.
+  have no missing values in the model variables. A term that is
+  undefined for some values, such as `log(C)` with `C < 0`, should be
+  undefined in the same rows of each: unlike
+  [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md),
+  this function does not check it.
 
 - formula_y, formula_m:
 
@@ -171,7 +175,8 @@ in every row the constrained model keeps. For example, `log(M)` in
 lose that row and the `b = 0` model would keep it, so the test stops
 with an error. Impute on the log scale or with `method = "pmm"`. A
 covariate term such as `log(C)` drops the same rows from both models and
-is allowed.
+is allowed (if they are the same rows in every imputation, see
+`implist`).
 
 **Large means.** Center a variable whose mean is large for its spread,
 such as a calendar year, before you take its powers. The models are
@@ -265,7 +270,7 @@ implist <- lapply(1:3, function(i) {
 mbco_d4(implist, Y ~ X + M, M ~ X,
   treatment = "X", mediator = "M", ariv = "fixed"
 )
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 3 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 3 imputations)
 #>   D4 = 11.14 on F(1, 513.1), p = 0.0009083
 #>   r4 = 0.06659 (ariv = "fixed") | d_S = 11.88 
 #>   stacked constrained fit: b = 0 branch
@@ -275,7 +280,7 @@ mbco_d4(implist, Y ~ X + M, M ~ X,
 mbco_d4(implist,
   model = "M ~ X\nY ~ M + X", treatment = "X", mediator = "M", outcome = "Y"
 )
-#> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 3 imputations)
+#> <MbcoMIResult> D4-stacked MBCO test of the indirect effect (m = 3 imputations)
 #>   D4 = 11.14 on F(1, 513.1), p = 0.0009083
 #>   r4 = 0.06659 (ariv = "fixed") | d_S = 11.88 
 #>   stacked constrained fit: b = 0 branch

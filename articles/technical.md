@@ -264,12 +264,14 @@ Let \\R = 1\\ mark a complete case over the model variables.
   dropout the factor of the variable that drops out second is logistic
   given the first; in the reversed order the first factor is the
   probability that both are observed, a product of two logistic
-  probabilities, which is not.
+  probabilities, which in general is not.
 - **Joint complete-case model (a single `formula`).** One model,
   \\\text{logit }P(R=1\mid Z)\\, with the formula’s predictors. Correct
   when the incomplete variables go missing together or only one is
-  incomplete; biased at any \\n\\ when they go missing separately,
-  because \\P(R=1\mid Z)\\ is then a product of logistics.
+  incomplete; in general biased at any \\n\\ when they go missing
+  separately, because \\P(R=1\mid Z)\\ is then a product of logistics,
+  which one logistic model in general cannot represent. A saturated
+  model of categorical predictors can.
 - The earlier marginal form (each variable on **all** rows, weights from
   the product) is not offered: it is biased at any \\n\\ when the
   variables go missing together or one after another.
@@ -361,7 +363,7 @@ resolve anywhere else.
 |----|----|
 | `method = "ipw"` | Errors. IPW has no imputations to shift; a weighting analogue is a different method with a different parameter. |
 | Binary 0/1 targets whose imputations are 0/1 | Errors (`pmm`, `cart`, `sample`, …): an added delta turns 0/1 into 1/2. Re-impute with `logreg`. A normal-model (`norm*`) imputation is continuous and is allowed; keep its raw-scale delta small and check `msp`. |
-| Categorical targets | Binary via `logreg` only. `polyreg`/`polr`/`lda` error — `mice` has no NARFCS method for them — and so does `logreg.boot`. For a factor, a positive delta makes the second level more likely if it is an ordered factor or the levels are in alphabetical order. If not, `mice` may shift the first one: such a mediator is refused (except with `engine = "lavaan"`), and for another target check that `msp` rises with delta (`msp` is for the first target only). |
+| Categorical targets | Binary via `logreg` only. `polyreg`/`polr`/`lda` error — `mice` has no NARFCS method for them — and so does `logreg.boot`. For a factor, a positive delta makes the second level more likely. An unordered factor whose levels are not in alphabetical order errors, because `mice` may shift its first level. |
 | `pmm` targets | Allowed, with a message: shifted values may leave the observed range `pmm` otherwise guarantees. |
 | Imputation-model compatibility | **Assumed, not checked.** The `mids` arrives pre-built; if its imputation model is incompatible with the mediation model, the curve confounds departure-from-MAR with misspecification. `smcfcs` is the upstream fix. |
 | Finding the `delta` that gives a chosen `msp` | Not implemented (Tompsett et al. 2018, §8, describe a search). Try values and read `msp`. |
