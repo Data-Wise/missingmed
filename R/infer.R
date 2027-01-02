@@ -22,7 +22,10 @@
 #' * `type = "mbco"` — **D4-stacked MBCO** likelihood-ratio test of
 #'   \eqn{H_0: a b = 0} (with an `X:M` term, \eqn{a = 0} or \eqn{b = \theta_3 = 0}),
 #'   computed from the per-imputation datasets (MBCO does not
-#'   commute with Rubin's rules; see [per_imputation_list()]). The engine is
+#'   commute with Rubin's rules; see [per_imputation_list()]). For `engine = "glm"` and
+#'   `"regmedint"` it uses the rows that are complete in every model variable, as [run()] does,
+#'   and stops if these rows, or the rows where a term such as `log(C)` is defined, differ
+#'   between imputations. The engine is
 #'   [mbco_d4()]; see there for `ariv`, the branch diagnostics and the cost.
 #'   Every imputation is refit without weights, by the algorithm of [stats::glm()] or,
 #'   for a normal model with `variance = "by_treatment"`, with one error variance per

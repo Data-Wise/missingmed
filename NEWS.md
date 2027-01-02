@@ -1,4 +1,4 @@
-# missingmed (development version)
+# missingmed 0.15.2
 
 * **Check your results** if you used `method = "ipw"` with one of these in `weight_formula`. The
   missingness model could be another one than you wrote, without a warning. Run `run()` again.
@@ -30,7 +30,8 @@
   "lavaan"`), or of a target in blocks with different methods; the MBCO test of a binomial model of a
   variable with values between 0 and 1, such as 0.4; that test, for `engine = "glm"` and `"regmedint"`, if
   the imputations have missing values or undefined terms in different rows; and a `se_type` (lavaan: `se`) in `fit_args` that
-  is an expression.
+  is an expression. Some of these calls gave a wrong result before. If one that ran for you now stops, do
+  not use its earlier result.
 
 * For `engine = "glm"` and `"regmedint"`, `infer(type = "mbco")` now works if `mice()` left the treatment
   or the mediator unimputed. It uses the rows that are complete in the model variables, as `run()` does.

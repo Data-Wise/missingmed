@@ -30,6 +30,8 @@ small example.
 | `engine = "regmedint" needs a numeric mediator` | a factor mediator with `engine = "regmedint"` | code it 0/1 before you impute, or use `engine = "glm"` with `family_m = binomial()` and no `X:M` term |
 | `imputed values other than TRUE and FALSE` | a logical mediator was imputed with a method for continuous variables, such as `"norm"` | impute it with `"logreg"`, or code it 0/1 before you impute |
 | `factor with NA as a level` | missing values are a level of the mediator, so they would count as observed | remove the level with `droplevels(x, exclude = NA)` before you impute |
+| `cannot have an offset()` | `weight_formula` has an `offset()` | write its variable as a predictor; its coefficient is then estimated |
+| `must be a string, such as` | `se_type` (lavaan: `se`) in `fit_args` is an expression, as from `quote()` | give the text itself, such as `"sandwich"` |
 | `may enter only as main effects` | a product or transform of the treatment or mediator, other than `X:M` | see [*Supported models*](supported-models.html), or use `mbco_d4()` |
 | `needs Gaussian models with an identity link` | an `X:M` term with a binary or count model, or another link | drop the interaction, or use the default families |
 
@@ -68,6 +70,7 @@ small example.
 | ``does not test `int_med` `` | `type = "mbco"` with `effect = "int_med"`; the test is about the whole indirect effect | use `type = "mc"` |
 | `MBCO inference for IPW is not yet implemented` | the fit used `method = "ipw"` | use `type = "mc"` |
 | `at least 2 imputations` | only one imputation | impute again with `m = 20` |
+| `undefined terms of the models in different rows` | a variable still has missing values, or a term such as `log(C)` is undefined, in other rows in each imputation | impute every model variable; impute `log(C)` itself, or `C` with `method = "pmm"` |
 | `has values other than 0 and 1` | a binomial model of a variable with imputed values such as 0.4 | impute it with `"logreg"` |
 | `that the constrained model keeps` | `mbco_d4()`: a dropped term such as `log(M)` is undefined in some rows | impute on the log scale, or with `method = "pmm"` |
 | `does not use the robust standard errors` *(warning)* | the fit has robust standard errors, which a likelihood-ratio test cannot use | use `infer(type = "mc")`; or, in `infer()` with a normal glm model, `variance = "by_treatment"` if only the two treatment groups differ in variance; see [the vignette on the MBCO test](mbco-mi.html) |
@@ -96,6 +99,8 @@ small example.
 | `has no missing values, so a delta` | the target was fully observed | name a variable that had missing values in `target` |
 | `is binary: its observed and imputed values are all 0/1` | a 0/1 target was not imputed with `"logreg"` | impute it with `"logreg"`; see [how](imputation.html#choose-a-method-for-each-variable) |
 | `was joined with mice::rbind()` | the parts were imputed separately, and imputing again cannot repeat that | see [*Preparing the imputations*](imputation.html#if-the-model-has-an-interaction) |
+| `was left unimputed by mice()` | `mice()` did not impute the target, so a shift would do nothing | check `method`, `visitSequence` and `where`, and impute it |
+| `is computed from other variables` | the target has a passive method (`~ I(...)`), which takes no shift | shift one of the variables it is computed from |
 | `is imputed by several blocks` | `mice()` imputes the target in more than one block, with different methods | impute it in one block |
 | `are not in alphabetical order` | the target is an unordered factor, and `mice` may shift the wrong level | rename the levels so that the second also comes last in the alphabet, or code it 0/1, and impute again with `"logreg"` |
 | `built with maxit = 0` | mice was set up but never ran | impute again without `maxit = 0` |
