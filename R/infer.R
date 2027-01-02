@@ -247,21 +247,15 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   vars <- intersect(unique(unlist(lapply(formulas, all.vars))), names(implist[[1L]]))
   rows <- lapply(implist, function(d) unname(stats::complete.cases(d[vars])))
   other_rows <- function() {
-    stop("The imputations have missing values of the model variables in different rows, so their fits use ",
-      "different rows and cannot be pooled for the MBCO test. Impute every model variable. For a term ",
-      "such as log(C), impute log(C) itself, or C with method = \"pmm\".", call. = FALSE)
+    stop("The imputations have missing values or undefined terms of the models in different rows, so their ",
+      "fits use different rows and cannot be pooled for the MBCO test. Impute every model variable. ",
+      "For a term such as log(C), impute log(C) itself, or C with method = \"pmm\".", call. = FALSE)
   }
   if (length(unique(rows)) > 1L) other_rows()
   implist <- lapply(implist, function(d) d[rows[[1L]], , drop = FALSE])
-  if (!all(rows[[1L]])) {
-    # A term such as log(C) can drop more rows, other ones in each imputation.
-    used <- function(d, f) {
-      mf <- suppressWarnings(stats::model.frame(f, d, na.action = stats::na.pass))
-      unname(stats::complete.cases(mf))
-    }
-    terms <- lapply(implist, function(d) lapply(formulas, used, d = d))
-    if (length(unique(terms)) > 1L) other_rows()
-  }
+  # A term such as log(C) can drop more rows, other ones in each imputation.
+  terms <- lapply(implist, function(d) lapply(formulas, .defined_rows, d = d))
+  if (length(unique(terms)) > 1L) other_rows()
   observed <- src@original_data
   if (nrow(observed)) observed <- observed[rows[[1L]], , drop = FALSE]
   r <- .mm_d4_mbco(implist, formulas$y, formulas$m,

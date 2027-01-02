@@ -225,6 +225,11 @@ test_that("each model counts its own rows, and a fit keeps the weights it used",
   md@fit_args <- list(weights = as.numeric(seq_len(200) > 10))
   expect_equal(.dfcom(quiet_kl(run(md))@per_imputation[[1]], source = md),
     c(m = sum(d$C[11:200] > 0) - 3, y = 190 - 4))
+  # Without weights.
+  md@fit_args <- list()
+  got <- quiet_kl(pool(run(md)))
+  expect_equal(.dfcom(quiet_kl(run(md))@per_imputation[[1]], source = md), c(m = sum(d$C > 0) - 3, y = 200 - 4))
+  expect_equal(got@dfcom_y, 200 - 4)
   # An offset with missing values, and `sub`, which glm() applies to the complete rows.
   w <- as.numeric(seq_len(200) > 10)
   got <- quiet_kl(pool(run(kl_md(imp, fit_args = list(weights = w, offset = replace(d$C, 1:40, NA))))))
@@ -265,7 +270,7 @@ test_that("each model counts its own rows, and a fit keeps the weights it used",
   b$M[1:60] <- NA
   md <- kl_md(kl_mice(b, c("", "", "norm", "")), family_y = binomial("log"),
     fit_args = list(weights = w, etastart = rep(1, 200)))
-  expect_identical(.df_zero_weights(md), list(m = 110L - 3L, y = NULL))
+  expect_identical(.df_own_rows(md), list(m = 110L - 3L, y = NULL))
 })
 
 test_that("rows that were not fitted are not taken off twice", {
@@ -335,7 +340,7 @@ test_that("imputations that miss values in different rows are not pooled for the
   post <- mice::make.post(d)
   post["M"] <- "imp[[j]][imp[[j]][, i] < -1, i] <- NA"
   imp <- kl_mice(d, c("", "", "norm", ""), post = post)
-  expect_error(infer(quiet_kl(run(kl_md(imp))), type = "mbco"), "missing values of the model variables in different rows")
+  expect_error(infer(quiet_kl(run(kl_md(imp))), type = "mbco"), "in different rows")
   # A term that is undefined for other rows in each imputation.
   d <- transform(kl_data, C = abs(C))
   d$C[1:60] <- NA
@@ -343,6 +348,11 @@ test_that("imputations that miss values in different rows are not pooled for the
   p <- mice::make.predictorMatrix(d)
   p[, "M"] <- 0
   imp <- kl_mice(d, c("", "norm", "", ""), predictorMatrix = p)
+  fit <- quiet_kl(run(set_md_mediation(imp, Y ~ X + M + log(C), M ~ X + log(C), treatment = "X", mediator = "M")))
+  expect_error(quiet_kl(infer(fit, type = "mbco")), "in different rows")
+  # Also if every variable is imputed.
+  d$M <- kl_data$M
+  imp <- kl_mice(d, c("", "norm", "", ""))
   fit <- quiet_kl(run(set_md_mediation(imp, Y ~ X + M + log(C), M ~ X + log(C), treatment = "X", mediator = "M")))
   expect_error(quiet_kl(infer(fit, type = "mbco")), "in different rows")
   # Rows that no fit uses do not count.

@@ -56,8 +56,12 @@ test_that("the pooled object keeps nothing of one imputation: regmedint", {
   # The dispersion is in the family, and its value in the name of the family.
   fit <- suppressWarnings(run(pf_md(K ~ X + M + C, engine = "regmedint",
     fit_args = list(engine_args = list(yreg = "negbin")))))
-  families <- vapply(fit@per_imputation, function(x) x@family_y$family, "")
-  skip_if(length(unique(families)) == 1L)
+  one <- fit@per_imputation
+  skip_if(is.null(one[[1L]]@family_y))
+  # The name shows few digits, so equal names do not mean equal dispersions.
+  for (i in seq_along(one)) fit@per_imputation[[i]]@family_y$family <- "Negative Binomial(2)"
+  expect_null(pool(fit)@pooled@family_y)
+  fit@per_imputation <- one
   res <- pool(fit)
   expect_null(res@pooled@family_y)
   # The scale of the outcome model is still known.
