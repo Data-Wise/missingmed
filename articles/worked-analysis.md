@@ -395,7 +395,7 @@ MBCO is a test, so it has no confidence level: `level`, `n.mc`,
 
 infer(fit, type = "mc", conf.level = 0.90)
 #> Error:
-#> ! Unused argument in `infer()`: `conf.level`. The arguments are `type`, `level`, `n.mc`, `treatment_level`, `draws` and, for an MDMediationFit, `ariv` and `variance`.
+#> ! Unused argument in `infer()`: `conf.level`. The arguments are `type`, `level`, `n.mc`, `treatment_level`, `draws`, `effect` and, for an MDMediationFit, `ariv` and `variance`.
 ```
 
 ### A treatment-by-mediator interaction
@@ -431,6 +431,18 @@ For a 0/1 treatment, `treatment_level = 1` gives the total natural
 indirect effect and `0` the pure natural indirect effect. In these data
 there is no true interaction, so the two intervals overlap heavily.
 `treatment_level` is required here so the estimand is always stated.
+
+The difference between the two effects is the mediated interaction,
+`a * theta3`. It has its own interval, which does not need a treatment
+level:
+
+``` r
+
+set.seed(3)
+infer(fit_xm, type = "mc", effect = "int_med")$CI
+#>       2.5 %      97.5 % 
+#> -0.01537242  0.08922558
+```
 
 ### Sensitivity analysis with the MBCO test
 

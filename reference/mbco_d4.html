@@ -21,7 +21,7 @@ other packages can call it on a plain list of completed datasets."><meta propert
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,7 @@ other packages can call it on a plain list of completed datasets."><meta propert
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>D4-stacked MBCO test of an indirect effect across imputed datasets</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.14.1/R/mbco_mi.R" class="external-link"><code>R/mbco_mi.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/mbco_mi.R" class="external-link"><code>R/mbco_mi.R</code></a></small>
       <div class="d-none name"><code>mbco_d4.Rd</code></div>
     </div>
 
@@ -146,8 +146,8 @@ family arguments. The tested paths are the regressions <code>mediator ~ treatmen
 structural rows, and its measurement model and any direct effects of its
 indicators on the outcome stay free. Only <code>estimator = "ML"</code> (the default)
 is supported, with no <code>group</code>, <code>ordered</code> or <code>sampling.weights</code>.
-Refitting uses medfit, not lavaan's optimizer. The ignored
-options and syntax restrictions are described in <code><a href="infer.html">infer()</a></code>. <code>fit_args</code>
+Refitting uses medfit, not lavaan's optimizer. A robust <code>se</code> is ignored with a
+warning. The other ignored options and syntax restrictions are described in <code><a href="infer.html">infer()</a></code>. <code>fit_args</code>
 must be a list: use <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>, not <code>NULL</code>.</p></dd>
 
 

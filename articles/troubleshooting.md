@@ -17,6 +17,10 @@ with the message and a small example.
 | `must be a numeric column` | the treatment is a factor, text or logical | recode it to 0 and 1 **before** you impute |
 | `is not a predictor in` | the treatment is missing from a formula, or the mediator from `formula_y`; often a spelling difference | use the same names in the formulas and in `treatment` and `mediator` |
 | `as a main effect` | the treatment or mediator enters only as a transform or a product, such as `log(M)` | make the transformed variable a column before you impute, or write `X * M`, which includes both main effects |
+| `is a character column` | the mediator is text | make it a factor with two levels, or code it 0/1, before you impute |
+| `only a factor with two levels can be a mediator` | the mediator has one level, or three or more | drop unused levels with [`droplevels()`](https://rdrr.io/r/base/droplevels.html), or combine levels, before you impute |
+| `so its model must be binomial` | the mediator is a factor, and `family_m` is the default | set `family_m = binomial()` |
+| `needs a numeric mediator and normal models` | a factor mediator in a model with an `X:M` term | code it 0/1 before you impute and use the default families, or drop the interaction and set `family_m = binomial()` |
 
 ## Fitting and pooling: `run()` and `pool()`
 
@@ -38,19 +42,23 @@ with the message and a small example.
 | `Unused argument in` | a misspelled argument, or one that [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md) does not have | use a name from the list in the message; the confidence level is `level` |
 | `Ignored for type` *(warning)* | the argument belongs to the other type | see [below](#an-argument-was-ignored) |
 | `depends on the treatment level x` | the outcome model has a treatment-by-mediator interaction | set `treatment_level`; see [below](#infer-asks-for-treatment_level) |
+| `needs a treatment-by-mediator interaction` | `effect = "int_med"` for a model without an `X:M` term | none needed: in such a model the mediated interaction is 0. For the indirect effect, leave `effect` out |
+| `does not depend on the treatment level` | `effect = "int_med"` with a `treatment_level` | drop `treatment_level` |
 | `With fewer than 5` *(warning)* | 2 to 4 imputations: the interval can be very wide and unstable | impute at least 20 datasets |
 | `is on the link scale` *(warning)* | a binary or count model | the result is right, but it is not a difference in probabilities or counts; see [the scale of the effect](https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models) |
-| `is NA, so the indirect effect has no interval` | the treatment or mediator is an exact function of other predictors, or constant, in some imputation | remove the duplicate predictor; look at `pool(fit)@tidy_table` |
+| `has no interval. A coefficient is NA` | the treatment, the mediator or their product is an exact function of other predictors, or constant, in some imputation | remove the duplicate predictor; look at `pool(fit)@tidy_table` |
 
 ## The test only: `infer(type = "mbco")` and `mbco_d4()`
 
 | Message contains | Cause | Fix |
 |----|----|----|
 | `MBCO does not commute with Rubin's rules` | the test was called on the result of [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md) | call it on the result of [`run()`](https://data-wise.github.io/missingmed/reference/run.md) |
+| `` does not test `int_med` `` | `type = "mbco"` with `effect = "int_med"`; the test is about the whole indirect effect | use `type = "mc"` |
 | `MBCO inference for IPW is not yet implemented` | the fit used `method = "ipw"` | use `type = "mc"` |
 | `at least 2 imputations` | only one imputation | impute again with `m = 20` |
 | `which the MBCO constraint drops` | a variable of the model still has missing values | impute every model variable |
 | `that the constrained model keeps` | [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md): a dropped term such as `log(M)` is undefined in some rows | impute on the log scale, or with `method = "pmm"` |
+| `does not use the robust standard errors` *(warning)* | the fit has robust standard errors, which a likelihood-ratio test cannot use | use `infer(type = "mc")`; or, in [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md) with a normal glm model, `variance = "by_treatment"` if only the two treatment groups differ in variance; see [the vignette on the MBCO test](https://data-wise.github.io/missingmed/articles/mbco-mi.md) |
 | `model did not converge` | a [`glm()`](https://rdrr.io/r/stats/glm.html) refit did not converge | see [below](#the-test-stopped-with-model-did-not-converge) |
 | `non-finite log-likelihood` | a [`glm()`](https://rdrr.io/r/stats/glm.html) refit broke down | check the data for degenerate columns |
 | `has a higher likelihood than the full model` | a refit is numerically unreliable | in the dataset named, check whether the mediator or outcome is an exact function of the other variables; if not, rescale the variables or merge sparse factor levels |

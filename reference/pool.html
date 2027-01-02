@@ -29,7 +29,7 @@ functions use only \(a b\), the indirect effect at treatment level 0."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,7 @@ functions use only \(a b\), the indirect effect at treatment level 0."><meta pro
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Pool per-imputation mediation fits with Rubin's rules</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.14.1/R/pool.R" class="external-link"><code>R/pool.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/pool.R" class="external-link"><code>R/pool.R</code></a></small>
       <div class="d-none name"><code>pool.Rd</code></div>
     </div>
 
@@ -138,7 +138,7 @@ rows, the effects of the four-way decomposition (VanderWeele, 2014): <code>cde</
 error and the interval of the direct effect (<code>nde</code>) and the total effect from
 them. <code>int_med</code>, <code>pie</code> and <code>nie</code> are products of coefficients, so their test and
 interval are <code>NA</code>. For <code>nie</code> and <code>pie</code> use <code><a href="infer.html">infer()</a></code> with <code>treatment_level = 1</code> and
-<code>0</code>; missingmed has no interval for <code>int_med</code> alone. The standard errors take the covariate means of
+<code>0</code>, and for <code>int_med</code> use it with <code>effect = "int_med"</code>. The standard errors take the covariate means of
 each completed dataset as known.
 When rounding may have destroyed the standard errors of <code>int_ref</code>, <code>nde</code> and the total
 effect, which can happen with a covariate far from 0 and its square, they are <code>NA</code>

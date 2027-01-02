@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Reading the pooled results</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.14.1/vignettes/articles/reading-results.Rmd" class="external-link"><code>vignettes/articles/reading-results.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/reading-results.Rmd" class="external-link"><code>vignettes/articles/reading-results.Rmd</code></a></small>
       <div class="d-none name"><code>reading-results.Rmd</code></div>
     </div>
 
@@ -303,7 +303,7 @@ the treatment:</p>
 <td><code>int_med</code></td>
 <td>mediated interaction, <code>nie - pie</code>
 </td>
-<td>not available</td>
+<td><code>infer(type = "mc", effect = "int_med")</code></td>
 </tr>
 <tr class="odd">
 <td><code>pie</code></td>
@@ -371,9 +371,9 @@ the data object; an explicit <code>level =</code> in
 </h2>
 <p>With <code>family_m = binomial()</code>,
 <code>family_y = binomial()</code> or <code>family_y = poisson()</code>,
-the paths are coefficients on the log-odds or log scale. The indirect
-effect and its interval are products of them, so they are on that scale
-too:</p>
+the paths of that model are coefficients on the log-odds or log scale.
+The indirect effect and its interval are products of two paths, each on
+the scale of its own model:</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -399,7 +399,8 @@ too:</p>
 <td>binary mediator</td>
 <td>log-odds</td>
 <td>difference in means</td>
-<td>the change in <code>Y</code> per log-odds of <code>M</code>
+<td>a product of the two, not a difference in the mean of
+<code>Y</code>
 </td>
 </tr>
 <tr class="odd">

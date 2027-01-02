@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Technical reference</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.14.1/vignettes/technical.Rmd" class="external-link"><code>vignettes/technical.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/technical.Rmd" class="external-link"><code>vignettes/technical.Rmd</code></a></small>
       <div class="d-none name"><code>technical.Rmd</code></div>
     </div>
 
@@ -331,7 +331,8 @@ source row (<code>y_X:M</code>), and <code>b0</code> that of
 <code>m_(Intercept)</code>, like the <code>a</code>, <code>b</code> and
 <code>c_prime</code> aliases. The effect rows use the smaller <span class="math inline">\(\nu_{\text{com}}\)</span> of the two models.
 <code>int_med</code>, <code>pie</code> and <code>nie</code> are products
-of coefficients, so they have no Wald test or interval.</p>
+of coefficients, so they have no Wald test or interval;
+<code>infer(type = "mc")</code> gives their intervals.</p>
 </div>
 </div>
 <div class="section level2">
@@ -583,8 +584,12 @@ continuous and is allowed; keep its raw-scale delta small and check
 <td>Binary via <code>logreg</code> only.
 <code>polyreg</code>/<code>polr</code>/<code>lda</code> error —
 <code>mice</code> has no NARFCS method for them — and so does
-<code>logreg.boot</code>. A binary <em>factor</em> mediator is not yet
-supported by the mediation fit itself.</td>
+<code>logreg.boot</code>. For a factor, a positive delta makes the
+second level more likely if it is an ordered factor or the levels are in
+alphabetical order. If not, <code>mice</code> may shift the first one:
+such a mediator is refused (except with <code>engine = "lavaan"</code>),
+and for another target check that <code>msp</code> rises with delta
+(<code>msp</code> is for the first target only).</td>
 </tr>
 <tr class="even">
 <td>

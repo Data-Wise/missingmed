@@ -53,7 +53,8 @@ sensitivity_mnar(
   see
   [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md)).
   If a refit does not converge at a rung, the sweep stops by default and
-  the error names the rung and its delta (see `on_error`).
+  the error names the rung and its delta (see `on_error`). `"mbco"`
+  ignores robust standard errors, with one warning for the sweep.
 
 - seed:
 
@@ -141,7 +142,13 @@ target's imputation method:
 
 - `"logreg"` (a binary target): delegated to `mnar.logreg`, which
   offsets the imputation model's linear predictor – delta on the
-  **log-odds** scale.
+  **log-odds** scale. For a 0/1 or logical target a positive delta makes
+  1 or `TRUE` more likely, and for a factor its second level, if it is
+  ordered or its levels are in alphabetical order. If not, `mice` may
+  apply delta to the first level of an unordered factor. Such a mediator
+  is refused (except with `engine = "lavaan"`); for any other such
+  target, check that `msp` rises with delta (`msp` is for the first
+  target only, so put that variable first).
 
 - anything else continuous (`pmm`, `norm.nob`, `cart`, ...), and `norm`
   with a numeric `delta`: the drawn values are shifted through `mice`'s

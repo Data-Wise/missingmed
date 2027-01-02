@@ -70,8 +70,9 @@ mbco_d4(
   and its measurement model and any direct effects of its indicators on
   the outcome stay free. Only `estimator = "ML"` (the default) is
   supported, with no `group`, `ordered` or `sampling.weights`. Refitting
-  uses medfit, not lavaan's optimizer. The ignored options and syntax
-  restrictions are described in
+  uses medfit, not lavaan's optimizer. A robust `se` is ignored with a
+  warning. The other ignored options and syntax restrictions are
+  described in
   [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md).
   `fit_args` must be a list: use
   [`list()`](https://rdrr.io/r/base/list.html), not `NULL`.

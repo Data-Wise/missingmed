@@ -363,6 +363,10 @@ infer(run(md_r), type = "mc")$CI
 #> [1] 0.01950089 0.50279879
 ```
 
+The MBCO test itself never uses robust standard errors:
+`infer(run(md_r), type = "mbco")` gives the same p-value as without
+`se_type`, and warns.
+
 The two can disagree: with `variance = "by_treatment"` the test weights
 the groups by their precision, and the interval does not.
 

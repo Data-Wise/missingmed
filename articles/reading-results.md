@@ -113,7 +113,7 @@ effects of a one-unit increase in the treatment:
 | `total_effect` | total effect, `nde + nie` | in the table |
 | `cde` | controlled direct effect, at the mediator level `m_star` (default 0) | in the table |
 | `int_ref` | reference interaction, `nde - cde` | in the table |
-| `int_med` | mediated interaction, `nie - pie` | not available |
+| `int_med` | mediated interaction, `nie - pie` | `infer(type = "mc", effect = "int_med")` |
 | `pie` | pure natural indirect effect | `infer(type = "mc", treatment_level = 0)` |
 
 ``` r
@@ -179,14 +179,14 @@ wins.
 ## Binary and count models
 
 With `family_m = binomial()`, `family_y = binomial()` or
-`family_y = poisson()`, the paths are coefficients on the log-odds or
-log scale. The indirect effect and its interval are products of them, so
-they are on that scale too:
+`family_y = poisson()`, the paths of that model are coefficients on the
+log-odds or log scale. The indirect effect and its interval are products
+of two paths, each on the scale of its own model:
 
 | Model | `a` | `b` | `a * b` is |
 |----|----|----|----|
 | both Gaussian | difference in means | difference in means | a difference in means |
-| binary mediator | log-odds | difference in means | the change in `Y` per log-odds of `M` |
+| binary mediator | log-odds | difference in means | a product of the two, not a difference in the mean of `Y` |
 | binary outcome | difference in means | log-odds | in log-odds |
 | count outcome | difference in means | log-rate | in log-rate |
 

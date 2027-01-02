@@ -31,19 +31,23 @@ infer(object, ...)
   winning branch, matches the `D4` and `r4` of missingmed 0.4.0 on
   full-rank designs, and can be liberal at high missingness; see
   [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md)),
-  and `treatment_level` (for `"mc"` on a model with an `X:M` term, and
-  only there: the treatment level \\x\\ at which the indirect effect \\a
-  (b + \theta_3 x)\\ is evaluated, that is, the effect of a one-unit
-  increase in X through M with X held at \\x\\ in the outcome model. For
-  a 0/1 treatment, `1` gives the total natural indirect effect and `0`
-  the pure natural indirect effect. Required for such models; an error
-  otherwise), `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must
-  be named), and `variance` (for `"mbco"`, except with lavaan models:
+  and `treatment_level` (for `"mc"` with `effect = "indirect"` on a
+  model with an `X:M` term, and only there: the treatment level \\x\\ at
+  which the indirect effect \\a (b + \theta_3 x)\\ is evaluated, that
+  is, the effect of a one-unit increase in X through M with X held at
+  \\x\\ in the outcome model. For a 0/1 treatment, `1` gives the total
+  natural indirect effect and `0` the pure natural indirect effect.
+  Required there; otherwise an error, or for `"mbco"` ignored with a
+  warning), `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must be
+  named), and `variance` (for `"mbco"`, except with lavaan models:
   `"equal"` (default) or `"by_treatment"`, one error variance per
   treatment group; must be named; see
-  [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md)).
-  Any other argument is an error, so a misspelled one (say `conf.level`)
-  is not silently dropped.
+  [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md)),
+  and `effect` (for `"mc"`: `"indirect"` (default) or, for a model with
+  an `X:M` term, `"int_med"`, the mediated interaction \\a \theta_3\\;
+  must be named, and `"int_med"` takes no `treatment_level`). Any other
+  argument is an error, so a misspelled one (say `conf.level`) is not
+  silently dropped.
 
 ## Value
 
@@ -77,12 +81,14 @@ the named numeric `c(D4, p, r4, nu, d_S)` (index it with `r["p"]` or
   \theta_3 x\\, and the second path has the degrees of freedom of that
   sum. With a non-identity link (`family_m` or `family_y` binomial,
   poisson, ..., or a `yreg` such as `"logistic"` in `engine_args`) the
-  interval is on that link scale, and a warning of class
-  `missingmed_link_scale_warning` says so once per session.
+  interval is for a product of paths, each on the link scale of its own
+  model, and a warning of class `missingmed_link_scale_warning` says so
+  once per session.
 
 - `type = "mbco"` — **D4-stacked MBCO** likelihood-ratio test of \\H_0:
-  a b = 0\\, computed from the per-imputation datasets (MBCO does not
-  commute with Rubin's rules; see
+  a b = 0\\ (with an `X:M` term, \\a = 0\\ or \\b = \theta_3 = 0\\),
+  computed from the per-imputation datasets (MBCO does not commute with
+  Rubin's rules; see
   [`per_imputation_list()`](https://data-wise.github.io/missingmed/reference/per_imputation_list.md)).
   The engine is
   [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md);
@@ -104,7 +110,12 @@ the named numeric `c(D4, p, r4, nu, d_S)` (index it with `r["p"]` or
   or [`run()`](https://data-wise.github.io/missingmed/reference/run.md).
   A fit saved by missingmed 0.11.3 or earlier is not checked again: call
   [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
-  again. At least two imputations are required. It also works for
+  again. The test uses no standard errors. If the fit has robust ones
+  (`se_type = "sandwich"` in `fit_args`, or a robust `se` for lavaan), a
+  warning of class `missingmed_mbco_robust_se_warning` says that the
+  test ignores them; the result is the same as without them. There is no
+  warning with `variance = "by_treatment"` if both models are normal. At
+  least two imputations are required. It also works for
   `engine = "lavaan"` fits (including a latent mediator), with medfit
   doing the refits: the tested paths are the structural regressions
   `mediator ~ treatment` and `outcome ~ mediator`. Only
@@ -120,18 +131,45 @@ the named numeric `c(D4, p, r4, nu, d_S)` (index it with `r["p"]` or
   fit error stops inference. SEM MBCO refits with medfit;
   [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
   still uses lavaan. MBCO ignores `std.lv`, `std.ov = FALSE`, `fixed.x`,
-  `conditional.x`, `meanstructure`, `information`, `missing`, `se` and
-  `test`, and always uses `fixed_x = FALSE`. `std.ov = TRUE` is refused
-  because standardizing observed variables can change
-  equality-constrained models; this restriction applies to SEM MBCO. All
-  other options (including `control`, `auto.*` and `likelihood`) are
-  refused. Nonlinear/bounded constraints and singular variance nulls are
-  unsupported. Model columns must be numeric or two-level factors; the
-  treatment must be numeric. The [`c()`](https://rdrr.io/r/base/c.html)
-  and `label()` modifiers and multi-lhs regressions are refused. SEM
-  refit notices name the affected datasets in one warning that inherits
-  their condition classes. A handler that muffles one of those classes
-  muffles the entire combined warning.
+  `conditional.x`, `meanstructure`, `information`, `missing`, `se` (with
+  a warning if it is robust) and `test`, and always uses
+  `fixed_x = FALSE`. `std.ov = TRUE` is refused because standardizing
+  observed variables can change equality-constrained models; this
+  restriction applies to SEM MBCO. All other options (including
+  `control`, `auto.*` and `likelihood`) are refused. Nonlinear/bounded
+  constraints and singular variance nulls are unsupported. Model columns
+  must be numeric or two-level factors; the treatment must be numeric.
+  The [`c()`](https://rdrr.io/r/base/c.html) and `label()` modifiers and
+  multi-lhs regressions are refused. SEM refit notices name the affected
+  datasets in one warning that inherits their condition classes. A
+  handler that muffles one of those classes muffles the entire combined
+  warning.
+
+## The mediated interaction (`int_med`)
+
+In a model with an `X:M` term, `effect = "int_med"` gives the interval
+for \\a \theta_3\\, for a one-unit increase in the treatment. With
+normal models it is the mediated interaction of VanderWeele (2014): the
+part of the indirect effect that comes from the interaction, or the
+total natural indirect effect (`treatment_level = 1`) minus the pure one
+(`treatment_level = 0`). With a `yreg` such as `"logistic"` it is the
+same product of coefficients on the link scale, which need not equal
+that difference.
+
+It does not depend on where the treatment has its zero, if the
+intercepts and main effects of both models are estimated freely. It does
+depend on the unit of the treatment: with the treatment in half units it
+is a quarter as large.
+
+The draws are those of the next section, for \\a\\ and \\\theta_3\\. In
+a simulation with the mediator missing for about a third of the cases, 5
+or 20 imputations and `n` of 100 or 300, 95% intervals covered the true
+value in 94.5% to 100% of datasets. For the positive effects simulated,
+most misses were intervals that ended below the true value. `Estimate`
+is the mean of the simulated products under normal draws. Apart from
+simulation error that is \\a \theta_3\\ plus the pooled covariance of
+the two, so it can differ from the `int_med` row of
+[`pool()`](https://data-wise.github.io/missingmed/reference/pool.md).
 
 ## Draws for the Monte Carlo interval
 
@@ -163,6 +201,12 @@ with t draws at worst). Latent mediators, and `method = "ipw"` with an
 degrees of freedom and stays constant. `Estimate`, `SE` and `MC.Error`
 describe normal draws in both cases, because a t distribution with 2 or
 fewer degrees of freedom has no variance.
+
+## References
+
+VanderWeele, T. J. (2014). A unification of mediation and interaction: a
+4-way decomposition. *Epidemiology*, *25*(5), 749–761.
+[doi:10.1097/EDE.0000000000000121](https://doi.org/10.1097/EDE.0000000000000121)
 
 ## See also
 

@@ -144,6 +144,26 @@ stopifnot(!accepts(imp_f, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = 
 #> Refused: `treatment` 'X' must be a numeric column (0/1 for a binary treatment, or continuous), not factor. Recode it to numeric before calling set_md_mediation().
 ```
 
+With `engine = "glm"` or `"regmedint"`, a mediator can be logical, which
+is the same as 0/1. With `engine = "glm"` it can also be a factor with
+two levels, if `family_m` is binomial or quasibinomial. The second level
+counts as 1. Three or more levels are refused, and so is a factor
+mediator with an `X:M` term: code it 0/1 for that.
+
+``` r
+
+d_m <- d
+d_m$M <- factor(d$M > 0, labels = c("low", "high"))
+imp_m <- mice::mice(d_m, m = 2, printFlag = FALSE, seed = 1)
+stopifnot(
+  accepts(imp_m, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M", family_m = binomial()),
+  !accepts(imp_m, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M"),
+  !accepts(imp_m, Y ~ X * M + C, M ~ X + C, treatment = "X", mediator = "M", family_m = binomial())
+)
+#> Refused: `mediator` 'M' is a factor, so its model must be binomial: set `family_m = binomial()`. 
+#> Refused: `mediator` 'M' is a factor, and a model with a treatment-by-mediator interaction needs a numeric mediator and normal models. Code it 0/1 and use the default `family_m` and `family_y`, or drop the interaction and set `family_m = binomial()`.
+```
+
 ## Extra limits of `engine = "regmedint"`
 
 regmedint always fits an intercept and the default link, and it fits

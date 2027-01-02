@@ -78,9 +78,10 @@ shows an example.
 
 ### Binary mediator or outcome?
 
-Set `family_m = binomial()` or `family_y = binomial()`. The indirect
-effect is then on the log-odds scale, not a difference in probabilities.
-See [*Reading the pooled
+Set `family_m = binomial()` or `family_y = binomial()`. A binary
+mediator can be 0/1, logical or, with `engine = "glm"`, a factor with
+two levels. The indirect effect is then a product that involves
+log-odds, not a difference in probabilities. See [*Reading the pooled
 results*](https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models).
 
 ### MI or IPW?

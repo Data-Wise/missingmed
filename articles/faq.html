@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Frequently asked questions</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.14.1/vignettes/articles/faq.Rmd" class="external-link"><code>vignettes/articles/faq.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/faq.Rmd" class="external-link"><code>vignettes/articles/faq.Rmd</code></a></small>
       <div class="d-none name"><code>faq.Rmd</code></div>
     </div>
 
@@ -189,8 +189,10 @@ example.</p>
 <h3 id="binary-mediator-or-outcome">Binary mediator or outcome?<a class="anchor" aria-label="anchor" href="#binary-mediator-or-outcome"></a>
 </h3>
 <p>Set <code>family_m = binomial()</code> or
-<code>family_y = binomial()</code>. The indirect effect is then on the
-log-odds scale, not a difference in probabilities. See <a href="reading-results.html#binary-and-count-models"><em>Reading the
+<code>family_y = binomial()</code>. A binary mediator can be 0/1,
+logical or, with <code>engine = "glm"</code>, a factor with two levels.
+The indirect effect is then a product that involves log-odds, not a
+difference in probabilities. See <a href="reading-results.html#binary-and-count-models"><em>Reading the
 pooled results</em></a>.</p>
 </div>
 <div class="section level3">

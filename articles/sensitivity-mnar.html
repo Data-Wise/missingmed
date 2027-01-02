@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Sensitivity analysis for departures from MAR</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.14.1/vignettes/articles/sensitivity-mnar.Rmd" class="external-link"><code>vignettes/articles/sensitivity-mnar.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/sensitivity-mnar.Rmd" class="external-link"><code>vignettes/articles/sensitivity-mnar.Rmd</code></a></small>
       <div class="d-none name"><code>sensitivity-mnar.Rmd</code></div>
     </div>
 
@@ -225,12 +225,21 @@ study. If it is not, the tipping point is good news.</li>
 </h2>
 <p>For a 0/1 target imputed with <code>"logreg"</code>,
 <code>delta</code> is a difference in log-odds, given the other
-variables, and <code>msp</code> is a difference in proportions. A
-<code>delta</code> of 1 multiplies the odds by about 2.7. That is a
-large effect: do not use it by default, but because something outside
-the data supports it, such as a follow-up of the people who dropped out.
-The same step also moves the proportion less when it is already near 0
-or 1. Judge it on <code>msp</code> here too.</p>
+variables, and <code>msp</code> is a difference in proportions. For a
+factor with two levels, a positive <code>delta</code> makes the second
+level more likely, if it is an ordered factor or its levels are in
+alphabetical order, such as <code>"no"</code> and <code>"yes"</code>.
+For an unordered factor with another order <code>mice</code> may turn
+the direction around. Such a mediator is refused (except with
+<code>engine = "lavaan"</code>); for another variable, such as the
+outcome, check that <code>msp</code> rises with <code>delta</code>. If
+you shift several variables, <code>msp</code> is for the first column of
+<code>delta</code> only. A <code>delta</code> of 1 multiplies the odds
+by about 2.7. That is a large effect: do not use it by default, but
+because something outside the data supports it, such as a follow-up of
+the people who dropped out. The same step also moves the proportion less
+when it is already near 0 or 1. Judge it on <code>msp</code> here
+too.</p>
 </div>
 <div class="section level2">
 <h2 id="several-variables-at-once">Several variables at once<a class="anchor" aria-label="anchor" href="#several-variables-at-once"></a>

@@ -21,7 +21,7 @@ the S7 successor of the S4 set_sem() constructor (removed in 0.7.0)."><meta prop
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,7 @@ the S7 successor of the S4 set_sem() constructor (removed in 0.7.0)."><meta prop
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Set up a mediation analysis with missing data (MI or IPW)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.14.1/R/set_md_mediation.R" class="external-link"><code>R/set_md_mediation.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/set_md_mediation.R" class="external-link"><code>R/set_md_mediation.R</code></a></small>
       <div class="d-none name"><code>set_md_mediation.Rd</code></div>
     </div>
 
@@ -136,7 +136,14 @@ a <code>data.frame</code> (may contain <code>NA</code>s; complete cases are rewe
 
 
 <dt id="arg-mediator">mediator<a class="anchor" aria-label="anchor" href="#arg-mediator"></a></dt>
-<dd><p>Name of the mediator variable.</p></dd>
+<dd><p>Name of the mediator variable: numeric, logical, or (for <code>engine = "glm"</code>) a
+factor with two levels. A logical mediator is fitted as 0/1 (its imputed values must be binary,
+as from the mice method <code>"logreg"</code>). So is a factor, with 1 for the second level, as
+<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code> reads a binary response; the two models do not use its contrasts.
+The results are those of the same completed data coded 0/1, and with
+<code>method = "ipw"</code> of the same weights: the weight models use the variable as it is. A factor
+needs a binomial or quasibinomial <code>family_m</code>, and cannot be used with an <code>X:M</code> term: code it
+0/1 for that. <code>engine = "lavaan"</code> has its own rules for factors and logical variables.</p></dd>
 
 
 <dt id="arg-engine">engine<a class="anchor" aria-label="anchor" href="#arg-engine"></a></dt>
@@ -150,7 +157,8 @@ robust).</p></dd>
 
 <dt id="arg-family-y-family-m">family_y, family_m<a class="anchor" aria-label="anchor" href="#arg-family-y-family-m"></a></dt>
 <dd><p><code><a href="https://rdrr.io/r/stats/family.html" class="external-link">stats::family</a></code> objects for the outcome and mediator
-models. Default <code><a href="https://rdrr.io/r/stats/family.html" class="external-link">stats::gaussian()</a></code>.</p></dd>
+models. Default <code><a href="https://rdrr.io/r/stats/family.html" class="external-link">stats::gaussian()</a></code>. Each path is on the link scale of its own model: with
+<code>family_m = binomial()</code>, <code>a</code> is a difference in log odds.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>

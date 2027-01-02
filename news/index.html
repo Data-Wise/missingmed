@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,9 +67,17 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.14.1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.15.0" id="missingmed-0150">missingmed 0.15.0<a class="anchor" aria-label="anchor" href="#missingmed-0150"></a></h2>
+<ul><li><p><code>infer(type = "mbco")</code> now warns if the fit asked for robust standard errors, with <code>fit_args = list(se_type = "sandwich")</code> or a robust <code>se</code> for <code>engine = "lavaan"</code>. The test is a likelihood-ratio test and never used them, but earlier versions did not warn. The result is the same as before. For a robust analysis use <code>type = "mc"</code>. If only the two treatment groups of a glm model differ in error variance, <code>variance = "by_treatment"</code> can help (then there is no warning if both models are normal). <code><a href="../reference/mbco_d4.html">mbco_d4()</a></code> with <code>model</code> and <code>sensitivity_mnar(type = "mbco")</code> warn too. The warning has the class <code>missingmed_mbco_robust_se_warning</code>.</p></li>
+<li><p><code>infer(type = "mc")</code> has a new argument <code>effect</code>. In a model with a treatment-by-mediator interaction, <code>effect = "int_med"</code> gives an interval for the mediated interaction, <code>a * theta3</code>, which had none. It needs no <code>treatment_level</code>. The default, <code>effect = "indirect"</code>, gives the same results as before.</p></li>
+<li><p>With <code>engine = "glm"</code>, the mediator can now be a factor with two levels. Its second level counts as 1, and it needs a binomial or quasibinomial <code>family_m</code>. A logical mediator can be used with <code>engine = "glm"</code> or <code>"regmedint"</code>, and is the same as 0/1. Before, <code><a href="../reference/run.html">run()</a></code> usually stopped with an error from medfit about the coefficient names. The results are those of the same completed data coded 0/1 (with <code>method = "ipw"</code>, for the same weights), also in <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> and for the MBCO test where it is defined, which it is not for quasibinomial models. The two models do not use the contrasts of the factor. A mediator that cannot be fitted stops in <code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code> with a message that says what to do: a character column; a factor with another number of levels, with <code>NA</code> as a level, or with another <code>family_m</code>, an <code>X:M</code> term or <code>engine = "regmedint"</code>; and a logical mediator with imputed values other than <code>TRUE</code> and <code>FALSE</code>. Numeric mediators give the same results as before.</p></li>
+<li><p><code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> has no argument <code>effect</code> and now says so, instead of passing it on to the fits. It repeats the analysis of the indirect effect.</p></li>
+<li><p><code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> refuses to shift a mediator that is an unordered factor if its levels are not in alphabetical order, because <code>mice</code> may then apply <code>delta</code> to the first level instead of the second. Ordered factors and <code>engine = "lavaan"</code> are not affected.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.14.1" id="missingmed-0141">missingmed 0.14.1<a class="anchor" aria-label="anchor" href="#missingmed-0141"></a></h2>
 <ul><li>The install instructions and CI use medfit 0.31.0 and RMediation 1.13.0. The minimum versions stay 0.19.0 and 1.12.0.</li>

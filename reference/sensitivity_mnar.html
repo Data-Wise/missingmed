@@ -23,7 +23,7 @@ indirect effect is X&quot;."><meta property="og:image" content="https://data-wis
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,7 @@ indirect effect is X&quot;."><meta property="og:image" content="https://data-wis
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>MNAR sensitivity analysis by delta-adjusted imputation</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.14.1/R/sensitivity_mnar.R" class="external-link"><code>R/sensitivity_mnar.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/sensitivity_mnar.R" class="external-link"><code>R/sensitivity_mnar.R</code></a></small>
       <div class="d-none name"><code>sensitivity_mnar.Rd</code></div>
     </div>
 
@@ -132,7 +132,8 @@ be <code>NULL</code> when <code>delta</code> is a data frame.</p></dd>
 <dd><p>Inference per rung: <code>"mc"</code> (default) or <code>"mbco"</code>. <code>"mbco"</code> works
 for <code>engine = "glm"</code> and for <code>engine = "lavaan"</code> (maximum likelihood only,
 see <code><a href="infer.html">infer()</a></code>). If a refit does not converge at a rung, the sweep stops by
-default and the error names the rung and its delta (see <code>on_error</code>).</p></dd>
+default and the error names the rung and its delta (see <code>on_error</code>).
+<code>"mbco"</code> ignores robust standard errors, with one warning for the sweep.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -208,7 +209,12 @@ method:</p><ul><li><p><code>"norm"</code> with a <code>ums</code> string: delega
 2020), delta in raw units. A numeric <code>delta</code> on a <code>norm</code> target uses the
 <code>post</code> shift below – for a constant delta the two give identical draws.</p></li>
 <li><p><code>"logreg"</code> (a binary target): delegated to <code>mnar.logreg</code>, which offsets
-the imputation model's linear predictor – delta on the <strong>log-odds</strong> scale.</p></li>
+the imputation model's linear predictor – delta on the <strong>log-odds</strong> scale.
+For a 0/1 or logical target a positive delta makes 1 or <code>TRUE</code> more likely, and for a factor
+its second level, if it is ordered or its levels are in alphabetical order. If not, <code>mice</code> may
+apply delta to the first level of an unordered factor. Such a mediator is refused (except with
+<code>engine = "lavaan"</code>); for any other such target, check that <code>msp</code> rises with delta (<code>msp</code>
+is for the first target only, so put that variable first).</p></li>
 <li><p>anything else continuous (<code>pmm</code>, <code>norm.nob</code>, <code>cart</code>, ...), and <code>norm</code> with
 a numeric <code>delta</code>: the drawn values are shifted through <code>mice</code>'s <code>post</code>
 argument, delta in raw units.</p></li>

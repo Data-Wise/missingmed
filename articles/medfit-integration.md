@@ -82,7 +82,7 @@ rbind(complete_cases = medfit::paths(cc), pooled = medfit::paths(res@pooled))
 | `data` | `data`: a [`mice::mids`](https://amices.org/mice/reference/mids.html) object, or a data frame with `method = "ipw"` |
 | `engine` | `"glm"`, `"regmedint"` or `"lavaan"`; medfit’s other engines are not available |
 | `m_star`, `engine_args` | inside `fit_args`, for example `fit_args = list(m_star = 1)`; `m_star` needs an `X:M` term |
-| `se_type` | with imputed data, inside `fit_args`; with `method = "ipw"`, the `se_type` argument |
+| `se_type` | with imputed data, inside `fit_args`; with `method = "ipw"`, the `se_type` argument. The MBCO test does not use it |
 | `weights` | with `method = "ipw"`, missingmed estimates the weights itself |
 
 missingmed accepts fewer models than medfit. [*Supported

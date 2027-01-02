@@ -72,7 +72,7 @@ last_ok <- last_ok[nrow(last_ok), ]
 > imputation model included the outcome. In each dataset we regressed
 > the mediator on treatment and both covariates, and the outcome on
 > treatment, the mediator and both covariates. Estimates were combined
-> with Rubin’s rules in the R package missingmed (version 0.14.1). The
+> with Rubin’s rules in the R package missingmed (version 0.15.0). The
 > indirect effect is the product of the treatment-to-mediator path (*a*)
 > and the mediator-to-outcome path (*b*). We report a 95% Monte Carlo
 > confidence interval for it, and test whether it is zero with the
@@ -193,8 +193,8 @@ The kind of interval (Monte Carlo) and its level
 For the test: D4, both degrees of freedom, the p-value and the `ariv`
 setting
 
-For a binary or count model: that the indirect effect is on the log-odds
-or log scale
+For a binary or count model: that the indirect effect is a product of
+paths, each on the scale of its own model (log-odds, log or mean)
 
 The whole sensitivity curve, not only the shift where the conclusion
 changes

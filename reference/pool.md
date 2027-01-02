@@ -71,9 +71,9 @@ effect (`nde`) and the total effect from them. `int_med`, `pie` and
 `nie` are products of coefficients, so their test and interval are `NA`.
 For `nie` and `pie` use
 [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md)
-with `treatment_level = 1` and `0`; missingmed has no interval for
-`int_med` alone. The standard errors take the covariate means of each
-completed dataset as known. When rounding may have destroyed the
+with `treatment_level = 1` and `0`, and for `int_med` use it with
+`effect = "int_med"`. The standard errors take the covariate means of
+each completed dataset as known. When rounding may have destroyed the
 standard errors of `int_ref`, `nde` and the total effect, which can
 happen with a covariate far from 0 and its square, they are `NA` with a
 warning of class `missingmed_lost_variance_warning`.

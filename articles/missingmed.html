@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Getting started with missingmed</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.14.1/vignettes/missingmed.Rmd" class="external-link"><code>vignettes/missingmed.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/missingmed.Rmd" class="external-link"><code>vignettes/missingmed.Rmd</code></a></small>
       <div class="d-none name"><code>missingmed.Rmd</code></div>
     </div>
 
@@ -289,9 +289,12 @@ mediator:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $MC.Error</span></span>
 <span><span class="co">#&gt; [1] 0.001143698</span></span></code></pre></div>
-<p><strong>Mind the scale.</strong> The effect is now a change in
-<code>Y</code> per log-odds of <code>M</code>, not a difference in
-probabilities. See <a href="https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models"><em>Reading
+<p>The mediator can also be a factor with two levels, or logical. The
+second level, or <code>TRUE</code>, counts as 1.</p>
+<p><strong>Mind the scale.</strong> The effect is now a product of a
+difference in the log-odds of <code>M</code> and a difference in the
+mean of <code>Y</code>. It is not a difference in probabilities or in
+the mean of <code>Y</code>. See <a href="https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models"><em>Reading
 the pooled results</em></a>.</p>
 </div>
 <div class="section level2">

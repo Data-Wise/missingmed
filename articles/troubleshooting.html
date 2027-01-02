@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.14.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>When something fails</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.14.1/vignettes/articles/troubleshooting.Rmd" class="external-link"><code>vignettes/articles/troubleshooting.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/troubleshooting.Rmd" class="external-link"><code>vignettes/articles/troubleshooting.Rmd</code></a></small>
       <div class="d-none name"><code>troubleshooting.Rmd</code></div>
     </div>
 
@@ -157,6 +157,32 @@ such as <code>log(M)</code>
 </td>
 <td>make the transformed variable a column before you impute, or write
 <code>X * M</code>, which includes both main effects</td>
+</tr>
+<tr class="odd">
+<td><code>is a character column</code></td>
+<td>the mediator is text</td>
+<td>make it a factor with two levels, or code it 0/1, before you
+impute</td>
+</tr>
+<tr class="even">
+<td><code>only a factor with two levels can be a mediator</code></td>
+<td>the mediator has one level, or three or more</td>
+<td>drop unused levels with <code><a href="https://rdrr.io/r/base/droplevels.html" class="external-link">droplevels()</a></code>, or combine
+levels, before you impute</td>
+</tr>
+<tr class="odd">
+<td><code>so its model must be binomial</code></td>
+<td>the mediator is a factor, and <code>family_m</code> is the
+default</td>
+<td>set <code>family_m = binomial()</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>needs a numeric mediator and normal models</code></td>
+<td>a factor mediator in a model with an <code>X:M</code> term</td>
+<td>code it 0/1 before you impute and use the default families, or drop
+the interaction and set <code>family_m = binomial()</code>
+</td>
 </tr>
 </tbody>
 </table>
@@ -287,6 +313,23 @@ have</td>
 </td>
 </tr>
 <tr class="even">
+<td><code>needs a treatment-by-mediator interaction</code></td>
+<td>
+<code>effect = "int_med"</code> for a model without an
+<code>X:M</code> term</td>
+<td>none needed: in such a model the mediated interaction is 0. For the
+indirect effect, leave <code>effect</code> out</td>
+</tr>
+<tr class="odd">
+<td><code>does not depend on the treatment level</code></td>
+<td>
+<code>effect = "int_med"</code> with a
+<code>treatment_level</code>
+</td>
+<td>drop <code>treatment_level</code>
+</td>
+</tr>
+<tr class="even">
 <td>
 <code>With fewer than 5</code> <em>(warning)</em>
 </td>
@@ -304,9 +347,9 @@ scale of the effect</a>
 </td>
 </tr>
 <tr class="even">
-<td><code>is NA, so the indirect effect has no interval</code></td>
-<td>the treatment or mediator is an exact function of other predictors,
-or constant, in some imputation</td>
+<td><code>has no interval. A coefficient is NA</code></td>
+<td>the treatment, the mediator or their product is an exact function of
+other predictors, or constant, in some imputation</td>
 <td>remove the duplicate predictor; look at
 <code>pool(fit)@tidy_table</code>
 </td>
@@ -338,29 +381,49 @@ or constant, in some imputation</td>
 </td>
 </tr>
 <tr class="even">
+<td><code>does not test `int_med`</code></td>
+<td>
+<code>type = "mbco"</code> with <code>effect = "int_med"</code>; the
+test is about the whole indirect effect</td>
+<td>use <code>type = "mc"</code>
+</td>
+</tr>
+<tr class="odd">
 <td><code>MBCO inference for IPW is not yet implemented</code></td>
 <td>the fit used <code>method = "ipw"</code>
 </td>
 <td>use <code>type = "mc"</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>at least 2 imputations</code></td>
 <td>only one imputation</td>
 <td>impute again with <code>m = 20</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>which the MBCO constraint drops</code></td>
 <td>a variable of the model still has missing values</td>
 <td>impute every model variable</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>that the constrained model keeps</code></td>
 <td>
 <code><a href="../reference/mbco_d4.html">mbco_d4()</a></code>: a dropped term such as <code>log(M)</code>
 is undefined in some rows</td>
 <td>impute on the log scale, or with <code>method = "pmm"</code>
+</td>
+</tr>
+<tr class="odd">
+<td>
+<code>does not use the robust standard errors</code>
+<em>(warning)</em>
+</td>
+<td>the fit has robust standard errors, which a likelihood-ratio test
+cannot use</td>
+<td>use <code>infer(type = "mc")</code>; or, in <code><a href="../reference/infer.html">infer()</a></code>
+with a normal glm model, <code>variance = "by_treatment"</code> if only
+the two treatment groups differ in variance; see <a href="mbco-mi.html">the vignette on the MBCO test</a>
 </td>
 </tr>
 <tr class="even">
