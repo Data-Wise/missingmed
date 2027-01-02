@@ -1,4 +1,4 @@
-# missingmed (development version)
+# missingmed 0.15.0
 
 * `infer(type = "mbco")` now warns if the fit asked for robust standard errors, with
   `fit_args = list(se_type = "sandwich")` or a robust `se` for `engine = "lavaan"`. The test is

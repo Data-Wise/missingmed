@@ -86,6 +86,10 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   covariate and its square. See the
   [release checklist](PLAN-release-0.14.1.md).
 
+- v0.15.0 is a release candidate. `infer(type = "mbco")` warns that it does not use robust standard
+  errors, `infer(effect = "int_med")` gives an interval for the mediated interaction, and the
+  mediator can be a factor with two levels. See the [release checklist](PLAN-release-0.15.0.md).
+
 ## R-universe verification for v0.11.2
 
 [Data-Wise R-universe](https://data-wise.r-universe.dev/missingmed) published
