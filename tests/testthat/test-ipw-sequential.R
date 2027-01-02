@@ -215,6 +215,11 @@ test_that("the missingness model keeps the parentheses of a comparison", {
     expect_equal(w(weight_formula = f[[1]]), w(weight_formula = f[[2]]), label = deparse1(f[[1]]))
     expect_equal(w(weight_formula = list(M = f[[1]], Y = ~ X)), w(weight_formula = list(M = f[[2]], Y = ~ X)))
   }
+  # Against a design matrix, so that a lost interaction would show.
+  cc <- stats::complete.cases(d[c("X", "M", "Y", "C")])
+  x <- cbind(1, d$X, d$hot, d$X * d$hot)
+  p <- stats::plogis(drop(x %*% stats::glm.fit(x, as.integer(cc), family = stats::binomial())$coefficients))
+  expect_equal(w(weight_formula = ~ X * (C > 0))[cc], 1 / p[cc])
 })
 
 test_that("an offset() in weight_formula is refused", {
@@ -239,6 +244,12 @@ test_that("an offset() in weight_formula is refused", {
   for (f in list(~ X + offset(offset), ~ offset + offset(C), ~ X + stats::offset(offset), ~ X + log(offset(C)))) {
     expect_error(seq_md(d, weight_formula = f), "`weight_formula` cannot have an offset")
   }
+  for (f in list(~ X + (offset)(C), ~ X + scale(offset(C))[, 1])) {
+    expect_error(seq_md(d, weight_formula = f), "`weight_formula` cannot have an offset")
+  }
+  # Empty arguments are no problem.
+  expect_equal(missingmed:::.ipw_weights(seq_md(d, weight_formula = ~ X + scale(C)[, 1])),
+    missingmed:::.ipw_weights(seq_md(d, weight_formula = ~ X + C)))
   # Nor is an element of that name an offset.
   cut <- list(offset = 0.5)
   expect_equal(missingmed:::.ipw_weights(seq_md(d, weight_formula = ~ X + I(C > cut$offset))),

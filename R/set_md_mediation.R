@@ -50,8 +50,8 @@
 #'   `formula_m` together with an `X:M` term, because those versions return a
 #'   wrong direct effect. An `offset` in `fit_args` is refused by [run()];
 #' * a `weight_formula` that is not `NULL`, a formula or a named list of
-#'   formulas, or that uses a variable found neither in the data nor in its
-#'   environment.
+#'   formulas, that has a `.` or an `offset()`, or that uses a variable found neither in
+#'   the data nor in its environment.
 #'
 #' @param data For `method = "mi"`, a [mice::mids] object; for `method = "ipw"`,
 #'   a `data.frame` (may contain `NA`s; complete cases are reweighted).

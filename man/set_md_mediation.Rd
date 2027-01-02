@@ -177,8 +177,8 @@ their own;
 \code{formula_m} together with an \code{X:M} term, because those versions return a
 wrong direct effect. An \code{offset} in \code{fit_args} is refused by \code{\link[=run]{run()}};
 \item a \code{weight_formula} that is not \code{NULL}, a formula or a named list of
-formulas, or that uses a variable found neither in the data nor in its
-environment.
+formulas, that has a \code{.} or an \code{offset()}, or that uses a variable found neither in
+the data nor in its environment.
 }
 }
 \examples{

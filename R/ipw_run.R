@@ -278,12 +278,12 @@
 .check_weight_offset <- function(wf) {
   fs <- if (inherits(wf, "formula")) list(wf) else wf
   calls_offset <- function(x) {
-    if (!is.call(x)) return(FALSE)
-    if (deparse1(x[[1L]]) %in% c("offset", "stats::offset", "stats:::offset")) return(TRUE)
-    for (part in as.list(x)) if (is.call(part) && calls_offset(part)) return(TRUE)
+    if (gsub("[()]", "", deparse1(x[[1L]])) %in% c("offset", "stats::offset", "stats:::offset")) return(TRUE)
+    # By position: an empty argument, as in Z[, 1], cannot be held in a variable.
+    for (i in seq_along(x)) if (is.call(x[[i]]) && calls_offset(x[[i]])) return(TRUE)
     FALSE
   }
-  if (any(vapply(fs, function(f) calls_offset(f[[length(f)]]), logical(1)))) {
+  if (any(vapply(fs, calls_offset, logical(1)))) {
     stop("`weight_formula` cannot have an offset(). Write its variable as a predictor, whose coefficient is ",
       "then estimated.", call. = FALSE)
   }

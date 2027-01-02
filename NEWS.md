@@ -8,7 +8,8 @@
       The same expression inside `I()` was right.
     - An `offset()` was left out, and `stats::offset()` was a predictor like any other. Both now stop.
 
-  Other formulas give the same weights as before.
+  Other formulas give the same weights as before, except that a number with more than 15 digits in a
+  formula, such as a cut point of 1/3 written out, is no longer rounded.
 
 # missingmed 0.15.1
 
