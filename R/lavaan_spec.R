@@ -156,7 +156,7 @@
   for (i in which(.full_glm_args(nms) %in% c("weights", "subset"))) {
     if (is.language(extra[[i]])) {
       value <- tryCatch(eval(extra[[i]], globalenv()), error = function(e) NULL)
-      if (!is.null(value)) extra[[i]] <- value
+      if (is.atomic(value) && length(value)) extra[[i]] <- value
     }
   }
   if (identical(unname(object@engine), "regmedint")) .unname_regmedint(extra) else extra
@@ -182,7 +182,8 @@
   if (!single(model)) {
     stop("`model` must be a single lavaan model syntax string.", call. = FALSE)
   }
-  if (any(vapply(fit_args[.lav_key(as.character(names(fit_args))) %in% "se"], is.language, logical(1)))) {
+  se <- if (is.list(fit_args)) fit_args[.lav_key(as.character(names(fit_args))) %in% "se"]
+  if (any(vapply(se, is.language, logical(1)))) {
     stop("`se` in `fit_args` must be a string, such as \"robust.sem\", not an expression.", call. = FALSE)
   }
   roles <- list(treatment = treatment, mediator = mediator, outcome = outcome)

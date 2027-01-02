@@ -546,12 +546,12 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # aliased can differ between imputations, so `fit` is one fit, not the pooled one.
 .dfcom <- function(fit, outcome_link = "identity", source = NULL) {
   if (identical(fit@source_package, "lavaan")) return(c(m = Inf, y = Inf)) # z-tests
-  n <- .n_weighted(source) %||% c(m = fit@n_obs, y = fit@n_obs)
+  weighted <- .df_zero_weights(source)
   est <- fit@estimates
   one <- function(model, family) {
     fam <- if (is.null(family)) "gaussian" else family$family
     if (fam %in% c("binomial", "poisson")) return(Inf)
-    n[[model]] - sum(startsWith(names(est), paste0(model, "_")) & !is.na(est))
+    weighted[[model]] %||% (fit@n_obs - sum(startsWith(names(est), paste0(model, "_")) & !is.na(est)))
   }
   # medfit::InteractionMediationData has no family properties, so a missing
   # property reads as gaussian. The outcome model of an X:M fit can still be
@@ -561,29 +561,37 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     y = if (outcome_link == "identity") one("y", family_of("family_y")) else Inf)
 }
 
-# The rows that count in each model if some prior weights are zero, as in the
-# residual df of glm(); NULL if none is. From the data, because what a fit records
-# of its rows and weights depends on the version of medfit.
-.n_weighted <- function(source) {
+# The residual df of both models if some prior weights are zero, which glm() does
+# not count; NULL if none is. What a fit records of its rows and weights depends
+# on the version of medfit, so this fits the first imputation again with glm(),
+# on the rows that medfit::fit_mediation() selects.
+.df_zero_weights <- function(source) {
   if (!S7::S7_inherits(source, MDMediationData) || !identical(unname(source@method), "mi")) return(NULL)
-  arg <- function(name) {
-    hit <- .full_glm_args(as.character(names(source@fit_args))) %in% name
-    if (any(hit)) source@fit_args[hit][[1L]]
-  }
-  w <- arg("weights")
+  args <- source@fit_args
+  # As in the call to fit_mediation(): `wei` is its `weights`, but `sub` goes on to glm().
+  own <- names(formals(fit_mediation))
+  own <- own[seq_len(match("...", own) - 1L)]
+  nms <- own[pmatch(as.character(names(args)), own, duplicates.ok = TRUE)]
+  w <- if (any(nms %in% "weights")) args[nms %in% "weights"][[1L]]
   if (!is.numeric(w) || !any(w %in% 0)) return(NULL)
-  d <- mice::complete(source@data, 1L)
-  rows <- seq_len(nrow(d))
-  subset <- arg("subset")
-  if (is.language(subset)) return(NULL)
-  if (!is.null(subset)) rows <- stats::setNames(rows, rownames(d))[subset]
-  vars <- intersect(.model_vars(source), names(d))
-  rows <- rows[!is.na(rows) & stats::complete.cases(d[rows, vars, drop = FALSE])]
-  vapply(list(m = source@formula_m, y = source@formula_y), function(f) {
-    f <- .expand_dot(f, source@original_data)
-    frame <- suppressWarnings(stats::model.frame(f, d[rows, , drop = FALSE], na.action = stats::na.pass))
-    sum(w[rows] != 0 & stats::complete.cases(frame))
-  }, numeric(1))
+  dots <- args[is.na(nms)]
+  dots <- dots[names(formals(stats::glm))[pmatch(names(dots), names(formals(stats::glm)))] %in%
+    c("offset", "subset", "na.action")]
+  d <- .completed_01(source)[[1L]]
+  tryCatch({
+    rows <- stats::setNames(seq_len(nrow(d)), rownames(d))
+    if (!is.null(dots[["subset"]])) rows <- rows[dots[["subset"]]]
+    dots[["subset"]] <- NULL
+    rows <- unname(rows[!is.na(rows)])
+    rows <- rows[stats::complete.cases(d[rows, intersect(.model_vars(source), names(d)), drop = FALSE])]
+    if (!is.null(dots[["offset"]])) dots[["offset"]] <- dots[["offset"]][rows]
+    df <- function(formula, family) {
+      formula <- .expand_dot(formula, source@original_data)
+      call <- list(formula, data = d[rows, , drop = FALSE], family = family, weights = w[rows])
+      suppressWarnings(do.call(stats::glm, c(call, dots)))$df.residual
+    }
+    list(m = df(source@formula_m, source@family_m), y = df(source@formula_y, source@family_y))
+  }, error = function(e) NULL)
 }
 
 # The labels that a lavaan model gives to variances, such as v in `M ~~ v*M`.

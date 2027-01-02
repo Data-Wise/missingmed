@@ -57,7 +57,8 @@ within-imputation covariance matrices, with the rows of \code{tidy_table}.}
 treatment-by-mediator fit from medfit does not carry it.}
 
 \item{dfcom_y}{Complete-data degrees of freedom of the outcome model:
-\code{Inf} for lavaan and for binomial and poisson models. A result that was pooled by
+\code{Inf} for lavaan, for binomial and poisson models and for a nonlinear \code{yreg} of
+\code{engine = "regmedint"}. A result that was pooled by
 missingmed 0.15.1 or earlier has no such property.}
 }
 \value{

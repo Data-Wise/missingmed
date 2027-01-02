@@ -36,7 +36,8 @@
 #'   `family_y`; `"identity"` for other engines. It is kept here because a
 #'   treatment-by-mediator fit from medfit does not carry it.
 #' @param dfcom_y Complete-data degrees of freedom of the outcome model:
-#'   `Inf` for lavaan and for binomial and poisson models. A result that was pooled by
+#'   `Inf` for lavaan, for binomial and poisson models and for a nonlinear `yreg` of
+#'   `engine = "regmedint"`. A result that was pooled by
 #'   missingmed 0.15.1 or earlier has no such property.
 #'
 #' @return An `MDMediationResult` S7 object.

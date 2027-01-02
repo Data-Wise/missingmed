@@ -16,6 +16,8 @@ kl_mice <- function(d, method, ...) {
 kl_md <- function(data, y = Y ~ X + M + C, ...) {
   set_md_mediation(data, y, M ~ X + C, treatment = "X", mediator = "M", ...)
 }
+# medfit 0.32.0 and later refuse `sub` for `subset`.
+sub_runs <- utils::packageVersion("medfit") < "0.32.0"
 quiet_kl <- function(x) suppressWarnings(suppressMessages(x))
 
 test_that("a target in two imputation blocks is shifted in both", {
@@ -122,6 +124,8 @@ test_that("`se_type` given as an expression is refused, also abbreviated", {
   }
   expect_error(lav(se = quote(robust)), "`se` in `fit_args` must be a string")
   expect_s7_class(lav(se = "robust.sem"), MDMediationData)
+  expect_error(set_md_mediation(imp, model = "M ~ X\nY ~ M + X", treatment = "X", mediator = "M", outcome = "Y",
+    engine = "lavaan", fit_args = mean), "must be a")
   # Other arguments can be expressions.
   expect_no_error(quiet_kl(run(kl_md(imp, fit_args = list(weights = quote(rep(1, 200)))))))
 })
@@ -194,7 +198,8 @@ test_that("zero weights and aliased coefficients take no degrees of freedom", {
   # However the weights and the rows are given.
   want <- pool(run(kl_md(imp, fit_args = list(subset = w > 0))))@tidy_table
   for (fa in list(list(wei = w), list(weights = quote(as.numeric(seq_len(200) > 90))),
-    list(weights = w, subset = 51:200), list(weights = w, sub = 51:200))) {
+    list(weights = w, subset = 51:200), if (sub_runs) list(weights = w, sub = 51:200))) {
+    if (is.null(fa)) next
     expect_equal(quiet_kl(pool(run(kl_md(imp, fit_args = fa))))@tidy_table, want)
   }
   plain <- pool(run(kl_md(imp)))@tidy_table
@@ -216,6 +221,23 @@ test_that("each model counts its own rows, and a fit keeps the weights it used",
   md <- set_md_mediation(imp, Y ~ X + M + C, M ~ X + log(ifelse(C > 0, C, NA)), treatment = "X", mediator = "M",
     fit_args = list(weights = as.numeric(d$C > 0)))
   expect_equal(quiet_kl(pool(run(md)))@dfcom_y, sum(d$C > 0) - 4)
+  md@fit_args <- list(weights = as.numeric(seq_len(200) > 10))
+  expect_equal(.dfcom(quiet_kl(run(md))@per_imputation[[1]], source = md),
+    c(m = sum(d$C[11:200] > 0) - 3, y = 190 - 4))
+  # An offset with missing values, and `sub`, which glm() applies to the complete rows.
+  w <- as.numeric(seq_len(200) > 10)
+  got <- quiet_kl(pool(run(kl_md(imp, fit_args = list(weights = w, offset = replace(d$C, 1:40, NA))))))
+  expect_equal(got@dfcom_y, 160 - 4)
+  e <- kl_data
+  e$C[1:40] <- NA
+  e$M[61:100] <- NA
+  p <- mice::make.predictorMatrix(e)
+  p[, "C"] <- 0
+  part <- kl_mice(e, c("", "", "norm", ""), predictorMatrix = p)
+  if (sub_runs) {
+    got <- quiet_kl(pool(run(kl_md(part, fit_args = list(weights = w, sub = 1:30)))))
+    expect_equal(got@tidy_table, quiet_kl(pool(run(kl_md(part, fit_args = list(subset = 41:70)))))@tidy_table)
+  }
   # Repeated rows.
   w <- as.numeric(seq_len(200) > 90)
   s <- rep(81:200, 2)
@@ -284,6 +306,18 @@ test_that("imputations that miss values in different rows are not pooled for the
   imp <- kl_mice(d, c("", "norm", "", ""), predictorMatrix = p)
   fit <- quiet_kl(run(set_md_mediation(imp, Y ~ X + M + log(C), M ~ X + log(C), treatment = "X", mediator = "M")))
   expect_error(quiet_kl(infer(fit, type = "mbco")), "in different rows")
+  # Rows that no fit uses do not count.
+  d <- transform(kl_data, C = abs(C))
+  d$C[1:60] <- NA
+  d$Y[1:60] <- NA
+  p <- mice::make.predictorMatrix(d)
+  p[, "Y"] <- 0
+  imp <- kl_mice(d, c("", "norm", "", ""), predictorMatrix = p)
+  expect_true(any(unlist(imp$imp$C) < 0))
+  fit <- quiet_kl(run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + log(C), treatment = "X", mediator = "M")))
+  complete <- lapply(mice::complete(imp, "all"), stats::na.omit)
+  expect_equal(infer(fit, type = "mbco"),
+    mbco_d4(complete, Y ~ X + M + C, M ~ X + log(C), treatment = "X", mediator = "M"))
 })
 
 test_that("a target that mice() left unimputed is refused", {

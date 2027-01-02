@@ -14,8 +14,8 @@
   target that `mice()` left unimputed, of any unordered factor target whose levels are not in alphabetical
   order (before, only the mediator, and not with `engine = "lavaan"`), or of a target in blocks with
   different methods; the MBCO test of a binomial model of a variable with values between 0 and 1, such as
-  0.4; that test if the imputations have missing values in different rows; and a `se_type` (lavaan: `se`)
-  in `fit_args` that is an expression.
+  0.4; that test, for `engine = "glm"` and `"regmedint"`, if the imputations have missing values in
+  different rows; and a `se_type` (lavaan: `se`) in `fit_args` that is an expression.
 
 * For `engine = "glm"` and `"regmedint"`, `infer(type = "mbco")` now works if `mice()` left the treatment
   or the mediator unimputed. It uses the rows that are complete in the model variables, as `run()` does.
