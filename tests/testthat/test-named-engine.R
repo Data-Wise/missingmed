@@ -9,7 +9,7 @@ ne_imp <- local({
   d <- data.frame(X = rbinom(n, 1, 0.5), C = rnorm(n))
   d$M <- 0.6 * d$X + 0.3 * d$C + rnorm(n)
   d$Y <- 0.5 * d$M + 0.2 * d$X * d$M + rnorm(n)
-  d$B <- as.integer(d$Y > 0)
+  d$B <- as.integer(d$Y - 0.5 * d$M > 0)
   d$M[1:25] <- NA
   mice::mice(d, m = 5, maxit = 2, method = "norm", printFlag = FALSE, seed = 3)
 })
@@ -61,7 +61,9 @@ test_that("a named engine gives the same results, also on a saved fit", {
     expect_identical(capture.output(print(rename_engine(md))), capture.output(print(md)))
   }
   ipw <- ne_lav("lavaan", data = ne_imp$data, method = "ipw")
-  expect_equal(pool(run(rename_engine(ipw)))@tidy_table, pool(run(ipw))@tidy_table)
+  got <- run(rename_engine(ipw))
+  expect_equal(pool(got)@tidy_table, pool(run(ipw))@tidy_table)
+  expect_identical(got@engine, "lavaan")
 })
 
 test_that("regmedint with a logistic outcome keeps its degrees of freedom, warning and refusal", {
@@ -122,8 +124,11 @@ test_that("lavaan options are read as such", {
 test_that("names inside `engine_args`, and a family given as text, do not upset the MBCO check", {
   skip_if_not_installed("regmedint")
   one <- function(engine, family, args) {
-    infer(suppressWarnings(run(ne_md(engine, B ~ X + M + C, family_y = family,
-      fit_args = list(engine_args = args)))), type = "mbco")
+    fit <- suppressWarnings(run(ne_md(engine, B ~ X + M + C, family_y = family,
+      fit_args = list(engine_args = args))))
+    # As saved by an earlier version, which kept the names.
+    fit@source@fit_args <- list(engine_args = args)
+    infer(if (is.null(names(engine))) fit else rename_engine(fit), type = "mbco")
   }
   want <- mbco_d4(mice::complete(ne_imp, "all"), B ~ X + M + C, M ~ X + C, family_y = binomial(), treatment = "X",
     mediator = "M")
@@ -135,7 +140,31 @@ test_that("names inside `engine_args`, and a family given as text, do not upset 
     }
     # A disagreement is still refused.
     expect_error(one(engine, binomial(), list(yreg = c(a = "poisson"))), "yreg = \"poisson\"")
-    expect_error(one(engine, "binomial", list(yreg = "logistic", interaction = c(a = TRUE))), "interaction = TRUE")
+    expect_error(one(engine, "binomial", list(yreg = "logistic", interaction = c(a = TRUE))), "interaction = TRUE.*mbco_d4")
+  }
+})
+
+test_that("names on the values of `engine_args` do not change the fit", {
+  skip_if_not_installed("regmedint")
+  # The covariance is the one of a linear outcome model, not of a nonlinear one.
+  xm <- function(args, ...) run(ne_md("regmedint", Y ~ X * M + C, fit_args = list(engine_args = args, ...)))
+  want <- xm(list(yreg = "linear"), m_star = 1)
+  got <- xm(list(yreg = c(sel = "linear"), mreg = c(sel = "linear"), a0 = c(ctrl = 0), a1 = c(trt = 1),
+    cvar = c(sel = "C"), interaction = c(sel = TRUE)), m_star = c(sel = 1))
+  expect_equal(pool(got)@tidy_table, pool(want)@tidy_table)
+  expect_equal(pool(got)@pooled@vcov, pool(want)@pooled@vcov)
+  # An independent value: the same model with the glm engine.
+  glm <- pool(run(ne_md("glm", Y ~ X * M + C)))@tidy_table
+  reg <- pool(xm(list(yreg = c(sel = "linear"))))@tidy_table
+  both <- intersect(glm$term, reg$term)
+  expect_true(all(c("nde", "int_ref") %in% both))
+  expect_equal(reg$std.error[match(both, reg$term)], glm$std.error[match(both, glm$term)], tolerance = 0.02)
+  # Abbreviated, or given to run(), or empty.
+  md <- ne_md("regmedint", Y ~ X * M + C)
+  for (fit in list(suppressWarnings(run(md, engine_args = list(yreg = c(sel = "linear")))),
+    run(ne_md("regmedint", Y ~ X * M + C, fit_args = list(engine_a = list(yreg = c(sel = "linear"))))),
+    run(ne_md("regmedint", Y ~ X * M + C, fit_args = list(engine_args = list()))))) {
+    expect_equal(pool(fit)@tidy_table, reg)
   }
 })
 

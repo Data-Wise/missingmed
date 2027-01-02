@@ -147,7 +147,15 @@
       call. = FALSE
     )
   }
-  extra
+  if (identical(unname(object@engine), "regmedint")) .unname_regmedint(extra) else extra
+}
+
+# medfit reads the values of `engine_args` by position and compares some with
+# identical(), so a name on one, such as yreg = c(sel = "linear"), would change
+# the standard errors or stop the fit.
+.unname_regmedint <- function(extra) {
+  plain <- function(v) if (is.atomic(v)) unname(v) else v
+  lapply(extra, function(v) if (is.list(v)) lapply(v, plain) else v)
 }
 
 # The model parses, the three roles are distinct and present, `mediator ~
