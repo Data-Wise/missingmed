@@ -58,7 +58,14 @@
 #' @param formula_m Mediator model formula (e.g. `M ~ X + C`). Not used with
 #'   `engine = "lavaan"`.
 #' @param treatment Name of the treatment/exposure variable.
-#' @param mediator Name of the mediator variable.
+#' @param mediator Name of the mediator variable: numeric, logical, or (for `engine = "glm"`) a
+#'   factor with two levels. A logical mediator is fitted as 0/1 (its imputed values must be binary,
+#'   as from the mice method `"logreg"`). So is a factor, with 1 for the second level, as
+#'   [stats::glm()] reads a binary response; the two models do not use its contrasts.
+#'   The results are those of the same completed data coded 0/1, and with
+#'   `method = "ipw"` of the same weights: the weight models use the variable as it is. A factor
+#'   needs a binomial or quasibinomial `family_m`, and cannot be used with an `X:M` term: code it
+#'   0/1 for that. `engine = "lavaan"` has its own rules for factors and logical variables.
 #' @param engine Fitting engine: `"glm"` (default), `"regmedint"` (needs
 #'   medfit 0.4.0 or later and the regmedint package; `method = "mi"` only), or
 #'   `"lavaan"`
@@ -66,7 +73,8 @@
 #'   with `method = "ipw"` too: complete cases are weighted and the SEs are
 #'   robust).
 #' @param family_y,family_m `stats::family` objects for the outcome and mediator
-#'   models. Default `stats::gaussian()`.
+#'   models. Default `stats::gaussian()`. Each path is on the link scale of its own model: with
+#'   `family_m = binomial()`, `a` is a difference in log odds.
 #' @param method Estimator axis: `"mi"` (default) or `"ipw"`.
 #' @param mechanism `r lifecycle::badge("deprecated")` The pipeline estimates under MAR regardless,
 #'   so this argument never changed behavior. Passing `"mnar"` warns and is
@@ -214,7 +222,7 @@ set_md_mediation <- function(data, formula_y, formula_m,
     if (method == "ipw") .check_lavaan_ipw_args(fit_args, se_type)
   } else {
     .check_md_spec(formula_y, formula_m, treatment, mediator,
-      family_y, family_m, original_data)
+      family_y, family_m, original_data, engine)
   }
   .check_ipw_args(weight_formula, weight_stabilize, weight_trim, original_data,
     method)
@@ -242,9 +250,87 @@ set_md_mediation <- function(data, formula_y, formula_m,
     n_imputations = n_imputations,
     original_data = original_data
   )
+  if (.has_logical_mediator(md)) lapply(data$imp[[mediator]], .as_binary, mediator = mediator)
   .check_regmedint_medfit(md)
   .check_glm_offset_medfit(md)
   md
+}
+
+# Stop for a mediator that no engine can fit, instead of inside medfit, which
+# looks for a coefficient named after the mediator. TRUE if it has to be recoded
+# to 0/1. A logical one is 0/1 in every model; a factor needs a binomial model.
+.check_mediator_type <- function(x, mediator, engine, family_m, has_xm) {
+  who <- paste0("`mediator` '", mediator, "' is a ")
+  if (is.character(x)) {
+    stop(who, "character column. Make it a factor with two levels, or code it 0/1, before ",
+      "you impute or fit.", call. = FALSE)
+  }
+  if (!is.factor(x)) return(is.logical(x))
+  if (anyNA(levels(x))) {
+    stop(who, "factor with NA as a level, so its missing values would count as observed. ",
+      "Remove that level, for example with droplevels(x, exclude = NA), before you impute or fit.",
+      call. = FALSE)
+  }
+  if (nlevels(x) != 2L) {
+    stop(who, "factor with ", nlevels(x), " level", if (nlevels(x) != 1L) "s",
+      "; only a factor with two levels can be a mediator. If some levels are unused, ",
+      "drop them with droplevels() before you impute or fit.", call. = FALSE)
+  }
+  if (engine == "regmedint") { # not identical(): `engine` can carry a name
+    stop(who, "factor, and engine = \"regmedint\" needs a numeric mediator. Code it 0/1 and use ",
+      "the default `family_m`", if (has_xm) " and `family_y`",
+      ", or use engine = \"glm\" with `family_m = binomial()`",
+      if (has_xm) " and without the interaction", ".", call. = FALSE)
+  }
+  if (has_xm) {
+    stop(who, "factor, and a model with a treatment-by-mediator interaction needs a numeric ",
+      "mediator and normal models. Code it 0/1 and use the default `family_m` and `family_y`, ",
+      "or drop the interaction and set `family_m = binomial()`.", call. = FALSE)
+  }
+  fam <- tryCatch(.mm_family(family_m)$family, error = function(e) "")
+  if (!fam %in% c("binomial", "quasibinomial")) {
+    stop(who, "factor, so its model must be binomial: set `family_m = binomial()`.",
+      call. = FALSE)
+  }
+  TRUE
+}
+
+# The data as fitted: a binary mediator as 0 for the first level (FALSE) and 1 for
+# the second (TRUE), as glm() reads a binary response. The stored data keep
+# their type, so that sensitivity_mnar() can impute it again with logreg.
+.mediator_01 <- function(data, object) {
+  x <- data[[object@mediator]]
+  if (.check_mediator_type(x, object@mediator, object@engine, object@family_m,
+    .formula_has_xm(object))) {
+    data[[object@mediator]] <- as.numeric(x) - is.factor(x)
+  }
+  data
+}
+
+# The completed datasets as fitted. The imputed values of a logical mediator
+# must be binary: mice::complete() makes TRUE of a value such as 0.3, and
+# depending on its version uses the codes 1 and 2 of a factor. So they are made
+# logical first. `data` stays as it is.
+.completed_01 <- function(object) {
+  mids <- object@data
+  if (.has_logical_mediator(object)) {
+    v <- object@mediator
+    for (k in seq_along(mids$imp[[v]])) mids$imp[[v]][[k]] <- .as_binary(mids$imp[[v]][[k]], v)
+  }
+  lapply(mice::complete(mids, action = "all"), .mediator_01, object = object)
+}
+.has_logical_mediator <- function(object) {
+  object@method == "mi" && object@engine != "lavaan" && is.logical(object@data$data[[object@mediator]])
+}
+.as_binary <- function(x, mediator) {
+  # Not as.character() for numbers: options(scipen) can make it "1e+00".
+  s <- if (is.numeric(x)) ifelse(x == 1, "1", ifelse(x == 0, "0", "other")) else as.character(x)
+  out <- as.logical(ifelse(s %in% "1", "TRUE", ifelse(s %in% "0", "FALSE", s)))
+  if (any(is.na(out) & !is.na(s))) {
+    stop("`mediator` '", mediator, "' is logical and has imputed values other than TRUE and FALSE. ",
+      "Impute it with method \"logreg\", or code it 0/1 before you impute.", call. = FALSE)
+  }
+  out
 }
 
 # Role checks shared by set_md_mediation() and mbco_d4(): two-sided formulas,
@@ -313,7 +399,7 @@ set_md_mediation <- function(data, formula_y, formula_m,
 # grammar run() -> pool() -> infer() can estimate. Formulas are expanded
 # against `data` first, so `Y ~ .` is checked as the model that will be fit.
 .check_md_spec <- function(formula_y, formula_m, treatment, mediator,
-                           family_y, family_m, data) {
+                           family_y, family_m, data, engine = "glm") {
   expand <- function(f) stats::formula(stats::terms(f, data = data))
   fy <- expand(formula_y)
   fm <- expand(formula_m)
@@ -414,6 +500,8 @@ set_md_mediation <- function(data, formula_y, formula_m,
       }
     }
   }
+
+  .check_mediator_type(data[[mediator]], mediator, engine, family_m, has_xm)
 
   # The X:M effect a(b + theta3 x) is a product of linear-model coefficients;
   # on a nonlinear link it is not the indirect effect.

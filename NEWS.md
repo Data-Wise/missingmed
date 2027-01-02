@@ -1,3 +1,38 @@
+# missingmed 0.15.0
+
+* `infer(type = "mbco")` now warns if the fit asked for robust standard errors, with
+  `fit_args = list(se_type = "sandwich")` or a robust `se` for `engine = "lavaan"`. The test is
+  a likelihood-ratio test and never used them, but earlier versions did not warn. The result
+  is the same as before. For a robust analysis use `type = "mc"`. If only the two treatment
+  groups of a glm model differ in error variance, `variance = "by_treatment"` can help (then
+  there is no warning if both models are normal). `mbco_d4()` with
+  `model` and `sensitivity_mnar(type = "mbco")` warn too. The warning has the class
+  `missingmed_mbco_robust_se_warning`.
+
+* `infer(type = "mc")` has a new argument `effect`. In a model with a treatment-by-mediator
+  interaction, `effect = "int_med"` gives an interval for the mediated interaction, `a * theta3`,
+  which had none. It needs no `treatment_level`. The default, `effect = "indirect"`, gives
+  the same results as before.
+
+* With `engine = "glm"`, the mediator can now be a factor with two levels. Its second level counts
+  as 1, and it needs a binomial or quasibinomial `family_m`. A logical mediator can be used with
+  `engine = "glm"` or `"regmedint"`, and is the same as 0/1. Before, `run()` usually stopped with an
+  error from medfit about the coefficient names. The results are those of the same completed data
+  coded 0/1 (with `method = "ipw"`, for the same weights), also in `sensitivity_mnar()` and for the
+  MBCO test where it is defined, which it is not for quasibinomial models. The two models do not
+  use the contrasts of the factor. A mediator that cannot be fitted stops in `set_md_mediation()`
+  with a message that says what to do: a character column; a factor with another number of levels,
+  with `NA` as a level, or with another `family_m`, an `X:M` term or `engine = "regmedint"`; and a
+  logical mediator with imputed values other than `TRUE` and `FALSE`. Numeric mediators give the
+  same results as before.
+
+* `sensitivity_mnar()` has no argument `effect` and now says so, instead of passing it on to the
+  fits. It repeats the analysis of the indirect effect.
+
+* `sensitivity_mnar()` refuses to shift a mediator that is an unordered factor if its levels are not
+  in alphabetical order, because `mice` may then apply `delta` to the first level instead of the
+  second. Ordered factors and `engine = "lavaan"` are not affected.
+
 # missingmed 0.14.1
 
 * The install instructions and CI use medfit 0.31.0 and RMediation 1.13.0. The minimum

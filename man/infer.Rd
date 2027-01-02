@@ -19,16 +19,18 @@ object's \verb{@conf_level}, itself \code{0.95} unless set in \code{\link[=set_m
 constrained fit chose; \code{"own"} uses each imputation's own winning branch,
 matches the \code{D4} and \code{r4} of missingmed 0.4.0 on full-rank designs, and
 can be liberal at high missingness; see \code{\link[=mbco_d4]{mbco_d4()}}),
-and \code{treatment_level} (for \code{"mc"} on a model with an \code{X:M} term, and
-only there: the treatment level \eqn{x} at which the indirect effect
+and \code{treatment_level} (for \code{"mc"} with \code{effect = "indirect"} on a model with an
+\code{X:M} term, and only there: the treatment level \eqn{x} at which the indirect effect
 \eqn{a (b + \theta_3 x)} is evaluated, that is, the effect of a one-unit
 increase in X through M with X held at \eqn{x} in the outcome model. For
 a 0/1 treatment, \code{1} gives the total natural indirect effect and \code{0} the
-pure natural indirect effect. Required for such models; an error
-otherwise), \code{draws} (for \code{"mc"}: \code{"t"} (default) or \code{"normal"}; must be
+pure natural indirect effect. Required there; otherwise an error, or for \code{"mbco"}
+ignored with a warning), \code{draws} (for \code{"mc"}: \code{"t"} (default) or \code{"normal"}; must be
 named), and \code{variance} (for \code{"mbco"}, except with lavaan models: \code{"equal"} (default) or
 \code{"by_treatment"}, one error variance per treatment group; must be named; see
-\code{\link[=mbco_d4]{mbco_d4()}}). Any other argument is an error, so a misspelled one (say
+\code{\link[=mbco_d4]{mbco_d4()}}), and \code{effect} (for \code{"mc"}: \code{"indirect"} (default) or, for a model with an
+\code{X:M} term, \code{"int_med"}, the mediated interaction \eqn{a \theta_3}; must be named, and
+\code{"int_med"} takes no \code{treatment_level}). Any other argument is an error, so a misspelled one (say
 \code{conf.level}) is not silently dropped.}
 }
 \value{
@@ -58,11 +60,12 @@ set \code{treatment_level} to choose it. The interval then comes from
 \eqn{a} and \eqn{b + \theta_3 x}, and the second path has the degrees of
 freedom of that sum.
 With a non-identity link (\code{family_m} or \code{family_y} binomial, poisson, ...,
-or a \code{yreg} such as \code{"logistic"} in \code{engine_args}) the interval is on that
-link scale, and a warning of class
+or a \code{yreg} such as \code{"logistic"} in \code{engine_args}) the interval is for a
+product of paths, each on the link scale of its own model, and a warning of class
 \code{missingmed_link_scale_warning} says so once per session.
 \item \code{type = "mbco"} — \strong{D4-stacked MBCO} likelihood-ratio test of
-\eqn{H_0: a b = 0}, computed from the per-imputation datasets (MBCO does not
+\eqn{H_0: a b = 0} (with an \code{X:M} term, \eqn{a = 0} or \eqn{b = \theta_3 = 0}),
+computed from the per-imputation datasets (MBCO does not
 commute with Rubin's rules; see \code{\link[=per_imputation_list]{per_imputation_list()}}). The engine is
 \code{\link[=mbco_d4]{mbco_d4()}}; see there for \code{ariv}, the branch diagnostics and the cost.
 Every imputation is refit without weights, by the algorithm of \code{\link[stats:glm]{stats::glm()}} or,
@@ -76,6 +79,11 @@ Models that regmedint cannot fit (an \code{offset()}, a removed intercept, a
 transformed outcome or a non-default link) stop before this test, in
 \code{\link[=set_md_mediation]{set_md_mediation()}} or \code{\link[=run]{run()}}. A fit saved by missingmed 0.11.3 or earlier
 is not checked again: call \code{\link[=run]{run()}} again.
+The test uses no standard errors. If the fit has robust ones (\code{se_type = "sandwich"}
+in \code{fit_args}, or a robust \code{se} for lavaan), a warning of class
+\code{missingmed_mbco_robust_se_warning} says that the test ignores them; the result is the
+same as without them. There is no warning with \code{variance = "by_treatment"} if both models
+are normal.
 At least two imputations are required. It also works for
 \code{engine = "lavaan"} fits (including a latent mediator), with medfit doing
 the refits: the tested paths are the structural regressions \code{mediator ~ treatment} and \code{outcome ~ mediator}. Only \code{estimator = "ML"} (the default)
@@ -90,7 +98,8 @@ null likelihood can be pooled and the warning names the dataset and
 the affected null. An escaping fit error stops inference.
 SEM MBCO refits with medfit; \code{\link[=run]{run()}} still uses lavaan. MBCO ignores
 \code{std.lv}, \code{std.ov = FALSE}, \code{fixed.x}, \code{conditional.x}, \code{meanstructure},
-\code{information}, \code{missing}, \code{se} and \code{test}, and always uses \code{fixed_x = FALSE}.
+\code{information}, \code{missing}, \code{se} (with a warning if it is robust) and \code{test}, and
+always uses \code{fixed_x = FALSE}.
 \code{std.ov = TRUE} is refused because standardizing observed variables can
 change equality-constrained models; this restriction applies to SEM MBCO.
 All other options (including \code{control}, \verb{auto.*} and \code{likelihood}) are
@@ -102,6 +111,28 @@ one warning that inherits their condition classes. A handler that muffles
 one of those classes muffles the entire combined warning.
 }
 }
+\section{The mediated interaction (\code{int_med})}{
+
+In a model with an \code{X:M} term, \code{effect = "int_med"} gives the interval for \eqn{a \theta_3},
+for a one-unit increase in the treatment. With normal models it is the mediated interaction of
+VanderWeele (2014): the part of the indirect effect that comes from the interaction, or the
+total natural indirect effect (\code{treatment_level = 1}) minus the pure one
+(\code{treatment_level = 0}). With a \code{yreg} such as \code{"logistic"} it is the same product of
+coefficients on the link scale, which need not equal that difference.
+
+It does not depend on where the treatment has its zero, if the intercepts and main effects of
+both models are estimated freely. It does depend on the unit of the treatment: with the treatment
+in half units it is a quarter as large.
+
+The draws are those of the next section, for \eqn{a} and \eqn{\theta_3}. In a simulation with
+the mediator missing for about a third of the cases, 5 or 20 imputations and \code{n} of 100 or 300,
+95\% intervals covered the true value in 94.5\% to 100\% of datasets. For the positive
+effects simulated, most misses were intervals that ended below the true value.
+\code{Estimate} is the mean of the simulated products under normal draws. Apart from simulation error
+that is \eqn{a \theta_3} plus the pooled covariance of the two, so it can differ from the
+\code{int_med} row of \code{\link[=pool]{pool()}}.
+}
+
 \section{Draws for the Monte Carlo interval}{
 
 With few imputations and many missing values, the pooled standard errors are
@@ -146,6 +177,11 @@ fit <- run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
 r <- infer(fit, type = "mbco", ariv = "fixed")
 r
 r[["p"]]
+}
+\references{
+VanderWeele, T. J. (2014). A unification of mediation and interaction: a
+4-way decomposition. \emph{Epidemiology}, \emph{25}(5), 749--761.
+\doi{10.1097/EDE.0000000000000121}
 }
 \seealso{
 \code{\link[=run]{run()}}, \code{\link[=pool]{pool()}}, \code{\link[=per_imputation_list]{per_imputation_list()}}, \code{\link[=mbco_d4]{mbco_d4()}}

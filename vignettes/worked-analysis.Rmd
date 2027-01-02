@@ -330,6 +330,14 @@ effect and `0` the pure natural indirect effect. In these data there is no
 true interaction, so the two intervals overlap heavily. `treatment_level` is
 required here so the estimand is always stated.
 
+The difference between the two effects is the mediated interaction, `a * theta3`. It has its own
+interval, which does not need a treatment level:
+
+```{r}
+set.seed(3)
+infer(fit_xm, type = "mc", effect = "int_med")$CI
+```
+
 ## Sensitivity analysis with the MBCO test
 
 `sensitivity_mnar()` can run the D4-MBCO test at every shift. `ariv` has the

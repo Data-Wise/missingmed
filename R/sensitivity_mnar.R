@@ -20,6 +20,11 @@
 #'   `post` shift below -- for a constant delta the two give identical draws.
 #' * `"logreg"` (a binary target): delegated to `mnar.logreg`, which offsets
 #'   the imputation model's linear predictor -- delta on the **log-odds** scale.
+#'   For a 0/1 or logical target a positive delta makes 1 or `TRUE` more likely, and for a factor
+#'   its second level, if it is ordered or its levels are in alphabetical order. If not, `mice` may
+#'   apply delta to the first level of an unordered factor. Such a mediator is refused (except with
+#'   `engine = "lavaan"`); for any other such target, check that `msp` rises with delta (`msp`
+#'   is for the first target only, so put that variable first).
 #' * anything else continuous (`pmm`, `norm.nob`, `cart`, ...), and `norm` with
 #'   a numeric `delta`: the drawn values are shifted through `mice`'s `post`
 #'   argument, delta in raw units.
@@ -73,6 +78,7 @@
 #'   for `engine = "glm"` and for `engine = "lavaan"` (maximum likelihood only,
 #'   see [infer()]). If a refit does not converge at a rung, the sweep stops by
 #'   default and the error names the rung and its delta (see `on_error`).
+#'   `"mbco"` ignores robust standard errors, with one warning for the sweep.
 #' @param seed Integer seed pinned across rungs. Defaults to the seed stored in
 #'   the `mids` object, or `20260822L` when that is `NA`. A fractional value is
 #'   truncated, as [set.seed()] does, and the result records the integer used.
@@ -136,6 +142,11 @@ sensitivity_mnar <- function(object, delta, target = NULL,
                              ariv = c("fixed", "own"),
                              on_error = c("stop", "continue"), ...,
                              draws = c("t", "normal")) {
+  if ("effect" %in% ...names() ||
+    (S7::S7_inherits(object, MDMediationData) && "effect" %in% names(object@fit_args))) {
+    stop("`sensitivity_mnar()` has no argument `effect`: it repeats the analysis of the indirect effect.",
+      call. = FALSE)
+  }
   on_error <- match.arg(on_error)
   # missing() is only reliable before an argument is reassigned. `level` is not
   # listed: under "mbco" it still sets the test size for the tipping point.
@@ -288,6 +299,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
     }
   }
   scales <- ifelse(mechanism == "mnar.logreg", "logodds", "raw")
+  .mnar_check_levels(mids, targets[mechanism == "mnar.logreg"], object)
   for (v in targets[meth == "pmm"]) {
     message(
       "sensitivity_mnar(): target '", v, "' is imputed by 'pmm'. ",
@@ -314,6 +326,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
   failed <- rep(NA_character_, nrow(grid))
   msp <- numeric(nrow(grid))
   few_warned <- FALSE
+  robust_ignored <- FALSE
   for (i in seq_len(nrow(grid))) {
     imp_i <- .mnar_reimpute(mids, grid[i, , drop = FALSE], seed)
     .mnar_check_finite(imp_i, targets, i, grid[i, , drop = FALSE])
@@ -341,7 +354,14 @@ sensitivity_mnar <- function(object, delta, target = NULL,
             }
           )
         } else {
-          infer(fit_i, type = "mbco", ariv = ariv)
+          # One warning for the sweep, raised below.
+          withCallingHandlers(
+            infer(fit_i, type = "mbco", ariv = ariv),
+            missingmed_mbco_robust_se_warning = function(w) {
+              robust_ignored <<- TRUE
+              rlang::cnd_muffle(w)
+            }
+          )
         }
       },
       error = function(e) {
@@ -361,6 +381,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
       rungs[[i]] <- res_i
     }
   }
+  if (robust_ignored) .warn_mbco_robust_se()
   if (!all(is.na(failed))) {
     n_bad <- sum(!is.na(failed))
     if (n_bad == nrow(grid)) {
@@ -581,6 +602,24 @@ sensitivity_mnar <- function(object, delta, target = NULL,
 # A delta as a NARFCS `ums` string. Never scientific notation: parse.ums()
 # reads "1e-05" as two intercept terms and errors.
 .mnar_ums <- function(x) format(x, digits = 15, scientific = FALSE)
+
+# mice usually, but not always, sorts the levels of an unordered factor by the
+# alphabet before mnar.logreg adds the offset (mice:::augment), so for levels such
+# as c("no", "maybe") a positive delta can act on the first one. run() codes the
+# second level of a factor mediator as 1, so such a mediator is refused. Other
+# targets keep the behavior of mice. `<` also refuses two names that the locale
+# sorts as equal: mice then puts the one first that comes first in the data.
+.mnar_check_levels <- function(mids, targets, object) {
+  x <- mids$data[[object@mediator]]
+  if (!object@mediator %in% targets || object@engine == "lavaan" || !is.factor(x) ||
+    is.ordered(x) || isTRUE(levels(x)[1L] < levels(x)[2L])) {
+    return(invisible(TRUE))
+  }
+  stop("The levels of the mediator '", object@mediator, "' (", paste0("\"", levels(x), "\"", collapse = ", "),
+    ") are not in alphabetical order, and mice may then apply delta to the first level instead of the ",
+    "second. Rename the levels so that the second one also comes last in the alphabet, or code ",
+    "the mediator 0/1, and impute again with method \"logreg\".", call. = FALSE)
+}
 
 # TRUE when `mids` was joined with mice::rbind(). It then stores the settings of
 # its first part only, so .mnar_reimpute() cannot repeat the separate

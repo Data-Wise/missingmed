@@ -114,6 +114,12 @@ mids_of <- function(d, ...) suppressWarnings(mice::mice(d, m = 2, printFlag = FA
 glm_md <- function(data, formula_y = Y ~ X + M + C, formula_m = M ~ X + C, ...) {
   set_md_mediation(data, formula_y, formula_m, treatment = "X", mediator = "M", ...)
 }
+# `imp` with a yes/no mediator of the type that `as` makes.
+binary_m <- function(as) {
+  b <- imp
+  b$data$M <- as(factor(ifelse(b$data$M > 0, "yes", "no")))
+  b
+}
 lav_md <- function(fit_args = list()) {
   set_md_mediation(imp, model = LMOD, treatment = "X", mediator = "M", outcome = "Y",
     engine = "lavaan", fit_args = fit_args)
@@ -163,7 +169,7 @@ triggers <- list(
     b <- mids_of(transform(dm, Y = as.numeric(Y > 0)))
     warn_of(infer(run(glm_md(b, family_y = binomial())), type = "mc", n.mc = 500))
   },
-  "is NA, so the indirect effect has no interval" = function() {
+  "has no interval. A coefficient is NA" = function() {
     a <- mids_of(transform(dm, X2 = X))
     msg_of(infer(run(glm_md(a, Y ~ X2 + X + M, M ~ X2 + X)), type = "mc", n.mc = 500))
   },
@@ -209,6 +215,24 @@ triggers <- list(
   "did not converge on imputation" = function() {
     # An observed model can converge in one iteration; a latent one cannot.
     msg_of(run(lat_md_of(list(control = list(iter.max = 1)))))
+  },
+  "is a character column" = function() msg_of(glm_md(binary_m(as.character))),
+  "only a factor with two levels can be a mediator" = function() {
+    msg_of(glm_md(binary_m(function(f) factor(f, levels = c("no", "yes", "unused")))))
+  },
+  "so its model must be binomial" = function() msg_of(glm_md(binary_m(identity))),
+  "needs a numeric mediator and normal models" = function() msg_of(glm_md(binary_m(identity), Y ~ X * M + C)),
+  "needs a treatment-by-mediator interaction" = function() {
+    msg_of(infer(run(glm_md(imp)), type = "mc", effect = "int_med"))
+  },
+  "does not depend on the treatment level" = function() {
+    msg_of(infer(run(glm_md(imp, Y ~ X * M + C)), effect = "int_med", treatment_level = 1))
+  },
+  "does not test `int_med`" = function() {
+    msg_of(infer(run(glm_md(imp, Y ~ X * M + C)), type = "mbco", effect = "int_med"))
+  },
+  "does not use the robust standard errors" = function() {
+    warn_of(infer(run(glm_md(imp, fit_args = list(se_type = "sandwich"))), type = "mbco"))
   },
   "model did not converge" = function() {
     msg_of(mbco_d4(list(sep[[1]], sep[[2]], sep[[1]]), Y ~ M + X, M ~ X,

@@ -16,11 +16,12 @@
 #'   \eqn{a} and \eqn{b + \theta_3 x}, and the second path has the degrees of
 #'   freedom of that sum.
 #'   With a non-identity link (`family_m` or `family_y` binomial, poisson, ...,
-#'   or a `yreg` such as `"logistic"` in `engine_args`) the interval is on that
-#'   link scale, and a warning of class
+#'   or a `yreg` such as `"logistic"` in `engine_args`) the interval is for a
+#'   product of paths, each on the link scale of its own model, and a warning of class
 #'   `missingmed_link_scale_warning` says so once per session.
 #' * `type = "mbco"` — **D4-stacked MBCO** likelihood-ratio test of
-#'   \eqn{H_0: a b = 0}, computed from the per-imputation datasets (MBCO does not
+#'   \eqn{H_0: a b = 0} (with an `X:M` term, \eqn{a = 0} or \eqn{b = \theta_3 = 0}),
+#'   computed from the per-imputation datasets (MBCO does not
 #'   commute with Rubin's rules; see [per_imputation_list()]). The engine is
 #'   [mbco_d4()]; see there for `ariv`, the branch diagnostics and the cost.
 #'   Every imputation is refit without weights, by the algorithm of [stats::glm()] or,
@@ -34,6 +35,11 @@
 #'   transformed outcome or a non-default link) stop before this test, in
 #'   [set_md_mediation()] or [run()]. A fit saved by missingmed 0.11.3 or earlier
 #'   is not checked again: call [run()] again.
+#'   The test uses no standard errors. If the fit has robust ones (`se_type = "sandwich"`
+#'   in `fit_args`, or a robust `se` for lavaan), a warning of class
+#'   `missingmed_mbco_robust_se_warning` says that the test ignores them; the result is the
+#'   same as without them. There is no warning with `variance = "by_treatment"` if both models
+#'   are normal.
 #'   At least two imputations are required. It also works for
 #'   `engine = "lavaan"` fits (including a latent mediator), with medfit doing
 #'   the refits: the tested paths are the structural regressions `mediator ~
@@ -49,7 +55,8 @@
 #'   the affected null. An escaping fit error stops inference.
 #'   SEM MBCO refits with medfit; [run()] still uses lavaan. MBCO ignores
 #'   `std.lv`, `std.ov = FALSE`, `fixed.x`, `conditional.x`, `meanstructure`,
-#'   `information`, `missing`, `se` and `test`, and always uses `fixed_x = FALSE`.
+#'   `information`, `missing`, `se` (with a warning if it is robust) and `test`, and
+#'   always uses `fixed_x = FALSE`.
 #'   `std.ov = TRUE` is refused because standardizing observed variables can
 #'   change equality-constrained models; this restriction applies to SEM MBCO.
 #'   All other options (including `control`, `auto.*` and `likelihood`) are
@@ -59,6 +66,26 @@
 #'   regressions are refused. SEM refit notices name the affected datasets in
 #'   one warning that inherits their condition classes. A handler that muffles
 #'   one of those classes muffles the entire combined warning.
+#'
+#' @section The mediated interaction (`int_med`):
+#' In a model with an `X:M` term, `effect = "int_med"` gives the interval for \eqn{a \theta_3},
+#' for a one-unit increase in the treatment. With normal models it is the mediated interaction of
+#' VanderWeele (2014): the part of the indirect effect that comes from the interaction, or the
+#' total natural indirect effect (`treatment_level = 1`) minus the pure one
+#' (`treatment_level = 0`). With a `yreg` such as `"logistic"` it is the same product of
+#' coefficients on the link scale, which need not equal that difference.
+#'
+#' It does not depend on where the treatment has its zero, if the intercepts and main effects of
+#' both models are estimated freely. It does depend on the unit of the treatment: with the treatment
+#' in half units it is a quarter as large.
+#'
+#' The draws are those of the next section, for \eqn{a} and \eqn{\theta_3}. In a simulation with
+#' the mediator missing for about a third of the cases, 5 or 20 imputations and `n` of 100 or 300,
+#' 95% intervals covered the true value in 94.5% to 100% of datasets. For the positive
+#' effects simulated, most misses were intervals that ended below the true value.
+#' `Estimate` is the mean of the simulated products under normal draws. Apart from simulation error
+#' that is \eqn{a \theta_3} plus the pooled covariance of the two, so it can differ from the
+#' `int_med` row of [pool()].
 #'
 #' @section Draws for the Monte Carlo interval:
 #' With few imputations and many missing values, the pooled standard errors are
@@ -98,16 +125,18 @@
 #'   constrained fit chose; `"own"` uses each imputation's own winning branch,
 #'   matches the `D4` and `r4` of missingmed 0.4.0 on full-rank designs, and
 #'   can be liberal at high missingness; see [mbco_d4()]),
-#'   and `treatment_level` (for `"mc"` on a model with an `X:M` term, and
-#'   only there: the treatment level \eqn{x} at which the indirect effect
+#'   and `treatment_level` (for `"mc"` with `effect = "indirect"` on a model with an
+#'   `X:M` term, and only there: the treatment level \eqn{x} at which the indirect effect
 #'   \eqn{a (b + \theta_3 x)} is evaluated, that is, the effect of a one-unit
 #'   increase in X through M with X held at \eqn{x} in the outcome model. For
 #'   a 0/1 treatment, `1` gives the total natural indirect effect and `0` the
-#'   pure natural indirect effect. Required for such models; an error
-#'   otherwise), `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must be
+#'   pure natural indirect effect. Required there; otherwise an error, or for `"mbco"`
+#'   ignored with a warning), `draws` (for `"mc"`: `"t"` (default) or `"normal"`; must be
 #'   named), and `variance` (for `"mbco"`, except with lavaan models: `"equal"` (default) or
 #'   `"by_treatment"`, one error variance per treatment group; must be named; see
-#'   [mbco_d4()]). Any other argument is an error, so a misspelled one (say
+#'   [mbco_d4()]), and `effect` (for `"mc"`: `"indirect"` (default) or, for a model with an
+#'   `X:M` term, `"int_med"`, the mediated interaction \eqn{a \theta_3}; must be named, and
+#'   `"int_med"` takes no `treatment_level`). Any other argument is an error, so a misspelled one (say
 #'   `conf.level`) is not silently dropped.
 #' @return For `"mc"`, the list returned by [RMediation::ci_mediation_data()]
 #'   (`CI`, `Estimate`, `SE`, `MC.Error`); for a model with an `X:M` term, the
@@ -115,6 +144,9 @@
 #'   For `"mbco"`, an [MbcoMIResult]: the named numeric `c(D4, p, r4, nu, d_S)`
 #'   (index it with `r["p"]` or `r[["p"]]`) with the branch diagnostics as
 #'   properties.
+#' @references VanderWeele, T. J. (2014). A unification of mediation and interaction: a
+#'   4-way decomposition. *Epidemiology*, *25*(5), 749--761.
+#'   \doi{10.1097/EDE.0000000000000121}
 #' @seealso [run()], [pool()], [per_imputation_list()], [mbco_d4()]
 #' @examples
 #' set.seed(1)
@@ -141,7 +173,8 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
                                               ariv = c("fixed", "own"),
                                               treatment_level = NULL, ...,
                                               draws = c("t", "normal"),
-                                              variance = c("equal", "by_treatment")) {
+                                              variance = c("equal", "by_treatment"),
+                                              effect = c("indirect", "int_med")) {
   # missing() is only reliable before an argument is reassigned, so read it first.
   supplied <- c(level = !missing(level), n.mc = !missing(n.mc),
     treatment_level = !missing(treatment_level), draws = !missing(draws),
@@ -150,14 +183,17 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   ariv <- match.arg(ariv)
   variance <- match.arg(variance)
   draws <- match.arg(draws)
+  effect <- match.arg(effect)
   .check_infer_dots(...)
+  xm <- length(object@per_imputation) > 0L && .has_xm(object@per_imputation[[1L]])
+  .check_effect(effect, type, xm, treatment_level)
   .warn_ignored(supplied, type)
   # NULL (not 0.95) is the default so that "unspecified" is distinguishable from
   # "specified as 0.95": an explicit level= still wins, and otherwise the level
   # the user set once on the data object is honoured instead of ignored.
   level <- level %||% object@conf_level
   if (type == "mc") {
-    return(.mc_interval(pool(object), level, n.mc, treatment_level, draws))
+    return(.mc_interval(pool(object), level, n.mc, treatment_level, draws, effect))
   }
   # mbco: D4-stacked over the per-imputation datasets
   src <- object@source
@@ -171,20 +207,112 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   }
   if (!identical(object@engine, "lavaan")) .check_mbco_fit_args(src@fit_args)
   if (identical(object@engine, "regmedint")) .check_mbco_engine_args(src)
-  implist <- mice::complete(src@data, action = "all")
   if (identical(object@engine, "lavaan")) {
     if (variance != "equal") {
       stop("`variance = \"by_treatment\"` is not available for lavaan models.", call. = FALSE)
     }
-    return(.mm_d4_pool(implist, .mm_sem_provider(
+    r <- .mm_d4_pool(mice::complete(src@data, action = "all"), .mm_sem_provider(
       src@model, src@treatment, src@mediator, src@outcome, src@fit_args
-    ), ariv))
+    ), ariv)
+    if (.robust_se_asked(src@fit_args, "lavaan")) .warn_mbco_robust_se()
+    return(r)
   }
-  .mm_d4_mbco(implist,
+  # The data that run() fitted; without an intercept a factor is another model.
+  # A fit saved by missingmed 0.14.1 or earlier can hold the factor itself.
+  fits <- object@per_imputation
+  implist <- if (length(fits) && is.factor(fits[[1L]]@data[[src@mediator]])) {
+    mice::complete(src@data, action = "all")
+  } else {
+    .completed_01(src)
+  }
+  if (.has_logical_mediator(src)) .check_fitted_mediator(fits, implist, src@mediator)
+  r <- .mm_d4_mbco(implist,
     .expand_dot(src@formula_y, src@original_data),
     .expand_dot(src@formula_m, src@original_data),
     src@family_y, src@family_m, src@treatment, src@mediator, ariv = ariv, variance = variance,
     observed = src@original_data)
+  if (.robust_se_asked(src@fit_args, object@engine)) {
+    fams <- lapply(list(src@family_m, src@family_y), .mm_family)
+    normal <- vapply(fams, function(f) identical(f$family, "gaussian"), NA)
+    if (variance == "equal") {
+      .warn_mbco_robust_se(by_treatment = .by_treatment_runs(src, implist, fams))
+    } else if (!all(normal)) {
+      .warn_mbco_robust_se(grouped = TRUE)
+    }
+  }
+  r
+}
+
+# A saved fit of a logical mediator must hold the values that are tested now:
+# mice before 3.20.0 completed such a column differently.
+.check_fitted_mediator <- function(fits, implist, mediator) {
+  for (i in seq_along(fits)) {
+    used <- fits[[i]]@data
+    if (!isTRUE(all.equal(as.numeric(used[[mediator]]), implist[[i]][rownames(used), mediator]))) {
+      stop("This fit used other values of the logical mediator '", mediator, "' than its imputations give ",
+        "now. Fit it with run() again before the MBCO test.", call. = FALSE)
+    }
+  }
+}
+
+# Did `fit_args` ask for robust standard errors? The MBCO test ignores them. For
+# medfit's engines the argument name and its value match partially, as in the
+# call to fit_mediation(). lavaan reads `se` in any case, "sandwich" included.
+.robust_se_asked <- function(fit_args, engine) {
+  nms <- as.character(names(fit_args))
+  if (!length(nms)) return(FALSE)
+  se <- if (identical(engine, "lavaan")) {
+    fit_args[.lav_key(nms) %in% "se"]
+  } else {
+    # As R does: an exact name wins, and only arguments before `...` match partially.
+    args <- names(formals(fit_mediation))
+    args <- args[seq_len(match("...", args, nomatch = length(args) + 1L) - 1L)]
+    exact <- nms %in% "se_type"
+    fit_args[if (any(exact)) exact else args[pmatch(nms, args, duplicates.ok = TRUE)] %in% "se_type"]
+  }
+  if (!length(se)) return(FALSE)
+  se <- se[[1L]]
+  if (!is.character(se) || length(se) != 1L || is.na(se) || !nzchar(se)) return(FALSE)
+  if (identical(engine, "lavaan")) {
+    grepl("^robust|^sandwich$", tolower(se))
+  } else {
+    startsWith("sandwich", se)
+  }
+}
+
+# Would `variance = "by_treatment"` accept this model? Asks its own checks.
+.by_treatment_runs <- function(src, implist, fams) {
+  tryCatch(
+    suppressWarnings(.mm_check_groups(implist,
+      .expand_dot(src@formula_y, src@original_data),
+      .expand_dot(src@formula_m, src@original_data),
+      family_y = fams[[2L]], family_m = fams[[1L]], by = src@treatment,
+      observed = src@original_data)),
+    error = function(e) FALSE
+  )
+}
+
+# Raised after the test has succeeded, on every call. sensitivity_mnar() catches
+# the class and raises one for the sweep. `by_treatment`: name that option;
+# `grouped`: it is in use, and one model is not normal.
+.warn_mbco_robust_se <- function(by_treatment = FALSE, grouped = FALSE) {
+  rlang::warn(
+    c(
+      paste("The MBCO test does not use the robust standard errors that were requested.",
+        "It is a likelihood-ratio test and assumes that the models are right, including a",
+        if (grouped) "constant error variance within each treatment group" else "constant error variance",
+        "in a normal model."),
+      i = paste("For inference with robust standard errors, fit with run() and use the Monte Carlo",
+        "interval, infer(type = \"mc\"). With an X:M term it also needs `treatment_level`, and is",
+        "for the effect at that level."),
+      i = if (by_treatment) {
+        paste("To allow a different error variance in each treatment group, use",
+          "variance = \"by_treatment\". It does not cover a variance that changes within a group,",
+          "and it stops if a model fits a group exactly.")
+      }
+    ),
+    class = "missingmed_mbco_robust_se_warning"
+  )
 }
 
 # MBCO refits every imputation as bare stats::glm() does, so a fit_args entry that
@@ -287,9 +415,12 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
                                                  level = NULL, n.mc = 1e5,
                                                  treatment_level = NULL, ...,
-                                                 draws = c("t", "normal")) {
+                                                 draws = c("t", "normal"),
+                                                 effect = c("indirect", "int_med")) {
   type <- match.arg(type)
   draws <- match.arg(draws)
+  effect <- match.arg(effect)
+  .check_effect(effect, type, .has_xm(object@pooled), treatment_level)
   level <- level %||% object@conf_level
   if (type == "mbco") {
     stop("MBCO does not commute with Rubin's rules; it needs the per-imputation ",
@@ -297,7 +428,30 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
       "on the pooled MDMediationResult.", call. = FALSE)
   }
   .check_infer_dots(...)
-  .mc_interval(object, level, n.mc, treatment_level, draws)
+  .mc_interval(object, level, n.mc, treatment_level, draws, effect)
+}
+
+# `effect = "int_med"` where it has no meaning. MBCO tests the whole indirect
+# effect, and its p-value next to a request for the mediated interaction would be
+# read as a test of that. Called before any warning.
+.check_effect <- function(effect, type, has_xm, treatment_level) {
+  if (!identical(effect, "int_med")) return(invisible(TRUE))
+  if (identical(type, "mbco")) {
+    stop("The MBCO test does not test `int_med`: its null is that the whole ",
+      "indirect effect is zero. Use type = \"mc\" for an interval for `int_med`.",
+      call. = FALSE
+    )
+  }
+  if (!has_xm) {
+    stop("`effect = \"int_med\"` needs a treatment-by-mediator interaction in the ",
+      "outcome model (`Y ~ X * M + ...`). This model has none, so its mediated ",
+      "interaction is 0.", call. = FALSE)
+  }
+  if (!is.null(treatment_level)) {
+    stop("`int_med` does not depend on the treatment level: it is a * theta3. ",
+      "Drop `treatment_level`.", call. = FALSE)
+  }
+  invisible(TRUE)
 }
 
 # infer()'s `...` exists only because the S7 generic needs it. Anything that
@@ -332,7 +486,8 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   nms[is.na(nms) | !nzchar(nms)] <- "<unnamed>"
   stop("Unused argument", if (length(nms) > 1L) "s", " in `infer()`: ",
     paste0("`", nms, "`", collapse = ", "), ". The arguments are `type`, ",
-    "`level`, `n.mc`, `treatment_level`, `draws` and, for an MDMediationFit, `ariv` and `variance`.",
+    "`level`, `n.mc`, `treatment_level`, `draws`, `effect` and, for an MDMediationFit, ",
+    "`ariv` and `variance`.",
     call. = FALSE
   )
 }
@@ -358,7 +513,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
 # run() refuses an X:M term unless both families are Gaussian with an identity
 # link, but a regmedint `yreg` can still make the outcome model nonlinear
 # (#143), so `outcome_link` stands in for the missing slot.
-.warn_link_scale <- function(pooled, outcome_link = "identity") {
+.warn_link_scale <- function(pooled, outcome_link = "identity", effect = "indirect") {
   link_of <- function(slot, missing = "identity") {
     if (!S7::prop_exists(pooled, slot)) return(missing)
     f <- S7::prop(pooled, slot)
@@ -369,9 +524,11 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   if (!length(off)) return(invisible(NULL))
   rlang::warn(
     c(
-      paste0("The indirect effect is on the link scale: ",
+      paste0(if (effect == "int_med") "`int_med`" else "The indirect effect",
+        " is on the link scale: ",
         paste0(names(off), " model link = \"", off, "\"", collapse = ", "), "."),
-      i = paste("a*b and its interval are products of link-scale coefficients,",
+      i = paste(if (effect == "int_med") "a * theta3" else "a*b",
+        "and its interval are products of link-scale coefficients,",
         "not a difference in probabilities or means."),
       i = "See https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models"
     ),
@@ -389,7 +546,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   )
 }
 
-.mc_interval <- function(object, level, n.mc, treatment_level, draws) {
+.mc_interval <- function(object, level, n.mc, treatment_level, draws, effect = "indirect") {
   pooled <- object@pooled
   # RMediation accepts level 0 and 1 (a zero-width interval, and the range of
   # the draws) and fails obscurely on n.mc = 1, so both are checked here.
@@ -401,17 +558,18 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
     n.mc < 2 || n.mc != round(n.mc)) {
     stop("`n.mc` must be a single whole number of at least 2.", call. = FALSE)
   }
-  .warn_link_scale(pooled, .outcome_link(object))
   is_int <- .has_xm(pooled)
+  int_med <- identical(effect, "int_med")
+  .warn_link_scale(pooled, .outcome_link(object), effect)
   # An aliased path coefficient (its predictor collinear with others, or
   # constant, in some imputation) pools to NA, and RMediation then fails
   # inside eigen(). Only the terms the interval uses matter.
-  keep <- c("a", "b", if (is_int) "theta3")
+  keep <- if (int_med) c("a", "theta3") else c("a", "b", if (is_int) "theta3")
   bad <- keep[is.na(pooled@estimates[keep]) |
     is.na(diag(pooled@vcov)[keep])]
   if (length(bad)) {
     stop("The pooled ", paste0("`", bad, "`", collapse = ", "), " is NA, so ",
-      "the indirect effect has no interval. A coefficient is NA when its ",
+      if (int_med) "`int_med`" else "the indirect effect", " has no interval. A coefficient is NA when its ",
       "predictor is aliased (collinear with other predictors, or constant) ",
       "in at least one imputation; see the tidy table from pool().",
       call. = FALSE
@@ -431,6 +589,22 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
     .warn_few_imputations(object@m)
     return(.ci_pooled(pooled, level = level, type = "MC", n.mc = n.mc,
       df = .mc_paths(object)$df))
+  }
+  if (int_med) {
+    # The mediated interaction (VanderWeele, 2014) is the product of two
+    # coefficients, each with its own row in the pool() table.
+    p <- list(est = pooled@estimates[keep], vcov = pooled@vcov[keep, keep, drop = FALSE])
+    df <- list()
+    if (draws == "t") {
+      .check_rmediation_df()
+      .warn_few_imputations(object@m)
+      p <- .mc_paths(object, int_med = TRUE)
+      df <- list(df = p$df)
+    }
+    r <- do.call(RMediation::ci, c(list(p$est, Sigma = p$vcov, quant = ~ a * theta3,
+      alpha = 1 - level, type = "MC", n.mc = n.mc), df))
+    return(list(CI = r[[1L]], Estimate = r$Estimate, SE = r$SE, MC.Error = r$MCError,
+      Estimand = "a * theta3"))
   }
   if (is.null(treatment_level)) {
     stop("The outcome model has a treatment-by-mediator interaction, so the ",
@@ -465,7 +639,8 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
 
 # The two paths whose product is the indirect effect: a, and b (x = NULL) or the
 # sum b + theta3 * x (an X:M model). Estimates, total covariance and Rubin df.
-.mc_paths <- function(object, x = NULL) {
+# For `int_med` they are a and theta3, and b is not read.
+.mc_paths <- function(object, x = NULL, int_med = FALSE) {
   tt <- object@tidy_table
   if (is.null(tt$df)) {
     stop("This pooled result has no degrees of freedom (it was made by an old ",
@@ -473,6 +648,11 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
       "draws = \"normal\".", call. = FALSE)
   }
   est <- object@pooled@estimates
+  if (int_med) {
+    keep <- c("a", "theta3")
+    return(.mc_check_df(list(est = est[keep], vcov = object@cov_total[keep, keep, drop = FALSE],
+      df = c(a = tt$df[tt$term == "a"], theta3 = tt$df[tt$term == "theta3"]))))
+  }
   df <- c(a = tt$df[tt$term == "a"], b = tt$df[tt$term == "b"])
   keep <- c("a", "b", if (!is.null(x)) "theta3")
   # Rows: the two paths; columns: the coefficients they are made of.
@@ -491,9 +671,14 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
     lambda <- (1 + 1 / m) * form(object@cov_between)["b", "b"] / vcov["b", "b"]
     df[["b"]] <- if (m == 1) dfcom else .rubin_df(lambda, m, dfcom)
   }
+  .mc_check_df(list(est = drop(J %*% est[keep]), vcov = vcov, df = df))
+}
+
+.mc_check_df <- function(paths) {
+  df <- paths$df
   # A path fixed in a lavaan model (`Y ~ 1*M`) has no variance, so no df: it is
   # a constant, which Inf leaves alone.
-  df[diag(vcov) == 0] <- Inf
+  df[diag(paths$vcov) == 0] <- Inf
   bad <- names(df)[is.na(df) | df <= 0]
   if (length(bad)) {
     stop("The pooled result has no degrees of freedom for ",
@@ -501,7 +686,8 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
       "table. Use draws = \"normal\" for an interval that does not need them.",
       call. = FALSE)
   }
-  list(est = drop(J %*% est[keep]), vcov = vcov, df = df)
+  paths$df <- df
+  paths
 }
 
 # Rubin's df can be close to 1 with so few imputations, and the t intervals are

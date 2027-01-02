@@ -271,3 +271,265 @@ test_that("t draws from 2 to 4 imputations warn, once per call", {
   expect_identical(n_warn(sens()), 1L)
   expect_identical(n_warn(sens(draws = "normal")), 0L)
 })
+
+# ---- effect = "int_med" (SPEC-release-0.15.0-2027-01-01.md, change B) --------
+
+# The paths a and theta3 from lm() and mice::pool.scalar(), as in ref_paths().
+ref_int_med <- function(imp) {
+  E <- t(vapply(mice::complete(imp, "all"), function(d) {
+    c(summary(lm(M ~ X + C, d))$coefficients["X", 1:2],
+      summary(lm(Y ~ X * M + C, d))$coefficients["X:M", 1:2])
+  }, numeric(4)))
+  n <- nrow(imp$data)
+  pa <- mice::pool.scalar(E[, 1], E[, 2]^2, n = n, k = 3)
+  pt <- mice::pool.scalar(E[, 3], E[, 4]^2, n = n, k = 5)
+  se <- sqrt(c(pa$t, pt$t))
+  list(est = c(pa$qbar, pt$qbar), se = se, df = c(pa$df, pt$df),
+    r = (1 + 1 / imp$m) * cov(E[, 1], E[, 3]) / prod(se))
+}
+im <- function(object, ..., n.mc = 1e4) infer(object, type = "mc", effect = "int_med", n.mc = n.mc, ...)
+
+test_that("the int_med interval has the tail areas of t paths a and theta3", {
+  skip_if_no_mc_df()
+  # Few df, all different, and correlated paths, so that a wrong one shows.
+  x <- mk(xm = TRUE, n = 60, seed = 260)
+  ref <- ref_int_med(x$imp)
+  res <- pool(x$fit)
+  tt <- res@tidy_table
+  df_of <- function(term) tt$df[tt$term == term]
+  dfs <- vapply(c("a", "b", "theta3", "int_med"), df_of, 0)
+  expect_lt(max(dfs[c("a", "theta3")]), 15)
+  expect_gt(min(abs(diff(sort(dfs)))), 1)
+  expect_gt(abs(ref$r), 0.2)
+  expect_equal(unname(dfs[c("a", "theta3")]), ref$df)
+  expect_equal(df_of("theta3"), df_of("y_X:M"))
+
+  set.seed(31)
+  r <- im(x$fit, n.mc = N_MC)
+  expect_named(r, c("CI", "Estimate", "SE", "MC.Error", "Estimand"))
+  expect_identical(r$Estimand, "a * theta3")
+  expect_lt(tail_z(r$CI, ref, N_MC), 5)
+  for (wrong in list(list(df = c(Inf, Inf)), list(df = rev(ref$df)), list(r = 0),
+    list(df = unname(dfs[c("a", "b")])), list(df = unname(dfs[c("a", "int_med")])))) {
+    expect_gt(tail_z(r$CI, modifyList(ref, wrong), N_MC), 6)
+  }
+  # The mean and SD of a product of normals.
+  v <- ref$se^2
+  cv <- ref$r * prod(ref$se)
+  expect_equal(r$Estimate, prod(ref$est) + cv, tolerance = 0.02)
+  expect_equal(r$SE, sqrt(ref$est[1]^2 * v[2] + ref$est[2]^2 * v[1] + prod(v) + cv^2 +
+    2 * prod(ref$est) * cv), tolerance = 0.02)
+  set.seed(31)
+  expect_identical(im(res, n.mc = N_MC), r)
+  set.seed(32)
+  expect_lt(tail_z(im(res, n.mc = N_MC, level = .9)$CI, ref, N_MC, level = .9), 5)
+})
+
+test_that("int_med equals RMediation::ci() on the two coefficients", {
+  skip_if_no_mc_df()
+  res <- pool(mk(xm = TRUE, n = 60, seed = 260)$fit)
+  tt <- res@tidy_table
+  k <- c("a", "theta3")
+  direct <- function(...) {
+    r <- RMediation::ci(res@pooled@estimates[k], Sigma = res@pooled@vcov[k, k],
+      quant = ~ a * theta3, alpha = .05, type = "MC", n.mc = 1e4, ...)
+    list(CI = r[[1L]], Estimate = r$Estimate, SE = r$SE, MC.Error = r$MCError)
+  }
+  set.seed(33)
+  want <- direct(df = c(a = tt$df[tt$term == "a"], theta3 = tt$df[tt$term == "theta3"]))
+  set.seed(33)
+  expect_equal(im(res)[1:4], want, tolerance = 1e-10)
+  set.seed(34)
+  want <- direct()
+  set.seed(34)
+  expect_equal(im(res, draws = "normal")[1:4], want, tolerance = 1e-10)
+})
+
+test_that("the default effect gives the result and random stream of earlier versions", {
+  skip_if_no_mc_df()
+  for (xm in c(FALSE, TRUE)) {
+    x <- mk(xm = xm)
+    fit <- x$fit
+    res <- pool(fit)
+    lev <- if (xm) 1
+    ref <- ref_paths(x$imp, lev)
+    # The RMediation call of 0.14.1, written out.
+    earlier <- function(draws) {
+      tt <- res@tidy_table
+      if (!xm) {
+        df <- if (draws == "t") list(df = c(a = tt$df[tt$term == "a"], b = tt$df[tt$term == "b"]))
+        return(do.call(RMediation::ci_mediation_data,
+          c(list(res@pooled, level = .95, type = "MC", n.mc = 1e4), df)))
+      }
+      r <- if (draws == "t") {
+        k <- c("a", "b", "theta3")
+        J <- rbind(a = c(1, 0, 0), b = c(0, 1, 1))
+        RMediation::ci(drop(J %*% res@pooled@estimates[k]), Sigma = J %*% res@cov_total[k, k] %*% t(J),
+          quant = ~ a * b, alpha = .05, type = "MC", n.mc = 1e4,
+          df = c(a = ref$df[1], b = ref$df[2]))
+      } else {
+        k <- c("a", "b", "theta3")
+        RMediation::ci(res@pooled@estimates[k], Sigma = res@pooled@vcov[k, k],
+          quant = ~ a * (b + theta3 * 1), alpha = .05, type = "MC", n.mc = 1e4)
+      }
+      list(CI = r[[1L]], Estimate = r$Estimate, SE = r$SE, MC.Error = r$MCError,
+        Estimand = "a * (b + theta3 * 1)")
+    }
+    for (draws in c("t", "normal")) {
+      set.seed(35)
+      old <- earlier(draws)
+      after <- runif(1)
+      for (object in list(fit, res)) {
+        for (effect in list(list(), list(effect = "indirect"))) {
+          set.seed(35)
+          new <- do.call(infer, c(list(object, type = "mc", n.mc = 1e4, treatment_level = lev,
+            draws = draws), effect))
+          expect_equal(new, old, tolerance = 1e-12)
+          expect_identical(runif(1), after)
+        }
+      }
+    }
+    expect_no_warning(infer(fit, type = "mbco", effect = "indirect"))
+  }
+})
+
+test_that("shifting the treatment leaves int_med alone, and its unit does not", {
+  skip_if_no_mc_df()
+  x <- mk(xm = TRUE)
+  recoded <- function(f) {
+    imp <- x$imp
+    imp$data$X <- f(imp$data$X)
+    pool(run(set_md_mediation(imp, Y ~ X * M + C, M ~ X + C, treatment = "X", mediator = "M")))
+  }
+  ci <- function(res) {
+    set.seed(36)
+    unname(im(res)$CI)
+  }
+  base <- ci(pool(x$fit))
+  expect_equal(ci(recoded(function(z) z + 3)), base, tolerance = 1e-6)
+  expect_equal(ci(recoded(function(z) z / 2)), 4 * base, tolerance = 1e-6)
+})
+
+test_that("int_med is refused where it is not defined, before any other message", {
+  x <- mk()
+  xm <- mk(xm = TRUE)
+  quiet_error <- function(expr, pattern) {
+    w <- NULL
+    e <- withCallingHandlers(tryCatch(expr, error = identity), warning = function(c) {
+      w <<- conditionMessage(c)
+      invokeRestart("muffleWarning")
+    })
+    expect_s3_class(e, "error")
+    expect_match(conditionMessage(e), pattern)
+    expect_null(w)
+  }
+  for (object in list(x$fit, pool(x$fit))) quiet_error(im(object), "needs a treatment-by-mediator interaction")
+  quiet_error(im(x$fit, ariv = "own"), "needs a treatment-by-mediator interaction")
+  quiet_error(im(xm$fit, treatment_level = 1, variance = "equal"), "does not depend on the treatment level")
+  for (object in list(xm$fit, pool(xm$fit))) {
+    quiet_error(im(object, treatment_level = 1), "does not depend on the treatment level")
+    quiet_error(infer(object, type = "mbco", effect = "int_med", level = .9), "does not test `int_med`")
+  }
+  d <- transform(x$imp$data, Y = as.integer(Y > 0))
+  imp <- mice::mice(d, m = 5, method = "norm", printFlag = FALSE, seed = 2)
+  bin <- run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M",
+    family_y = stats::binomial()))
+  rlang::local_options(rlib_warning_verbosity = "verbose")
+  quiet_error(im(bin), "needs a treatment-by-mediator interaction")
+  expect_error(infer(xm$fit, type = "mc", effect = "nde"), "should be one of")
+  # Only a named argument reaches `effect`.
+  expect_error(infer(xm$fit, "mc", .95, 1e3, "fixed", NULL, "int_med"), "Unused argument")
+  expect_error(infer(pool(xm$fit), "mc", .95, 1e3, NULL, "int_med"), "Unused argument")
+  # NULL is the default treatment level, so it is no request for one.
+  skip_if_no_mc_df()
+  expect_no_error(im(xm$fit, treatment_level = NULL))
+})
+
+test_that("only a and theta3 are read", {
+  skip_if_no_mc_df()
+  res <- pool(mk(xm = TRUE)$fit)
+  set.seed(37)
+  want <- im(res)
+  lose <- function(res, k) {
+    p <- res@pooled
+    V <- res@cov_total
+    V[k, ] <- V[, k] <- NA_real_
+    S7::props(p, check = FALSE) <- list(
+      estimates = replace(p@estimates, k, NA_real_), vcov = V)
+    S7::props(res, check = FALSE) <- list(pooled = p, cov_total = V)
+    res
+  }
+  no_b <- lose(res, "b")
+  set.seed(37)
+  expect_identical(im(no_b), want)
+  expect_error(infer(no_b, type = "mc", treatment_level = 1), "pooled `b` is NA")
+  for (k in c("a", "theta3")) expect_error(im(lose(res, k)), paste0("pooled `", k, "` is NA"))
+})
+
+test_that("a theta3 without variance is a constant, as for the other paths", {
+  skip_if_no_mc_df()
+  res <- pool(mk(xm = TRUE, n = 60, seed = 260)$fit)
+  V <- res@cov_total
+  V["theta3", ] <- V[, "theta3"] <- 0
+  p <- res@pooled
+  S7::props(p, check = FALSE) <- list(vcov = V)
+  tt <- res@tidy_table
+  tt$df[tt$term == "theta3"] <- NA_real_
+  S7::props(res, check = FALSE) <- list(pooled = p, cov_total = V, tidy_table = tt)
+  a <- tt[tt$term == "a", ]
+  set.seed(39)
+  ci <- unname(im(res, n.mc = N_MC)$CI) / p@estimates[["theta3"]]
+  expect_lt(max(abs(pt((sort(ci) - a$estimate) / a$std_error, a$df) - c(.025, .975))),
+    5 * sqrt(.025 * .975 / N_MC))
+  tt$df[tt$term == "a"] <- NaN
+  S7::props(res, check = FALSE) <- list(tidy_table = tt)
+  expect_error(im(res), "no degrees of freedom for `a`")
+})
+
+test_that("warnings about few imputations and the link scale name int_med", {
+  skip_if_no_mc_df()
+  few <- mk(m = 3, xm = TRUE)$fit
+  expect_warning(im(few), class = "missingmed_few_imputations")
+  expect_no_warning(im(few, draws = "normal"))
+  skip_if_not_installed("regmedint")
+  rlang::local_options(rlib_warning_verbosity = "verbose")
+  x <- mk(xm = TRUE)
+  d <- transform(x$imp$data, Y = as.integer(Y > 0))
+  imp <- mice::mice(d, m = 5, method = "norm", printFlag = FALSE, seed = 2)
+  fit <- suppressWarnings(run(set_md_mediation(imp, Y ~ X * M + C, M ~ X + C, treatment = "X",
+    mediator = "M", engine = "regmedint", fit_args = list(engine_args = list(yreg = "logistic")))))
+  expect_warning(r <- im(fit), "a * theta3", fixed = TRUE, class = "missingmed_link_scale_warning")
+  expect_length(r$CI, 2L)
+  expect_true(all(is.finite(r$CI)))
+  expect_identical(r$Estimand, "a * theta3")
+  w <- tryCatch(infer(fit, type = "mc", treatment_level = 1), missingmed_link_scale_warning = conditionMessage)
+  expect_match(w, "a*b", fixed = TRUE)
+})
+
+test_that("an IPW fit has an int_med interval too", {
+  skip_if_no_mc_df()
+  ipw <- pool(run(set_md_mediation(mk(xm = TRUE)$imp$data, Y ~ X * M + C, M ~ X + C,
+    method = "ipw", treatment = "X", mediator = "M")))
+  tt <- ipw@tidy_table
+  i <- match(c("a", "theta3"), tt$term)
+  ref <- list(est = tt$estimate[i], se = tt$std_error[i], df = tt$df[i], r = 0)
+  set.seed(38)
+  expect_lt(tail_z(im(ipw, n.mc = N_MC)$CI, ref, N_MC), 5)
+})
+
+test_that("a sensitivity sweep refuses `effect`, which it would ignore", {
+  skip_if_not_installed("mice")
+  d <- data.frame(X = rep(0:1, 40), M = rnorm(80), Y = rnorm(80))
+  d$M[1:10] <- NA
+  imp <- mice::mice(d, m = 2, maxit = 1, method = "norm", printFlag = FALSE, seed = 1)
+  md <- set_md_mediation(imp, Y ~ X * M, M ~ X, treatment = "X", mediator = "M")
+  for (type in c("mc", "mbco")) {
+    # Before any warning or other argument.
+    expect_no_warning(expect_error(
+      sensitivity_mnar(md, delta = 0, type = type, n.mc = 100, ariv = "own", effect = "int_med", x = stop("x")),
+      "no argument `effect`"))
+    md@fit_args <- list(effect = "int_med", control = list(maxit = 30))
+    expect_error(sensitivity_mnar(md, delta = 0, type = type), "no argument `effect`")
+    md@fit_args <- list()
+  }
+})
