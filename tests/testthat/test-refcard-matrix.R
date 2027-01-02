@@ -279,11 +279,16 @@ triggers <- list(
   "at least 2 imputations" = function() {
     msg_of(mbco_d4(list(d), Y ~ M + X, M ~ X, treatment = "X", mediator = "M"))
   },
-  "which the MBCO constraint drops" = function() {
-    a <- b <- d
-    a$X[3] <- NA
-    msg_of(missingmed:::.mm_d4_mbco(list(a, b), Y ~ M + X, M ~ X, stats::gaussian(),
-      stats::gaussian(), "X", "M"))
+  "has values other than 0 and 1" = function() {
+    a <- transform(d, M = stats::plogis(M))
+    suppressWarnings(msg_of(mbco_d4(list(a, a), Y ~ M + X, M ~ X, family_m = stats::binomial(), treatment = "X",
+      mediator = "M")))
+  },
+  "is imputed by several blocks" = function() {
+    b <- suppressWarnings(mice::mice(dm, m = 2, maxit = 1, method = c(rep("", ncol(dm)), "pmm", "norm"),
+      blocks = c(stats::setNames(as.list(names(dm)), names(dm)), list(m1 = "M", m2 = "M")),
+      printFlag = FALSE, seed = 1))
+    msg_of(sensitivity_mnar(glm_md(b), delta = 1))
   },
   "that the constrained model keeps" = function() {
     a <- abs(d[c("X", "M", "Y")]) + 1

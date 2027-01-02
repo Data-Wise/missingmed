@@ -503,7 +503,7 @@ test_that("warnings about few imputations and the link scale name int_med", {
   expect_true(all(is.finite(r$CI)))
   expect_identical(r$Estimand, "a * theta3")
   w <- tryCatch(infer(fit, type = "mc", treatment_level = 1), missingmed_link_scale_warning = conditionMessage)
-  expect_match(w, "a*b", fixed = TRUE)
+  expect_match(w, "a * (b + theta3 * x)", fixed = TRUE)
 })
 
 test_that("an IPW fit has an int_med interval too", {
