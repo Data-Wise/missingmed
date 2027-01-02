@@ -161,6 +161,8 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   # the MDMediationFit. NULL is medfit's "not recorded". Older versions have no
   # such property.
   if (S7::prop_exists(pooled, "equations")) pooled@equations <- NULL
+  # So are the residual variances that medfit 0.32.0 records of a lavaan fit.
+  if (S7::prop_exists(pooled, "residual_params")) pooled@residual_params <- NULL
   # @n_obs is deliberately NOT blanked. mice::complete() returns full-n frames,
   # so it is normally identical across imputations. It can differ when a term is
   # undefined for some imputed values (log(C) with C < 0): the value kept is then

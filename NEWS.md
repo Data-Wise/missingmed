@@ -1,3 +1,8 @@
+# missingmed (development version)
+
+* With medfit 0.32.0 or later and `engine = "lavaan"`, `pool(fit)@pooled@residual_params` held the residual
+  variances of the first imputation. It is now `NULL`. No estimate, test or interval of missingmed used it.
+
 # missingmed 0.15.1
 
 * **Check your results** if you gave `engine`, or a value in `engine_args`, with a name, a class or another
