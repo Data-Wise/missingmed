@@ -279,5 +279,6 @@ regression. The tested paths must be free. Columns must be numeric or two-level
 factors, and the treatment numeric.
 
 The test refits with medfit, not lavaan, and stops if `fit_args` has most other lavaan
-options, including `control`. For the test, call `run()` again without them. `?infer` lists the
+options, including `control`. For the test, leave them out of `fit_args` in
+`set_md_mediation()` and call `run()` again. `?infer` lists the
 options that are ignored and those that are refused.
