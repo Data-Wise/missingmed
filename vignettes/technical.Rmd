@@ -285,12 +285,13 @@ Let \(R = 1\) mark a complete case over the model variables.
   order matters when the factors are not all logistic. Under a monotone dropout
   the factor of the variable that drops out second is logistic given the first;
   in the reversed order the first factor is the probability that both are
-  observed, a product of two logistic probabilities, which is not.
+  observed, a product of two logistic probabilities, which in general is not.
 - **Joint complete-case model (a single `formula`).** One model, \(\text{logit
   }P(R=1\mid Z)\), with the formula's predictors. Correct when the incomplete
-  variables go missing together or only one is incomplete; biased at any \(n\)
+  variables go missing together or only one is incomplete; in general biased at any \(n\)
   when they go missing separately, because \(P(R=1\mid Z)\) is then a product
-  of logistics.
+  of logistics, which one logistic model in general cannot represent. A saturated
+  model of categorical predictors can.
 - The earlier marginal form (each variable on **all** rows, weights from the
   product) is not offered: it is biased at any \(n\) when the variables go
   missing together or one after another.

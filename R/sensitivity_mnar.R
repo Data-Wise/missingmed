@@ -27,6 +27,9 @@
 #'   a numeric `delta`: the drawn values are shifted through `mice`'s `post`
 #'   argument, delta in raw units.
 #'
+#' A target that `mice()` left unimputed, computes from other variables (passive
+#' imputation) or imputes in blocks with different methods is refused.
+#'
 #' Each rung re-imputes from the `mids` object's stored settings --
 #' never from its recorded `call`, which does not resolve outside the function
 #' that built it.

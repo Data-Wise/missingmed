@@ -111,6 +111,9 @@ a numeric \code{delta}: the drawn values are shifted through \code{mice}'s \code
 argument, delta in raw units.
 }
 
+A target that \code{mice()} left unimputed, computes from other variables (passive
+imputation) or imputes in blocks with different methods is refused.
+
 Each rung re-imputes from the \code{mids} object's stored settings --
 never from its recorded \code{call}, which does not resolve outside the function
 that built it.

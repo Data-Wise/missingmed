@@ -1,4 +1,4 @@
-# missingmed (development version)
+# missingmed 0.15.2
 
 * **Check your results** if you used `method = "ipw"` with one of these in `weight_formula`. The
   missingness model could be another one than you wrote, without a warning. Run `run()` again.
@@ -17,8 +17,8 @@
     - `infer(type = "mbco")` if `mice()` left a variable of only one of the two models unimputed: the test
       now uses the rows that `run()` used.
     - The degrees of freedom in the `pool()` table, and the intervals that use them, with prior weights of
-      zero, with a coefficient that cannot be estimated (`NA`), or with a term such as `log(C)` that is
-      undefined in some rows and is in one of the two models only.
+      zero, a coefficient that cannot be estimated (`NA`), or a term such as `log(C)` that is undefined in
+      some rows and is in one of the two models only. Run `run()` again, not only `pool()`.
     - `infer(type = "mbco")` if such a term is undefined in other rows in each imputation: the test pooled
       fits of different rows. It now stops and says how to impute the variable.
     - The p-value of a variance with a label of its own in a lavaan model, such as `M ~~ v*M`. It is now
@@ -30,7 +30,8 @@
   "lavaan"`), or of a target in blocks with different methods; the MBCO test of a binomial model of a
   variable with values between 0 and 1, such as 0.4; that test, for `engine = "glm"` and `"regmedint"`, if
   the imputations have missing values or undefined terms in different rows; and a `se_type` (lavaan: `se`) in `fit_args` that
-  is an expression.
+  is an expression. Some of these calls gave a wrong result before. If one that ran for you now stops, do
+  not use its earlier result.
 
 * For `engine = "glm"` and `"regmedint"`, `infer(type = "mbco")` now works if `mice()` left the treatment
   or the mediator unimputed. It uses the rows that are complete in the model variables, as `run()` does.
@@ -42,8 +43,8 @@
 
 * With medfit 0.32.0 or later and `engine = "lavaan"`, `pool(fit)@pooled@residual_params` held the residual
   variances of the first imputation. It is now `NULL`. For a negative binomial outcome of `engine =
-  "regmedint"`, `family_y` held the dispersion of the first imputation; it is now `NULL` if the imputations
-  differ. No estimate, test or interval of missingmed used either of them.
+  "regmedint"`, `family_y` held the dispersion of the first imputation; it is now `NULL` if the
+  dispersions differ. No estimate, test or interval of missingmed used either of them.
 
 # missingmed 0.15.1
 

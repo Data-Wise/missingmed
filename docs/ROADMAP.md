@@ -97,6 +97,12 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   An `engine` given with a name is now checked like any other, and the
   help pages, articles and website are corrected. See the [release checklist](PLAN-release-0.15.1.md).
 
+- [v0.15.2](https://github.com/Data-Wise/missingmed/releases/tag/v0.15.2)
+  released 2027-01-02 from `main` at `8342a2a` ([PR #222](https://github.com/Data-Wise/missingmed/pull/222)).
+  It fixes the known limits of 0.15.1, among them a
+  `weight_formula` without an intercept and `sensitivity_mnar()` for a target in two imputation blocks.
+  See the [release checklist](PLAN-release-0.15.2.md).
+
 ## R-universe verification for v0.11.2
 
 [Data-Wise R-universe](https://data-wise.r-universe.dev/missingmed) published

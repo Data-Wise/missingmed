@@ -193,7 +193,8 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   )
   outcome_link <- .yreg_link(object@source)
   fit <- object@per_imputation[[1]]
-  dfcom <- .dfcom(fit, outcome_link, object@source)
+  dfcom <- .dfcom(fit, outcome_link,
+    if (S7::prop_exists(object, "df_residual")) object@df_residual)
   tidy_table <- cbind(tidy_table, .pool_wald(tidy_table, m = m, fit = fit, dfcom = dfcom,
     variances = .variance_labels(object@source)))
   if (isTRUE(object@conf_int)) {
@@ -555,9 +556,9 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # minus the coefficients that the model estimated, or Inf for a binomial or
 # poisson model. An aliased coefficient is NA and takes no df. Which one is
 # aliased can differ between imputations, so `fit` is one fit, not the pooled one.
-.dfcom <- function(fit, outcome_link = "identity", source = NULL) {
+# `own` is what run() recorded with .df_own_rows().
+.dfcom <- function(fit, outcome_link = "identity", own = NULL) {
   if (identical(fit@source_package, "lavaan")) return(c(m = Inf, y = Inf)) # z-tests
-  own <- .df_own_rows(source)
   est <- fit@estimates
   one <- function(model, family) {
     fam <- if (is.null(family)) "gaussian" else family$family
@@ -573,21 +574,22 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 }
 
 # The residual df of both models if the number of rows of the fit does not give
-# them: some prior weights are zero, which glm() does not count, or a term such as
-# log(C) is undefined in some rows, which one model can drop and the other keep.
-# NULL otherwise. What a fit records of its rows and weights depends on the version
-# of medfit, so this fits the first imputation again with glm(), on the rows that
-# medfit::fit_mediation() selects.
-.df_own_rows <- function(source) {
-  if (!S7::S7_inherits(source, MDMediationData) || !identical(unname(source@method), "mi")) return(NULL)
+# them: some prior weights are zero, which glm() does not count, a weight or an offset
+# is missing, or a term such as log(C) is undefined in some rows, which one model can
+# drop and the other keep. NULL otherwise. What a fit records of its rows and weights
+# depends on the version of medfit, so this fits `d`, the first dataset that was
+# fitted, again with glm(), on the rows that medfit::fit_mediation() selects. run()
+# calls it, because a formula can name values that change before pool().
+.df_own_rows <- function(source, d, weights = NULL) {
+  if (!identical(unname(source@engine), "glm")) return(NULL)
   args <- source@fit_args
   # As in the call to fit_mediation(): `wei` is its `weights`, but `sub` goes on to glm().
   own <- names(formals(fit_mediation))
-  own <- own[seq_len(match("...", own) - 1L)]
+  own <- own[seq_len(match("...", own, nomatch = length(own) + 1L) - 1L)]
   nms <- own[pmatch(as.character(names(args)), own, duplicates.ok = TRUE)]
-  w <- if (any(nms %in% "weights")) args[nms %in% "weights"][[1L]]
+  w <- weights
+  if (any(nms %in% "weights")) w <- args[nms %in% "weights"][[1L]]
   dots <- args[is.na(nms)]
-  d <- .completed_01(source)[[1L]]
   formulas <- lapply(list(m = source@formula_m, y = source@formula_y), .expand_dot, source@original_data)
   tryCatch({
     rows <- stats::setNames(seq_len(nrow(d)), rownames(d))
@@ -595,10 +597,14 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     dots[["subset"]] <- NULL
     rows <- unname(rows[!is.na(rows)])
     rows <- rows[stats::complete.cases(d[rows, intersect(.model_vars(source), names(d)), drop = FALSE])]
-    zero <- is.numeric(w) && any(w %in% 0)
-    undefined <- !identical(unname(source@engine), "regmedint") &&
-      !all(unlist(lapply(formulas, .defined_rows, d[rows, , drop = FALSE])))
-    if (!zero && !undefined) return(NULL)
+    # An abbreviated `subset`, such as `sub`, is glm()'s own: not all versions of medfit count it.
+    own_subset <- .full_glm_args(as.character(names(dots))) %in% "subset"
+    plain_w <- is.null(w) || (is.numeric(w) && !anyNA(w[rows]) && !any(w[rows] %in% 0))
+    counted <- !any(own_subset) && plain_w
+    if (counted && !anyNA(dots[["offset"]][rows]) &&
+      all(unlist(lapply(formulas, .defined_rows, d[rows, , drop = FALSE])))) {
+      return(NULL)
+    }
     for (one in c("offset", "etastart", "mustart")) {
       if (!is.null(dots[[one]])) dots[[one]] <- dots[[one]][rows]
     }
