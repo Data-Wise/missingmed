@@ -35,6 +35,8 @@
 #'   (`"identity"`, `"logit"` or `"log"`), from `yreg` in `engine_args` or from
 #'   `family_y`; `"identity"` for other engines. It is kept here because a
 #'   treatment-by-mediator fit from medfit does not carry it.
+#' @param dfcom_y Complete-data degrees of freedom of the outcome model, or
+#'   `numeric(0)` in a result that was pooled by missingmed 0.15.1 or earlier.
 #'
 #' @return An `MDMediationResult` S7 object.
 #' @seealso [pool()], [infer()]
@@ -53,7 +55,8 @@ MDMediationResult <- S7::new_class(
     engine = S7::new_property(S7::class_character, default = "glm"),
     conf_int = S7::new_property(S7::class_logical, default = FALSE),
     conf_level = S7::new_property(S7::class_numeric, default = 0.95),
-    outcome_link = S7::new_property(S7::class_character, default = "identity")
+    outcome_link = S7::new_property(S7::class_character, default = "identity"),
+    dfcom_y = S7::new_property(S7::class_numeric, default = numeric(0))
   ),
   validator = function(self) {
     if (length(self@conf_level) != 1L || is.na(self@conf_level) ||

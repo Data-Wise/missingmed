@@ -14,7 +14,8 @@ MDMediationResult(
   engine = "glm",
   conf_int = FALSE,
   conf_level = 0.95,
-  outcome_link = "identity"
+  outcome_link = "identity",
+  dfcom_y = numeric(0)
 )
 }
 \arguments{
@@ -54,6 +55,9 @@ within-imputation covariance matrices, with the rows of \code{tidy_table}.}
 (\code{"identity"}, \code{"logit"} or \code{"log"}), from \code{yreg} in \code{engine_args} or from
 \code{family_y}; \code{"identity"} for other engines. It is kept here because a
 treatment-by-mediator fit from medfit does not carry it.}
+
+\item{dfcom_y}{Complete-data degrees of freedom of the outcome model, or
+\code{numeric(0)} in a result that was pooled by missingmed 0.15.1 or earlier.}
 }
 \value{
 An \code{MDMediationResult} S7 object.

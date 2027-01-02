@@ -239,17 +239,24 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   # run() fits both models on the rows that are complete in every model variable,
   # which matters if mice left one of them unimputed.
   vars <- intersect(.model_vars(src), names(implist[[1L]]))
-  implist <- lapply(implist, function(d) d[stats::complete.cases(d[vars]), , drop = FALSE])
+  rows <- lapply(implist, function(d) unname(stats::complete.cases(d[vars])))
+  if (length(unique(rows)) > 1L) {
+    stop("The imputations have missing values of the model variables in different rows, so their fits use ",
+      "different rows and cannot be pooled for the MBCO test. Impute every model variable.", call. = FALSE)
+  }
+  implist <- lapply(implist, function(d) d[rows[[1L]], , drop = FALSE])
+  observed <- src@original_data
+  if (nrow(observed)) observed <- observed[rows[[1L]], , drop = FALSE]
   r <- .mm_d4_mbco(implist,
     .expand_dot(src@formula_y, src@original_data),
     .expand_dot(src@formula_m, src@original_data),
     src@family_y, src@family_m, src@treatment, src@mediator, ariv = ariv, variance = variance,
-    observed = src@original_data)
+    observed = observed)
   if (.robust_se_asked(src@fit_args, object@engine)) {
     fams <- lapply(list(src@family_m, src@family_y), .mm_family)
     normal <- vapply(fams, function(f) identical(f$family, "gaussian"), NA)
     if (variance == "equal") {
-      .warn_mbco_robust_se(by_treatment = .by_treatment_runs(src, implist, fams))
+      .warn_mbco_robust_se(by_treatment = .by_treatment_runs(src, implist, fams, observed))
     } else if (!all(normal)) {
       .warn_mbco_robust_se(grouped = TRUE)
     }
@@ -296,13 +303,13 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 }
 
 # Would `variance = "by_treatment"` accept this model? Asks its own checks.
-.by_treatment_runs <- function(src, implist, fams) {
+.by_treatment_runs <- function(src, implist, fams, observed) {
   tryCatch(
     suppressWarnings(.mm_check_groups(implist,
       .expand_dot(src@formula_y, src@original_data),
       .expand_dot(src@formula_m, src@original_data),
       family_y = fams[[2L]], family_m = fams[[1L]], by = src@treatment,
-      observed = src@original_data)),
+      observed = observed)),
     error = function(e) FALSE
   )
 }
@@ -562,6 +569,13 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
 }
 
 .mc_interval <- function(object, level, n.mc, treatment_level, draws, effect = "indirect") {
+  r <- .mc_compute(object, level, n.mc, treatment_level, draws, effect)
+  # Last, so that a call that stops does not use up the one warning of the session.
+  .warn_link_scale(object@pooled, .outcome_link(object), effect)
+  r
+}
+
+.mc_compute <- function(object, level, n.mc, treatment_level, draws, effect) {
   pooled <- object@pooled
   # RMediation accepts level 0 and 1 (a zero-width interval, and the range of
   # the draws) and fails obscurely on n.mc = 1, so both are checked here.
@@ -575,9 +589,6 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   }
   is_int <- .has_xm(pooled)
   int_med <- identical(effect, "int_med")
-  # Called after the checks, so that a call that stops does not use up the one
-  # warning of the session.
-  warn_link <- function() .warn_link_scale(pooled, .outcome_link(object), effect)
   # An aliased path coefficient (its predictor collinear with others, or
   # constant, in some imputation) pools to NA, and RMediation then fails
   # inside eigen(). Only the terms the interval uses matter.
@@ -599,7 +610,6 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
         "the indirect effect is a * b at every treatment level. Drop the ",
         "argument.", call. = FALSE)
     }
-    warn_link()
     if (draws == "normal") {
       return(.ci_pooled(pooled, level = level, type = "MC", n.mc = n.mc))
     }
@@ -611,7 +621,6 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   if (int_med) {
     # The mediated interaction (VanderWeele, 2014) is the product of two
     # coefficients, each with its own row in the pool() table.
-    warn_link()
     p <- list(est = pooled@estimates[keep], vcov = pooled@vcov[keep, keep, drop = FALSE])
     df <- list()
     if (draws == "t") {
@@ -635,7 +644,6 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
       !is.finite(treatment_level)) {
     stop("`treatment_level` must be a single finite number.", call. = FALSE)
   }
-  warn_link()
   if (draws == "normal") {
     keep <- c("a", "b", "theta3")
     quant <- eval(bquote(~ a * (b + theta3 * .(treatment_level))))
@@ -682,11 +690,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   if (!is.null(x)) {
     # The complete-data df is the one .pool_wald() uses for theta3: n minus the
     # number of outcome-model coefficients, or Inf for a nonlinear `yreg`.
-    dfcom <- if (.outcome_link(object) == "identity") {
-      object@pooled@n_obs - .n_coef(est, names(est), "y_")
-    } else {
-      Inf
-    }
+    dfcom <- .dfcom_y(object)
     m <- object@m
     lambda <- (1 + 1 / m) * form(object@cov_between)["b", "b"] / vcov["b", "b"]
     df[["b"]] <- if (m == 1) dfcom else .rubin_df(lambda, m, dfcom)
@@ -720,6 +724,14 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
       "and unstable. Impute at least 20 datasets."),
       class = "missingmed_few_imputations")
   }
+}
+
+# The complete-data df of the outcome model. A result pooled by missingmed 0.15.1
+# or earlier does not hold it: count all rows and coefficients, as it did.
+.dfcom_y <- function(object) {
+  if (.outcome_link(object) != "identity") return(Inf)
+  df <- if (S7::prop_exists(object, "dfcom_y")) object@dfcom_y
+  if (length(df)) df else object@pooled@n_obs - sum(startsWith(names(object@pooled@estimates), "y_"))
 }
 
 # A result pooled by missingmed 0.12.0 or earlier has no `outcome_link`; its

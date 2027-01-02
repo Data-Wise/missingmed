@@ -549,7 +549,13 @@ sensitivity_mnar <- function(object, delta, target = NULL,
         call. = FALSE
       )
     }
-    meths <- unique(unlist(mids$method[blks], use.names = FALSE))
+    meths <- unlist(mids$method[blks], use.names = FALSE)
+    active <- NROW(mids$imp[[v]]) > 0L && any(nzchar(meths) & blks %in% mids$visitSequence)
+    if (isTRUE(mids$nmis[[v]] > 0) && !active) {
+      stop("Target '", v, "' was left unimputed by mice(), so a delta on it would do nothing. Impute it: ",
+        "check `method`, `visitSequence` and `where`.", call. = FALSE)
+    }
+    meths <- unique(meths)
     if (length(meths) > 1L) {
       stop("Target '", v, "' is imputed by several blocks with different methods (",
         paste0("'", meths, "'", collapse = ", "), "), so there is no single way to shift it. Impute it ",
@@ -721,7 +727,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
 # Which mice blocks impute variable `v`? Blocks are named arbitrarily, so a name
 # lookup on $method (keyed by block) is not a lookup on the variable. A block that
 # is not visited, or has the method "", imputes nothing and counts only if no
-# other block holds `v`.
+# other block holds `v`; .mnar_check_targets() refuses that.
 .mnar_blocks_of <- function(mids, v) {
   hit <- vapply(mids$blocks, function(b) v %in% b, logical(1))
   if (!any(hit)) {

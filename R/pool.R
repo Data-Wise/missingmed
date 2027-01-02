@@ -164,9 +164,7 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   # @n_obs is deliberately NOT blanked. mice::complete() returns full-n frames,
   # so it is normally identical across imputations. It can differ when a term is
   # undefined for some imputed values (log(C) with C < 0): the value kept is then
-  # imputation 1's, and .pool_wald() uses it for the complete-data df. Rows with a
-  # prior weight of zero do not count, as in glm().
-  pooled@n_obs <- pooled@n_obs - .n_zero_weights(object@source)
+  # imputation 1's, and .dfcom() uses it for the complete-data df.
   pooled@converged <- all(vapply(
     object@per_imputation, function(x) isTRUE(x@converged), logical(1)
   ))
@@ -183,10 +181,10 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     stringsAsFactors = FALSE
   )
   outcome_link <- .yreg_link(object@source)
-  tidy_table <- cbind(tidy_table, .pool_wald(
-    tidy_table, m = m, fit = object@per_imputation[[1]], outcome_link = outcome_link,
-    variances = .variance_labels(object@source), n = pooled@n_obs
-  ))
+  fit <- object@per_imputation[[1]]
+  dfcom <- .dfcom(fit, outcome_link, object@source)
+  tidy_table <- cbind(tidy_table, .pool_wald(tidy_table, m = m, fit = fit, dfcom = dfcom,
+    variances = .variance_labels(object@source)))
   if (isTRUE(object@conf_int)) {
     tidy_table <- .pool_conf_int(tidy_table, object@conf_level, .has_xm(pooled))
   }
@@ -201,7 +199,8 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     engine = unname(object@engine),
     conf_int = object@conf_int,
     conf_level = object@conf_level,
-    outcome_link = outcome_link
+    outcome_link = outcome_link,
+    dfcom_y = dfcom[["y"]]
   )
 }
 
@@ -541,16 +540,35 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   switch(yreg, linear = "identity", logistic = "logit", "log")
 }
 
-# The coefficients a model estimated. One that is NA (aliased) takes no df.
-.n_coef <- function(estimate, term, prefix) sum(startsWith(term, prefix) & !is.na(estimate))
+# The complete-data df of the mediator and outcome models: the rows that count
+# minus the coefficients that the model estimated, or Inf for a binomial or
+# poisson model. An aliased coefficient is NA and takes no df. Which one is
+# aliased can differ between imputations, so `fit` is one fit, not the pooled one.
+.dfcom <- function(fit, outcome_link = "identity", source = NULL) {
+  n <- fit@n_obs - .n_zero_weights(fit, source)
+  est <- fit@estimates
+  one <- function(prefix, family) {
+    fam <- if (is.null(family)) "gaussian" else family$family
+    if (fam %in% c("binomial", "poisson")) Inf else n - sum(startsWith(names(est), prefix) & !is.na(est))
+  }
+  # medfit::InteractionMediationData has no family properties, so a missing
+  # property reads as gaussian. The outcome model of an X:M fit can still be
+  # nonlinear through regmedint's `yreg`, which `outcome_link` reports.
+  family_of <- function(nm) if (nm %in% S7::prop_names(fit)) S7::prop(fit, nm)
+  c(m = one("m_", family_of("family_m")),
+    y = if (outcome_link == "identity") one("y_", family_of("family_y")) else Inf)
+}
 
-# Rows with a prior weight of zero, in the rows that were fitted.
-.n_zero_weights <- function(source) {
-  if (!S7::S7_inherits(source, MDMediationData)) return(0L)
-  w <- source@fit_args[["weights"]]
-  rows <- source@fit_args[["subset"]]
-  if (!is.numeric(w) || is.language(rows)) return(0L)
-  if (!is.null(rows)) w <- w[rows]
+# Fitted rows with a prior weight of zero, which glm() does not count either.
+# medfit 0.26.0 and later record the weights of each equation.
+.n_zero_weights <- function(fit, source) {
+  w <- if (S7::prop_exists(fit, "equations")) fit@equations[["y"]][["weights"]]
+  if (is.null(w) && S7::S7_inherits(source, MDMediationData) && inherits(source@data, "mids")) {
+    w <- source@fit_args[.full_glm_args(as.character(names(source@fit_args))) %in% "weights"]
+    w <- if (length(w)) w[[1L]]
+    if (is.language(w)) w <- tryCatch(eval(w, globalenv()), error = function(e) NULL)
+    w <- w[match(rownames(fit@data), rownames(source@data$data))]
+  }
   sum(w %in% 0)
 }
 
@@ -582,19 +600,10 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # of coefficients (.product_rows) have no test. A row without variance, such as
 # int_ref in a mediator model without intercept and covariates, has only its
 # estimate.
-.pool_wald <- function(tidy_table, m, fit, outcome_link = "identity",
-                       variances = character(), n = fit@n_obs) {
+.pool_wald <- function(tidy_table, m, fit, dfcom = .dfcom(fit), variances = character()) {
   term <- tidy_table$term
-  dfcom_of <- function(prefix, family) {
-    fam <- if (is.null(family)) "gaussian" else family$family
-    if (fam %in% c("binomial", "poisson")) Inf else n - .n_coef(tidy_table$estimate, term, prefix)
-  }
-  # medfit::InteractionMediationData has no family properties, so a missing
-  # property reads as gaussian. The outcome model of an X:M fit can still be
-  # nonlinear through regmedint's `yreg`, which `outcome_link` reports.
-  family_of <- function(nm) if (nm %in% S7::prop_names(fit)) S7::prop(fit, nm)
-  dfcom_m <- dfcom_of("m_", family_of("family_m"))
-  dfcom_y <- if (outcome_link == "identity") dfcom_of("y_", family_of("family_y")) else Inf
+  dfcom_m <- dfcom[["m"]]
+  dfcom_y <- dfcom[["y"]]
   # Terms outside both models' prefixes and the three aliases get the smaller
   # complete-data df, the conservative choice.
   lav <- identical(fit@source_package, "lavaan")
