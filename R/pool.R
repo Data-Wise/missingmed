@@ -588,7 +588,8 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     df <- function(formula, family) {
       formula <- .expand_dot(formula, source@original_data)
       call <- list(formula, data = d[rows, , drop = FALSE], family = family, weights = w[rows])
-      suppressWarnings(do.call(stats::glm, c(call, dots)))$df.residual
+      # `dots` can hold starting values that fit only one of the models.
+      tryCatch(suppressWarnings(do.call(stats::glm, c(call, dots)))$df.residual, error = function(e) NULL)
     }
     list(m = df(source@formula_m, source@family_m), y = df(source@formula_y, source@family_y))
   }, error = function(e) NULL)

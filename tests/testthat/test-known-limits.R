@@ -254,11 +254,18 @@ test_that("each model counts its own rows, and a fit keeps the weights it used",
   got <- quiet_kl(pool(run(kl_md(imp, fit_args = list(weights = w, subset = s)))))
   expect_equal(got@dfcom_y, 2 * 110 - 4)
   # An expression is evaluated when the model is fitted, not again by pool().
-  assign("kl_w", rep(1, 200), globalenv())
+  assign("kl_w", w, globalenv())
   on.exit(rm("kl_w", envir = globalenv()))
   fit <- quiet_kl(run(kl_md(imp, fit_args = list(weights = quote(kl_w)))))
-  assign("kl_w", w, globalenv())
-  expect_equal(pool(fit)@dfcom_y, 196)
+  assign("kl_w", rep(1, 200), globalenv())
+  expect_equal(pool(fit)@dfcom_y, 110 - 4)
+  # Starting values that fail in one model do not change the df of the other.
+  b <- kl_data
+  b$Y <- as.numeric(b$Y > 0)
+  b$M[1:60] <- NA
+  md <- kl_md(kl_mice(b, c("", "", "norm", "")), family_y = binomial("log"),
+    fit_args = list(weights = w, etastart = rep(1, 200)))
+  expect_identical(.df_zero_weights(md), list(m = 110L - 3L, y = NULL))
 })
 
 test_that("rows that were not fitted are not taken off twice", {
