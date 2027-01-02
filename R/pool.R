@@ -163,6 +163,11 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   if (S7::prop_exists(pooled, "equations")) pooled@equations <- NULL
   # So are the residual variances that medfit 0.32.0 records of a lavaan fit.
   if (S7::prop_exists(pooled, "residual_params")) pooled@residual_params <- NULL
+  # The family of a negative binomial outcome holds the dispersion of one fit.
+  for (nm in intersect(c("family_m", "family_y"), S7::prop_names(pooled))) {
+    named <- vapply(object@per_imputation, function(x) S7::prop(x, nm)$family %||% "", character(1))
+    if (length(unique(named)) > 1L) S7::prop(pooled, nm) <- NULL
+  }
   # @n_obs is deliberately NOT blanked. mice::complete() returns full-n frames,
   # so it is normally identical across imputations. It can differ when a term is
   # undefined for some imputed values (log(C) with C < 0): the value kept is then

@@ -2,6 +2,8 @@
 
 * With medfit 0.32.0 or later and `engine = "lavaan"`, `pool(fit)@pooled@residual_params` held the residual
   variances of the first imputation. It is now `NULL`. No estimate, test or interval of missingmed used it.
+  So did `family_y` for a negative binomial outcome of `engine = "regmedint"`: its dispersion was that of
+  the first imputation. It is `NULL` too if the imputations differ.
 
 # missingmed 0.15.1
 
