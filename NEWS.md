@@ -26,6 +26,11 @@
   code gives, and the troubleshooting page has more of the messages. Links to the help pages of the
   functions removed in 0.7.0 now lead to the article on moving from the S4 API.
 
+* **Check your results** if you used `method = "ipw"` with a `weight_formula` that removes the intercept,
+  such as `~ 0 + X + C`, or has an `offset()`. The missingness model was fitted with the intercept and
+  without the offset, with no warning. It is now fitted as written. Run `run()` again. Other formulas give
+  the same weights as before.
+
 # missingmed 0.15.0
 
 * `infer(type = "mbco")` now warns if the fit asked for robust standard errors, with

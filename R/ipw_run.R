@@ -103,21 +103,16 @@
     # the order and the predictors; the default orders the incomplete model
     # variables by ascending share of missing values (ties: model-variable order)
     # and uses the fully observed model variables as predictors.
-    wf_env <- environment()
     if (per_var) {
       seq_vars <- names(wf)
-      rhs_of <- function(v) attr(stats::terms(wf[[v]]), "term.labels")
-      env_of <- function(v) environment(wf[[v]]) # the user's formula environment, so a
-      # name in it (a constant `k` in `I(C * k)`) is found, and not shadowed by a
-      # local here such as `n`
+      miss_formula <- function(v) .ipw_miss_formula(wf[[v]], ".R_v")
     } else {
       incomplete <- model_vars[vapply(data[model_vars], anyNA, logical(1))]
       share <- vapply(data[incomplete], function(x) mean(is.na(x)), numeric(1))
       seq_vars <- incomplete[order(share, match(incomplete, model_vars))]
       fully_obs <- setdiff(model_vars, incomplete)
       rhs0 <- if (length(fully_obs) == 0L) treatment else fully_obs
-      rhs_of <- function(v) rhs0
-      env_of <- function(v) wf_env
+      miss_formula <- function(v) stats::reformulate(rhs0, ".R_v")
     }
     p <- rep(1, n)
     p_num <- rep(1, n)
@@ -133,10 +128,7 @@
       dd <- data
       dd[[".R_v"]] <- as.integer(obs_v)
       sub <- dd[earlier, , drop = FALSE]
-      mod <- stats::glm(
-        stats::reformulate(rhs_of(v), ".R_v", env = env_of(v)),
-        data = sub, family = stats::binomial()
-      )
+      mod <- stats::glm(miss_formula(v), data = sub, family = stats::binomial())
       p_v <- .ipw_prob(mod, dd)
       p <- p * p_v
       blocks[[length(blocks) + 1L]] <- list(kind = "miss", var = v, model = mod,
@@ -158,12 +150,10 @@
   } else {
     # One joint model for "every model variable is observed", the explicit choice
     # of a single formula: its predictors are the formula's right-hand side.
-    wf_env <- environment(wf) # as for the per-variable formulas above
-    rhs <- attr(stats::terms(wf), "term.labels")
     dd <- data
     dd[[".R_ind"]] <- R
-    mod <- stats::glm(stats::reformulate(rhs, ".R_ind", env = wf_env),
-      data = dd, family = stats::binomial())
+    mod <- stats::glm(.ipw_miss_formula(wf, ".R_ind"), data = dd,
+      family = stats::binomial())
     p <- .ipw_prob(mod, dd)
     blocks[[1L]] <- list(kind = "miss", var = NA_character_, model = mod, p = p,
       rows = .ipw_model_rows(mod, rep(TRUE, n)))
@@ -259,6 +249,15 @@
     weights = w_full,
     source = object
   )
+}
+
+# The user's missingness formula with the indicator `response` on the left. The
+# right-hand side is kept as written, with its intercept setting and any
+# offset(), which the term labels leave out. So is its environment: a name in it
+# (a constant `k` in `I(C * k)`) is found, and not shadowed by a local of
+# .ipw_weights_info() such as `n`.
+.ipw_miss_formula <- function(f, response) {
+  stats::as.formula(call("~", as.name(response), f[[length(f)]]), env = environment(f))
 }
 
 # Full-length P(R = 1 | Z): predict() on the original frame keeps one value per

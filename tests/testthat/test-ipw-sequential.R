@@ -157,3 +157,29 @@ test_that("the stacked variance runs on the default sequential blocks", {
   expect_true(isSymmetric(V, tol = 1e-10))
   expect_true(all(diag(V) > 0))
 })
+
+test_that("the missingness models keep the intercept setting and an offset() of weight_formula", {
+  d <- seq_data(300)
+  d$M[is.na(d$Y)] <- NA # only M and Y together, and M alone
+  cc <- !is.na(d$Y) & !is.na(d$M)
+  p <- function(f, y, rows = TRUE) {
+    dd <- transform(d, R = as.integer(y))
+    unname(predict(glm(update(f, R ~ . ), binomial(), dd[rows, ]), dd, type = "response"))
+  }
+  default <- missingmed:::.ipw_weights(seq_md(d, weight_formula = ~ X + C))
+  for (f in list(~ 0 + X + C, ~ X + C - 1, ~ X + offset(C), ~ 0 + X + offset(C / 2), ~ 1)) {
+    label <- deparse1(f)
+    # One model for the complete cases.
+    got <- missingmed:::.ipw_weights(seq_md(d, weight_formula = f))
+    expect_equal(got[cc], 1 / p(f, cc)[cc], label = label)
+    expect_gt(max(abs(got - default), na.rm = TRUE), 0.01)
+    # One model per variable, Y first.
+    got <- missingmed:::.ipw_weights(seq_md(d, weight_formula = list(Y = f, M = f)))
+    py <- p(f, !is.na(d$Y))
+    pm <- p(f, !is.na(d$M), !is.na(d$Y))
+    expect_equal(got[cc], 1 / (py * pm)[cc], label = label)
+    # The numerator of stabilized weights is still a model with an intercept.
+    got <- missingmed:::.ipw_weights(seq_md(d, TRUE, weight_formula = f))
+    expect_equal(got[cc], (p(~ X, cc) / p(f, cc))[cc], label = label)
+  }
+})
