@@ -163,6 +163,14 @@
   }
   y <- design$y
   offset <- design$offset
+  # A binomial likelihood needs 0 and 1. glm() only warns about other values, such
+  # as 0.4 from an imputation method for continuous variables.
+  if (identical(family$family, "binomial") && is.numeric(y) &&
+    !all(if (NCOL(y) == 1L) y %in% c(0, 1) else y == round(y))) {
+    stop("the ", model, " has values other than ", if (NCOL(y) == 1L) "0 and 1" else "whole numbers",
+      ", and the binomial likelihood is not defined for them.",
+      if (NCOL(y) == 1L) " Impute a 0/1 variable with method \"logreg\".", call. = FALSE)
+  }
   # A normal model with an intercept is the same for a shifted response, and a large
   # mean would cost digits of the residuals.
   if (family$family == "gaussian" && family$link == "identity" && design$intercept &&
