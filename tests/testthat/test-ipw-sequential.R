@@ -158,28 +158,49 @@ test_that("the stacked variance runs on the default sequential blocks", {
   expect_true(all(diag(V) > 0))
 })
 
-test_that("the missingness models keep the intercept setting and an offset() of weight_formula", {
+test_that("the missingness models keep the intercept setting of weight_formula", {
   d <- seq_data(300)
   d$M[is.na(d$Y)] <- NA # only M and Y together, and M alone
   cc <- !is.na(d$Y) & !is.na(d$M)
-  p <- function(f, y, rows = TRUE) {
-    dd <- transform(d, R = as.integer(y))
-    unname(predict(glm(update(f, R ~ . ), binomial(), dd[rows, ]), dd, type = "response"))
+  # By hand, from design matrices.
+  p <- function(x, y, rows = TRUE) {
+    b <- glm.fit(x[rows, , drop = FALSE], as.integer(y)[rows], family = binomial())$coefficients
+    plogis(drop(x %*% b))
   }
-  default <- missingmed:::.ipw_weights(seq_md(d, weight_formula = ~ X + C))
-  for (f in list(~ 0 + X + C, ~ X + C - 1, ~ X + offset(C), ~ 0 + X + offset(C / 2), ~ 1)) {
-    label <- deparse1(f)
-    # One model for the complete cases.
-    got <- missingmed:::.ipw_weights(seq_md(d, weight_formula = f))
-    expect_equal(got[cc], 1 / p(f, cc)[cc], label = label)
-    expect_gt(max(abs(got - default), na.rm = TRUE), 0.01)
-    # One model per variable, Y first.
-    got <- missingmed:::.ipw_weights(seq_md(d, weight_formula = list(Y = f, M = f)))
-    py <- p(f, !is.na(d$Y))
-    pm <- p(f, !is.na(d$M), !is.na(d$Y))
-    expect_equal(got[cc], 1 / (py * pm)[cc], label = label)
+  w <- function(...) missingmed:::.ipw_weights(seq_md(d, ...))[cc]
+  y <- !is.na(d$Y)
+  with_int <- cbind(1, d$X, d$C)
+  none <- with_int[, -1]
+  forms <- list(~ 0 + X + C, ~ X + C - 1, R ~ -1 + X + C)
+  for (f in forms) {
+    expect_equal(w(weight_formula = f), 1 / p(none, cc)[cc])
     # The numerator of stabilized weights is still a model with an intercept.
-    got <- missingmed:::.ipw_weights(seq_md(d, TRUE, weight_formula = f))
-    expect_equal(got[cc], (p(~ X, cc) / p(f, cc))[cc], label = label)
+    expect_equal(w(stabilize = TRUE, weight_formula = f), (p(with_int[, 1:2], cc) / p(none, cc))[cc])
+    # One model per variable, each with its own formula.
+    den <- p(none, y) * p(with_int, !is.na(d$M), y)
+    expect_equal(w(weight_formula = list(Y = f, M = ~ X + C)), 1 / den[cc])
+    num <- p(with_int[, 1:2], y) * p(with_int[, 1:2], !is.na(d$M), y)
+    expect_equal(w(stabilize = TRUE, weight_formula = list(Y = f, M = ~ X + C)), (num / den)[cc])
   }
+  expect_gt(max(abs(1 / p(none, cc)[cc] - 1 / p(with_int, cc)[cc])), 0.01)
+  expect_equal(w(weight_formula = ~ 1), rep(1 / mean(cc), sum(cc)))
+  # A variable that is taken out again does not remove rows, as before.
+  expect_equal(w(weight_formula = ~ X + C + M - M), w(weight_formula = ~ X + C))
+  # A constant from the place where the formula was written.
+  scaled <- local({
+    n <- 0.5
+    ~ 0 + X + I(C * n)
+  })
+  expect_equal(w(weight_formula = scaled), 1 / p(none, cc)[cc])
+})
+
+test_that("an offset() in weight_formula is refused", {
+  d <- seq_data(300)
+  for (f in list(~ X + offset(C), ~ offset(C), list(M = ~ X, Y = ~ X + offset(C / 2)))) {
+    expect_error(seq_md(d, weight_formula = f), "`weight_formula` cannot have an offset")
+  }
+  # An object built by hand.
+  md <- seq_md(d, weight_formula = ~ X + C)
+  md@weight_formula <- ~ X + offset(C)
+  expect_error(run(md), "`weight_formula` cannot have an offset")
 })

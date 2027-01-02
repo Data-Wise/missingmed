@@ -251,13 +251,24 @@
   )
 }
 
-# The user's missingness formula with the indicator `response` on the left. The
-# right-hand side is kept as written, with its intercept setting and any
-# offset(), which the term labels leave out. So is its environment: a name in it
-# (a constant `k` in `I(C * k)`) is found, and not shadowed by a local of
+# The user's missingness formula with the indicator `response` on the left: its
+# terms and its intercept setting, and its environment, so that a name in it (a
+# constant `k` in `I(C * k)`) is found, and not shadowed by a local of
 # .ipw_weights_info() such as `n`.
 .ipw_miss_formula <- function(f, response) {
-  stats::as.formula(call("~", as.name(response), f[[length(f)]]), env = environment(f))
+  tt <- stats::terms(f)
+  if (length(attr(tt, "offset"))) .stop_weight_offset()
+  rhs <- attr(tt, "term.labels")
+  if (!attr(tt, "intercept")) {
+    rhs <- c("0", rhs)
+  } else if (!length(rhs)) {
+    rhs <- "1"
+  }
+  stats::reformulate(rhs, response, env = environment(f))
+}
+.stop_weight_offset <- function() {
+  stop("`weight_formula` cannot have an offset(). Write its variable as a predictor, whose coefficient is ",
+    "then estimated.", call. = FALSE)
 }
 
 # Full-length P(R = 1 | Z): predict() on the original frame keeps one value per
