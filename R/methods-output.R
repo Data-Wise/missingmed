@@ -226,10 +226,16 @@ print.summary.MDSensitivityResult <- function(x, ...) {
   } else if (is.null(x$tipping)) {
     cat("\nNo tipping point within the supplied grid.\n")
   } else {
-    d <- x$tipping[[1L]]
+    several <- length(x$target) > 1L
+    d <- if (several) {
+      paste0(x$target, " = ", unlist(x$tipping[x$target]), collapse = ", ")
+    } else {
+      x$tipping[[1L]]
+    }
     cat("\nTipping point: the smallest departure at which the null is\n",
-      " retained is delta =", d,
-      "(realized msp =", round(x$tipping$msp, 4), ").\n"
+      " retained is delta", if (several) ":" else " = ", if (several) " ", d,
+      " (realized msp", if (several) paste0(" of ", x$target[1L]), " = ", round(x$tipping$msp, 4), ").\n",
+      sep = ""
     )
     cat("A CSP-scale tipping point has no direct clinical reading -- judge\n")
     cat("plausibility on the realized msp, and only call the result fragile if\n")
@@ -279,7 +285,7 @@ S7::`method<-`(broom::tidy, MDSensitivityResult, value = function(x, ...) {
 # registering on base::print works whether or not `print` is an S4 generic.
 S7::`method<-`(base::print, MbcoMIResult, value = function(x, ...) {
   v <- S7::S7_data(x)
-  cat("<MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m =", x@m, "imputations)\n")
+  cat("<MbcoMIResult> D4-stacked MBCO test of H0: no indirect effect (m =", x@m, "imputations)\n")
   cat("  D4 =", format(v[["D4"]], digits = 4), "on F(", sep = " ")
   cat(x@k, ", ", format(v[["nu"]], digits = 4), "), p = ",
     format.pval(v[["p"]], digits = 4), "\n", sep = "")

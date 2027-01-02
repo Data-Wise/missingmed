@@ -1,0 +1,178 @@
+# Problems that the release notes of 0.15.1 listed as known limits.
+
+skip_if_not_installed("mice")
+
+kl_data <- local({
+  set.seed(8)
+  n <- 200
+  d <- data.frame(X = rbinom(n, 1, 0.5), C = rnorm(n))
+  d$M <- 0.6 * d$X + 0.3 * d$C + rnorm(n)
+  d$Y <- 0.5 * d$M + 0.2 * d$X + rnorm(n)
+  d
+})
+kl_mice <- function(d, method, ...) {
+  suppressWarnings(mice::mice(d, m = 3, maxit = 2, method = method, printFlag = FALSE, seed = 4, ...))
+}
+kl_md <- function(data, y = Y ~ X + M + C, ...) {
+  set_md_mediation(data, y, M ~ X + C, treatment = "X", mediator = "M", ...)
+}
+quiet_kl <- function(x) suppressWarnings(suppressMessages(x))
+
+test_that("a target in two imputation blocks is shifted in both", {
+  d <- kl_data
+  d$M <- as.numeric(d$M > 0)
+  d$M[1:60] <- NA
+  blocks <- list(X = "X", C = "C", M = "M", Y = "Y", again = "M")
+  imp <- kl_mice(d, c("", "", "logreg", "", "logreg"), blocks = blocks)
+  s <- quiet_kl(sensitivity_mnar(kl_md(imp, family_m = binomial()), delta = c(-2, 0, 2), n.mc = 500))
+  expect_gt(min(diff(s@msp)), 0.1)
+  # The same for a `ums` string of a continuous target.
+  d <- kl_data
+  d$M[1:60] <- NA
+  imp <- kl_mice(d, c("", "", "norm", "", "norm"), blocks = blocks)
+  s <- quiet_kl(sensitivity_mnar(kl_md(imp), ums = c("0", "2"), n.mc = 500))
+  expect_equal(diff(s@msp), 2)
+  # A block that imputes nothing does not count, and different methods are refused.
+  imp <- kl_mice(d, c("", "", "", "", "norm"), blocks = blocks)
+  s <- quiet_kl(sensitivity_mnar(kl_md(imp), delta = c(0, 2), n.mc = 500))
+  expect_equal(diff(s@msp), 2)
+  imp <- kl_mice(d, c("", "", "pmm", "", "norm"), blocks = blocks)
+  expect_error(sensitivity_mnar(kl_md(imp), delta = 1), "several blocks with different methods \\('pmm', 'norm'\\)")
+})
+
+test_that("the MBCO test refuses a binomial model of values between 0 and 1", {
+  # Imputations of a method for continuous variables, all between 0 and 1.
+  between <- function(imp, v) {
+    imp$imp[[v]][] <- lapply(imp$imp[[v]], stats::plogis)
+    imp
+  }
+  d <- kl_data
+  d$M <- as.numeric(d$M > 0)
+  d$M[1:60] <- NA
+  fit <- quiet_kl(run(kl_md(between(kl_mice(d, c("", "", "norm", "")), "M"), family_m = binomial())))
+  expect_error(quiet_kl(infer(fit, type = "mbco")), "imputation 1: the mediator has values other than 0 and 1.*logreg")
+  # A normal model of the same values, and 0/1 imputations, are tested.
+  expect_true(is.finite(infer(run(kl_md(kl_mice(d, c("", "", "norm", "")))), type = "mbco")[["p"]]))
+  fit <- run(kl_md(kl_mice(d, c("", "", "logreg", "")), family_m = binomial()))
+  expect_true(is.finite(infer(fit, type = "mbco")[["p"]]))
+  d <- kl_data
+  d$Y <- as.numeric(d$Y > 0)
+  d$Y[1:60] <- NA
+  il <- mice::complete(between(kl_mice(d, c("", "", "", "norm")), "Y"), "all")
+  expect_error(quiet_kl(mbco_d4(il, Y ~ X + M + C, M ~ X + C, family_y = binomial(), treatment = "X", mediator = "M")),
+    "the outcome has values other than 0 and 1")
+})
+
+test_that("the MBCO test works on the complete rows if the mediator is left unimputed", {
+  d <- kl_data
+  d$M[1:60] <- NA
+  d$Y[61:80] <- NA
+  p <- mice::make.predictorMatrix(d)
+  p[, "M"] <- 0
+  imp <- kl_mice(d, c("", "", "", "norm"), predictorMatrix = p)
+  expect_warning(fit <- run(kl_md(imp)), "'M' still has missing values")
+  complete <- lapply(mice::complete(imp, "all"), stats::na.omit)
+  expect_identical(nrow(complete[[1L]]), 140L)
+  expect_equal(infer(fit, type = "mbco"),
+    mbco_d4(complete, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M"))
+})
+
+test_that("`se_type` given as an expression is refused, also abbreviated", {
+  d <- kl_data
+  d$M[1:60] <- NA
+  imp <- kl_mice(d, c("", "", "norm", ""))
+  robust <- "sandwich"
+  for (fa in list(list(se_type = quote(robust)), list(se = quote(paste0("sand", "wich"))))) {
+    expect_error(run(kl_md(imp, fit_args = fa)), "`se_type` must be a string")
+  }
+  expect_error(suppressWarnings(run(kl_md(imp), se_type = quote(robust))), "`se_type` must be a string")
+  expect_warning(infer(run(kl_md(imp, fit_args = list(se_type = robust))), type = "mbco"),
+    class = "missingmed_mbco_robust_se_warning")
+  # Other arguments can be expressions.
+  expect_no_error(quiet_kl(run(kl_md(imp, fit_args = list(weights = quote(rep(1, 200)))))))
+})
+
+test_that("a variance with a label of its own has no p-value", {
+  skip_if_not_installed("lavaan")
+  d <- kl_data
+  d$M[1:60] <- NA
+  imp <- kl_mice(d, c("", "", "norm", ""))
+  tab <- function(extra) {
+    md <- set_md_mediation(imp, model = paste0("M ~ X + C\nY ~ M + X + C\n", extra), treatment = "X",
+      mediator = "M", outcome = "Y", engine = "lavaan")
+    pool(run(md))@tidy_table
+  }
+  plain <- tab("")
+  labeled <- tab("M ~~ v*M\nX ~~ k*C")
+  v <- labeled[labeled$term == "v", ]
+  expect_equal(v$estimate, plain$estimate[plain$term == "M~~M"])
+  expect_true(is.na(v$p_value) && is.na(v$statistic))
+  expect_true(is.finite(labeled$p_value[labeled$term == "k"]))
+  expect_true(is.finite(labeled$p_value[labeled$term == "a"]))
+})
+
+test_that("the printed MBCO result states a null that holds for every model", {
+  d <- kl_data
+  d$M[1:60] <- NA
+  out <- capture.output(print(infer(run(kl_md(kl_mice(d, c("", "", "norm", "")), Y ~ X * M + C)), type = "mbco")))
+  expect_match(out[1], "H0: no indirect effect (m = 3", fixed = TRUE)
+})
+
+test_that("a call that stops does not use up the warning about the link scale", {
+  d <- kl_data
+  d$Y <- as.numeric(d$Y > 0)
+  d$M[1:60] <- NA
+  res <- pool(run(kl_md(kl_mice(d, c("", "", "norm", "")), family_y = binomial())))
+  rlang::reset_warning_verbosity("missingmed_link_scale")
+  expect_error(infer(res, type = "mc", treatment_level = 1), "applies only to models")
+  expect_warning(infer(res, type = "mc", n.mc = 500, draws = "normal"), class = "missingmed_link_scale_warning")
+  expect_no_warning(infer(res, type = "mc", n.mc = 500, draws = "normal"), class = "missingmed_link_scale_warning")
+})
+
+test_that("zero weights and aliased coefficients take no degrees of freedom", {
+  d <- kl_data
+  d$M[1:60] <- NA
+  d$D <- 2 * d$C
+  imp <- kl_mice(d, c("", "", "norm", "", ""), predictorMatrix = {
+    p <- mice::make.predictorMatrix(d)
+    p[, "D"] <- 0
+    p
+  })
+  w <- as.numeric(seq_len(200) > 90)
+  for (y in list(Y ~ X + M + C, Y ~ X * M + C)) {
+    got <- quiet_kl(pool(run(kl_md(imp, y, fit_args = list(weights = w)))))
+    want <- pool(run(kl_md(imp, y, fit_args = list(subset = w > 0))))
+    expect_equal(got@tidy_table, want@tidy_table)
+    expect_equal(got@pooled@n_obs, 110L)
+    level <- if (y == quote(Y ~ X * M + C)) 1
+    interval <- function(x) {
+      set.seed(1)
+      quiet_kl(infer(x, type = "mc", n.mc = 500, treatment_level = level))$CI
+    }
+    expect_equal(interval(got), interval(want))
+  }
+  both <- quiet_kl(pool(run(kl_md(imp, fit_args = list(weights = w, subset = 51:200)))))
+  expect_equal(both@pooled@n_obs, 110L)
+  plain <- pool(run(kl_md(imp)))@tidy_table
+  alias <- pool(run(kl_md(imp, Y ~ X + M + C + D)))@tidy_table
+  expect_true(is.na(alias$estimate[alias$term == "y_D"]))
+  expect_equal(alias$df[match(plain$term, alias$term)], plain$df)
+})
+
+test_that("summary() of a sweep over several targets prints every shift", {
+  d <- kl_data
+  d$M[1:30] <- NA
+  d$Y[20:70] <- NA
+  imp <- kl_mice(d, c("", "", "norm", "norm"))
+  s <- quiet_kl(sensitivity_mnar(kl_md(imp), delta = data.frame(M = 0, Y = c(0, -2)), type = "mbco"))
+  x <- summary(s)
+  x$undetermined <- FALSE
+  x$tipping <- x$table[2, ]
+  out <- paste(capture.output(print(x)), collapse = " ")
+  expect_match(out, "retained is delta: M = 0, Y = -2 (realized msp of M = ", fixed = TRUE)
+  one <- quiet_kl(sensitivity_mnar(kl_md(imp), delta = c(0, -2), type = "mbco"))
+  x <- summary(one)
+  x$undetermined <- FALSE
+  x$tipping <- x$table[2, ]
+  expect_match(paste(capture.output(print(x)), collapse = " "), "retained is delta = -2 (realized msp = ", fixed = TRUE)
+})

@@ -336,21 +336,35 @@ em_unimputed <- function(v) {
   run(em_spec(imp))
 }
 
-test_that("infer(type = 'mbco') refuses NA left in a variable the constraint drops", {
-  # A treatment with method "" keeps its NA in mice::complete(). Unguarded, the
-  # full mediator model dropped those rows and the a = 0 model kept them, so
-  # the reported statistic compared two different samples.
-  expect_warning(fit <- em_unimputed("X"), "'X' still has missing values")
-  expect_error(infer(fit, type = "mbco"),
-    "Imputation 1 .*'X', which the MBCO constraint drops")
+test_that("the MBCO test uses the rows that run() fitted when a variable is left unimputed", {
+  # run() fits both models on the rows that are complete in all model variables.
+  for (v in c("X", "C")) {
+    expect_warning(fit <- em_unimputed(v), paste0("'", v, "' still has missing values"))
+    complete <- lapply(mice::complete(fit@source@data, "all"), stats::na.omit)
+    expect_lt(nrow(complete[[1L]]), nrow(fit@source@data$data))
+    expect_equal(infer(fit, type = "mbco"), em_d4(complete))
+  }
 })
 
-test_that("NA left in a covariate both fits keep is a consistent complete-case MBCO", {
-  # C stays in the full and the constrained models, so both drop the same rows
-  # in every imputation -- the same complete-case analysis the MC path runs.
-  expect_warning(fit <- em_unimputed("C"), "'C' still has missing values")
-  r <- infer(fit, type = "mbco")
-  expect_true(all(is.finite(S7::S7_data(r)[c("D4", "p", "d_S")])))
+test_that("a covariate of one model that is left unimputed drops its rows from both", {
+  d <- em_gen()
+  d$Z <- rnorm(nrow(d))
+  d$Z[c(3, 9, 27, 81)] <- NA
+  imp <- mice::mice(d, m = 2, maxit = 2, method = ifelse(names(d) == "M", "norm", ""), printFlag = FALSE, seed = 3,
+    predictorMatrix = {
+      p <- mice::make.predictorMatrix(d)
+      p[, "Z"] <- 0
+      p
+    })
+  expect_warning(fit <- run(set_md_mediation(imp, Y ~ X + M + C + Z, M ~ X + C, treatment = "X", mediator = "M")),
+    "'Z' still has")
+  complete <- lapply(mice::complete(imp, "all"), stats::na.omit)
+  want <- mbco_d4(complete, Y ~ X + M + C + Z, M ~ X + C, treatment = "X", mediator = "M")
+  expect_equal(infer(fit, type = "mbco"), want)
+  # Each model on its own rows gives another result.
+  all_rows <- .mm_d4_mbco(mice::complete(imp, "all"), Y ~ X + M + C + Z, M ~ X + C, stats::gaussian(),
+    stats::gaussian(), "X", "M")
+  expect_false(isTRUE(all.equal(all_rows[["D4"]], want[["D4"]])))
 })
 
 test_that("a treatment or mediator that is not a column is refused", {

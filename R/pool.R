@@ -164,7 +164,9 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   # @n_obs is deliberately NOT blanked. mice::complete() returns full-n frames,
   # so it is normally identical across imputations. It can differ when a term is
   # undefined for some imputed values (log(C) with C < 0): the value kept is then
-  # imputation 1's, and .pool_wald() uses it for the complete-data df.
+  # imputation 1's, and .pool_wald() uses it for the complete-data df. Rows with a
+  # prior weight of zero do not count, as in glm().
+  pooled@n_obs <- pooled@n_obs - .n_zero_weights(object@source)
   pooled@converged <- all(vapply(
     object@per_imputation, function(x) isTRUE(x@converged), logical(1)
   ))
@@ -182,7 +184,8 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   )
   outcome_link <- .yreg_link(object@source)
   tidy_table <- cbind(tidy_table, .pool_wald(
-    tidy_table, m = m, fit = object@per_imputation[[1]], outcome_link = outcome_link
+    tidy_table, m = m, fit = object@per_imputation[[1]], outcome_link = outcome_link,
+    variances = .variance_labels(object@source), n = pooled@n_obs
   ))
   if (isTRUE(object@conf_int)) {
     tidy_table <- .pool_conf_int(tidy_table, object@conf_level, .has_xm(pooled))
@@ -538,6 +541,26 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   switch(yreg, linear = "identity", logistic = "logit", "log")
 }
 
+# The coefficients a model estimated. One that is NA (aliased) takes no df.
+.n_coef <- function(estimate, term, prefix) sum(startsWith(term, prefix) & !is.na(estimate))
+
+# Rows with a prior weight of zero, in the rows that were fitted.
+.n_zero_weights <- function(source) {
+  if (!S7::S7_inherits(source, MDMediationData)) return(0L)
+  w <- source@fit_args[["weights"]]
+  rows <- source@fit_args[["subset"]]
+  if (!is.numeric(w) || is.language(rows)) return(0L)
+  if (!is.null(rows)) w <- w[rows]
+  sum(w %in% 0)
+}
+
+# The labels that a lavaan model gives to variances, such as v in `M ~~ v*M`.
+.variance_labels <- function(source) {
+  if (!S7::S7_inherits(source, MDMediationData) || !length(source@model)) return(character())
+  pt <- lavaan::lavaanify(source@model)
+  setdiff(pt$label[pt$op == "~~" & pt$lhs == pt$rhs], "")
+}
+
 # Per-term Rubin inference for the pooled tidy table: statistic, df, riv, fmi,
 # p_value (docs/specs/SPEC-pooled-inference-columns-2026-09-23.md).
 #
@@ -559,12 +582,12 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
 # of coefficients (.product_rows) have no test. A row without variance, such as
 # int_ref in a mediator model without intercept and covariates, has only its
 # estimate.
-.pool_wald <- function(tidy_table, m, fit, outcome_link = "identity") {
+.pool_wald <- function(tidy_table, m, fit, outcome_link = "identity",
+                       variances = character(), n = fit@n_obs) {
   term <- tidy_table$term
-  n <- fit@n_obs
   dfcom_of <- function(prefix, family) {
     fam <- if (is.null(family)) "gaussian" else family$family
-    if (fam %in% c("binomial", "poisson")) Inf else n - sum(startsWith(term, prefix))
+    if (fam %in% c("binomial", "poisson")) Inf else n - .n_coef(tidy_table$estimate, term, prefix)
   }
   # medfit::InteractionMediationData has no family properties, so a missing
   # property reads as gaussian. The outcome model of an X:M fit can still be
@@ -601,11 +624,12 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
   # A variance (`M~~M`: both sides the same variable) is tested against a
   # boundary null (variance = 0), where a Wald z-test is not valid: keep the
   # estimate and SE, leave the test NA. A covariance between two different
-  # variables (`Y~~Y2`) has an interior null, so its test is kept.
+  # variables (`Y~~Y2`) has an interior null, so its test is kept. `variances`
+  # holds the labels that the user gave to variances.
   if (lav) {
     sides <- strsplit(term, "~~", fixed = TRUE)
     vv <- vapply(sides, function(p) length(p) == 2L && identical(p[1L], p[2L]),
-      logical(1))
+      logical(1)) | term %in% variances
     statistic[vv] <- NA_real_
     p_value[vv] <- NA_real_
   }

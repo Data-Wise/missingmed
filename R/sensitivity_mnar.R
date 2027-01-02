@@ -21,10 +21,8 @@
 #' * `"logreg"` (a binary target): delegated to `mnar.logreg`, which offsets
 #'   the imputation model's linear predictor -- delta on the **log-odds** scale.
 #'   For a 0/1 or logical target a positive delta makes 1 or `TRUE` more likely, and for a factor
-#'   its second level, if it is ordered or its levels are in alphabetical order. If not, `mice` may
-#'   apply delta to the first level of an unordered factor. Such a mediator is refused (except with
-#'   `engine = "lavaan"`); for any other such target, check that `msp` rises with delta (`msp`
-#'   is for the first target only, so put that variable first).
+#'   its second level. An unordered factor whose levels are not in alphabetical order is refused,
+#'   because `mice` may apply delta to its first level.
 #' * anything else continuous (`pmm`, `norm.nob`, `cart`, ...), and `norm` with
 #'   a numeric `delta`: the drawn values are shifted through `mice`'s `post`
 #'   argument, delta in raw units.
@@ -542,13 +540,20 @@ sensitivity_mnar <- function(object, delta, target = NULL,
     # a non-default name gives method[v] = NA for a perfectly valid target, and
     # a multivariate block named after one of its members gives a hit for an
     # invalid one. Ask the blocks themselves.
-    blk <- .mnar_block_of(mids, v)
+    blks <- .mnar_blocks_of(mids, v)
+    blk <- c(blks[lengths(mids$blocks[blks]) > 1L], blks)[1L]
     if (length(mids$blocks[[blk]]) > 1L) {
       stop("Target '", v, "' sits in the multivariate block '", blk, "' (",
         paste(mids$blocks[[blk]], collapse = ", "), "). Delta adjustment needs ",
         "a per-variable imputation method.",
         call. = FALSE
       )
+    }
+    meths <- unique(unlist(mids$method[blks], use.names = FALSE))
+    if (length(meths) > 1L) {
+      stop("Target '", v, "' is imputed by several blocks with different methods (",
+        paste0("'", meths, "'", collapse = ", "), "), so there is no single way to shift it. Impute it ",
+        "in one block.", call. = FALSE)
     }
     if (!isTRUE(mids$nmis[[v]] > 0)) {
       stop("Target '", v, "' has no missing values, so a delta on it would do ",
@@ -605,20 +610,20 @@ sensitivity_mnar <- function(object, delta, target = NULL,
 
 # mice usually, but not always, sorts the levels of an unordered factor by the
 # alphabet before mnar.logreg adds the offset (mice:::augment), so for levels such
-# as c("no", "maybe") a positive delta can act on the first one. run() codes the
-# second level of a factor mediator as 1, so such a mediator is refused. Other
-# targets keep the behavior of mice. `<` also refuses two names that the locale
-# sorts as equal: mice then puts the one first that comes first in the data.
+# as c("no", "maybe") a positive delta can act on the first one. Such a target is
+# refused. `<` also refuses two names that the locale sorts as equal: mice then
+# puts the one first that comes first in the data.
 .mnar_check_levels <- function(mids, targets, object) {
-  x <- mids$data[[object@mediator]]
-  if (!object@mediator %in% targets || object@engine == "lavaan" || !is.factor(x) ||
-    is.ordered(x) || isTRUE(levels(x)[1L] < levels(x)[2L])) {
-    return(invisible(TRUE))
+  for (v in targets) {
+    x <- mids$data[[v]]
+    if (!is.factor(x) || is.ordered(x) || isTRUE(levels(x)[1L] < levels(x)[2L])) next
+    stop("The levels of the ", if (v == object@mediator) "mediator" else "target", " '", v, "' (",
+      paste0("\"", levels(x), "\"", collapse = ", "), ") are not in alphabetical order, and mice may then ",
+      "apply delta to the first level instead of the second. Rename the levels so that the second one ",
+      "also comes last in the alphabet, or code the variable 0/1, and impute again with method ",
+      "\"logreg\".", call. = FALSE)
   }
-  stop("The levels of the mediator '", object@mediator, "' (", paste0("\"", levels(x), "\"", collapse = ", "),
-    ") are not in alphabetical order, and mice may then apply delta to the first level instead of the ",
-    "second. Rename the levels so that the second one also comes last in the alphabet, or code ",
-    "the mediator 0/1, and impute again with method \"logreg\".", call. = FALSE)
+  invisible(TRUE)
 }
 
 # TRUE when `mids` was joined with mice::rbind(). It then stores the settings of
@@ -649,12 +654,14 @@ sensitivity_mnar <- function(object, delta, target = NULL,
       line <- sprintf("imp[[j]][, i] <- imp[[j]][, i] + (%s)", format(row[[v]], digits = 15))
       post[v] <- if (nzchar(post[[v]])) paste(post[[v]], line, sep = "; ") else line
     } else {
-      blk <- .mnar_block_of(mids, v)
-      method[[blk]] <- route
-      blots[[blk]] <- utils::modifyList(
-        as.list(blots[[blk]]),
-        list(ums = if (is.character(row[[v]])) row[[v]] else .mnar_ums(row[[v]]))
-      )
+      # Every block that imputes `v`: a later one replaces the draws of an earlier one.
+      for (blk in .mnar_blocks_of(mids, v)) {
+        method[[blk]] <- route
+        blots[[blk]] <- utils::modifyList(
+          as.list(blots[[blk]]),
+          list(ums = if (is.character(row[[v]])) row[[v]] else .mnar_ums(row[[v]]))
+        )
+      }
     }
   }
   # Replay the spec the baseline actually used. A pred-mode mids also stores an
@@ -711,17 +718,22 @@ sensitivity_mnar <- function(object, delta, target = NULL,
   }, numeric(1))) - obs_mean
 }
 
-# Which mice block contains variable `v`? Blocks are named arbitrarily, so a
-# name lookup on $method (keyed by block) is not a lookup on the variable.
-.mnar_block_of <- function(mids, v) {
+# Which mice blocks impute variable `v`? Blocks are named arbitrarily, so a name
+# lookup on $method (keyed by block) is not a lookup on the variable. A block that
+# is not visited, or has the method "", imputes nothing and counts only if no
+# other block holds `v`.
+.mnar_blocks_of <- function(mids, v) {
   hit <- vapply(mids$blocks, function(b) v %in% b, logical(1))
   if (!any(hit)) {
     stop("Target '", v, "' is not imputed by any block of this `mids`.",
       call. = FALSE
     )
   }
-  names(mids$blocks)[which(hit)[1L]]
+  nms <- names(mids$blocks)[hit]
+  runs <- nms %in% mids$visitSequence & nzchar(unlist(mids$method[nms], use.names = FALSE))
+  if (any(runs)) nms[runs] else nms
 }
+.mnar_block_of <- function(mids, v) .mnar_blocks_of(mids, v)[1L]
 
 # Refuse a rung whose imputations for a target are not all finite (review C2).
 # Such values are dropped by the fit, which silently turns the rung into a

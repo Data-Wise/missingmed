@@ -236,6 +236,10 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     .completed_01(src)
   }
   if (.has_logical_mediator(src)) .check_fitted_mediator(fits, implist, src@mediator)
+  # run() fits both models on the rows that are complete in every model variable,
+  # which matters if mice left one of them unimputed.
+  vars <- intersect(.model_vars(src), names(implist[[1L]]))
+  implist <- lapply(implist, function(d) d[stats::complete.cases(d[vars]), , drop = FALSE])
   r <- .mm_d4_mbco(implist,
     .expand_dot(src@formula_y, src@original_data),
     .expand_dot(src@formula_m, src@original_data),
@@ -271,15 +275,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 .robust_se_asked <- function(fit_args, engine) {
   nms <- as.character(names(fit_args))
   if (!length(nms)) return(FALSE)
-  se <- if (identical(unname(engine), "lavaan")) {
-    fit_args[.lav_key(nms) %in% "se"]
-  } else {
-    # As R does: an exact name wins, and only arguments before `...` match partially.
-    args <- names(formals(fit_mediation))
-    args <- args[seq_len(match("...", args, nomatch = length(args) + 1L) - 1L)]
-    exact <- nms %in% "se_type"
-    fit_args[if (any(exact)) exact else args[pmatch(nms, args, duplicates.ok = TRUE)] %in% "se_type"]
-  }
+  se <- fit_args[if (identical(unname(engine), "lavaan")) .lav_key(nms) %in% "se" else .is_se_type(nms)]
   if (!length(se)) return(FALSE)
   se <- se[[1L]]
   if (!is.character(se) || length(se) != 1L || is.na(se) || !nzchar(se)) return(FALSE)
@@ -288,6 +284,15 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   } else {
     startsWith("sandwich", se)
   }
+}
+
+# Which argument names mean `se_type` of fit_mediation()? As R does: an exact name
+# wins, and only arguments before `...` match partially.
+.is_se_type <- function(nms) {
+  args <- names(formals(fit_mediation))
+  args <- args[seq_len(match("...", args, nomatch = length(args) + 1L) - 1L)]
+  exact <- nms %in% "se_type"
+  if (any(exact)) exact else args[pmatch(nms, args, duplicates.ok = TRUE)] %in% "se_type"
 }
 
 # Would `variance = "by_treatment"` accept this model? Asks its own checks.
@@ -524,6 +529,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
 # link, but a regmedint `yreg` can still make the outcome model nonlinear
 # (#143), so `outcome_link` stands in for the missing slot.
 .warn_link_scale <- function(pooled, outcome_link = "identity", effect = "indirect") {
+  product <- if (effect == "int_med") "a * theta3" else if (.has_xm(pooled)) "a * (b + theta3 * x)" else "a*b"
   link_of <- function(slot, missing = "identity") {
     if (!S7::prop_exists(pooled, slot)) return(missing)
     f <- S7::prop(pooled, slot)
@@ -537,8 +543,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
       paste0(if (effect == "int_med") "`int_med`" else "The indirect effect",
         " is on the link scale: ",
         paste0(names(off), " model link = \"", off, "\"", collapse = ", "), "."),
-      i = paste(if (effect == "int_med") "a * theta3" else "a*b",
-        "and its interval are products of link-scale coefficients,",
+      i = paste(product, "and its interval are products of link-scale coefficients,",
         "not a difference in probabilities or means."),
       i = "See https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models"
     ),
@@ -570,7 +575,9 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   }
   is_int <- .has_xm(pooled)
   int_med <- identical(effect, "int_med")
-  .warn_link_scale(pooled, .outcome_link(object), effect)
+  # Called after the checks, so that a call that stops does not use up the one
+  # warning of the session.
+  warn_link <- function() .warn_link_scale(pooled, .outcome_link(object), effect)
   # An aliased path coefficient (its predictor collinear with others, or
   # constant, in some imputation) pools to NA, and RMediation then fails
   # inside eigen(). Only the terms the interval uses matter.
@@ -592,6 +599,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
         "the indirect effect is a * b at every treatment level. Drop the ",
         "argument.", call. = FALSE)
     }
+    warn_link()
     if (draws == "normal") {
       return(.ci_pooled(pooled, level = level, type = "MC", n.mc = n.mc))
     }
@@ -603,6 +611,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   if (int_med) {
     # The mediated interaction (VanderWeele, 2014) is the product of two
     # coefficients, each with its own row in the pool() table.
+    warn_link()
     p <- list(est = pooled@estimates[keep], vcov = pooled@vcov[keep, keep, drop = FALSE])
     df <- list()
     if (draws == "t") {
@@ -626,6 +635,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
       !is.finite(treatment_level)) {
     stop("`treatment_level` must be a single finite number.", call. = FALSE)
   }
+  warn_link()
   if (draws == "normal") {
     keep <- c("a", "b", "theta3")
     quant <- eval(bquote(~ a * (b + theta3 * .(treatment_level))))
@@ -673,7 +683,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
     # The complete-data df is the one .pool_wald() uses for theta3: n minus the
     # number of outcome-model coefficients, or Inf for a nonlinear `yreg`.
     dfcom <- if (.outcome_link(object) == "identity") {
-      object@pooled@n_obs - sum(startsWith(names(est), "y_"))
+      object@pooled@n_obs - .n_coef(est, names(est), "y_")
     } else {
       Inf
     }

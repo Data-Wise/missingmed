@@ -147,6 +147,11 @@
       call. = FALSE
     )
   }
+  # An expression would be evaluated inside the fit, where missingmed cannot read it.
+  nms <- as.character(names(extra))
+  if (any(vapply(extra[.is_se_type(nms)], is.language, logical(1)))) {
+    stop("`se_type` must be a string, such as \"sandwich\", not an expression.", call. = FALSE)
+  }
   if (identical(unname(object@engine), "regmedint")) .unname_regmedint(extra) else extra
 }
 
