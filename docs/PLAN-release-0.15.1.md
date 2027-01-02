@@ -18,7 +18,7 @@ It is a patch release: a fix and documentation.
   run again. The website no longer serves pages of functions that were removed, and their addresses lead to
   the current ones.
 
-Calls without names or classes on these values keep their results. The minimum versions of medfit and RMediation do
+Calls with plain values, without names, classes or other attributes, keep their results. The minimum versions of medfit and RMediation do
 not change.
 
 ## Known limits

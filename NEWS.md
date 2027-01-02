@@ -1,16 +1,16 @@
 # missingmed 0.15.1
 
-* **Check your results** if you gave `engine` with a name, such as `engine = c(x = "regmedint")` or an
-  element of a named vector taken with `[`, or a value in `engine_args` in that way. The same holds for an
-  `engine_args` value with a class or other attribute, such as text made with `glue::glue()`. Some
-  checks then did not see the value. Names and attributes are now ignored. With `engine = "regmedint"`:
+* **Check your results** if you gave `engine`, or a value in `engine_args`, with a name, a class or another
+  attribute. Examples are `engine = c(x = "regmedint")`, an element of a named vector taken with `[`, and
+  text made with `glue::glue()`. Some checks then did not see the value. What is attached to these values
+  is now ignored. Below, a "named" value stands for all of these. With `engine = "regmedint"`:
     - with a `yreg` such as `"logistic"`, or `family_y = binomial()` and `interaction = TRUE` in
       `engine_args`, a named `engine` could give wrong degrees of freedom in the `pool()` table and a
       wrong interval of `infer(type = "mc")`, without the warning about the scale;
     - with `yreg`, `mreg`, `interaction` or `cvar` in `engine_args`, a named `engine` could make the
       MBCO test use another model than the one fitted;
-    - a `yreg` with a name or class, such as `yreg = c(x = "linear")`, gave wrong standard errors for
-      `int_ref`, `nde` and `total_effect` in a linear model with a treatment-by-mediator interaction;
+    - a named `yreg`, such as `yreg = c(x = "linear")`, gave wrong standard errors for `int_ref`, `nde`
+      and `total_effect` in a linear model with a treatment-by-mediator interaction;
     - with medfit before 0.27.0, a named `engine` could fit models that missingmed refuses, also with
       `engine = "glm"`, a treatment-by-mediator interaction and an offset in the mediator model.
 

@@ -37,8 +37,10 @@ ne_results <- function(fit, level = NULL) {
   list(pool(fit)@tidy_table, quiet_ne(infer(fit, type = "mc", n.mc = 500, treatment_level = level)))
 }
 
-test_that("set_md_mediation() drops the name", {
+test_that("set_md_mediation() drops the name and other attributes", {
   expect_identical(ne_md(named("glm"))@engine, "glm")
+  expect_identical(ne_md(structure("glm", class = "glue"))@engine, "glm")
+  expect_identical(ne_md(structure("glm", label = "Engine"))@engine, "glm")
   skip_if_not_installed("lavaan")
   expect_identical(ne_lav(named("lavaan"))@engine, "lavaan")
 })
@@ -144,7 +146,9 @@ test_that("names inside `engine_args`, and a family given as text, do not upset 
       expect_equal(one(engine, binomial, args)[["D4"]], want[["D4"]], tolerance = 1e-12)
     }
     # A disagreement is still refused.
-    expect_error(one(engine, binomial(), list(yreg = c(a = "poisson"))), "yreg = \"poisson\"")
+    for (yreg in list(c(a = "poisson"), I("poisson"), structure("poisson", label = "Outcome"))) {
+      expect_error(one(engine, binomial, list(yreg = yreg)), "yreg = \"poisson\"")
+    }
     expect_error(one(engine, "binomial", list(yreg = "logistic", interaction = c(a = TRUE))), "interaction = TRUE.*mbco_d4")
   }
 })
@@ -177,7 +181,7 @@ test_that("names on the values of `engine_args` do not change the fit", {
   }
   with_xm <- pool(suppressWarnings(add(TRUE)))@tidy_table
   expect_true("theta3" %in% with_xm$term)
-  expect_equal(pool(suppressWarnings(add(c(a = TRUE))))@tidy_table, with_xm)
+  for (int in list(c(a = TRUE), I(TRUE))) expect_equal(pool(suppressWarnings(add(int)))@tidy_table, with_xm)
   plain <- suppressWarnings(add(FALSE))
   classed <- suppressWarnings(add(I(c(a = FALSE))))
   expect_equal(pool(classed)@tidy_table, pool(plain)@tidy_table)
