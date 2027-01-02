@@ -1,11 +1,12 @@
 # missingmed (development version)
 
 * **Check your results** if you used `method = "ipw"` with one of these in `weight_formula`. The
-  missingness model was another one than you wrote, and there was no warning. Run `run()` again.
+  missingness model could be another one than you wrote, without a warning. Run `run()` again.
     - A formula that removes the intercept, such as `~ 0 + X + C`, was fitted with one.
-    - A comparison in parentheses next to another term, such as `~ X + (C > 0)`, was read as `(X + C) > 0`.
-      A comparison inside `I()` was right.
-    - An `offset()` was left out. It now stops.
+    - An expression in parentheses with `>`, `==`, `&`, `|`, `!` or a similar operator, next to another term,
+      lost its parentheses: `~ X + (C > 0)` was read as `(X + C) > 0`, and `~ X + (A & B)` as `(X + A) & B`.
+      The same expression inside `I()` was right.
+    - An `offset()` was left out, and `stats::offset()` was a predictor like any other. Both now stop.
 
   Other formulas give the same weights as before.
 

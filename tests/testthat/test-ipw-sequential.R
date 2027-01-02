@@ -201,11 +201,15 @@ test_that("the missingness model keeps the parentheses of a comparison", {
   d$G <- ifelse(d$C > 0.3, "a", "b")
   d$hot <- as.numeric(d$C > 0)
   d$a <- as.numeric(d$G == "a")
+  d$A <- d$C > 0.2
+  d$B <- seq_len(300) %% 3 == 0
+  d$ab <- as.numeric(d$A & d$B)
   w <- function(...) missingmed:::.ipw_weights(seq_md(d, ...))
   same <- list(
     list(~ X + (C > 0), ~ X + hot), list(~ (C > 0) + X, ~ hot + X), list(~ X * (C > 0), ~ X * hot),
     list(~ X + (G == "a"), ~ X + a), list(~ (C > 0), ~ hot), list(~ 0 + X + (G == "a"), ~ X + a),
-    list(~ X + (C > 0 | X == 1), ~ X + I(C > 0 | X == 1))
+    list(~ X + (C > 0 | X == 1), ~ X + I(C > 0 | X == 1)), list(~ X + (A & B), ~ X + ab),
+    list(~ (!A) + X, ~ X + I(!A)), list(~ 0 + X:(G == "a"), ~ 0 + I(X * !a) + I(X * a))
   )
   for (f in same) {
     expect_equal(w(weight_formula = f[[1]]), w(weight_formula = f[[2]]), label = deparse1(f[[1]]))
@@ -232,4 +236,11 @@ test_that("an offset() in weight_formula is refused", {
   d$offset <- d$C
   expect_equal(missingmed:::.ipw_weights(seq_md(d, weight_formula = ~ X + offset)),
     missingmed:::.ipw_weights(seq_md(d, weight_formula = ~ X + C)))
+  for (f in list(~ X + offset(offset), ~ offset + offset(C), ~ X + stats::offset(offset), ~ X + log(offset(C)))) {
+    expect_error(seq_md(d, weight_formula = f), "`weight_formula` cannot have an offset")
+  }
+  # Nor is an element of that name an offset.
+  cut <- list(offset = 0.5)
+  expect_equal(missingmed:::.ipw_weights(seq_md(d, weight_formula = ~ X + I(C > cut$offset))),
+    missingmed:::.ipw_weights(seq_md(d, weight_formula = ~ X + I(C > 0.5))))
 })
