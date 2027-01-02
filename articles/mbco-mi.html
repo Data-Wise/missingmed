@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Testing an indirect effect with incomplete data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/vignettes/mbco-mi.Rmd" class="external-link"><code>vignettes/mbco-mi.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/mbco-mi.Rmd" class="external-link"><code>vignettes/mbco-mi.Rmd</code></a></small>
       <div class="d-none name"><code>mbco-mi.Rmd</code></div>
     </div>
 
@@ -126,9 +126,9 @@ imputation.</li>
 </ul>
 <p>Report the interval when the question is how large the indirect
 effect is. Report the test when the claim is that there is an indirect
-effect at all. Every MBCO call in this vignette names <code>ariv</code>
-explicitly; section <a href="#options-and-edge-cases">Options and edge
-cases</a> says what it does.</p>
+effect at all. Every MBCO call that this vignette runs names
+<code>ariv</code> explicitly; section <a href="#options-and-edge-cases">Options and edge cases</a> says what it
+does.</p>
 </div>
 <div class="section level2">
 <h2 id="before-you-impute-the-imputation-model">Before you impute: the imputation model<a class="anchor" aria-label="anchor" href="#before-you-impute-the-imputation-model"></a>
@@ -333,7 +333,7 @@ arguments):</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mbco_d4.html">mbco_d4</a></span><span class="op">(</span><span class="va">implist</span>,</span>
 <span>  model <span class="op">=</span> <span class="st">"M ~ X + C\nY ~ M + X + C"</span>,</span>
-<span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span></span>
+<span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)</span></span>
 <span><span class="co">#&gt;   D4 = 17.13 on F(1, 126.7), p = 6.307e-05</span></span>
@@ -415,11 +415,13 @@ the test is well defined; <code>res2@k</code> reports it. Under
 <code>ariv = "own"</code>, imputations whose own winning branches differ
 remove different numbers of parameters, and the test refuses to
 pool.</p>
-<p>For the interval of such a model, set <code>treatment_level</code>;
-<a href="worked-analysis.html#a-treatment-by-mediator-interaction">the
-worked analysis</a> shows how. The test needs no such choice: its null,
-<span class="math inline">\(a = 0\)</span> or <span class="math inline">\(b = \theta_3 = 0\)</span>, removes the indirect
-effect at every treatment level.</p>
+<p>For the interval of the indirect effect in such a model, set
+<code>treatment_level</code>; <a href="worked-analysis.html#a-treatment-by-mediator-interaction">the
+worked analysis</a> shows how, and also gives the interval of the
+mediated interaction (<code>effect = "int_med"</code>). The test needs
+no treatment level: its null, <span class="math inline">\(a = 0\)</span>
+or <span class="math inline">\(b = \theta_3 = 0\)</span>, removes the
+indirect effect at every treatment level.</p>
 </div>
 <div class="section level2">
 <h2 id="two-groups-with-different-error-variances">Two groups with different error variances<a class="anchor" aria-label="anchor" href="#two-groups-with-different-error-variances"></a>

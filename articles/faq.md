@@ -124,10 +124,8 @@ and others work on it. Take intervals from
 [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md),
 not from [`confint()`](https://rdrr.io/r/stats/confint.html). Those two
 use Rubin’s degrees of freedom and
-[`confint()`](https://rdrr.io/r/stats/confint.html) does not. With `X:M`
-and covariates, do not use the standard error of the direct or total
-effect from [`tidy()`](https://generics.r-lib.org/reference/tidy.html).
-Use at least 20 imputations. See [*Using missingmed with
+[`confint()`](https://rdrr.io/r/stats/confint.html) does not. Use at
+least 20 imputations. See [*Using missingmed with
 medfit*](https://data-wise.github.io/missingmed/articles/medfit-integration.md).
 
 ### Which medfit version do I need?
@@ -136,7 +134,11 @@ medfit*](https://data-wise.github.io/missingmed/articles/medfit-integration.md).
 or with a treatment-by-mediator interaction and an
 [`offset()`](https://rdrr.io/r/stats/offset.html) in the mediator model:
 older versions can give wrong results for some of these models, and
-missingmed stops for them. See [*Which medfit version you
+missingmed stops for them. Two cases need a newer version, because older
+ones can give wrong standard errors: 0.29.0 for `engine = "regmedint"`
+with `yreg = "loglinear"`, and 0.30.0 for `method = "ipw"` with a
+covariate far from 0, such as a raw year, and its square. See [*Which
+medfit version you
 need*](https://data-wise.github.io/missingmed/articles/medfit-integration.html#which-medfit-version-you-need).
 
 ### Why does `run()` or `sensitivity_mnar()` warn that passing arguments is deprecated?

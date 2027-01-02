@@ -229,6 +229,10 @@ imp <- mice::mice(d, m = 5, method = "norm", printFlag = FALSE, seed = 1)
 fit <- run(set_md_mediation(imp, Y ~ X + M + C, M ~ X + C,
   treatment = "X", mediator = "M"
 ))
+# A 95% Monte Carlo interval (the default type)
+infer(fit, type = "mc", n.mc = 1e4)$CI
+#> [1] 0.04454319 0.28354164
+# The MBCO test
 r <- infer(fit, type = "mbco", ariv = "fixed")
 r
 #> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 5 imputations)
@@ -238,4 +242,15 @@ r
 #>   imputations on the a = 0 branch: 20% (mixed)
 r[["p"]]
 #> [1] 0.0006522954
+# With an X:M term: the effect at one treatment level, and the mediated interaction.
+# (In a real analysis, the imputation model must allow for the interaction.)
+fit_xm <- run(set_md_mediation(imp, Y ~ X * M + C, M ~ X + C,
+  treatment = "X", mediator = "M"
+))
+infer(fit_xm, treatment_level = 1, n.mc = 1e4)$CI
+#>      2.5 %     97.5 % 
+#> 0.04810895 0.32505794 
+infer(fit_xm, effect = "int_med", n.mc = 1e4)$CI
+#>       2.5 %      97.5 % 
+#> -0.03102435  0.08758857 
 ```

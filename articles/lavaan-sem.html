@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Structural equation models: the lavaan engine</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/vignettes/articles/lavaan-sem.Rmd" class="external-link"><code>vignettes/articles/lavaan-sem.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/lavaan-sem.Rmd" class="external-link"><code>vignettes/articles/lavaan-sem.Rmd</code></a></small>
       <div class="d-none name"><code>lavaan-sem.Rmd</code></div>
     </div>
 
@@ -263,8 +263,9 @@ interior null, so it keeps its test.</li>
 </h2>
 <p><code>fit_args</code> is a named list of extra arguments for
 <code><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">lavaan::sem()</a></code>. It is stored on the object, so every later
-refit (including the ones inside <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code>) uses
-it. <code>model</code> and <code>data</code> cannot be overridden.</p>
+lavaan refit (including the ones inside <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code>)
+uses it. <code>model</code> and <code>data</code> cannot be
+overridden.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">md_mlr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp</span>,</span>
 <span>  model <span class="op">=</span> <span class="va">mod_lat</span>, treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"Mlat"</span>, outcome <span class="op">=</span> <span class="st">"Y"</span>,</span>
@@ -473,10 +474,12 @@ nonlinear constraints, <code><a href="https://rdrr.io/r/base/c.html" class="exte
 modifiers, or several variables on the left of one regression. The
 tested paths must be free. Columns must be numeric or two-level factors,
 and the treatment numeric.</p>
-<p>The test refits with medfit, so lavaan options such as
-<code>control</code> do not reach it, and most are refused by name.
-<code><a href="../reference/infer.html">?infer</a></code> lists the options that are ignored and those that
-are refused.</p>
+<p>The test refits with medfit, not lavaan, and stops if
+<code>fit_args</code> has most other lavaan options, including
+<code>control</code>. For the test, leave them out of
+<code>fit_args</code> in <code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code> and call
+<code><a href="../reference/run.html">run()</a></code> again. <code><a href="../reference/infer.html">?infer</a></code> lists the options that are
+ignored and those that are refused.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

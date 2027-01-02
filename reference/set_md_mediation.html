@@ -21,7 +21,7 @@ the S7 successor of the S4 set_sem() constructor (removed in 0.7.0)."><meta prop
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,7 @@ the S7 successor of the S4 set_sem() constructor (removed in 0.7.0)."><meta prop
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Set up a mediation analysis with missing data (MI or IPW)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/R/set_md_mediation.R" class="external-link"><code>R/set_md_mediation.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/set_md_mediation.R" class="external-link"><code>R/set_md_mediation.R</code></a></small>
       <div class="d-none name"><code>set_md_mediation.Rd</code></div>
     </div>
 
@@ -194,7 +194,10 @@ With one incomplete variable the three agree.</p></dd>
 
 
 <dt id="arg-se-type">se_type<a class="anchor" aria-label="anchor" href="#arg-se-type"></a></dt>
-<dd><p>(IPW) <code>"sandwich"</code> (default, HC robust) or <code>"model"</code>.</p></dd>
+<dd><p>(IPW) <code>"sandwich"</code> (default, HC robust) or <code>"model"</code>. Ignored for
+<code>method = "mi"</code>. For robust standard errors there, use
+<code>fit_args = list(se_type = "sandwich")</code> with <code>engine = "glm"</code>, or
+<code>fit_args = list(se = "robust")</code> with <code>engine = "lavaan"</code>.</p></dd>
 
 
 <dt id="arg-conf-int">conf_int<a class="anchor" aria-label="anchor" href="#arg-conf-int"></a></dt>
@@ -267,6 +270,8 @@ interaction (<code>X:M</code>, <code>M:X</code> or from <code>X * M</code>). Pro
 <code>M:W</code> or <code>X:M:W</code>, transforms such as <code>I(X^2)</code>, <code>poly(X, 2)</code> or <code>log(M)</code>,
 and offsets involving either variable are refused. For moderated models,
 <code><a href="mbco_d4.html">mbco_d4()</a></code> tests the indirect effect on the completed datasets;</p></li>
+<li><p>a character mediator, or a factor mediator that the model cannot use, such as one
+with three levels; see the <code>mediator</code> argument;</p></li>
 <li><p>an <code>X:M</code> term when <code>family_y</code> or <code>family_m</code> is not Gaussian with an
 identity link;</p></li>
 <li><p>a treatment column that is not numeric. Factor, character and logical

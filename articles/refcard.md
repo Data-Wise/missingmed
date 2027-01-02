@@ -14,6 +14,15 @@ runs the MBCO test on a plain list of completed data frames, and
 [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
 repeats the analysis with shifted imputed values.
 
+With an `X:M` term, `infer(type = "mc")` and
+`sensitivity_mnar(type = "mc")` need `treatment_level`.
+`infer(type = "mc", effect = "int_med")` gives the interval for the
+mediated interaction and takes no `treatment_level`. For the test,
+`variance = "by_treatment"` gives normal models one error variance per
+treatment group (two groups; not with `lavaan`). With `engine = "glm"`,
+the mediator can be numeric, logical or, with `family_m = binomial()`
+and no `X:M` term, a factor with two levels.
+
 ## What works where
 
 Each row is an engine and method. A check mark means the call runs; a
@@ -64,7 +73,7 @@ but warns (a lifecycle deprecation warning, class
 
 ## Errors and warnings
 
-Every message, its cause and the fix are in [*When something
+The common messages, their causes and the fixes are in [*When something
 fails*](https://data-wise.github.io/missingmed/articles/troubleshooting.md).
 
 ## Where to read more

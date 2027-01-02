@@ -52,10 +52,11 @@ models*](https://data-wise.github.io/missingmed/articles/lavaan-sem.md).
 | Use when | you want an effect size with uncertainty | you want to test for no indirect effect, whichever path is zero |
 
 With a treatment-by-mediator interaction, choose `treatment_level` for
-the Monte Carlo interval. The MBCO test asks whether the indirect effect
-is zero, whichever path makes it so. When both paths are near zero it
-rejects less often than its nominal level. See [*Testing an indirect
-effect with incomplete
+the Monte Carlo interval of the indirect effect, or ask for the mediated
+interaction with `effect = "int_med"`, which takes no treatment level.
+The MBCO test asks whether the indirect effect is zero, whichever path
+makes it so. When both paths are near zero it rejects less often than
+its nominal level. See [*Testing an indirect effect with incomplete
 data*](https://data-wise.github.io/missingmed/articles/mbco-mi.md).
 
 **Do the treatment groups differ in spread?** By default the test

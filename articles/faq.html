@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Frequently asked questions</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/vignettes/articles/faq.Rmd" class="external-link"><code>vignettes/articles/faq.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/faq.Rmd" class="external-link"><code>vignettes/articles/faq.Rmd</code></a></small>
       <div class="d-none name"><code>faq.Rmd</code></div>
     </div>
 
@@ -232,9 +232,7 @@ and the test both work; the test has <a href="lavaan-sem.html#what-it-does-not-s
 <code><a href="https://data-wise.github.io/medfit/reference/paths.html" class="external-link">medfit::paths()</a></code> and others work on it. Take intervals from
 <code><a href="../reference/pool.html">pool()</a></code> or <code><a href="../reference/infer.html">infer()</a></code>, not from
 <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>. Those two use Rubin’s degrees of freedom and
-<code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> does not. With <code>X:M</code> and covariates,
-do not use the standard error of the direct or total effect from
-<code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code>. Use at least 20 imputations. See <a href="medfit-integration.html"><em>Using missingmed with
+<code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> does not. Use at least 20 imputations. See <a href="medfit-integration.html"><em>Using missingmed with
 medfit</em></a>.</p>
 </div>
 <div class="section level3">
@@ -244,7 +242,11 @@ medfit</em></a>.</p>
 <code>engine = "regmedint"</code>, or with a treatment-by-mediator
 interaction and an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> in the mediator model: older
 versions can give wrong results for some of these models, and missingmed
-stops for them. See <a href="medfit-integration.html#which-medfit-version-you-need"><em>Which
+stops for them. Two cases need a newer version, because older ones can
+give wrong standard errors: 0.29.0 for <code>engine = "regmedint"</code>
+with <code>yreg = "loglinear"</code>, and 0.30.0 for
+<code>method = "ipw"</code> with a covariate far from 0, such as a raw
+year, and its square. See <a href="medfit-integration.html#which-medfit-version-you-need"><em>Which
 medfit version you need</em></a>.</p>
 </div>
 <div class="section level3">

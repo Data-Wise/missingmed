@@ -129,9 +129,12 @@ MDMediationData(
 
 - fit_args:
 
-  For `engine = "lavaan"`, a named list of extra arguments for
-  [`lavaan::sem()`](https://rdrr.io/pkg/lavaan/man/sem.html). Empty
-  otherwise.
+  Named list of extra arguments for the engine: for
+  [`lavaan::sem()`](https://rdrr.io/pkg/lavaan/man/sem.html) with
+  `engine = "lavaan"`, otherwise for
+  [`medfit::fit_mediation()`](https://data-wise.github.io/medfit/reference/fit_mediation.html).
+  See
+  [`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md).
 
 - original_data:
 

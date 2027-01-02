@@ -13,7 +13,7 @@ two complementary results for the indirect effect \\a b\\:
 
 Report the interval when the question is how large the indirect effect
 is. Report the test when the claim is that there is an indirect effect
-at all. Every MBCO call in this vignette names `ariv` explicitly;
+at all. Every MBCO call that this vignette runs names `ariv` explicitly;
 section [Options and edge cases](#options-and-edge-cases) says what it
 does.
 
@@ -222,7 +222,7 @@ outcome name instead of the two formulas (maximum likelihood only;
 
 mbco_d4(implist,
   model = "M ~ X + C\nY ~ M + X + C",
-  treatment = "X", mediator = "M", outcome = "Y"
+  treatment = "X", mediator = "M", outcome = "Y", ariv = "fixed"
 )
 #> <MbcoMIResult> D4-stacked MBCO test of H0: a*b = 0 (m = 20 imputations)
 #>   D4 = 17.13 on F(1, 126.7), p = 6.307e-05
@@ -310,10 +310,13 @@ the test is well defined; `res2@k` reports it. Under `ariv = "own"`,
 imputations whose own winning branches differ remove different numbers
 of parameters, and the test refuses to pool.
 
-For the interval of such a model, set `treatment_level`; [the worked
+For the interval of the indirect effect in such a model, set
+`treatment_level`; [the worked
 analysis](https://data-wise.github.io/missingmed/articles/worked-analysis.html#a-treatment-by-mediator-interaction)
-shows how. The test needs no such choice: its null, \\a = 0\\ or \\b =
-\theta_3 = 0\\, removes the indirect effect at every treatment level.
+shows how, and also gives the interval of the mediated interaction
+(`effect = "int_med"`). The test needs no treatment level: its null, \\a
+= 0\\ or \\b = \theta_3 = 0\\, removes the indirect effect at every
+treatment level.
 
 ## Two groups with different error variances
 

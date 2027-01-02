@@ -184,8 +184,10 @@ In the tidy table, the `theta3` row takes the df of its source row
 (`y_X:M`), and `b0` that of `m_(Intercept)`, like the `a`, `b` and
 `c_prime` aliases. The effect rows use the smaller \\\nu\_{\text{com}}\\
 of the two models. `int_med`, `pie` and `nie` are products of
-coefficients, so they have no Wald test or interval;
-`infer(type = "mc")` gives their intervals.
+coefficients, so they have no Wald test or interval.
+`infer(type = "mc")` gives their intervals: with `treatment_level = 1`
+for `nie`, `treatment_level = 0` for `pie`, and `effect = "int_med"` for
+`int_med`, which draws \\a\\ and \\\theta_3\\.
 
 ## The MBCO test
 
@@ -197,6 +199,9 @@ null is the better of two fits, one per branch:
 
 \\ T = 2\left\[\ell\_{\text{full}} - \max(\ell\_{a=0},\\
 \ell\_{b=0})\right\]. \\
+
+With an `X:M` term the second branch is \\b = \theta_3 = 0\\, which
+removes two parameters instead of one.
 
 The maximum is not linear, so this statistic cannot be computed from
 pooled estimates: one imputation may favor \\a = 0\\ and another \\b =

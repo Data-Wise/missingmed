@@ -6,8 +6,6 @@ defining feature is `pooled`: a single **named**
 built from the pooled estimates and total variance-covariance, valid as
 input to
 [`RMediation::ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.html)
-/
-[`RMediation::medci()`](https://data-wise.github.io/rmediation/reference/medci.html)
 (path coefficients resolve by name). It is the S7 successor of the
 removed S4 `PooledSEMResults` class.
 

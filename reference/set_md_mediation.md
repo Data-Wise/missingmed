@@ -128,7 +128,10 @@ set_md_mediation(
 
 - se_type:
 
-  (IPW) `"sandwich"` (default, HC robust) or `"model"`.
+  (IPW) `"sandwich"` (default, HC robust) or `"model"`. Ignored for
+  `method = "mi"`. For robust standard errors there, use
+  `fit_args = list(se_type = "sandwich")` with `engine = "glm"`, or
+  `fit_args = list(se = "robust")` with `engine = "lavaan"`.
 
 - conf_int:
 
@@ -232,6 +235,9 @@ expanded against the data, so `Y ~ .` is checked as the model that
   moderated models,
   [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md)
   tests the indirect effect on the completed datasets;
+
+- a character mediator, or a factor mediator that the model cannot use,
+  such as one with three levels; see the `mediator` argument;
 
 - an `X:M` term when `family_y` or `family_m` is not Gaussian with an
   identity link;

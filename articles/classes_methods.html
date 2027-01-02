@@ -37,7 +37,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,7 +104,7 @@
 
 
 
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/vignettes/articles/classes_methods.qmd" class="external-link"><code>vignettes/articles/classes_methods.qmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/classes_methods.qmd" class="external-link"><code>vignettes/articles/classes_methods.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -294,14 +294,14 @@
 <ul>
 <li>medfit returns a <code>MediationData</code> whose <code>@estimates</code> is a named vector and whose <code>@vcov</code> has the same names: <code>m_(Intercept)</code>, <code>m_X</code>, …, <code>y_(Intercept)</code>, <code>y_X</code>, <code>y_M</code>, …, and the aliases <code>a</code> (<code>m_X</code>), <code>b</code> (<code>y_M</code>) and <code>c_prime</code> (<code>y_X</code>).</li>
 <li>
-<code>RMediation::ci_mediation_data(mu, level, type, n.mc, df)</code> finds <code>a</code> and <code>b</code> by name and fails on an unnamed object. Models with an <code>X:M</code> term use <code><a href="https://data-wise.github.io/rmediation/reference/ci.html" class="external-link">RMediation::ci()</a></code>.</li>
+<code>RMediation::ci_mediation_data(object, level, type, n.mc, df)</code> finds <code>a</code> and <code>b</code> by name and fails on an unnamed object. Models with an <code>X:M</code> term use <code><a href="https://data-wise.github.io/rmediation/reference/ci.html" class="external-link">RMediation::ci()</a></code>.</li>
 <li>
 <code><a href="https://data-wise.github.io/rmediation/reference/mbco.html" class="external-link">RMediation::mbco()</a></code> tests complete data only.</li>
 </ul></section><section class="section level2"><h2 id="design-decisions">Design decisions<a class="anchor" aria-label="anchor" href="#design-decisions"></a>
 </h2>
 <ul>
 <li>
-<strong>The MBCO test for imputed data lives here</strong> (<code>R/mbco_mi.R</code>; issue #19), and RMediation keeps the test for complete data. The statistic, <code>r4</code> and the branch choice match the research prototype. The degrees of freedom follow Chan and Meng’s eq. 2.15, as <code>mitml::testModels(method = "D4")</code> does, and so differ slightly from the prototype’s.</li>
+<strong>The MBCO test for imputed data lives here</strong> (<code>R/mbco_mi.R</code>; issue #19), and RMediation keeps the test for complete data. With <code>ariv = "own"</code>, the statistic, <code>r4</code> and the branch choice match the research prototype. The default, <code>"fixed"</code>, can give another <code>r4</code>, and so another test result, when some imputations favor a different branch than the stacked data. The degrees of freedom follow Chan and Meng’s eq. 2.15, as <code>mitml::testModels(method = "D4")</code> does, and so differ slightly from the prototype’s.</li>
 <li>
 <strong><code><a href="../reference/pool.html">pool()</a></code> copies and changes one fit.</strong> The pooled <code>MediationData</code> keeps the roles, predictors and families of the first imputation’s fit. What describes a single dataset (<code>@data</code>, <code>@sigma_m</code>, <code>@sigma_y</code>, <code>@equations</code>) is cleared. With an interaction, the effects are extra rows of <code>@estimates</code>, <code>@vcov</code> and the table: their standard errors need the mean of the mediator without treatment, which <code><a href="../reference/pool.html">pool()</a></code> pools with Rubin’s rules like a coefficient.</li>
 <li>

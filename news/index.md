@@ -1,5 +1,64 @@
 # Changelog
 
+## missingmed 0.15.1
+
+- **Check your results** if you gave `engine`, or a value in
+  `engine_args`, with a name, a class or another attribute. Examples are
+  `engine = c(x = "regmedint")`, an element of a named vector taken with
+  `[`, and text made with
+  [`glue::glue()`](https://glue.tidyverse.org/reference/glue.html). Some
+  checks then did not see the value. What is attached to these values is
+  now ignored. Below, a “named” value stands for all of these. With
+  `engine = "regmedint"`:
+
+  - with a `yreg` such as `"logistic"`, or `family_y = binomial()` and
+    `interaction = TRUE` in `engine_args`, a named `engine` could give
+    wrong degrees of freedom in the
+    [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
+    table and a wrong interval of `infer(type = "mc")`, without the
+    warning about the scale;
+  - with `yreg`, `mreg`, `interaction` or `cvar` in `engine_args`, a
+    named `engine` could make the MBCO test use another model than the
+    one fitted;
+  - a named `yreg`, such as `yreg = c(x = "linear")`, gave wrong
+    standard errors for `int_ref`, `nde` and `total_effect` in a linear
+    model with a treatment-by-mediator interaction;
+  - with medfit before 0.27.0, a named `engine` could fit models that
+    missingmed refuses, also with `engine = "glm"`, a
+    treatment-by-mediator interaction and an offset in the mediator
+    model.
+
+  With `engine = "lavaan"`, an object whose `method` was set by hand to
+  a named `"ipw"` was fitted without the weights.
+  [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
+  was affected in the same ways. Start again with
+  [`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md);
+  a saved object can keep the old value or the wrong numbers.
+
+- With `engine = "regmedint"`, the MBCO test accepts a family given as
+  text, such as `family_y = "binomial"`, or as a function if
+  [`run()`](https://data-wise.github.io/missingmed/reference/run.md)
+  could fit it, and
+  [`run()`](https://data-wise.github.io/missingmed/reference/run.md) and
+  the test accept names on the values in `engine_args`. Before, they
+  could stop.
+
+- Documentation fixes after an audit of the help pages, the articles and
+  the website.
+  [`?set_md_mediation`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md)
+  says that `se_type` is ignored with `method = "mi"` and how to get
+  robust standard errors there.
+  [`?infer`](https://data-wise.github.io/missingmed/reference/infer.md)
+  has examples of the intervals. The example on the home page shows the
+  interval that its code gives, and the troubleshooting page has more of
+  the messages.
+  [`?pool`](https://data-wise.github.io/missingmed/reference/pool.md) no
+  longer sends the pooled object to
+  [`RMediation::medci()`](https://data-wise.github.io/rmediation/reference/medci.html),
+  which does not take it. The web addresses (`.html`) of the help pages
+  of functions removed in 0.7.0 now lead to the article on moving from
+  the S4 API.
+
 ## missingmed 0.15.0
 
 - `infer(type = "mbco")` now warns if the fit asked for robust standard

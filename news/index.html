@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,9 +67,22 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.15.1" id="missingmed-0151">missingmed 0.15.1<a class="anchor" aria-label="anchor" href="#missingmed-0151"></a></h2>
+<ul><li>
+<p><strong>Check your results</strong> if you gave <code>engine</code>, or a value in <code>engine_args</code>, with a name, a class or another attribute. Examples are <code>engine = c(x = "regmedint")</code>, an element of a named vector taken with <code>[</code>, and text made with <code><a href="https://glue.tidyverse.org/reference/glue.html" class="external-link">glue::glue()</a></code>. Some checks then did not see the value. What is attached to these values is now ignored. Below, a “named” value stands for all of these. With <code>engine = "regmedint"</code>:</p>
+<ul><li>with a <code>yreg</code> such as <code>"logistic"</code>, or <code>family_y = binomial()</code> and <code>interaction = TRUE</code> in <code>engine_args</code>, a named <code>engine</code> could give wrong degrees of freedom in the <code><a href="../reference/pool.html">pool()</a></code> table and a wrong interval of <code>infer(type = "mc")</code>, without the warning about the scale;</li>
+<li>with <code>yreg</code>, <code>mreg</code>, <code>interaction</code> or <code>cvar</code> in <code>engine_args</code>, a named <code>engine</code> could make the MBCO test use another model than the one fitted;</li>
+<li>a named <code>yreg</code>, such as <code>yreg = c(x = "linear")</code>, gave wrong standard errors for <code>int_ref</code>, <code>nde</code> and <code>total_effect</code> in a linear model with a treatment-by-mediator interaction;</li>
+<li>with medfit before 0.27.0, a named <code>engine</code> could fit models that missingmed refuses, also with <code>engine = "glm"</code>, a treatment-by-mediator interaction and an offset in the mediator model.</li>
+</ul><p>With <code>engine = "lavaan"</code>, an object whose <code>method</code> was set by hand to a named <code>"ipw"</code> was fitted without the weights. <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> was affected in the same ways. Start again with <code><a href="../reference/set_md_mediation.html">set_md_mediation()</a></code>; a saved object can keep the old value or the wrong numbers.</p>
+</li>
+<li><p>With <code>engine = "regmedint"</code>, the MBCO test accepts a family given as text, such as <code>family_y = "binomial"</code>, or as a function if <code><a href="../reference/run.html">run()</a></code> could fit it, and <code><a href="../reference/run.html">run()</a></code> and the test accept names on the values in <code>engine_args</code>. Before, they could stop.</p></li>
+<li><p>Documentation fixes after an audit of the help pages, the articles and the website. <code><a href="../reference/set_md_mediation.html">?set_md_mediation</a></code> says that <code>se_type</code> is ignored with <code>method = "mi"</code> and how to get robust standard errors there. <code><a href="../reference/infer.html">?infer</a></code> has examples of the intervals. The example on the home page shows the interval that its code gives, and the troubleshooting page has more of the messages. <code><a href="../reference/pool.html">?pool</a></code> no longer sends the pooled object to <code><a href="https://data-wise.github.io/rmediation/reference/medci.html" class="external-link">RMediation::medci()</a></code>, which does not take it. The web addresses (<code>.html</code>) of the help pages of functions removed in 0.7.0 now lead to the article on moving from the S4 API.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.15.0" id="missingmed-0150">missingmed 0.15.0<a class="anchor" aria-label="anchor" href="#missingmed-0150"></a></h2>
 <ul><li><p><code>infer(type = "mbco")</code> now warns if the fit asked for robust standard errors, with <code>fit_args = list(se_type = "sandwich")</code> or a robust <code>se</code> for <code>engine = "lavaan"</code>. The test is a likelihood-ratio test and never used them, but earlier versions did not warn. The result is the same as before. For a robust analysis use <code>type = "mc"</code>. If only the two treatment groups of a glm model differ in error variance, <code>variance = "by_treatment"</code> can help (then there is no warning if both models are normal). <code><a href="../reference/mbco_d4.html">mbco_d4()</a></code> with <code>model</code> and <code>sensitivity_mnar(type = "mbco")</code> warn too. The warning has the class <code>missingmed_mbco_robust_se_warning</code>.</p></li>

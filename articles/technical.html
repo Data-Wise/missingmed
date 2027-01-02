@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Technical reference</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/vignettes/technical.Rmd" class="external-link"><code>vignettes/technical.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/technical.Rmd" class="external-link"><code>vignettes/technical.Rmd</code></a></small>
       <div class="d-none name"><code>technical.Rmd</code></div>
     </div>
 
@@ -331,8 +331,12 @@ source row (<code>y_X:M</code>), and <code>b0</code> that of
 <code>m_(Intercept)</code>, like the <code>a</code>, <code>b</code> and
 <code>c_prime</code> aliases. The effect rows use the smaller <span class="math inline">\(\nu_{\text{com}}\)</span> of the two models.
 <code>int_med</code>, <code>pie</code> and <code>nie</code> are products
-of coefficients, so they have no Wald test or interval;
-<code>infer(type = "mc")</code> gives their intervals.</p>
+of coefficients, so they have no Wald test or interval.
+<code>infer(type = "mc")</code> gives their intervals: with
+<code>treatment_level = 1</code> for <code>nie</code>,
+<code>treatment_level = 0</code> for <code>pie</code>, and
+<code>effect = "int_med"</code> for <code>int_med</code>, which draws
+<span class="math inline">\(a\)</span> and <span class="math inline">\(\theta_3\)</span>.</p>
 </div>
 </div>
 <div class="section level2">
@@ -347,6 +351,8 @@ per branch:</p>
 <p><span class="math display">\[
 T = 2\left[\ell_{\text{full}} - \max(\ell_{a=0},\, \ell_{b=0})\right].
 \]</span></p>
+<p>With an <code>X:M</code> term the second branch is <span class="math inline">\(b = \theta_3 = 0\)</span>, which removes two
+parameters instead of one.</p>
 <p>The maximum is not linear, so this statistic cannot be computed from
 pooled estimates: one imputation may favor <span class="math inline">\(a
 = 0\)</span> and another <span class="math inline">\(b = 0\)</span>. The

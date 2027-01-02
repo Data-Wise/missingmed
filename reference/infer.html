@@ -15,7 +15,7 @@ missingmed pipeline, dispatching to one of two engines:"><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@ missingmed pipeline, dispatching to one of two engines:"><meta property="og:imag
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Inference on the indirect effect under multiple imputation</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/R/infer.R" class="external-link"><code>R/infer.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/infer.R" class="external-link"><code>R/infer.R</code></a></small>
       <div class="d-none name"><code>infer.Rd</code></div>
     </div>
 
@@ -265,6 +265,10 @@ or fewer degrees of freedom has no variance.</p>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="run.html">run</a></span><span class="op">(</span><span class="fu"><a href="set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">M</span> <span class="op">+</span> <span class="va">C</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">C</span>,</span></span>
 <span class="r-in"><span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span></span></span>
 <span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># A 95% Monte Carlo interval (the default type)</span></span></span>
+<span class="r-in"><span><span class="fu">infer</span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mc"</span>, n.mc <span class="op">=</span> <span class="fl">1e4</span><span class="op">)</span><span class="op">$</span><span class="va">CI</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.04454319 0.28354164</span>
+<span class="r-in"><span><span class="co"># The MBCO test</span></span></span>
 <span class="r-in"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">infer</span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"mbco"</span>, ariv <span class="op">=</span> <span class="st">"fixed"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">r</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;MbcoMIResult&gt; D4-stacked MBCO test of H0: a*b = 0 (m = 5 imputations)</span>
@@ -274,6 +278,17 @@ or fewer degrees of freedom has no variance.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   imputations on the a = 0 branch: 20% (mixed)</span>
 <span class="r-in"><span><span class="va">r</span><span class="op">[[</span><span class="st">"p"</span><span class="op">]</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.0006522954</span>
+<span class="r-in"><span><span class="co"># With an X:M term: the effect at one treatment level, and the mediated interaction.</span></span></span>
+<span class="r-in"><span><span class="co"># (In a real analysis, the imputation model must allow for the interaction.)</span></span></span>
+<span class="r-in"><span><span class="va">fit_xm</span> <span class="op">&lt;-</span> <span class="fu"><a href="run.html">run</a></span><span class="op">(</span><span class="fu"><a href="set_md_mediation.html">set_md_mediation</a></span><span class="op">(</span><span class="va">imp</span>, <span class="va">Y</span> <span class="op">~</span> <span class="va">X</span> <span class="op">*</span> <span class="va">M</span> <span class="op">+</span> <span class="va">C</span>, <span class="va">M</span> <span class="op">~</span> <span class="va">X</span> <span class="op">+</span> <span class="va">C</span>,</span></span>
+<span class="r-in"><span>  treatment <span class="op">=</span> <span class="st">"X"</span>, mediator <span class="op">=</span> <span class="st">"M"</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">infer</span><span class="op">(</span><span class="va">fit_xm</span>, treatment_level <span class="op">=</span> <span class="fl">1</span>, n.mc <span class="op">=</span> <span class="fl">1e4</span><span class="op">)</span><span class="op">$</span><span class="va">CI</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      2.5 %     97.5 % </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.04810895 0.32505794 </span>
+<span class="r-in"><span><span class="fu">infer</span><span class="op">(</span><span class="va">fit_xm</span>, effect <span class="op">=</span> <span class="st">"int_med"</span>, n.mc <span class="op">=</span> <span class="fl">1e4</span><span class="op">)</span><span class="op">$</span><span class="va">CI</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       2.5 %      97.5 % </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.03102435  0.08758857 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

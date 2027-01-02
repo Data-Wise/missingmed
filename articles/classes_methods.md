@@ -114,9 +114,9 @@ them is **names**:
   and whose `@vcov` has the same names: `m_(Intercept)`, `m_X`, …,
   `y_(Intercept)`, `y_X`, `y_M`, …, and the aliases `a` (`m_X`), `b`
   (`y_M`) and `c_prime` (`y_X`).
-- `RMediation::ci_mediation_data(mu, level, type, n.mc, df)` finds `a`
-  and `b` by name and fails on an unnamed object. Models with an `X:M`
-  term use
+- `RMediation::ci_mediation_data(object, level, type, n.mc, df)` finds
+  `a` and `b` by name and fails on an unnamed object. Models with an
+  `X:M` term use
   [`RMediation::ci()`](https://data-wise.github.io/rmediation/reference/ci.html).
 - [`RMediation::mbco()`](https://data-wise.github.io/rmediation/reference/mbco.html)
   tests complete data only.
@@ -124,11 +124,13 @@ them is **names**:
 ## Design decisions
 
 - **The MBCO test for imputed data lives here** (`R/mbco_mi.R`; issue
-  \#19), and RMediation keeps the test for complete data. The statistic,
-  `r4` and the branch choice match the research prototype. The degrees
-  of freedom follow Chan and Meng’s eq. 2.15, as
-  `mitml::testModels(method = "D4")` does, and so differ slightly from
-  the prototype’s.
+  \#19), and RMediation keeps the test for complete data. With
+  `ariv = "own"`, the statistic, `r4` and the branch choice match the
+  research prototype. The default, `"fixed"`, can give another `r4`, and
+  so another test result, when some imputations favor a different branch
+  than the stacked data. The degrees of freedom follow Chan and Meng’s
+  eq. 2.15, as `mitml::testModels(method = "D4")` does, and so differ
+  slightly from the prototype’s.
 - **[`pool()`](https://data-wise.github.io/missingmed/reference/pool.md)
   copies and changes one fit.** The pooled `MediationData` keeps the
   roles, predictors and families of the first imputation’s fit. What

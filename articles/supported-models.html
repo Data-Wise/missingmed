@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Supported models</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/vignettes/articles/supported-models.Rmd" class="external-link"><code>vignettes/articles/supported-models.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/supported-models.Rmd" class="external-link"><code>vignettes/articles/supported-models.Rmd</code></a></small>
       <div class="d-none name"><code>supported-models.Rmd</code></div>
     </div>
 
@@ -182,12 +182,18 @@ mediator</strong>.</p>
 <td>factor, character, logical</td>
 </tr>
 <tr class="even">
+<td>the mediator is numeric, logical, or (with
+<code>engine = "glm"</code>, a binomial <code>family_m</code> and no
+<code>X:M</code>) a factor with two levels</td>
+<td>a character mediator, a factor with three levels</td>
+</tr>
+<tr class="odd">
 <td>
 <code>treatment</code> and <code>mediator</code> are syntactic R
 names</td>
 <td><code>"my M"</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Formula engines are <code>"glm"</code> and <code>"regmedint"</code>.
 The latter needs the regmedint package and
 <code>method = "mi"</code>.</td>
@@ -339,7 +345,8 @@ stops.</p>
 product term can still be tested for mediation with
 <code><a href="../reference/mbco_d4.html">mbco_d4()</a></code>, which runs D4-MBCO on a plain list of completed
 datasets and accepts moderated models such as
-<code>Y ~ X + M * W</code>. See <code><a href="../articles/mbco-mi.html">vignette("mbco-mi")</a></code>.</p>
+<code>Y ~ X + M * W</code>. The <a href="cookbook.html#test-a-moderated-model">cookbook</a> shows an
+example.</p>
 </div>
 <div class="section level2">
 <h2 id="latent-mediators">Latent mediators<a class="anchor" aria-label="anchor" href="#latent-mediators"></a>

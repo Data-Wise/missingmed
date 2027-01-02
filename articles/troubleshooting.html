@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>When something fails</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/vignettes/articles/troubleshooting.Rmd" class="external-link"><code>vignettes/articles/troubleshooting.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/troubleshooting.Rmd" class="external-link"><code>vignettes/articles/troubleshooting.Rmd</code></a></small>
       <div class="d-none name"><code>troubleshooting.Rmd</code></div>
     </div>
 
@@ -184,6 +184,44 @@ default</td>
 the interaction and set <code>family_m = binomial()</code>
 </td>
 </tr>
+<tr class="odd">
+<td><code>engine = "regmedint" needs a numeric mediator</code></td>
+<td>a factor mediator with <code>engine = "regmedint"</code>
+</td>
+<td>code it 0/1 before you impute, or use <code>engine = "glm"</code>
+with <code>family_m = binomial()</code> and no <code>X:M</code>
+term</td>
+</tr>
+<tr class="even">
+<td><code>imputed values other than TRUE and FALSE</code></td>
+<td>a logical mediator was imputed with a method for continuous
+variables, such as <code>"norm"</code>
+</td>
+<td>impute it with <code>"logreg"</code>, or code it 0/1 before you
+impute</td>
+</tr>
+<tr class="odd">
+<td><code>factor with NA as a level</code></td>
+<td>missing values are a level of the mediator, so they would count as
+observed</td>
+<td>remove the level with <code>droplevels(x, exclude = NA)</code>
+before you impute</td>
+</tr>
+<tr class="even">
+<td><code>may enter only as main effects</code></td>
+<td>a product or transform of the treatment or mediator, other than
+<code>X:M</code>
+</td>
+<td>see <a href="supported-models.html"><em>Supported models</em></a>,
+or use <code><a href="../reference/mbco_d4.html">mbco_d4()</a></code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>needs Gaussian models with an identity link</code></td>
+<td>an <code>X:M</code> term with a binary or count model, or another
+link</td>
+<td>drop the interaction, or use the default families</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -211,8 +249,7 @@ the interaction and set <code>family_m = binomial()</code>
 </tr>
 <tr class="even">
 <td>
-<code>still has missing values after imputation</code>
-<em>(warning)</em>
+<code>missing values after imputation</code> <em>(warning)</em>
 </td>
 <td>mice did not impute a variable of the model, so each fit drops
 rows</td>
@@ -330,13 +367,21 @@ indirect effect, leave <code>effect</code> out</td>
 </td>
 </tr>
 <tr class="even">
+<td><code>applies only to models with a treatment-by-</code></td>
+<td>
+<code>treatment_level</code> for a model without an <code>X:M</code>
+term</td>
+<td>drop <code>treatment_level</code>
+</td>
+</tr>
+<tr class="odd">
 <td>
 <code>With fewer than 5</code> <em>(warning)</em>
 </td>
 <td>2 to 4 imputations: the interval can be very wide and unstable</td>
 <td>impute at least 20 datasets</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code>is on the link scale</code> <em>(warning)</em>
 </td>
@@ -346,7 +391,7 @@ counts; see <a href="reading-results.html#binary-and-count-models">the
 scale of the effect</a>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>has no interval. A coefficient is NA</code></td>
 <td>the treatment, the mediator or their product is an exact function of
 other predictors, or constant, in some imputation</td>
@@ -499,6 +544,20 @@ imputation</td>
 <td>use <code>type = "mc"</code>, or refit with ML</td>
 </tr>
 <tr class="even">
+<td><code>Unsupported SEM MBCO</code></td>
+<td>a lavaan option in <code>fit_args</code> that the test cannot
+use</td>
+<td>fit without it, or use <code>type = "mc"</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>used other values of the logical mediator</code></td>
+<td>a saved fit does not match its imputations as they are completed
+now</td>
+<td>fit again with <code><a href="../reference/run.html">run()</a></code>
+</td>
+</tr>
+<tr class="even">
 <td><code>The full model did not converge or is unresolved</code></td>
 <td>a structural equation refit failed</td>
 <td>simplify or check the model; lavaan’s control settings do not apply
@@ -557,23 +616,32 @@ imputations</em></a>
 </td>
 </tr>
 <tr class="odd">
+<td><code>are not in alphabetical order</code></td>
+<td>the mediator is an unordered factor, and <code>mice</code> may shift
+the wrong level</td>
+<td>rename the levels so that the second also comes last in the
+alphabet, or code it 0/1, and impute again with
+<code>"logreg"</code>
+</td>
+</tr>
+<tr class="even">
 <td><code>built with maxit = 0</code></td>
 <td>mice was set up but never ran</td>
 <td>impute again without <code>maxit = 0</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>`target` is required</code></td>
 <td>the mediator is latent</td>
 <td>name an observed indicator in <code>target</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>sensitivity rung</code></td>
 <td>a refit failed at one shift</td>
 <td>use smaller shifts; the message names the rung and the shift</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code>rung(s) failed</code> <em>(warning)</em>
 </td>

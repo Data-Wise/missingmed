@@ -31,6 +31,7 @@ Each analysis estimates the effect through **one mediator**.
 | treatment and mediator appear only as main effects, plus one `X:M` in the outcome model | `X:C`, `M:W`, `X:M:W`, `I(X^2)`, `poly(X, 2)` |
 | `X:M` only with Gaussian identity-link models | `X:M` with `family_y = binomial()` |
 | the treatment column is numeric | factor, character, logical |
+| the mediator is numeric, logical, or (with `engine = "glm"`, a binomial `family_m` and no `X:M`) a factor with two levels | a character mediator, a factor with three levels |
 | `treatment` and `mediator` are syntactic R names | `"my M"` |
 | Formula engines are `"glm"` and `"regmedint"`. The latter needs the regmedint package and `method = "mi"`. | `engine = "regmedint"` with `method = "ipw"` |
 
@@ -190,8 +191,9 @@ Models that
 refuses because of a product term can still be tested for mediation with
 [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md),
 which runs D4-MBCO on a plain list of completed datasets and accepts
-moderated models such as `Y ~ X + M * W`. See
-[`vignette("mbco-mi")`](https://data-wise.github.io/missingmed/articles/mbco-mi.md).
+moderated models such as `Y ~ X + M * W`. The
+[cookbook](https://data-wise.github.io/missingmed/articles/cookbook.html#test-a-moderated-model)
+shows an example.
 
 ## Latent mediators
 

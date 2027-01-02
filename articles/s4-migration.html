@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Migrating from the S4 API</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/vignettes/articles/s4-migration.Rmd" class="external-link"><code>vignettes/articles/s4-migration.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/s4-migration.Rmd" class="external-link"><code>vignettes/articles/s4-migration.Rmd</code></a></small>
       <div class="d-none name"><code>s4-migration.Rmd</code></div>
     </div>
 
@@ -225,10 +225,10 @@ in <code>fit_args</code>.</p>
 <span><span class="co">#&gt; 11     y_X -0.06635193 0.11626102 5.681995e-01</span></span></code></pre></div>
 <p>(Three imputations keep the page fast; use 20 or more for a real
 analysis.)</p>
-<p>The p-values are normal-theory z-tests (<code>df</code> is
-<code>Inf</code> for a single imputation, and Rubin’s large-sample df
-otherwise). Variance rows (<code>M~~M</code>) keep their estimate and
-standard error, with <code>NA</code> for the statistic and p-value,
+<p>The p-values use a t distribution with Rubin’s large-sample df, or
+the normal distribution for a single imputation (<code>df</code> is
+<code>Inf</code>). Variance rows (<code>M~~M</code>) keep their estimate
+and standard error, with <code>NA</code> for the statistic and p-value,
 because their null (variance = 0) lies on the boundary. A covariance
 between two different variables (<code>Y~~Y2</code>) keeps its test.</p>
 <p>A latent mediator uses the same call, with the latent variable as

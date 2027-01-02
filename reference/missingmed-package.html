@@ -7,9 +7,13 @@
   };
 </script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Inter-0.5.0/font.css" rel="stylesheet"><link href="../deps/Fira_Code-0.5.0/font.css" rel="stylesheet"><link href="../deps/Montserrat-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="missingmed: Mediation Analysis with Multiple Imputation for Missing Data — missingmed-package"><meta name="description" content="missingmed runs regression-based mediation analysis across multiply imputed datasets
 and pools with Rubin's rules. It is a thin orchestration layer: it fits
-each imputation with medfit and delegates inference to RMediation."><meta property="og:description" content="missingmed runs regression-based mediation analysis across multiply imputed datasets
+each imputation with medfit and delegates inference to RMediation.
+It also has an inverse probability weighting estimator, and it fits structural equation
+models with lavaan; see set_md_mediation()."><meta property="og:description" content="missingmed runs regression-based mediation analysis across multiply imputed datasets
 and pools with Rubin's rules. It is a thin orchestration layer: it fits
-each imputation with medfit and delegates inference to RMediation."><meta property="og:image" content="https://data-wise.github.io/missingmed/logo.png"></head><body>
+each imputation with medfit and delegates inference to RMediation.
+It also has an inverse probability weighting estimator, and it fits structural equation
+models with lavaan; see set_md_mediation()."><meta property="og:image" content="https://data-wise.github.io/missingmed/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +21,7 @@ each imputation with medfit and delegates inference to RMediation."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,14 +75,16 @@ each imputation with medfit and delegates inference to RMediation."><meta proper
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>missingmed: Mediation Analysis with Multiple Imputation for Missing Data</h1>
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/R/missingmed-package.R" class="external-link"><code>R/missingmed-package.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/R/missingmed-package.R" class="external-link"><code>R/missingmed-package.R</code></a></small>
       <div class="d-none name"><code>missingmed-package.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
     <p>missingmed runs regression-based mediation analysis across multiply imputed datasets
 and pools with Rubin's rules. It is a thin orchestration layer: it <strong>fits</strong>
-each imputation with <a href="https://data-wise.github.io/medfit/reference/medfit-package.html" class="external-link">medfit</a> and delegates <strong>inference</strong> to <a href="https://data-wise.github.io/rmediation/reference/RMediation-package.html" class="external-link">RMediation</a>.</p>
+each imputation with <a href="https://data-wise.github.io/medfit/reference/medfit-package.html" class="external-link">medfit</a> and delegates <strong>inference</strong> to <a href="https://data-wise.github.io/rmediation/reference/RMediation-package.html" class="external-link">RMediation</a>.
+It also has an inverse probability weighting estimator, and it fits structural equation
+models with lavaan; see <code><a href="set_md_mediation.html">set_md_mediation()</a></code>.</p>
     </div>
 
 
@@ -91,6 +97,8 @@ each imputation with <a href="https://data-wise.github.io/medfit/reference/medfi
 <li><p><code><a href="pool.html">pool()</a></code> -&gt; <a href="MDMediationResult.html">MDMediationResult</a>: Rubin's-rules pooled named <a href="https://data-wise.github.io/medfit/reference/MediationData.html" class="external-link">medfit::MediationData</a></p></li>
 <li><p><code><a href="infer.html">infer()</a></code>: indirect-effect CI (<code><a href="https://data-wise.github.io/rmediation/reference/ci_mediation_data.html" class="external-link">RMediation::ci_mediation_data()</a></code>) or D4-stacked MBCO</p></li>
 <li><p><code><a href="per_imputation_list.html">per_imputation_list()</a></code>: per-imputation fits for MBCO (which does not commute with Rubin's rules)</p></li>
+<li><p><code><a href="mbco_d4.html">mbco_d4()</a></code>: the same MBCO test on a plain list of completed data frames</p></li>
+<li><p><code><a href="sensitivity_mnar.html">sensitivity_mnar()</a></code>: repeats the analysis under departures from missing at random</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="removed-s-api">Removed S4 API<a class="anchor" aria-label="anchor" href="#removed-s-api"></a></h2>

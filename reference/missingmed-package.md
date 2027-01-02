@@ -6,6 +6,9 @@ orchestration layer: it **fits** each imputation with
 [medfit](https://data-wise.github.io/medfit/reference/medfit-package.html)
 and delegates **inference** to
 [RMediation](https://data-wise.github.io/rmediation/reference/RMediation-package.html).
+It also has an inverse probability weighting estimator, and it fits
+structural equation models with lavaan; see
+[`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md).
 
 ## S7 pipeline
 
@@ -34,6 +37,12 @@ and delegates **inference** to
 - [`per_imputation_list()`](https://data-wise.github.io/missingmed/reference/per_imputation_list.md):
   per-imputation fits for MBCO (which does not commute with Rubin's
   rules)
+
+- [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md):
+  the same MBCO test on a plain list of completed data frames
+
+- [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md):
+  repeats the analysis under departures from missing at random
 
 ## Removed S4 API
 

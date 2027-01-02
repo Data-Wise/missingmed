@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Preparing the imputations</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/vignettes/imputation.Rmd" class="external-link"><code>vignettes/imputation.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/imputation.Rmd" class="external-link"><code>vignettes/imputation.Rmd</code></a></small>
       <div class="d-none name"><code>imputation.Rmd</code></div>
     </div>
 
@@ -276,6 +276,17 @@ imputed rows is a warning.</p>
 0/1 column</td>
 </tr>
 <tr class="even">
+<td>Yes/no, a factor with two levels</td>
+<td>
+<code>"logreg"</code>, the default for such a factor</td>
+<td>as the mediator of a formula model, only with
+<code>engine = "glm"</code>, a binomial or quasibinomial
+<code>family_m</code> and no <code>X:M</code> term; the second level
+counts as 1. with <code>engine = "lavaan"</code>, treat it as ordered,
+for example with <code>fit_args = list(ordered = "M")</code>
+</td>
+</tr>
+<tr class="odd">
 <td>Count</td>
 <td><code>"pmm"</code></td>
 <td>keeps whole numbers</td>

@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Sensitivity analysis for departures from MAR</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/vignettes/articles/sensitivity-mnar.Rmd" class="external-link"><code>vignettes/articles/sensitivity-mnar.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/sensitivity-mnar.Rmd" class="external-link"><code>vignettes/articles/sensitivity-mnar.Rmd</code></a></small>
       <div class="d-none name"><code>sensitivity-mnar.Rmd</code></div>
     </div>
 
@@ -181,8 +181,15 @@ al. (2018), using a marginal difference as <code>delta</code> cut
 coverage from 95% to 49%.</p>
 <p><code>msp</code> is usually not zero at <code>delta = 0</code>. The
 people with missing values differ from the others in what you did
-observe, so their imputed values differ too. <code>delta = 0</code>
-promises only that the analysis is the one you already have.</p>
+observe, so their imputed values differ too. <code>delta = 0</code> only
+runs the imputation again without a shift. To get the imputations of
+your main analysis, give <code>mice()</code> a <code>seed</code> and do
+not give <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> a different one. They can still
+differ if the call to <code>mice()</code> had settings that its result
+does not store, such as <code>data.init</code> or an option of an
+imputation method (<code>donors</code>). The limits of a Monte Carlo
+interval also vary a little from run to run. So compare the row for
+<code>delta = 0</code> with your main analysis.</p>
 </div>
 <div class="section level2">
 <h2 id="choosing-the-range">Choosing the range<a class="anchor" aria-label="anchor" href="#choosing-the-range"></a>
@@ -192,7 +199,10 @@ knowledge: how different could the missing mediator values plausibly be
 from the observed ones, in units of the mediator? Then report the whole
 curve. <code>summary(s)</code> also finds a <strong>tipping
 point</strong> for a numeric grid: the smallest shift at which the
-conclusion changes.</p>
+interval includes 0 (or the test no longer rejects). This is for a
+result that is significant at <code>delta = 0</code>. If the interval
+already includes 0 there, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> reports no tipping
+point whatever the other shifts give, so read the curve.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span>
 <span><span class="co">#&gt; MNAR sensitivity curve -- mc | target: M </span></span>
@@ -319,6 +329,10 @@ rungs are the delta, not Monte Carlo noise.</li>
 <li>
 <code>method = "mi"</code> only. IPW has no imputed values to
 shift.</li>
+<li>With an <code>X:M</code> term, <code>type = "mc"</code> needs
+<code>treatment_level</code>, as in <code><a href="../reference/infer.html">infer()</a></code>. The curve is
+for the indirect effect; there is none for the mediated interaction
+(<code>int_med</code>).</li>
 <li>With <code>engine = "lavaan"</code>, use <code>type = "mc"</code>
 for intervals or <code>type = "mbco"</code> for models supported by <a href="lavaan-sem.html#the-mbco-test-with-a-lavaan-fit">SEM MBCO</a>. A
 latent mediator needs an explicit observed <code>target</code>.</li>

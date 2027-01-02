@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">missingmed</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Reference card</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/v0.15.0/vignettes/articles/refcard.Rmd" class="external-link"><code>vignettes/articles/refcard.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/Data-Wise/missingmed/blob/main/vignettes/articles/refcard.Rmd" class="external-link"><code>vignettes/articles/refcard.Rmd</code></a></small>
       <div class="d-none name"><code>refcard.Rmd</code></div>
     </div>
 
@@ -154,6 +154,16 @@ or weighted estimates for IPW</td>
 <p><code><a href="../reference/mbco_d4.html">mbco_d4()</a></code> runs the MBCO test on a plain list of
 completed data frames, and <code><a href="../reference/sensitivity_mnar.html">sensitivity_mnar()</a></code> repeats the
 analysis with shifted imputed values.</p>
+<p>With an <code>X:M</code> term, <code>infer(type = "mc")</code> and
+<code>sensitivity_mnar(type = "mc")</code> need
+<code>treatment_level</code>.
+<code>infer(type = "mc", effect = "int_med")</code> gives the interval
+for the mediated interaction and takes no <code>treatment_level</code>.
+For the test, <code>variance = "by_treatment"</code> gives normal models
+one error variance per treatment group (two groups; not with
+<code>lavaan</code>). With <code>engine = "glm"</code>, the mediator can
+be numeric, logical or, with <code>family_m = binomial()</code> and no
+<code>X:M</code> term, a factor with two levels.</p>
 </div>
 <div class="section level2">
 <h2 id="what-works-where">What works where<a class="anchor" aria-label="anchor" href="#what-works-where"></a>
@@ -302,7 +312,7 @@ one).</p>
 <div class="section level2">
 <h2 id="errors-and-warnings">Errors and warnings<a class="anchor" aria-label="anchor" href="#errors-and-warnings"></a>
 </h2>
-<p>Every message, its cause and the fix are in <a href="troubleshooting.html"><em>When something fails</em></a>.</p>
+<p>The common messages, their causes and the fixes are in <a href="troubleshooting.html"><em>When something fails</em></a>.</p>
 </div>
 <div class="section level2">
 <h2 id="where-to-read-more">Where to read more<a class="anchor" aria-label="anchor" href="#where-to-read-more"></a>

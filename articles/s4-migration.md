@@ -64,9 +64,9 @@ res@tidy_table[, c("term", "estimate", "std_error", "p_value")]
 (Three imputations keep the page fast; use 20 or more for a real
 analysis.)
 
-The p-values are normal-theory z-tests (`df` is `Inf` for a single
-imputation, and Rubin’s large-sample df otherwise). Variance rows
-(`M~~M`) keep their estimate and standard error, with `NA` for the
+The p-values use a t distribution with Rubin’s large-sample df, or the
+normal distribution for a single imputation (`df` is `Inf`). Variance
+rows (`M~~M`) keep their estimate and standard error, with `NA` for the
 statistic and p-value, because their null (variance = 0) lies on the
 boundary. A covariance between two different variables (`Y~~Y2`) keeps
 its test.

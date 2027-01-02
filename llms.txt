@@ -31,10 +31,10 @@ res <- pool(fit)
 
 # 3. Get a 95% interval for the indirect effect
 infer(res, type = "mc")$CI
-#> [1] 0.07981588 0.32299290
+#> [1] 0.06470825 0.29504817
 ```
 
-The interval runs from 0.08 to 0.32 and excludes zero, so the data
+The interval runs from 0.06 to 0.30 and excludes zero, so the data
 support an effect of `X` on `Y` through `M`. The true value in this
 simulation is 0.20.
 

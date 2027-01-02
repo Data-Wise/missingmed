@@ -79,8 +79,15 @@ difference as `delta` cut coverage from 95% to 49%.
 
 `msp` is usually not zero at `delta = 0`. The people with missing values
 differ from the others in what you did observe, so their imputed values
-differ too. `delta = 0` promises only that the analysis is the one you
-already have.
+differ too. `delta = 0` only runs the imputation again without a shift.
+To get the imputations of your main analysis, give `mice()` a `seed` and
+do not give
+[`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md)
+a different one. They can still differ if the call to `mice()` had
+settings that its result does not store, such as `data.init` or an
+option of an imputation method (`donors`). The limits of a Monte Carlo
+interval also vary a little from run to run. So compare the row for
+`delta = 0` with your main analysis.
 
 ## Choosing the range
 
@@ -88,7 +95,11 @@ There is no data-driven range. Choose deltas from substantive knowledge:
 how different could the missing mediator values plausibly be from the
 observed ones, in units of the mediator? Then report the whole curve.
 `summary(s)` also finds a **tipping point** for a numeric grid: the
-smallest shift at which the conclusion changes.
+smallest shift at which the interval includes 0 (or the test no longer
+rejects). This is for a result that is significant at `delta = 0`. If
+the interval already includes 0 there,
+[`summary()`](https://rdrr.io/r/base/summary.html) reports no tipping
+point whatever the other shifts give, so read the curve.
 
 ``` r
 
@@ -215,6 +226,10 @@ summary(res)
   in the `mids` object), so differences between rungs are the delta, not
   Monte Carlo noise.
 - `method = "mi"` only. IPW has no imputed values to shift.
+- With an `X:M` term, `type = "mc"` needs `treatment_level`, as in
+  [`infer()`](https://data-wise.github.io/missingmed/reference/infer.md).
+  The curve is for the indirect effect; there is none for the mediated
+  interaction (`int_med`).
 - With `engine = "lavaan"`, use `type = "mc"` for intervals or
   `type = "mbco"` for models supported by [SEM
   MBCO](https://data-wise.github.io/missingmed/articles/lavaan-sem.html#the-mbco-test-with-a-lavaan-fit).

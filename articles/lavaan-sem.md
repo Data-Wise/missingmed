@@ -165,7 +165,7 @@ infer(fit_lat, type = "mc", n.mc = 20000)
 
 `fit_args` is a named list of extra arguments for
 [`lavaan::sem()`](https://rdrr.io/pkg/lavaan/man/sem.html). It is stored
-on the object, so every later refit (including the ones inside
+on the object, so every later lavaan refit (including the ones inside
 [`sensitivity_mnar()`](https://data-wise.github.io/missingmed/reference/sensitivity_mnar.md))
 uses it. `model` and `data` cannot be overridden.
 
@@ -392,7 +392,12 @@ nonlinear constraints, [`c()`](https://rdrr.io/r/base/c.html) or
 The tested paths must be free. Columns must be numeric or two-level
 factors, and the treatment numeric.
 
-The test refits with medfit, so lavaan options such as `control` do not
-reach it, and most are refused by name.
+The test refits with medfit, not lavaan, and stops if `fit_args` has
+most other lavaan options, including `control`. For the test, leave them
+out of `fit_args` in
+[`set_md_mediation()`](https://data-wise.github.io/missingmed/reference/set_md_mediation.md)
+and call
+[`run()`](https://data-wise.github.io/missingmed/reference/run.md)
+again.
 [`?infer`](https://data-wise.github.io/missingmed/reference/infer.md)
 lists the options that are ignored and those that are refused.

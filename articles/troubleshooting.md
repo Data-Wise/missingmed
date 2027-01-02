@@ -21,13 +21,18 @@ with the message and a small example.
 | `only a factor with two levels can be a mediator` | the mediator has one level, or three or more | drop unused levels with [`droplevels()`](https://rdrr.io/r/base/droplevels.html), or combine levels, before you impute |
 | `so its model must be binomial` | the mediator is a factor, and `family_m` is the default | set `family_m = binomial()` |
 | `needs a numeric mediator and normal models` | a factor mediator in a model with an `X:M` term | code it 0/1 before you impute and use the default families, or drop the interaction and set `family_m = binomial()` |
+| `engine = "regmedint" needs a numeric mediator` | a factor mediator with `engine = "regmedint"` | code it 0/1 before you impute, or use `engine = "glm"` with `family_m = binomial()` and no `X:M` term |
+| `imputed values other than TRUE and FALSE` | a logical mediator was imputed with a method for continuous variables, such as `"norm"` | impute it with `"logreg"`, or code it 0/1 before you impute |
+| `factor with NA as a level` | missing values are a level of the mediator, so they would count as observed | remove the level with `droplevels(x, exclude = NA)` before you impute |
+| `may enter only as main effects` | a product or transform of the treatment or mediator, other than `X:M` | see [*Supported models*](https://data-wise.github.io/missingmed/articles/supported-models.md), or use [`mbco_d4()`](https://data-wise.github.io/missingmed/reference/mbco_d4.md) |
+| `needs Gaussian models with an identity link` | an `X:M` term with a binary or count model, or another link | drop the interaction, or use the default families |
 
 ## Fitting and pooling: `run()` and `pool()`
 
 | Message contains | Cause | Fix |
 |----|----|----|
 | `Argument 'object' not a list` | [`pool()`](https://data-wise.github.io/missingmed/reference/pool.md) is the one from mice | see [below](#pool-fails-with-argument-object-not-a-list) |
-| `still has missing values after imputation` *(warning)* | mice did not impute a variable of the model, so each fit drops rows | look at `imp$loggedEvents` and `imp$method`; impute the variable |
+| `missing values after imputation` *(warning)* | mice did not impute a variable of the model, so each fit drops rows | look at `imp$loggedEvents` and `imp$method`; impute the variable |
 | `No complete cases` | with `method = "ipw"`, every row has a missing value in the model | use `method = "mi"` |
 | `non-integer #successes` *(warning)* | `method = "ipw"` with a binomial model | nothing: [`glm()`](https://rdrr.io/r/stats/glm.html) expects counts, and weights are not whole numbers. The estimates and robust standard errors are not affected |
 | `did not converge on imputation` | a lavaan fit did not converge | simplify the model, or `fit_args = list(control = list(iter.max = 5000))` |
@@ -44,6 +49,7 @@ with the message and a small example.
 | `depends on the treatment level x` | the outcome model has a treatment-by-mediator interaction | set `treatment_level`; see [below](#infer-asks-for-treatment_level) |
 | `needs a treatment-by-mediator interaction` | `effect = "int_med"` for a model without an `X:M` term | none needed: in such a model the mediated interaction is 0. For the indirect effect, leave `effect` out |
 | `does not depend on the treatment level` | `effect = "int_med"` with a `treatment_level` | drop `treatment_level` |
+| `applies only to models with a treatment-by-` | `treatment_level` for a model without an `X:M` term | drop `treatment_level` |
 | `With fewer than 5` *(warning)* | 2 to 4 imputations: the interval can be very wide and unstable | impute at least 20 datasets |
 | `is on the link scale` *(warning)* | a binary or count model | the result is right, but it is not a difference in probabilities or counts; see [the scale of the effect](https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models) |
 | `has no interval. A coefficient is NA` | the treatment, the mediator or their product is an exact function of other predictors, or constant, in some imputation | remove the duplicate predictor; look at `pool(fit)@tidy_table` |
@@ -71,6 +77,8 @@ with the message and a small example.
 | `fits every row of a treatment group exactly` | `variance = "by_treatment"` with a very small group | use `variance = "equal"` |
 | `Under ariv = "fixed"` | the constraint removes a different number of parameters in some imputation | drop or merge the sparse factor level |
 | `must be "ML"` | a lavaan estimator other than maximum likelihood | use `type = "mc"`, or refit with ML |
+| `Unsupported SEM MBCO` | a lavaan option in `fit_args` that the test cannot use | fit without it, or use `type = "mc"` |
+| `used other values of the logical mediator` | a saved fit does not match its imputations as they are completed now | fit again with [`run()`](https://data-wise.github.io/missingmed/reference/run.md) |
 | `The full model did not converge or is unresolved` | a structural equation refit failed | simplify or check the model; lavaan’s control settings do not apply here |
 | `improper solution` *(warning)* | a negative variance or a boundary estimate in a refit | check the dataset and fit that the warning names |
 
@@ -82,6 +90,7 @@ with the message and a small example.
 | `has no missing values, so a delta` | the target was fully observed | name a variable that had missing values in `target` |
 | `is binary: its observed and imputed values are all 0/1` | a 0/1 target was not imputed with `"logreg"` | impute it with `"logreg"`; see [how](https://data-wise.github.io/missingmed/articles/imputation.html#choose-a-method-for-each-variable) |
 | `was joined with mice::rbind()` | the parts were imputed separately, and imputing again cannot repeat that | see [*Preparing the imputations*](https://data-wise.github.io/missingmed/articles/imputation.html#if-the-model-has-an-interaction) |
+| `are not in alphabetical order` | the mediator is an unordered factor, and `mice` may shift the wrong level | rename the levels so that the second also comes last in the alphabet, or code it 0/1, and impute again with `"logreg"` |
 | `built with maxit = 0` | mice was set up but never ran | impute again without `maxit = 0` |
 | `` `target` is required `` | the mediator is latent | name an observed indicator in `target` |
 | `sensitivity rung` | a refit failed at one shift | use smaller shifts; the message names the rung and the shift |
