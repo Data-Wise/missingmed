@@ -1,4 +1,4 @@
-# missingmed (development version)
+# missingmed 0.15.1
 
 * **Check your results** if you gave `engine` with a name, such as `engine = c(x = "regmedint")` or an
   element of a named vector taken with `[`, or a value in `engine_args` in that way. Some checks then did

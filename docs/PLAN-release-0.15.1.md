@@ -1,0 +1,47 @@
+# Plan: release 0.15.1
+
+- [x] Documentation fixes merged into `dev` (#215)
+- [x] Named `engine` fix and removal of old web pages merged into `dev` (#216)
+- [x] `release/0.15.1`: version, NEWS, `.STATUS`, `CLAUDE.md`, roadmap (README names no version)
+- [ ] Release checks: `make ci`; the suite with medfit 0.19.0, 0.29.0 and 0.31.0; review of the exact commit
+- [ ] Merged into `main`, checks passed there, tag `v0.15.1`, GitHub release with the source archive
+- [ ] `main` merged back into `dev`, version 0.15.1.9000
+
+## What ships
+
+It is a patch release: a fix and documentation.
+
+- [PR #215](https://github.com/Data-Wise/missingmed/pull/215): corrections from an audit of the help pages,
+  the articles and the website.
+- [PR #216](https://github.com/Data-Wise/missingmed/pull/216): an `engine` given with a name, such as
+  `c(x = "regmedint")`, and named values in `engine_args` are treated like any other. Before, some results could be wrong; NEWS says which to
+  run again. The website no longer serves pages of functions that were removed, and their addresses lead to
+  the current ones.
+
+Calls without such names keep their results. The minimum versions of medfit and RMediation do
+not change.
+
+## Known limits
+
+These were there before this release and are not changed by it:
+
+- `sensitivity_mnar()` with a target in two imputation blocks of `mice`: for a binary target imputed with
+  `logreg`, and for any `ums`, the second block overwrites the shifted values, so every delta gives the
+  same result.
+- The MBCO test can use other rows than `run()` if a variable of the model still has missing values.
+- The MBCO test of a 0/1 mediator with fractional imputations, such as 0.4, in a binomial model is not
+  valid. Impute it with `logreg`.
+- For a factor outcome or covariate whose levels are not in alphabetical order, `mice` may apply delta to
+  the first level. Check that `msp` rises with delta.
+- The warning about robust standard errors does not recognize a quoted `se_type` in `fit_args`.
+- With `engine = "regmedint"`, a `yreg` such as `"logistic"`, no interaction and the default `family_y`,
+  there is no warning about the scale of the indirect effect. With `yreg = "linear"` and
+  `family_y = binomial()` there is one that does not apply, and the degrees of freedom are infinite.
+- With `method = "ipw"`, a `weight_formula` that removes the intercept, such as `~ 0 + X + C`, is fitted
+  with one.
+
+## Verification
+
+Check counts and the review outcome are in the release PR. Hosted workflows do not run on
+PRs to `main`, so the local gate runs on the exact release commit and the hosted checks
+follow the merge.
