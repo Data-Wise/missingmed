@@ -195,7 +195,7 @@ S7::method(pool, MDMediationFit) <- function(object, ...) {
     cov_between = B,
     cov_within = Ubar,
     m = m,
-    engine = object@engine,
+    engine = unname(object@engine),
     conf_int = object@conf_int,
     conf_level = object@conf_level,
     outcome_link = outcome_link

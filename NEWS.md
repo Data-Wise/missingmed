@@ -1,11 +1,21 @@
 # missingmed (development version)
 
 * **Check your results** if you gave `engine` with a name, such as `engine = c(x = "regmedint")` or an
-  element of a named vector taken with `[`. Some checks then did not see the engine. With
-  `engine = "regmedint"` and a `yreg` such as `"logistic"`, the Monte Carlo interval of a model with
-  a treatment-by-mediator interaction could be wrong and had no warning about its scale, and the MBCO test could test another model than the one fitted. With old versions of medfit, models
-  that missingmed refuses could be fitted. The name is now ignored. Run `pool()` and `infer()` again on a
-  saved fit, or `run()` if medfit is older than 0.27.0.
+  element of a named vector taken with `[`. Some checks then did not see the engine. The name is now
+  ignored. With `engine = "regmedint"`:
+    - with a `yreg` such as `"logistic"`, or `family_y = binomial()` and `interaction = TRUE` in
+      `engine_args`, the degrees of freedom in the `pool()` table and the interval of
+      `infer(type = "mc")` could be wrong, without the warning about the scale;
+    - with `yreg`, `mreg`, `interaction` or `cvar` in `engine_args`, the MBCO test could test another
+      model than the one fitted;
+    - with medfit before 0.27.0, models that missingmed refuses could be fitted, also with
+      `engine = "glm"`, a treatment-by-mediator interaction and an `offset()` in the mediator model.
+
+  Run `pool()`, `infer()` and `sensitivity_mnar()` again. If medfit was older than 0.27.0 when you fitted
+  the model, or you do not know, start with `run()`.
+
+* With `engine = "regmedint"`, the MBCO test accepts a family given as text, such as
+  `family_y = "binomial"`, and names inside `engine_args`. Before, it stopped.
 
 * Documentation fixes after an audit of the help pages, the articles and the website. `?set_md_mediation`
   says that `se_type` is ignored with `method = "mi"` and how to get robust standard errors there.

@@ -162,7 +162,7 @@ sensitivity_mnar <- function(object, delta, target = NULL,
       call. = FALSE
     )
   }
-  if (identical(object@method, "ipw")) {
+  if (identical(unname(object@method), "ipw")) {
     stop("MNAR sensitivity analysis is not available for method = \"ipw\": ",
       "delta adjustment shifts imputed values, and IPW has none. A weighting ",
       "analogue would perturb the missingness model instead -- a different ",

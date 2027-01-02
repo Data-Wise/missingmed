@@ -118,3 +118,46 @@ test_that("lavaan options are read as such", {
     mediator = "Ml", outcome = "Y", engine = "lavaan")
   expect_error(sensitivity_mnar(rename_engine(latent), delta = 0), "is latent")
 })
+
+test_that("names inside `engine_args`, and a family given as text, do not upset the MBCO check", {
+  skip_if_not_installed("regmedint")
+  one <- function(engine, family, args) {
+    infer(suppressWarnings(run(ne_md(engine, B ~ X + M + C, family_y = family,
+      fit_args = list(engine_args = args)))), type = "mbco")
+  }
+  want <- mbco_d4(mice::complete(ne_imp, "all"), B ~ X + M + C, M ~ X + C, family_y = binomial(), treatment = "X",
+    mediator = "M")
+  for (engine in list("regmedint", named("regmedint"))) {
+    for (args in list(list(yreg = "logistic"), list(yreg = c(a = "logistic")),
+      list(yreg = "logistic", interaction = c(a = FALSE)))) {
+      expect_equal(one(engine, binomial(), args)[["D4"]], want[["D4"]], tolerance = 1e-12)
+      expect_equal(one(engine, "binomial", args)[["D4"]], want[["D4"]], tolerance = 1e-12)
+    }
+    # A disagreement is still refused.
+    expect_error(one(engine, binomial(), list(yreg = c(a = "poisson"))), "yreg = \"poisson\"")
+    expect_error(one(engine, "binomial", list(yreg = "logistic", interaction = c(a = TRUE))), "interaction = TRUE")
+  }
+})
+
+test_that("a named `method` keeps the weights and the refusals", {
+  skip_if_not_installed("lavaan")
+  plain <- ne_lav("lavaan", data = ne_imp$data, method = "ipw")
+  md <- plain
+  md@method <- c(est = "ipw")
+  want <- run(plain)
+  got <- run(md)
+  expect_equal(pool(got)@tidy_table, pool(want)@tidy_table)
+  # The weights matter here, so the comparison can fail.
+  cc <- lavaan::sem(plain@model, ne_imp$data)
+  expect_gt(abs(pool(got)@pooled@estimates[["a"]] - lavaan::coef(cc)[["M~X"]]), 1e-3)
+  expect_error(sensitivity_mnar(md, delta = 0), 'not available for method = "ipw"')
+  glm <- ne_md("glm")
+  ipw <- set_md_mediation(ne_imp$data, Y ~ X + M + C, M ~ X + C, treatment = "X", mediator = "M", method = "ipw")
+  ipw@method <- c(est = "ipw")
+  expect_error(infer(run(ipw), type = "mbco"), "IPW is not yet implemented")
+  expect_error(.check_engine("regmedint", c(est = "ipw")), "takes no case weights")
+  glm@engine <- named("glm")
+  expect_identical(run(glm)@engine, "glm")
+  expect_identical(pool(run(glm))@engine, "glm")
+  expect_true(.robust_se_asked(list(se = "robust.sem"), named("lavaan")))
+})

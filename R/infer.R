@@ -211,7 +211,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     stop("MBCO needs the originating MDMediationData (imputed datasets). ",
       "Run infer() on the MDMediationFit returned by run().", call. = FALSE)
   }
-  if (identical(src@method, "ipw")) {
+  if (identical(unname(src@method), "ipw")) {
     stop("MBCO inference for IPW is not yet implemented. Use type = \"mc\" for ",
       "IPW objects (weighted Monte-Carlo CI).", call. = FALSE)
   }
@@ -384,8 +384,8 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   links <- c(gaussian = "identity", binomial = "logit", poisson = "log")
   for (nm in c("yreg", "mreg")) {
     fam <- if (nm == "yreg") "family_y" else "family_m"
-    type <- ea[[nm]]
-    stored <- S7::prop(src, fam)
+    type <- unname(ea[[nm]])
+    stored <- .mm_family(S7::prop(src, fam))
     if (is.null(type) || (identical(type, unname(types[stored$family])) &&
       identical(stored$link, unname(links[stored$family])))) {
       next
@@ -404,8 +404,8 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
         new_family, "` in set_md_mediation().")
     })
   }
-  if (!is.null(ea$interaction) && !identical(ea$interaction, has_xm)) {
-    if (!has_xm && !identical(src@family_y$family, "gaussian")) {
+  if (!is.null(ea$interaction) && !identical(unname(ea$interaction), has_xm)) {
+    if (!has_xm && !identical(.mm_family(src@family_y)$family, "gaussian")) {
       # set_md_mediation() refuses X:M for this family.
       refuse("interaction = TRUE", paste0("Use mbco_d4() on the completed ",
         "datasets, with ", xm[1L], " in `formula_y` and the same `family_y`."))

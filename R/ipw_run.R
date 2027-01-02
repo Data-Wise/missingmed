@@ -253,7 +253,7 @@
   MDMediationFit(
     per_imputation = list(med),
     m = 1,
-    engine = object@engine,
+    engine = unname(object@engine),
     conf_int = object@conf_int,
     conf_level = object@conf_level,
     weights = w_full,

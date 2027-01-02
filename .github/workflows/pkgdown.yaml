@@ -53,6 +53,12 @@ jobs:
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE, dest_dir = "pkgdown-site")
         shell: Rscript {0}
 
+      - name: Check that the build has a home page
+        # A development version builds to dev/ only, and the cleaning deploy
+        # below would then delete the public site.
+        run: test -f pkgdown-site/index.html -a -f pkgdown-site/.nojekyll
+        if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+
       - name: Deploy to GitHub pages 🚀
         # Publish only from main (push) or a published release. Pushes to dev
         # and manual runs from other branches still build the site, so a broken

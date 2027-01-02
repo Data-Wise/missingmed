@@ -97,7 +97,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   MDMediationFit(
     per_imputation = per_imp,
     m = length(per_imp),
-    engine = object@engine,
+    engine = unname(object@engine),
     conf_int = object@conf_int,
     conf_level = object@conf_level,
     source = object
@@ -151,7 +151,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
 # place the supported set is defined. medfit 0.4.0 added "regmedint"; it takes
 # no case weights, so the IPW path is glm and lavaan only.
 .md_engines <- function(method = "mi") {
-  if (identical(method, "ipw")) {
+  if (identical(unname(method), "ipw")) {
     return(c("glm", "lavaan"))
   }
   # "lavaan" is fit by lavaan::sem() and converted by medfit::extract_mediation(),
@@ -171,7 +171,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   }
   # The IPW restriction comes first, so its message does not depend on the
   # installed medfit.
-  hint <- if (identical(method, "ipw") && identical(unname(engine), "regmedint")) {
+  hint <- if (identical(unname(method), "ipw") && identical(unname(engine), "regmedint")) {
     paste0(" engine = \"regmedint\" takes no case weights; use ",
       "engine = \"glm\" with method = \"ipw\".")
   } else if (identical(unname(engine), "regmedint")) {
@@ -181,7 +181,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
     ""
   }
   stop("`engine` \"", engine, "\" is not supported",
-    if (identical(method, "ipw")) " with method = \"ipw\"", ". Supported: ",
+    if (identical(unname(method), "ipw")) " with method = \"ipw\"", ". Supported: ",
     paste0("\"", ok, "\"", collapse = ", "), ".", hint,
     call. = FALSE
   )
@@ -314,7 +314,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
 .md_lavaan_call <- function(object, data) {
   n_warn <- 0L
   args <- object@fit_args
-  if (identical(object@method, "ipw")) {
+  if (identical(unname(object@method), "ipw")) {
     # The IPW path appends its weights as `.md_ipw_w`; robust (sandwich) SEs are
     # forced, as for the glm IPW path (G1).
     args <- args[.lav_key(names(args)) != "se"]
@@ -327,7 +327,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   if (!isTRUE(lavaan::lavInspect(fit, "converged"))) {
     return(structure(list(), class = "md_nonconverged"))
   }
-  if (identical(object@method, "ipw")) fit <- .lav_round_nobs(fit)
+  if (identical(unname(object@method), "ipw")) fit <- .lav_round_nobs(fit)
   if (!isTRUE(lavaan::lavInspect(fit, "post.check")) && n_warn == 0L) {
     warning("improper solution (lavaan's post.check failed).", call. = FALSE)
   }
@@ -413,7 +413,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
     data = data,
     treatment = object@treatment,
     mediator = object@mediator,
-    engine = object@engine,
+    engine = unname(object@engine),
     family_y = object@family_y,
     family_m = object@family_m,
     ...

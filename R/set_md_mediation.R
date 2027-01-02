@@ -569,7 +569,7 @@ set_md_mediation <- function(data, formula_y, formula_m,
     stop("`weight_trim` must be a single number in (0, 1].", call. = FALSE)
   }
   wf <- weight_formula
-  if (is.null(wf) || !identical(method, "ipw")) {
+  if (is.null(wf) || !identical(unname(method), "ipw")) {
     return(invisible(TRUE))
   }
   # Anything else (a string, an unnamed list) used to fall through to the
