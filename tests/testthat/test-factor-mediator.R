@@ -179,21 +179,21 @@ test_that("level names that sort as equal are refused, because mice may put eith
   expect_error(sensitivity_mnar(fm_md(renamed(imps$factor, same)), delta = 1), "not in alphabetical order")
 })
 
-test_that("the sign of delta does not change for targets other than the mediator", {
+test_that("another factor target whose levels mice would reorder is refused too", {
   d <- fm_data
   d$M <- as.numeric(rbinom(nrow(d), 1, .5))
-  d$Y <- factor(ifelse(d$Y > 0.2, "a_event", "z_none"), levels = c("z_none", "a_event"))
-  d$Y[1:40] <- NA
-  imp <- mice::mice(d, m = 2, maxit = 1, printFlag = FALSE, method = c("", "", "", "logreg"), seed = 6)
-  md <- fm_md(imp, family_y = binomial())
-  s <- suppressWarnings(sensitivity_mnar(md, delta = 1, target = "Y", n.mc = 500, seed = 9))
-  # From mice itself, which offsets the first level of these unsorted ones.
-  direct <- mice::mice(d, m = 2, maxit = 1, printFlag = FALSE, method = c("", "", "", "mnar.logreg"),
-    blots = list(Y = list(ums = "1")), seed = 9)
-  event <- function(y) mean(y == "a_event", na.rm = TRUE)
-  expect_equal(s@msp, mean(vapply(direct$imp$Y, event, 0)) - event(d$Y))
-  plain <- mice::mice(d, m = 2, maxit = 1, printFlag = FALSE, method = c("", "", "", "logreg"), seed = 9)
-  expect_gt(abs(s@msp - (mean(vapply(plain$imp$Y, event, 0)) - event(d$Y))), 0.05)
+  y <- ifelse(d$Y > 0.2, "a_event", "z_none")
+  y[1:40] <- NA
+  sweep <- function(y) {
+    d$Y <- y
+    imp <- mice::mice(d, m = 2, maxit = 1, printFlag = FALSE, method = c("", "", "", "logreg"), seed = 6)
+    suppressWarnings(sensitivity_mnar(fm_md(imp, family_y = binomial()), delta = c(-2, 2), target = "Y",
+      n.mc = 500, seed = 9))
+  }
+  expect_error(sweep(factor(y, levels = c("z_none", "a_event"))), "levels of the target 'Y'.*not in alphabetical order")
+  for (ok in list(factor(y), ordered(y, levels = c("z_none", "a_event")), as.numeric(y == "a_event"))) {
+    expect_gt(diff(sweep(ok)@msp), 0.1)
+  }
 })
 
 test_that("a mediator that cannot be fitted stops with what to do", {
@@ -300,7 +300,7 @@ test_that("an engine given with a name gets the same checks", {
   lav <- set_md_mediation(imps$factor, model = "M ~ X + C\nY ~ M + X + C", treatment = "X", mediator = "M",
     outcome = "Y", engine = "lavaan", fit_args = list(ordered = "M"))
   lav@engine <- named("lavaan")
-  expect_no_error(.mnar_check_levels(imps$factor, "M", lav))
+  expect_error(sensitivity_mnar(lav, delta = 1), "levels of the mediator 'M'.*not in alphabetical order")
 })
 
 test_that("a logical mediator is fitted as 0/1 in every model that takes 0/1", {

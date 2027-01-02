@@ -73,8 +73,10 @@ x ..., each factor on the rows where the earlier variables are observed.
 values and predicts with the fully observed model variables; a list gives the
 order (its names) and the predictors (its formulas). A single formula fits
 \strong{one} model for "every model variable is observed", which is right when the
-variables go missing together and biased when they go missing separately.
-With one incomplete variable the three agree.}
+variables go missing together and in general biased when they go missing separately.
+With one incomplete variable the three agree if they have the same predictors and
+intercept setting. A formula can remove the intercept
+(\code{~ 0 + X}), but cannot have an \code{offset()}.}
 
 \item{weight_stabilize}{(IPW) Use stabilized weights? Default \code{TRUE}.}
 
@@ -175,8 +177,8 @@ their own;
 \code{formula_m} together with an \code{X:M} term, because those versions return a
 wrong direct effect. An \code{offset} in \code{fit_args} is refused by \code{\link[=run]{run()}};
 \item a \code{weight_formula} that is not \code{NULL}, a formula or a named list of
-formulas, or that uses a variable found neither in the data nor in its
-environment.
+formulas, that has a \code{.} or an \code{offset()}, or that uses a variable found neither in
+the data nor in its environment.
 }
 }
 \examples{

@@ -104,14 +104,15 @@ method:
 \item \code{"logreg"} (a binary target): delegated to \code{mnar.logreg}, which offsets
 the imputation model's linear predictor -- delta on the \strong{log-odds} scale.
 For a 0/1 or logical target a positive delta makes 1 or \code{TRUE} more likely, and for a factor
-its second level, if it is ordered or its levels are in alphabetical order. If not, \code{mice} may
-apply delta to the first level of an unordered factor. Such a mediator is refused (except with
-\code{engine = "lavaan"}); for any other such target, check that \code{msp} rises with delta (\code{msp}
-is for the first target only, so put that variable first).
+its second level. An unordered factor whose levels are not in alphabetical order is refused,
+because \code{mice} may apply delta to its first level.
 \item anything else continuous (\code{pmm}, \code{norm.nob}, \code{cart}, ...), and \code{norm} with
 a numeric \code{delta}: the drawn values are shifted through \code{mice}'s \code{post}
 argument, delta in raw units.
 }
+
+A target that \code{mice()} left unimputed, computes from other variables (passive
+imputation) or imputes in blocks with different methods is refused.
 
 Each rung re-imputes from the \code{mids} object's stored settings --
 never from its recorded \code{call}, which does not resolve outside the function

@@ -51,6 +51,7 @@
   treatment <- object@treatment
   stabilize <- isTRUE(object@weight_stabilize)
   wf <- object@weight_formula
+  if (!is.null(wf)) .check_weight_offset(wf)
   per_var <- is.list(wf) && !is.null(names(wf))
   if (per_var) {
     unknown <- setdiff(names(wf), names(data))
@@ -103,21 +104,16 @@
     # the order and the predictors; the default orders the incomplete model
     # variables by ascending share of missing values (ties: model-variable order)
     # and uses the fully observed model variables as predictors.
-    wf_env <- environment()
     if (per_var) {
       seq_vars <- names(wf)
-      rhs_of <- function(v) attr(stats::terms(wf[[v]]), "term.labels")
-      env_of <- function(v) environment(wf[[v]]) # the user's formula environment, so a
-      # name in it (a constant `k` in `I(C * k)`) is found, and not shadowed by a
-      # local here such as `n`
+      miss_formula <- function(v) .ipw_miss_formula(wf[[v]], ".R_v")
     } else {
       incomplete <- model_vars[vapply(data[model_vars], anyNA, logical(1))]
       share <- vapply(data[incomplete], function(x) mean(is.na(x)), numeric(1))
       seq_vars <- incomplete[order(share, match(incomplete, model_vars))]
       fully_obs <- setdiff(model_vars, incomplete)
       rhs0 <- if (length(fully_obs) == 0L) treatment else fully_obs
-      rhs_of <- function(v) rhs0
-      env_of <- function(v) wf_env
+      miss_formula <- function(v) stats::reformulate(rhs0, ".R_v")
     }
     p <- rep(1, n)
     p_num <- rep(1, n)
@@ -133,10 +129,7 @@
       dd <- data
       dd[[".R_v"]] <- as.integer(obs_v)
       sub <- dd[earlier, , drop = FALSE]
-      mod <- stats::glm(
-        stats::reformulate(rhs_of(v), ".R_v", env = env_of(v)),
-        data = sub, family = stats::binomial()
-      )
+      mod <- stats::glm(miss_formula(v), data = sub, family = stats::binomial())
       p_v <- .ipw_prob(mod, dd)
       p <- p * p_v
       blocks[[length(blocks) + 1L]] <- list(kind = "miss", var = v, model = mod,
@@ -158,12 +151,10 @@
   } else {
     # One joint model for "every model variable is observed", the explicit choice
     # of a single formula: its predictors are the formula's right-hand side.
-    wf_env <- environment(wf) # as for the per-variable formulas above
-    rhs <- attr(stats::terms(wf), "term.labels")
     dd <- data
     dd[[".R_ind"]] <- R
-    mod <- stats::glm(stats::reformulate(rhs, ".R_ind", env = wf_env),
-      data = dd, family = stats::binomial())
+    mod <- stats::glm(.ipw_miss_formula(wf, ".R_ind"), data = dd,
+      family = stats::binomial())
     p <- .ipw_prob(mod, dd)
     blocks[[1L]] <- list(kind = "miss", var = NA_character_, model = mod, p = p,
       rows = .ipw_model_rows(mod, rep(TRUE, n)))
@@ -240,6 +231,8 @@
       list(object, cc_data, "the IPW fit", weights = w_cc, se_type = object@se_type),
       extra
     ))
+    # As for MI, `source` records what was fitted, including arguments given to run(...).
+    object@fit_args <- extra[!vapply(extra, is.null, logical(1))]
   }
   .md_warn_fits(list(res$warnings), object@engine)
   med <- res$fit
@@ -257,8 +250,46 @@
     conf_int = object@conf_int,
     conf_level = object@conf_level,
     weights = w_full,
-    source = object
+    source = object,
+    df_residual = .df_own_rows(object, cc_data, w_cc)
   )
+}
+
+# The user's missingness formula with the indicator `response` on the left: its
+# terms and its intercept setting, and its environment, so that a name in it (a
+# constant `k` in `I(C * k)`) is found, and not shadowed by a local of
+# .ipw_weights_info() such as `n`. It is built from the parsed terms, because
+# their labels lack parentheses: `X + (C > 0)` would become `(X + C) > 0`.
+.ipw_miss_formula <- function(f, response) {
+  tt <- stats::terms(f)
+  vars <- as.list(attr(tt, "variables"))[-1L]
+  used <- attr(tt, "factors")
+  rhs <- if (length(used)) {
+    lapply(seq_len(ncol(used)), function(j) Reduce(function(a, b) call(":", a, b), vars[used[, j] > 0]))
+  }
+  if (!attr(tt, "intercept")) {
+    rhs <- c(list(0), rhs)
+  } else if (!length(rhs)) {
+    rhs <- list(1)
+  }
+  rhs <- Reduce(function(a, b) call("+", a, b), rhs)
+  stats::as.formula(call("~", as.name(response), rhs), env = environment(f))
+}
+
+# An offset() would fix a coefficient of the missingness model. terms() does not
+# see stats::offset().
+.check_weight_offset <- function(wf) {
+  fs <- if (inherits(wf, "formula")) list(wf) else wf
+  calls_offset <- function(x) {
+    if (gsub("[()]", "", deparse1(x[[1L]])) %in% c("offset", "stats::offset", "stats:::offset")) return(TRUE)
+    # By position: an empty argument, as in Z[, 1], cannot be held in a variable.
+    for (i in seq_along(x)) if (is.call(x[[i]]) && calls_offset(x[[i]])) return(TRUE)
+    FALSE
+  }
+  if (any(vapply(fs, calls_offset, logical(1)))) {
+    stop("`weight_formula` cannot have an offset(). Write its variable as a predictor, whose coefficient is ",
+      "then estimated.", call. = FALSE)
+  }
 }
 
 # Full-length P(R = 1 | Z): predict() on the original frame keeps one value per

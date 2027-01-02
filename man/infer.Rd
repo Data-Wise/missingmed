@@ -66,7 +66,10 @@ product of paths, each on the link scale of its own model, and a warning of clas
 \item \code{type = "mbco"} — \strong{D4-stacked MBCO} likelihood-ratio test of
 \eqn{H_0: a b = 0} (with an \code{X:M} term, \eqn{a = 0} or \eqn{b = \theta_3 = 0}),
 computed from the per-imputation datasets (MBCO does not
-commute with Rubin's rules; see \code{\link[=per_imputation_list]{per_imputation_list()}}). The engine is
+commute with Rubin's rules; see \code{\link[=per_imputation_list]{per_imputation_list()}}). For \code{engine = "glm"} and
+\code{"regmedint"} it uses the rows that are complete in every model variable, as \code{\link[=run]{run()}} does,
+and stops if these rows, or the rows where a term such as \code{log(C)} is defined, differ
+between imputations. The engine is
 \code{\link[=mbco_d4]{mbco_d4()}}; see there for \code{ariv}, the branch diagnostics and the cost.
 Every imputation is refit without weights, by the algorithm of \code{\link[stats:glm]{stats::glm()}} or,
 for a normal model with \code{variance = "by_treatment"}, with one error variance per

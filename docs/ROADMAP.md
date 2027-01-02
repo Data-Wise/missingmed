@@ -92,8 +92,14 @@ for evidence and the [status file](../.STATUS) for the current handoff.
   errors, `infer(effect = "int_med")` gives an interval for the mediated interaction, and the
   mediator can be a factor with two levels. See the [release checklist](PLAN-release-0.15.0.md).
 
-- v0.15.1 is a release candidate. An `engine` given with a name is now checked like any other, and the
+- [v0.15.1](https://github.com/Data-Wise/missingmed/releases/tag/v0.15.1)
+  released 2027-01-02 from `main` at `3de4179` ([PR #217](https://github.com/Data-Wise/missingmed/pull/217)).
+  An `engine` given with a name is now checked like any other, and the
   help pages, articles and website are corrected. See the [release checklist](PLAN-release-0.15.1.md).
+
+- v0.15.2 is a release candidate. It fixes the known limits of 0.15.1, among them a
+  `weight_formula` without an intercept and `sensitivity_mnar()` for a target in two imputation blocks.
+  See the [release checklist](PLAN-release-0.15.2.md).
 
 ## R-universe verification for v0.11.2
 

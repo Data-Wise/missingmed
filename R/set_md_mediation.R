@@ -50,8 +50,8 @@
 #'   `formula_m` together with an `X:M` term, because those versions return a
 #'   wrong direct effect. An `offset` in `fit_args` is refused by [run()];
 #' * a `weight_formula` that is not `NULL`, a formula or a named list of
-#'   formulas, or that uses a variable found neither in the data nor in its
-#'   environment.
+#'   formulas, that has a `.` or an `offset()`, or that uses a variable found neither in
+#'   the data nor in its environment.
 #'
 #' @param data For `method = "mi"`, a [mice::mids] object; for `method = "ipw"`,
 #'   a `data.frame` (may contain `NA`s; complete cases are reweighted).
@@ -90,8 +90,10 @@
 #'   values and predicts with the fully observed model variables; a list gives the
 #'   order (its names) and the predictors (its formulas). A single formula fits
 #'   **one** model for "every model variable is observed", which is right when the
-#'   variables go missing together and biased when they go missing separately.
-#'   With one incomplete variable the three agree.
+#'   variables go missing together and in general biased when they go missing separately.
+#'   With one incomplete variable the three agree if they have the same predictors and
+#'   intercept setting. A formula can remove the intercept
+#'   (`~ 0 + X`), but cannot have an `offset()`.
 #' @param weight_stabilize (IPW) Use stabilized weights? Default `TRUE`.
 #' @param weight_trim (IPW) Upper quantile to cap weights; `1` (default) = none.
 #' @param se_type (IPW) `"sandwich"` (default, HC robust) or `"model"`. Ignored for
@@ -597,6 +599,7 @@ set_md_mediation <- function(data, formula_y, formula_m,
       call. = FALSE
     )
   }
+  .check_weight_offset(fs)
   absent <- unique(unlist(lapply(fs, function(f) {
     rhs <- setdiff(all.vars(f[[length(f)]]), names(data))
     .not_in_env(rhs, f)

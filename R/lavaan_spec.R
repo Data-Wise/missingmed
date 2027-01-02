@@ -147,6 +147,18 @@
       call. = FALSE
     )
   }
+  # An expression would be evaluated inside the fit, where missingmed cannot read it.
+  nms <- as.character(names(extra))
+  if (any(vapply(extra[.is_se_type(nms)], is.language, logical(1)))) {
+    stop("`se_type` must be a string, such as \"sandwich\", not an expression.", call. = FALSE)
+  }
+  # Evaluated once, so that the fit records the values it used.
+  for (i in which(.full_glm_args(nms) %in% c("weights", "subset"))) {
+    if (is.language(extra[[i]])) {
+      value <- tryCatch(eval(extra[[i]], globalenv()), error = function(e) NULL)
+      if (is.atomic(value) && length(value)) extra[[i]] <- value
+    }
+  }
   if (identical(unname(object@engine), "regmedint")) .unname_regmedint(extra) else extra
 }
 
@@ -169,6 +181,10 @@
   }
   if (!single(model)) {
     stop("`model` must be a single lavaan model syntax string.", call. = FALSE)
+  }
+  se <- if (is.list(fit_args)) fit_args[.lav_key(as.character(names(fit_args))) %in% "se"]
+  if (any(vapply(se, is.language, logical(1)))) {
+    stop("`se` in `fit_args` must be a string, such as \"robust.sem\", not an expression.", call. = FALSE)
   }
   roles <- list(treatment = treatment, mediator = mediator, outcome = outcome)
   for (nm in names(roles)) {

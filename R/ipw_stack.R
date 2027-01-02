@@ -74,7 +74,7 @@
     list(
       sign = if (identical(b$kind, "num")) 1 else -1,
       Zf = Zf, pf = pf, Sg = Sg,
-      Hg_inv = solve(crossprod(Z, Z * (mu * (1 - mu))))
+      Hg_inv = if (ncol(Z)) solve(crossprod(Z, Z * (mu * (1 - mu)))) else matrix(0, 0L, 0L)
     )
   })
 

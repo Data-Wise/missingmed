@@ -163,6 +163,14 @@
   }
   y <- design$y
   offset <- design$offset
+  # A binomial likelihood needs 0 and 1. glm() only warns about other values, such
+  # as 0.4 from an imputation method for continuous variables.
+  if (identical(family$family, "binomial") && is.numeric(y) &&
+    !all(if (NCOL(y) == 1L) y %in% c(0, 1) else y == round(y))) {
+    stop("the ", model, " has values other than ", if (NCOL(y) == 1L) "0 and 1" else "whole numbers",
+      ", and the binomial likelihood is not defined for them.",
+      if (NCOL(y) == 1L) " Impute a 0/1 variable with method \"logreg\".", call. = FALSE)
+  }
   # A normal model with an intercept is the same for a shifted response, and a large
   # mean would cost digits of the residuals.
   if (family$family == "gaussian" && family$link == "identity" && design$intercept &&
@@ -772,7 +780,8 @@
 #' is `NaN` for a negative imputed `M`: the full model would lose that row and
 #' the `b = 0` model would keep it, so the test stops with an error. Impute on
 #' the log scale or with `method = "pmm"`. A covariate term such as `log(C)`
-#' drops the same rows from both models and is allowed.
+#' drops the same rows from both models and is allowed
+#' (if they are the same rows in every imputation, see `implist`).
 #'
 #' **Large means.** Center a variable whose mean is large for its spread, such as a
 #' calendar year, before you take its powers. The models are centered before they are
@@ -821,7 +830,9 @@
 #' @param implist A list of at least two completed data frames, e.g.
 #'   `mice::complete(imp, "all")`. They must share the same columns (in any
 #'   order) and number of rows, contain the treatment and mediator, and have
-#'   no missing values in the model variables.
+#'   no missing values in the model variables. A term that is undefined for some values, such as `log(C)`
+#'   with `C < 0`, should be undefined in the same rows of each: unlike [infer()], this function does not
+#'   check it.
 #' @param formula_y,formula_m Outcome and mediator model formulas. The
 #'   response of `formula_m` must involve the mediator and nothing else (`M`
 #'   or a transform such as `log(M)`), and the mediator may not appear in the

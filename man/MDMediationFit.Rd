@@ -11,7 +11,8 @@ MDMediationFit(
   conf_int = FALSE,
   conf_level = 0.95,
   weights = NULL,
-  source = NULL
+  source = NULL,
+  df_residual = NULL
 )
 }
 \arguments{
@@ -30,6 +31,10 @@ rows); \code{NULL} for MI fits.}
 
 \item{source}{The originating \link{MDMediationData} (retained so MBCO can refit
 constrained/unconstrained models against the imputed data).}
+
+\item{df_residual}{Residual degrees of freedom of the mediator and the outcome model (\code{m}, \code{y}) in the
+first dataset. \code{\link[=run]{run()}} records them with \code{engine = "glm"} if the number of rows of the fit may not
+give them, such as with prior weights of zero; else \code{NULL}.}
 }
 \value{
 An \code{MDMediationFit} S7 object.

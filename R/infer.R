@@ -22,7 +22,10 @@
 #' * `type = "mbco"` — **D4-stacked MBCO** likelihood-ratio test of
 #'   \eqn{H_0: a b = 0} (with an `X:M` term, \eqn{a = 0} or \eqn{b = \theta_3 = 0}),
 #'   computed from the per-imputation datasets (MBCO does not
-#'   commute with Rubin's rules; see [per_imputation_list()]). The engine is
+#'   commute with Rubin's rules; see [per_imputation_list()]). For `engine = "glm"` and
+#'   `"regmedint"` it uses the rows that are complete in every model variable, as [run()] does,
+#'   and stops if these rows, or the rows where a term such as `log(C)` is defined, differ
+#'   between imputations. The engine is
 #'   [mbco_d4()]; see there for `ariv`, the branch diagnostics and the cost.
 #'   Every imputation is refit without weights, by the algorithm of [stats::glm()] or,
 #'   for a normal model with `variance = "by_treatment"`, with one error variance per
@@ -236,16 +239,38 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     .completed_01(src)
   }
   if (.has_logical_mediator(src)) .check_fitted_mediator(fits, implist, src@mediator)
-  r <- .mm_d4_mbco(implist,
-    .expand_dot(src@formula_y, src@original_data),
-    .expand_dot(src@formula_m, src@original_data),
+  # run() fits both models on the rows that are complete in every model variable,
+  # which matters if mice left one of them unimputed.
+  # regmedint leaves out a variable that the formula takes away, as in `. - Z`.
+  formulas <- lapply(list(m = src@formula_m, y = src@formula_y), function(f) {
+    f <- .expand_dot(f, src@original_data)
+    if (!identical(unname(object@engine), "regmedint")) return(f)
+    stats::reformulate(attr(stats::terms(f), "term.labels"), f[[2L]], env = environment(f))
+  })
+  vars <- intersect(unique(unlist(lapply(formulas, all.vars))), names(implist[[1L]]))
+  rows <- lapply(implist, function(d) unname(stats::complete.cases(d[vars])))
+  other_rows <- function() {
+    stop("The imputations have missing values or undefined terms of the models in different rows, so their ",
+      "fits use different rows and cannot be pooled for the MBCO test. Impute every model variable. ",
+      "For a term such as log(C), impute log(C) itself, or C with method = \"pmm\".", call. = FALSE)
+  }
+  if (length(unique(rows)) > 1L) other_rows()
+  implist <- lapply(implist, function(d) d[rows[[1L]], , drop = FALSE])
+  # A term such as log(C) can drop more rows, other ones in each imputation.
+  terms <- lapply(implist, function(d) lapply(formulas, .defined_rows, d = d))
+  if (length(unique(terms)) > 1L) other_rows()
+  observed <- src@original_data
+  if (nrow(observed)) observed <- observed[rows[[1L]], , drop = FALSE]
+  r <- .mm_d4_mbco(implist, formulas$y, formulas$m,
     src@family_y, src@family_m, src@treatment, src@mediator, ariv = ariv, variance = variance,
-    observed = src@original_data)
+    observed = observed)
   if (.robust_se_asked(src@fit_args, object@engine)) {
     fams <- lapply(list(src@family_m, src@family_y), .mm_family)
     normal <- vapply(fams, function(f) identical(f$family, "gaussian"), NA)
     if (variance == "equal") {
-      .warn_mbco_robust_se(by_treatment = .by_treatment_runs(src, implist, fams))
+      .warn_mbco_robust_se(
+        by_treatment = .by_treatment_runs(formulas, src@treatment, implist, fams, observed)
+      )
     } else if (!all(normal)) {
       .warn_mbco_robust_se(grouped = TRUE)
     }
@@ -271,15 +296,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 .robust_se_asked <- function(fit_args, engine) {
   nms <- as.character(names(fit_args))
   if (!length(nms)) return(FALSE)
-  se <- if (identical(unname(engine), "lavaan")) {
-    fit_args[.lav_key(nms) %in% "se"]
-  } else {
-    # As R does: an exact name wins, and only arguments before `...` match partially.
-    args <- names(formals(fit_mediation))
-    args <- args[seq_len(match("...", args, nomatch = length(args) + 1L) - 1L)]
-    exact <- nms %in% "se_type"
-    fit_args[if (any(exact)) exact else args[pmatch(nms, args, duplicates.ok = TRUE)] %in% "se_type"]
-  }
+  se <- fit_args[if (identical(unname(engine), "lavaan")) .lav_key(nms) %in% "se" else .is_se_type(nms)]
   if (!length(se)) return(FALSE)
   se <- se[[1L]]
   if (!is.character(se) || length(se) != 1L || is.na(se) || !nzchar(se)) return(FALSE)
@@ -290,14 +307,21 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   }
 }
 
+# Which argument names mean `se_type` of fit_mediation()? As R does: an exact name
+# wins, and only arguments before `...` match partially.
+.is_se_type <- function(nms) {
+  args <- names(formals(fit_mediation))
+  args <- args[seq_len(match("...", args, nomatch = length(args) + 1L) - 1L)]
+  exact <- nms %in% "se_type"
+  if (any(exact)) exact else args[pmatch(nms, args, duplicates.ok = TRUE)] %in% "se_type"
+}
+
 # Would `variance = "by_treatment"` accept this model? Asks its own checks.
-.by_treatment_runs <- function(src, implist, fams) {
+.by_treatment_runs <- function(formulas, treatment, implist, fams, observed) {
   tryCatch(
-    suppressWarnings(.mm_check_groups(implist,
-      .expand_dot(src@formula_y, src@original_data),
-      .expand_dot(src@formula_m, src@original_data),
-      family_y = fams[[2L]], family_m = fams[[1L]], by = src@treatment,
-      observed = src@original_data)),
+    suppressWarnings(.mm_check_groups(implist, formulas$y, formulas$m,
+      family_y = fams[[2L]], family_m = fams[[1L]], by = treatment,
+      observed = observed)),
     error = function(e) FALSE
   )
 }
@@ -524,6 +548,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
 # link, but a regmedint `yreg` can still make the outcome model nonlinear
 # (#143), so `outcome_link` stands in for the missing slot.
 .warn_link_scale <- function(pooled, outcome_link = "identity", effect = "indirect") {
+  product <- if (effect == "int_med") "a * theta3" else if (.has_xm(pooled)) "a * (b + theta3 * x)" else "a*b"
   link_of <- function(slot, missing = "identity") {
     if (!S7::prop_exists(pooled, slot)) return(missing)
     f <- S7::prop(pooled, slot)
@@ -537,8 +562,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
       paste0(if (effect == "int_med") "`int_med`" else "The indirect effect",
         " is on the link scale: ",
         paste0(names(off), " model link = \"", off, "\"", collapse = ", "), "."),
-      i = paste(if (effect == "int_med") "a * theta3" else "a*b",
-        "and its interval are products of link-scale coefficients,",
+      i = paste(product, "and its interval are products of link-scale coefficients,",
         "not a difference in probabilities or means."),
       i = "See https://data-wise.github.io/missingmed/articles/reading-results.html#binary-and-count-models"
     ),
@@ -557,6 +581,13 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
 }
 
 .mc_interval <- function(object, level, n.mc, treatment_level, draws, effect = "indirect") {
+  r <- .mc_compute(object, level, n.mc, treatment_level, draws, effect)
+  # Last, so that a call that stops does not use up the one warning of the session.
+  .warn_link_scale(object@pooled, .outcome_link(object), effect)
+  r
+}
+
+.mc_compute <- function(object, level, n.mc, treatment_level, draws, effect) {
   pooled <- object@pooled
   # RMediation accepts level 0 and 1 (a zero-width interval, and the range of
   # the draws) and fails obscurely on n.mc = 1, so both are checked here.
@@ -570,7 +601,6 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   }
   is_int <- .has_xm(pooled)
   int_med <- identical(effect, "int_med")
-  .warn_link_scale(pooled, .outcome_link(object), effect)
   # An aliased path coefficient (its predictor collinear with others, or
   # constant, in some imputation) pools to NA, and RMediation then fails
   # inside eigen(). Only the terms the interval uses matter.
@@ -672,11 +702,7 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
   if (!is.null(x)) {
     # The complete-data df is the one .pool_wald() uses for theta3: n minus the
     # number of outcome-model coefficients, or Inf for a nonlinear `yreg`.
-    dfcom <- if (.outcome_link(object) == "identity") {
-      object@pooled@n_obs - sum(startsWith(names(est), "y_"))
-    } else {
-      Inf
-    }
+    dfcom <- .dfcom_y(object)
     m <- object@m
     lambda <- (1 + 1 / m) * form(object@cov_between)["b", "b"] / vcov["b", "b"]
     df[["b"]] <- if (m == 1) dfcom else .rubin_df(lambda, m, dfcom)
@@ -710,6 +736,14 @@ S7::method(infer, MDMediationResult) <- function(object, type = c("mc", "mbco"),
       "and unstable. Impute at least 20 datasets."),
       class = "missingmed_few_imputations")
   }
+}
+
+# The complete-data df of the outcome model. A result pooled by missingmed 0.15.1
+# or earlier does not hold it: count all rows and coefficients, as it did.
+.dfcom_y <- function(object) {
+  if (.outcome_link(object) != "identity") return(Inf)
+  df <- if (S7::prop_exists(object, "dfcom_y")) object@dfcom_y
+  if (length(df)) df else object@pooled@n_obs - sum(startsWith(names(object@pooled@estimates), "y_"))
 }
 
 # A result pooled by missingmed 0.12.0 or earlier has no `outcome_link`; its

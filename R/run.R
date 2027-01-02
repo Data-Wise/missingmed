@@ -100,7 +100,8 @@ S7::method(run, MDMediationData) <- function(object, ...) {
     engine = unname(object@engine),
     conf_int = object@conf_int,
     conf_level = object@conf_level,
-    source = object
+    source = object,
+    df_residual = .df_own_rows(object, implist[[1L]])
   )
 }
 

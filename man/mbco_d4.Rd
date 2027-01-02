@@ -23,7 +23,9 @@ mbco_d4(
 \item{implist}{A list of at least two completed data frames, e.g.
 \code{mice::complete(imp, "all")}. They must share the same columns (in any
 order) and number of rows, contain the treatment and mediator, and have
-no missing values in the model variables.}
+no missing values in the model variables. A term that is undefined for some values, such as \code{log(C)}
+with \code{C < 0}, should be undefined in the same rows of each: unlike \code{\link[=infer]{infer()}}, this function does not
+check it.}
 
 \item{formula_y, formula_m}{Outcome and mediator model formulas. The
 response of \code{formula_m} must involve the mediator and nothing else (\code{M}
@@ -137,7 +139,8 @@ every row the constrained model keeps. For example, \code{log(M)} in \code{formu
 is \code{NaN} for a negative imputed \code{M}: the full model would lose that row and
 the \code{b = 0} model would keep it, so the test stops with an error. Impute on
 the log scale or with \code{method = "pmm"}. A covariate term such as \code{log(C)}
-drops the same rows from both models and is allowed.
+drops the same rows from both models and is allowed
+(if they are the same rows in every imputation, see \code{implist}).
 
 \strong{Large means.} Center a variable whose mean is large for its spread, such as a
 calendar year, before you take its powers. The models are centered before they are
