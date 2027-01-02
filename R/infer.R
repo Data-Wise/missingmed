@@ -215,9 +215,9 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
     stop("MBCO inference for IPW is not yet implemented. Use type = \"mc\" for ",
       "IPW objects (weighted Monte-Carlo CI).", call. = FALSE)
   }
-  if (!identical(object@engine, "lavaan")) .check_mbco_fit_args(src@fit_args)
-  if (identical(object@engine, "regmedint")) .check_mbco_engine_args(src)
-  if (identical(object@engine, "lavaan")) {
+  if (!identical(unname(object@engine), "lavaan")) .check_mbco_fit_args(src@fit_args)
+  if (identical(unname(object@engine), "regmedint")) .check_mbco_engine_args(src)
+  if (identical(unname(object@engine), "lavaan")) {
     if (variance != "equal") {
       stop("`variance = \"by_treatment\"` is not available for lavaan models.", call. = FALSE)
     }
@@ -271,7 +271,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
 .robust_se_asked <- function(fit_args, engine) {
   nms <- as.character(names(fit_args))
   if (!length(nms)) return(FALSE)
-  se <- if (identical(engine, "lavaan")) {
+  se <- if (identical(unname(engine), "lavaan")) {
     fit_args[.lav_key(nms) %in% "se"]
   } else {
     # As R does: an exact name wins, and only arguments before `...` match partially.
@@ -283,7 +283,7 @@ S7::method(infer, MDMediationFit) <- function(object, type = c("mc", "mbco"),
   if (!length(se)) return(FALSE)
   se <- se[[1L]]
   if (!is.character(se) || length(se) != 1L || is.na(se) || !nzchar(se)) return(FALSE)
-  if (identical(engine, "lavaan")) {
+  if (identical(unname(engine), "lavaan")) {
     grepl("^robust|^sandwich$", tolower(se))
   } else {
     startsWith("sandwich", se)

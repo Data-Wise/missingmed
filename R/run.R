@@ -55,13 +55,13 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   }
   m <- length(implist)
   .warn_unimputed(object, implist)
-  if (identical(object@engine, "lavaan") && ...length() > 0L) {
+  if (identical(unname(object@engine), "lavaan") && ...length() > 0L) {
     stop("`run()` takes no extra arguments for engine = \"lavaan\"; set them ",
       "with `fit_args` in set_md_mediation().",
       call. = FALSE
     )
   }
-  extra <- if (identical(object@engine, "lavaan")) {
+  extra <- if (identical(unname(object@engine), "lavaan")) {
     list()
   } else {
     .md_extra_args(object, list(...))
@@ -89,7 +89,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   # infer(type = "mbco") reads them to refuse a model it would not refit (#143).
   # A NULL extra changes nothing, so it is not recorded, except `se_type`:
   # without it, an abbreviation beside it would count.
-  if (!identical(object@engine, "lavaan")) {
+  if (!identical(unname(object@engine), "lavaan")) {
     if ("se_type" %in% names(extra) && is.null(extra[["se_type"]])) extra[["se_type"]] <- "model"
     object@fit_args <- extra[!vapply(extra, is.null, logical(1))]
   }
@@ -117,7 +117,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
 
 # All variables of both model formulas, with `.` expanded.
 .model_vars <- function(object) {
-  if (identical(object@engine, "lavaan")) {
+  if (identical(unname(object@engine), "lavaan")) {
     return(lavaan::lavNames(lavaan::lavaanify(object@model), "ov"))
   }
   unique(c(
@@ -171,10 +171,10 @@ S7::method(run, MDMediationData) <- function(object, ...) {
   }
   # The IPW restriction comes first, so its message does not depend on the
   # installed medfit.
-  hint <- if (identical(method, "ipw") && identical(engine, "regmedint")) {
+  hint <- if (identical(method, "ipw") && identical(unname(engine), "regmedint")) {
     paste0(" engine = \"regmedint\" takes no case weights; use ",
       "engine = \"glm\" with method = \"ipw\".")
-  } else if (identical(engine, "regmedint")) {
+  } else if (identical(unname(engine), "regmedint")) {
     paste0(" engine = \"regmedint\" needs medfit >= 0.4.0 (installed: ",
       format(.medfit_version()), ").")
   } else {
@@ -194,7 +194,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
 # passes `fit_args` as well, so the links are compared there: a family type in
 # `engine_args`, which run(...) can still add, states the model instead.
 .check_regmedint_medfit <- function(object, fit_args = NULL) {
-  if (!identical(object@engine, "regmedint") || .medfit_version() >= "0.27.0") {
+  if (!identical(unname(object@engine), "regmedint") || .medfit_version() >= "0.27.0") {
     return(invisible(TRUE))
   }
   refuse <- function(problem, instead) {
@@ -279,7 +279,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
 # checks the formula and run() both. The indirect effect is right, but the
 # pooled object carries all of them, so the fit is refused.
 .check_glm_offset_medfit <- function(object, fit_args = NULL) {
-  if (!identical(object@engine, "glm") || .medfit_version() >= "0.27.0") {
+  if (!identical(unname(object@engine), "glm") || .medfit_version() >= "0.27.0") {
     return(invisible(TRUE))
   }
   fm <- .expand_dot(object@formula_m, object@original_data)
@@ -404,7 +404,7 @@ S7::method(run, MDMediationData) <- function(object, ...) {
 # The one call into medfit. Kept apart from .md_fit_one() so a test can
 # replace the engine and still exercise the error and warning handling.
 .md_engine_call <- function(object, data, ...) {
-  if (identical(object@engine, "lavaan")) {
+  if (identical(unname(object@engine), "lavaan")) {
     return(.md_lavaan_call(object, data))
   }
   fit_mediation(

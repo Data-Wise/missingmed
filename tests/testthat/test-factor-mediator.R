@@ -296,8 +296,11 @@ test_that("an engine given with a name gets the same checks", {
   md <- fm_md(imps$factor)
   md@engine <- named("regmedint")
   expect_error(run(md), "regmedint.*numeric mediator")
-  md@engine <- named("lavaan")
-  expect_no_error(.mnar_check_levels(imps$factor, "M", md))
+  skip_if_not_installed("lavaan")
+  lav <- set_md_mediation(imps$factor, model = "M ~ X + C\nY ~ M + X + C", treatment = "X", mediator = "M",
+    outcome = "Y", engine = "lavaan", fit_args = list(ordered = "M"))
+  lav@engine <- named("lavaan")
+  expect_no_error(.mnar_check_levels(imps$factor, "M", lav))
 })
 
 test_that("a logical mediator is fitted as 0/1 in every model that takes 0/1", {

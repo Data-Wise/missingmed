@@ -167,6 +167,8 @@ set_md_mediation <- function(data, formula_y, formula_m,
   if (missing(treatment) || missing(mediator)) {
     stop("Both 'treatment' and 'mediator' must be supplied.", call. = FALSE)
   }
+  # A name on it, as in c(x = "glm"), would be stored and shown.
+  engine <- unname(engine)
   lav <- identical(engine, "lavaan")
   .check_engine_args(lav,
     formula_y = if (missing(formula_y)) NULL else formula_y,

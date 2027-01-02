@@ -60,6 +60,7 @@ jobs:
         if: github.ref == 'refs/heads/main' || github.event_name == 'release'
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
-          clean: false
+          # Delete pages that are no longer built. _pkgdown.yml redirects their links.
+          clean: true
           branch: gh-pages
           folder: pkgdown-site

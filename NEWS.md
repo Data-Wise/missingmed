@@ -1,9 +1,17 @@
 # missingmed (development version)
 
+* **Check your results** if you gave `engine` with a name, such as `engine = c(x = "regmedint")` or an
+  element of a named vector taken with `[`. Some checks then did not see the engine. With
+  `engine = "regmedint"` and a `yreg` such as `"logistic"`, the Monte Carlo interval of a model with
+  a treatment-by-mediator interaction could be wrong and had no warning about its scale, and the MBCO test could test another model than the one fitted. With old versions of medfit, models
+  that missingmed refuses could be fitted. The name is now ignored. Run `pool()` and `infer()` again on a
+  saved fit, or `run()` if medfit is older than 0.27.0.
+
 * Documentation fixes after an audit of the help pages, the articles and the website. `?set_md_mediation`
   says that `se_type` is ignored with `method = "mi"` and how to get robust standard errors there.
   `?infer` has examples of the intervals. The example on the home page shows the interval that its
-  code gives, and the troubleshooting page has more of the messages.
+  code gives, and the troubleshooting page has more of the messages. Links to the help pages of the
+  functions removed in 0.7.0 now lead to the article on moving from the S4 API.
 
 # missingmed 0.15.0
 
