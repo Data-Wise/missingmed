@@ -15,9 +15,9 @@
 #' @param conf_level Numeric in (0, 1); confidence level.
 #' @param weights (IPW) Full-length numeric IPW weight vector (`NA` for dropped
 #'   rows); `NULL` for MI fits.
-#' @param df_residual Residual degrees of freedom of the mediator and the outcome model (`m`, `y`),
-#'   recorded by [run()] with `engine = "glm"` if the number of rows of the fit does not give them, such
-#'   as with prior weights of zero; else `NULL`.
+#' @param df_residual Residual degrees of freedom of the mediator and the outcome model (`m`, `y`) in the
+#'   first dataset. [run()] records them with `engine = "glm"` if the number of rows of the fit may not
+#'   give them, such as with prior weights of zero; else `NULL`.
 #' @param source The originating [MDMediationData] (retained so MBCO can refit
 #'   constrained/unconstrained models against the imputed data).
 #'

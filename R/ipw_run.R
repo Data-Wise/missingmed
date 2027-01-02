@@ -231,6 +231,8 @@
       list(object, cc_data, "the IPW fit", weights = w_cc, se_type = object@se_type),
       extra
     ))
+    # As for MI, `source` records what was fitted, including arguments given to run(...).
+    object@fit_args <- extra[!vapply(extra, is.null, logical(1))]
   }
   .md_warn_fits(list(res$warnings), object@engine)
   med <- res$fit

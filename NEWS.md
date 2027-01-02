@@ -17,9 +17,8 @@
     - `infer(type = "mbco")` if `mice()` left a variable of only one of the two models unimputed: the test
       now uses the rows that `run()` used.
     - The degrees of freedom in the `pool()` table, and the intervals that use them, with prior weights of
-      zero, a missing weight or offset, a coefficient that cannot be estimated (`NA`), or a term such as
-      `log(C)` that is undefined in some rows and is in one of the two models only. Run `run()` again, not
-      only `pool()`.
+      zero, a coefficient that cannot be estimated (`NA`), or a term such as `log(C)` that is undefined in
+      some rows and is in one of the two models only. Run `run()` again, not only `pool()`.
     - `infer(type = "mbco")` if such a term is undefined in other rows in each imputation: the test pooled
       fits of different rows. It now stops and says how to impute the variable.
     - The p-value of a variance with a label of its own in a lavaan model, such as `M ~~ v*M`. It is now
