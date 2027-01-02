@@ -1,5 +1,16 @@
 # missingmed (development version)
 
+* **Check your results** if you used `method = "ipw"` with one of these in `weight_formula`. The
+  missingness model could be another one than you wrote, without a warning. Run `run()` again.
+    - A formula that removes the intercept, such as `~ 0 + X + C`, was fitted with one.
+    - An expression in parentheses with `>`, `==`, `&`, `|`, `!` or a similar operator, next to another term,
+      lost its parentheses: `~ X + (C > 0)` was read as `(X + C) > 0`, and `~ X + (A & B)` as `(X + A) & B`.
+      The same expression inside `I()` was right.
+    - An `offset()` was left out, and `stats::offset()` was a predictor like any other. Both now stop.
+
+  Other formulas give the same weights as before, except that a number with more than 15 digits in a
+  formula, such as a cut point of 1/3 written out, is no longer rounded.
+
 * **Check your results** in these cases, which gave a wrong answer without an error:
     - `sensitivity_mnar()` with a target that `mice()` imputes in two blocks, if it is a binary target
       imputed with `"logreg"`, or with `ums`: the later block replaced the shifted values.
