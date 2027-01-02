@@ -1,6 +1,6 @@
 # missingmed roadmap
 
-Updated 2026-12-26. See the [T5 plan](../tasks/plan.md#current-state-2026-11-24)
+Updated 2027-01-01. See the [T5 plan](../tasks/plan.md#current-state-2026-11-26)
 for evidence and the [status file](../.STATUS) for the current handoff.
 
 ## Shipped
@@ -292,7 +292,7 @@ reach CRAN first.
 Earlier state: on 2026-11-26, CRAN medfit 0.3.2 was below missingmed's declared minimum
 of 0.14.0. CRAN RMediation 1.6.1 satisfies the declared minimum of 1.5.0.
 The earlier RMediation 1.7.1 threshold came from R-devel S7 compatibility
-work. Current hosted checks use RMediation 1.11.2. Compatibility on a
+work. Hosted checks then used RMediation 1.11.2. Compatibility on a
 CRAN-only setup still needs verification once medfit meets the floor.
 [medfit on CRAN](https://cran.r-project.org/web/packages/medfit/index.html) ·
 [RMediation on CRAN](https://cran.r-project.org/web/packages/RMediation/index.html) ·

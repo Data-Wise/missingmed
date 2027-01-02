@@ -64,15 +64,19 @@ al. (2018), using a marginal difference as `delta` cut coverage from 95% to 49%.
 
 `msp` is usually not zero at `delta = 0`. The people with missing values differ from the
 others in what you did observe, so their imputed values differ too. `delta = 0` promises
-only that the analysis is the one you already have.
+only that the analysis is the one you already have, and only if you gave `mice()` a `seed` and do not
+give `sensitivity_mnar()` a different one. Otherwise it draws new imputations, and the numbers differ
+from your main analysis.
 
 ## Choosing the range
 
 There is no data-driven range. Choose deltas from substantive knowledge: how
 different could the missing mediator values plausibly be from the observed ones,
 in units of the mediator? Then report the whole curve. `summary(s)` also finds a
-**tipping point** for a numeric grid: the smallest shift at which the conclusion
-changes.
+**tipping point** for a numeric grid: the smallest shift at which the interval includes 0 (or the
+test no longer rejects). This is for a result that is significant at `delta = 0`. If the interval
+already includes 0 there, `summary()` reports no tipping point whatever the other shifts give, so
+read the curve.
 
 ```{r summary}
 summary(s)
@@ -160,6 +164,8 @@ summary(res)
   `mids` object), so differences between rungs are the delta, not Monte Carlo
   noise.
 * `method = "mi"` only. IPW has no imputed values to shift.
+* With an `X:M` term, `type = "mc"` needs `treatment_level`, as in `infer()`. The curve is for the
+  indirect effect; there is none for the mediated interaction (`int_med`).
 * With `engine = "lavaan"`, use `type = "mc"` for intervals or `type = "mbco"`
   for models supported by [SEM MBCO](lavaan-sem.html#the-mbco-test-with-a-lavaan-fit).
   A latent mediator needs an explicit observed `target`.

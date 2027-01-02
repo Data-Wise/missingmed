@@ -27,7 +27,7 @@ indirect effect \(a b\):
 
 Report the interval when the question is how large the indirect effect is.
 Report the test when the claim is that there is an indirect effect at all.
-Every MBCO call in this vignette names `ariv` explicitly; section
+Every MBCO call that this vignette runs names `ariv` explicitly; section
 [Options and edge cases](#options-and-edge-cases) says what it does.
 
 ## Before you impute: the imputation model
@@ -184,7 +184,7 @@ with the formula or family arguments):
 ```{r mbco-d4-model}
 mbco_d4(implist,
   model = "M ~ X + C\nY ~ M + X + C",
-  treatment = "X", mediator = "M", outcome = "Y"
+  treatment = "X", mediator = "M", outcome = "Y", ariv = "fixed"
 )
 ```
 
@@ -250,9 +250,10 @@ defined; `res2@k` reports it.
 Under `ariv = "own"`, imputations whose own winning branches differ remove
 different numbers of parameters, and the test refuses to pool.
 
-For the interval of such a model, set `treatment_level`;
-[the worked analysis](worked-analysis.html#a-treatment-by-mediator-interaction) shows how.
-The test needs no such choice: its null, \(a = 0\) or \(b = \theta_3 = 0\), removes the
+For the interval of the indirect effect in such a model, set `treatment_level`;
+[the worked analysis](worked-analysis.html#a-treatment-by-mediator-interaction) shows how, and also
+gives the interval of the mediated interaction (`effect = "int_med"`).
+The test needs no treatment level: its null, \(a = 0\) or \(b = \theta_3 = 0\), removes the
 indirect effect at every treatment level.
 
 ## Two groups with different error variances
